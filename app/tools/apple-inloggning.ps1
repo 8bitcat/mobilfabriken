@@ -1,15 +1,51 @@
-# Apple-inloggningen för det som saknar officiellt API (New App, App Privacy) – körs av Carl i en terminal, en gång
-# i månaden ungefär (när Apple släpper sessionen). Lösenordet och tvåstegskoden skrivs bara här, i din terminal;
-# inget sparas utom sessionen, som fastlane lägger i %USERPROFILE%\.fastlane\spaceship\<apple-id>\cookie.
+# Apple-inloggningen för det som saknar officiellt API (New App, App Privacy, DSA) – en gång i månaden ungefär (när
+# Apple släpper sessionen). Inget sparas utom sessionen, som fastlane lägger i
+# %USERPROFILE%\.fastlane\spaceship\<apple-id>\cookie – och, om Carl väljer det, lösenordet krypterat med Windows
+# DPAPI (bara hans Windows-konto på den här datorn kan läsa det) i %USERPROFILE%\.secrets\apple-losen.dpapi.
+# Tvåstegskoden från iPhonen går inte att automatisera: den skrivs alltid här.
 #   PowerShell:  & D:\GamesProjects\mobilfabriken\app\tools\apple-inloggning.ps1
+#   Från skillen /apple-inloggning (Claude öppnar fönstret):  ... apple-inloggning.ps1 -Direkt
+#     -Direkt = Apple-ID:t ur .secrets\apple-id.txt utan fråga, sparat lösenord används, fönstret stängs när det är klart
+param([switch]$Direkt)
 $env:Path = "C:\Ruby33-x64\bin;$env:Path"
-$fil = Join-Path $env:USERPROFILE '.secrets\apple-id.txt'
+$sec = Join-Path $env:USERPROFILE '.secrets'
+$fil = Join-Path $sec 'apple-id.txt'
+$losenFil = Join-Path $sec 'apple-losen.dpapi'
 $id = if (Test-Path $fil) { (Get-Content $fil -Raw).Trim() } else { '' }
-$svar = Read-Host "Apple-ID (e-post) for App Store Connect [$id]"
-if ($svar) { $id = $svar.Trim() }
+if (-not $Direkt -or -not $id) {
+  $svar = Read-Host "Apple-ID (e-post) for App Store Connect [$id]"
+  if ($svar) { $id = $svar.Trim() }
+}
 if (-not $id) { Write-Host 'Inget Apple-ID angivet.'; exit 1 }
 Set-Content -Path $fil -Value $id -NoNewline
-Write-Host "Loggar in som $id - skriv ditt losenord och sedan koden fran din iPhone."
+
+# lösenordet: sparat (DPAPI) eller skrivs nu – och kan sparas till nästa gång
+$sparat = $false
+if (Test-Path $losenFil) {
+  try {
+    $ss = Get-Content $losenFil -Raw | ConvertTo-SecureString
+    $env:FASTLANE_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($ss))
+    $sparat = $true
+  } catch { Remove-Item $losenFil -ErrorAction SilentlyContinue }
+}
+if (-not $sparat) {
+  $ss = Read-Host "Losenord for $id" -AsSecureString
+  $env:FASTLANE_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($ss))
+  $spara = Read-Host 'Spara losenordet krypterat pa den har datorn, sa att du bara behover skriva koden nasta gang? (j/n)'
+  if ($spara -match '^[jJyY]') { $ss | ConvertFrom-SecureString | Set-Content $losenFil; Write-Host 'Sparat (krypterat for ditt Windows-konto).' }
+}
+
+Write-Host "Loggar in som $id - skriv koden fran din iPhone nar den fragar."
 fastlane spaceauth -u $id
-if ($LASTEXITCODE -eq 0) { Write-Host "`nKlart. Sessionen ligger i $env:USERPROFILE\.fastlane\spaceship\$id\ - sag till Claude att det ar gjort." }
-else { Write-Host "`nInloggningen gick inte igenom. Kor skriptet igen." }
+$ok = $LASTEXITCODE -eq 0
+Remove-Item Env:FASTLANE_PASSWORD -ErrorAction SilentlyContinue
+if ($ok) {
+  Write-Host "`nKlart. Sessionen ligger i $env:USERPROFILE\.fastlane\spaceship\$id\ - Claude fortsatter sjalv."
+  if ($Direkt) { Start-Sleep -Seconds 4; exit 0 }
+} else {
+  # ett sparat lösenord som inte fungerar tas bort, så att det inte provas igen (kontot kan låsas)
+  if ($sparat) { Remove-Item $losenFil -ErrorAction SilentlyContinue; Write-Host "`nDet sparade losenordet fungerade inte och ar borttaget." }
+  Write-Host "`nInloggningen gick inte igenom. Kor skriptet igen."
+  if ($Direkt) { Read-Host 'Tryck Enter for att stanga' | Out-Null }
+  exit 1
+}
