@@ -6,7 +6,29 @@
 #   PowerShell:  & D:\GamesProjects\mobilfabriken\app\tools\apple-inloggning.ps1
 #   Från skillen /apple-inloggning (Claude öppnar fönstret):  ... apple-inloggning.ps1 -Direkt
 #     -Direkt = Apple-ID:t ur .secrets\apple-id.txt utan fråga, sparat lösenord används, fönstret stängs när det är klart
-param([switch]$Direkt)
+#   -Tyst   = Claude kör det själv i bakgrunden (Carl 12-02: «det blir aldrig tvåstegskod, du kan bara köra med
+#             mejlen»): kräver sparat lösenord, frågar aldrig något, skriver inte ut fastlanes svar (det innehåller
+#             sessionen). Slutkod 0 = inloggad, 2 = inget sparat lösenord, 3 = Apple ville ha en kod, 1 = fel.
+param([switch]$Direkt, [switch]$Tyst)
+if ($Tyst) {
+  $sec = Join-Path $env:USERPROFILE '.secrets'
+  $id = (Get-Content (Join-Path $sec 'apple-id.txt') -Raw -ErrorAction SilentlyContinue)
+  $lf = Join-Path $sec 'apple-losen.dpapi'
+  if (-not $id -or -not (Test-Path $lf)) { Write-Output 'INGET_SPARAT_LOSENORD'; exit 2 }
+  $id = $id.Trim()
+  $ss = (Get-Content $lf -Raw).Trim() | ConvertTo-SecureString
+  $env:FASTLANE_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($ss))
+  $env:Path = "C:\Ruby33-x64\bin;$env:Path"
+  $env:FASTLANE_DISABLE_COLORS = '1'
+  # stdin tomt: frågar Apple ändå efter en kod avbryts fastlane i stället för att vänta
+  $ut = '' | & fastlane spaceauth -u $id 2>&1 | Out-String
+  $kod = $LASTEXITCODE
+  Remove-Item Env:FASTLANE_PASSWORD -ErrorAction SilentlyContinue
+  if ($kod -eq 0) { Write-Output 'INLOGGAD'; exit 0 }
+  if ($ut -match 'verification code|two-factor|2FA|security code') { Write-Output 'APPLE_VILL_HA_KOD'; exit 3 }
+  if ($ut -match 'Invalid username and password|incorrect') { Remove-Item $lf -ErrorAction SilentlyContinue; Write-Output 'FEL_LOSENORD_BORTTAGET'; exit 1 }
+  Write-Output 'INLOGGNINGEN_MISSLYCKADES'; exit 1
+}
 $env:Path = "C:\Ruby33-x64\bin;$env:Path"
 $sec = Join-Path $env:USERPROFILE '.secrets'
 $fil = Join-Path $sec 'apple-id.txt'
@@ -23,7 +45,7 @@ Set-Content -Path $fil -Value $id -NoNewline
 $sparat = $false
 if (Test-Path $losenFil) {
   try {
-    $ss = Get-Content $losenFil -Raw | ConvertTo-SecureString
+    $ss = (Get-Content $losenFil -Raw).Trim() | ConvertTo-SecureString
     $env:FASTLANE_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($ss))
     $sparat = $true
   } catch { Remove-Item $losenFil -ErrorAction SilentlyContinue }
