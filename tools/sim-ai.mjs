@@ -16,6 +16,7 @@ import { KONTOR, REGIONER, KAMPANJER } from '../js/data/varld.js';
 import { arAv, kr, dec } from '../js/sim/bas.js';
 
 const args = process.argv.slice(2), N = +(args.find((a) => /^\d+$/.test(a)) || 3), snal = args.includes('--snal');
+const visaPer = args.includes('--per');   // --per = årets pengar per kategori (frö 1)
 // robotens egna val slumpas med ett frö per körning (mulberry32), så att två körningar går att jämföra
 let rnd = () => 0.5;
 const fro = (s) => { let a = s >>> 0; rnd = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -114,6 +115,7 @@ for (let seed = 1; seed <= N; seed++) {
       const s = G.stat.ar[forraAr] || { intakt: 0, kostnad: 0 };
       const lans = G.produkter.filter((p) => p.ar === forraAr || arAv(p.lanseradDag) === forraAr);
       rader.push({ ar: forraAr, kassa: G.bolag.kassa, resultat: s.intakt - s.kostnad, betyg: lans.map((p) => dec(p.betyg, 1)).join(' '), snitt: dec(snitt(G.dag - 1), 1), kontor: G.kontor.niva, folk: G.personal.length, tek: G.forskning.klara.length, marknad: Math.round(tackning(G) * 100), salda: G.bolag.totaltSalda, rykte: dec(G.bolag.rykte, 2), mal: G.mal.klara.length, enheter: G.bolag.enhetstyper.length });
+      if (visaPer && seed === 1) console.log(`  ${forraAr} per: ` + Object.entries(s.per || {}).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).map(([k, v]) => `${k} ${kr(v, true)}`).join(' · '));
       forraAr = a;
     }
   }

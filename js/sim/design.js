@@ -7,9 +7,10 @@
 // Linjen (d.linje, data/linjer.js) väljer tabellerna: telefonens 13 delgrupper eller konsolens 9.
 import { RAMAR, LINSER, delAv as tDelAv } from '../data/delar.js';
 import { linjeAv } from '../data/linjer.js';
-import { EGNA_SPEL } from '../data/konsol-varld.js';
+import { EGNA_SPEL, titelNod } from '../data/konsol-varld.js';
 import { NOD } from '../data/noder.js';
 import { arAv, klamp } from './bas.js';
+import { verktygF } from './spel.js';
 
 // ---------- vad finns att välja ----------
 const nyckel = { ram: (id) => `ram-${id}`, lins: (id) => `lins-${id}` };
@@ -51,9 +52,10 @@ function nyKonsol(G) {
 export function packinLediga(G) {
   const a = arAv(G.dag), gjorda = new Set((G.k?.spel || []).filter((s) => s.egen).map((s) => s.egetId));
   for (const pr of G.projekt) if (pr.design?.packin) gjorda.add(pr.design.packin.id);
-  return EGNA_SPEL.filter((e) => e.ar <= a && !gjorda.has(e.id));
+  return EGNA_SPEL.filter((e) => e.ar <= a && !gjorda.has(e.id) && (!e.fp || G.forskning.klara.includes(titelNod(e.id)))).sort((x, y) => x.ar - y.ar);   // forskade titlar (0.4.0)
 }
-const forstaPackin = (G) => { const e = packinLediga(G)[0]; return e ? { id: e.id, titel: e.titel, glimt: e.glimt || null } : null; };
+// förvalet: en titel som går till alla konsoler (inte en som kräver fickkonsol eller en funktion)
+const forstaPackin = (G) => { const e = packinLediga(G).find((x) => !x.enhet && !x.funk && !x.kraver); return e ? { id: e.id, titel: e.titel, glimt: e.glimt || null } : null; };
 
 // modellparametrar för 3D/pixel-telefonen
 export function telAv(d) {
@@ -102,6 +104,7 @@ export function styckkostnad(G, d, effekter = {}) {
   }
   // andra enheter än telefonen/hemkonsolen: samma delar men mer eller mindre av dem (ENHETER.kostnad)
   sum *= L.enhetAv(d.enhet).kostnad;
+  if (konsol) sum *= verktygF(G, 'fabrik');   // studions fabriksverktyg (0.4.0)
   return Math.round(sum * (effekter.styck || 1));
 }
 // minsta tjocklek som batteriet kräver: 1,1 cm för 1 000 mAh, +0,1 cm per 500 mAh (bara telefonlinjen har en form)

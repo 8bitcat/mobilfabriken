@@ -90,6 +90,28 @@ io.eightbitcat.mobilfabriken och profilen "Mobilfabriken App Store" registrerade
 (6b04bf75fad19c99bc218537). Kvar för Carl: appen i App Store Connect, Apple ID i codemagic.yaml, hämta profilen i
 Codemagic, bygg, TestFlight, App Store-sidan (`app/appstore.md`). Etapp 5 (0.3.0) står kvar.
 
+**0.4.0 (2026-12-02, Carl spelade Console Empire: "mycket mer forskning … forskningspoängen långsammare, mindre
+pengar in och allt går långsammare", "forska fram olika titlar", "en period där man rättar buggar … man ska också då
+kunna skapa spel till den", "vissa spel bara går att göra till en konsol med vissa egenskaper").**
+- **Spelidéer:** EGNA_SPEL = 55 titlar i 7 genrer (`GENRER`), varje titel en nod `kspel-<id>` (kategori SPELIDÉER, en rad
+  per genre). Kräver föregående titel i raden + noderna för `kraver`/`enhet`/`funk`. En titel med enhet/funk är en
+  sidogren (nästa titel kräver den inte). `fp` 0 = från start (PANG!, RYMDSKYTTEN). Gamla sparningar: gjorda titlar
+  räknas som forskade (`lagaSpel`). `klararTitel` (sim) och `saknarTitel` (design-konsol) kollar alla tre kraven.
+- **Studions verktyg:** `VERKTYG` (16 noder `kverk-<id>`, kategori STUDIO), `verktygF(G, effekt)` i spel.js:
+  spel ×1,15 fart, test ×1,25 (färre hittade buggar och snabbare lagning), forsk ×1,15 FP, fabrik ×0,94 styckkostnad.
+- **Buggjakten:** konsolbygget får fasen `buggjakt` efter hårdvaran/spelet i lådan (`startaBuggjakt` i projekt.js).
+  Hittade buggar 3 + 0,25/år + 2 per del över förväntan (÷ testlabb; första konsolen högst 1). Lagas av buggfixare
+  0,05 × kraft, forskare hjälper 0,012; utan buggfixare hela teamet 0,07. LANSERA ÄNDÅ = `slutaBuggjakt`.
+  `spelKonsoler` låter spelutvecklarna göra egna spel till en konsol i buggjakten (status `vantar` tills lanseringen).
+- **FP per forskare:** `fpPerson`, `dagligaFP` (hela poäng, signal `prick` färg `fp` → kontorets +1 till HUD:en).
+  `FP_KONSOL` 0,15 (förut 0,4).
+- **Tempo och pengar:** `K_TEMPO` (forskning ×1,5, bygge ×1,4, spel ×1,4). Konsolbygget: (20 + 2 × delar + 0,8/år) ×
+  1,4 / min(2,5, √(kraft/2)) dagar (förut 3–5 dagar med stort team); blå prickar som förut per dag, `K_KVAL` 1,3 ×
+  kvalitetsmålet, röda prickar × `takt`. `K_BAS` 26 köpare/vecka 1982 (förut 60), `kMarknadspris` 1 790 kr (förut 1 990).
+- **Balansroboten** (`node tools/konsol-ai.mjs 3`, `--visa=N` för ett annat frös årstabell, `DBG=1` för lanseringarna):
+  våning 1989–90, studio 2000–2004, HK 2015–16, slutkassa 16–19 MDR, aldrig lån (0.3.0: HK 2009–10, 44–60 MDR).
+  Roboten forskar konsoldelar först och anställer bara rätt roll (förr fick den fyra spelutvecklare och en forskare).
+
 ## Etapper
 
 1. **Data och simulering** (huvudsessionen): linjer, konsoldata, konsolnoder, rivalkonsoler, studios och spel,

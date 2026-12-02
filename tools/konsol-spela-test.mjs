@@ -187,7 +187,7 @@ try {
   await mio('redo-kdel-ljud-3kan'); await mio('starta-forskning'); await vanta(300); await bild('forskning');
   L = await lage();
   ok(L.forsk.includes('kdel-ljud-3kan'), 'forskningen i TRE KANALER är startad');
-  ok(L.klar === true, 'handledningen är klar (17 av 17)');
+  ok(L.klar === true, 'handledningen är klar (alla steg, med buggjakten 0.4.0)');
 
   // spara och ladda om – pausa först, annars hinner dagen gå mellan läsningen och sparningen
   const sparadDag = await page.evaluate(() => { window.__A.pausa(); window.__A.spara(); return window.__A.G.dag; });

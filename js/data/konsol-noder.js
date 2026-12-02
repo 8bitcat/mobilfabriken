@@ -4,6 +4,7 @@
 import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
 import { K_GRUPPER, K_DELAR, K_KAROSSER, K_ENHETER, K_FUNKTIONER } from './konsol.js';
+import { EGNA_SPEL, GENRER, VERKTYG, VERKTYG_RAD, titelNod } from './konsol-varld.js';
 
 export const K_KATEGORIER = [
   { id: 'kprocessor', namn: $t('PROCESSOR'), farg: 0xe8484e },
@@ -16,6 +17,8 @@ export const K_KATEGORIER = [
   { id: 'kkropp', namn: $t('KROPP & DESIGN'), farg: 0xf0d040 },
   { id: 'kfunk', namn: $t('FUNKTIONER'), farg: 0x40d8a0 },
   { id: 'kenheter', namn: $t('ENHETER'), farg: 0xe8e8f0 },
+  { id: 'kspel', namn: $t('SPELIDÉER'), farg: 0x7ee07e },
+  { id: 'kverktyg', namn: $t('STUDIO'), farg: 0xe0a0d0 },
   { id: 'kmobil', namn: $t('MOBIL'), farg: 0xf060b0 },
 ];
 
@@ -29,7 +32,7 @@ function bygg() {
       if (!d.fp) { foreg = null; continue; }   // finns från start: ingen nod
       const l = lasUpp(d), f = [];
       if (kedja && foreg) f.push(foreg);
-      if (krav) { const k = krav(d); if (k) f.push(k); }
+      if (krav) { const k = krav(d); if (Array.isArray(k)) f.push(...k); else if (k) f.push(k); }
       ut.push({ id: l.nyckel, linje: 'konsol', kat, rad: radnamn, namn: d.namn, ar: d.ar, fp: d.fp, foreg: f, lasUpp: l });
       foreg = l.nyckel;
     }
@@ -43,6 +46,25 @@ function bygg() {
       () => (e.fp ? `kenhet-${e.id}` : null));
   }
   rad('kfunk', $t('FUNKTIONER'), K_FUNKTIONER, (d) => ({ typ: 'kfunk', linje: 'konsol', id: d.id, nyckel: `kfunk-${d.id}` }), false);
+  // SPELIDÉER (0.4.0): en rad per genre. En titel kräver föregående titel i raden och tekniken spelet behöver
+  // (delarna, enhetstypen och funktionen). En titel som bara går till en viss sorts konsol (enhet/funk) är en sidogren:
+  // nästa titel i raden kräver den inte.
+  const delNod = (g, id) => (K_DELAR[g]?.find((d) => d.id === id)?.fp ? `kdel-${g}-${id}` : null);
+  const enhetNod = (id) => (K_ENHETER.find((e) => e.id === id)?.fp ? `kenhet-${id}` : null);
+  const funkNod = (id) => (K_FUNKTIONER.find((f) => f.id === id)?.fp ? `kfunk-${id}` : null);
+  for (const g of GENRER) {
+    let foreg = null;
+    for (const e of EGNA_SPEL.filter((x) => x.genre === g.id).sort((a, b) => a.ar - b.ar)) {
+      if (!e.fp) continue;
+      const f = [foreg, ...Object.entries(e.kraver || {}).map(([gr, id]) => delNod(gr, id)), e.enhet && enhetNod(e.enhet), e.funk && funkNod(e.funk)].filter(Boolean);
+      ut.push({ id: titelNod(e.id), linje: 'konsol', kat: 'kspel', rad: g.namn, namn: e.titel, ar: e.ar, fp: e.fp, foreg: f, lasUpp: { typ: 'kspel', linje: 'konsol', id: e.id, nyckel: titelNod(e.id) } });
+      if (!e.enhet && !e.funk) foreg = titelNod(e.id);
+    }
+  }
+  // STUDIO: verktygen, en rad per sort (spelmotor, testlabb, forskarlabb, fabrik)
+  for (const [eff, radnamn] of Object.entries(VERKTYG_RAD)) {
+    rad('kverktyg', radnamn, VERKTYG.filter((v) => v.effekt === eff), (v) => ({ typ: 'kverktyg', linje: 'konsol', id: v.id, effekt: v.effekt, nyckel: `kverk-${v.id}` }), true, (v) => v.kraver || null);
+  }
   // telefonavdelningen: kräver fickkonsol, pekskärm och trådlöst nät. Finns inte i appen Console Empire (bara konsoler,
   // Carl 2026-11-25: två appar med ren delning) – utan noden öppnas telefonerna aldrig.
   if (APPLAGE !== 'konsol') ut.push({ id: 'k-mobil', linje: 'konsol', kat: 'kmobil', rad: $t('TELEFONER'), namn: $t('TELEFONAVDELNINGEN'), ar: 2007, fp: 300, kostnadKr: 2_000_000,

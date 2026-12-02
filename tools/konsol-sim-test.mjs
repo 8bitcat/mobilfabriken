@@ -10,7 +10,7 @@ import { starta, status, synligaNoder } from '../js/sim/forskning.js';
 import { dagTick } from '../js/sim/tick.js';
 import { kSnitt, rimligtPris, bibliotek, kVeckoEfterfragan } from '../js/sim/marknad.js';
 import { svara, startaEgetSpel, egnaSpelLediga, installeradBas, studioKrav, ledigaSpel, egetPagar } from '../js/sim/konsol.js';
-import { NOD } from '../js/data/noder.js';
+import { NOD, K_NODER } from '../js/data/noder.js';
 import { kr, dec, datumText, dagForAr, arAv } from '../js/sim/bas.js';
 
 const fel = [];
@@ -61,10 +61,12 @@ ok(r0.roller === 'forskare+spelutvecklare', 'Vera (forskare) och Lykke (spelutve
 ok(res.every((r) => r.st.ok), 'konsolbygget startar');
 ok(r0.styck > 450 && r0.styck < 750, `styckkostnad ${r0.styck} kr (≈ telefonens 660)`);
 ok(res.every((r) => r.swDagar > 0 && r.packin >= 1), 'PANG! görs efter hårdvaran och följer med i lådan');
-ok(Math.abs(medel(res, (r) => r.betyg) - kSnitt(r0.lansDag) - 0.4) < 0.6, 'första konsolen hamnar strax över 1982 års snitt');
+// 0.4.0: buggjakten lagar buggarna före lanseringen och bygget är längre (fler blå prickar) – konsolen blir bättre än förr
+ok(medel(res, (r) => r.betyg) - kSnitt(r0.lansDag) > 0.2 && medel(res, (r) => r.betyg) - kSnitt(r0.lansDag) < 2.4, 'första konsolen hamnar över 1982 års snitt');
 ok(medel(res, (r) => r.forsta) > 8 && medel(res, (r) => r.forsta) < 40, 'första veckan 8–40 köpare');
 ok(medel(res, (r) => r.forfr) >= 1, 'studios hör av sig första halvåret');
-ok(medel(res, (r) => r.ute) >= 1.3, 'minst ett studiospel hinner släppas (utöver PANG!)');
+// 0.4.0: allt går långsammare – studiospelen hinner inte släppas första halvåret, men avtalen kommer
+ok(medel(res, (r) => r.avtal) >= 1 && medel(res, (r) => r.ute) >= 1, 'studios gör avtal första halvåret (spelen släpps senare)');
 ok(medel(res, (r) => r.kassa) > 1_500_000, 'kassan håller ett halvår efter lanseringen');
 ok(res.every((r) => r.ljud), 'TRE KANALER hinner forskas');
 ok(res.every((r) => Number.isFinite(r.p.salda) && Number.isFinite(r.G.bolag.kassa)), 'inga NaN');
@@ -88,7 +90,7 @@ ok(res.every((r) => Number.isFinite(r.p.salda) && Number.isFinite(r.G.bolag.kass
 {
   const G = nyttSpel({ seed: 3, lage: 'konsol' });
   ok(status(G, NOD['funk-gps']) === 'last' && !starta(G, 'funk-gps').ok, 'telefonnoderna är låsta 1982');
-  ok(synligaNoder(G).length === 237, 'konsolspelet visar 93 konsolnoder + 144 telefonnoder');
+  ok(synligaNoder(G).length === K_NODER.length + 144 && K_NODER.length >= 150, `konsolspelet visar ${K_NODER.length} konsolnoder (speltitlar och studioverktyg 0.4.0) + 144 telefonnoder`);
   ok(!startaUtveckling(G, nyDesign(G)).ok, 'ingen telefon utan telefonavdelningen');
   G.dag = dagForAr(2007) + 10; G.bolag.fp = 5000; G.bolag.kassa = 50_000_000;
   G.forskning.klara.push('kenhet-ficka', 'kfunk-pekskarm', 'kfunk-wifi', 'kfunk-bakat', 'kfunk-tradlos');

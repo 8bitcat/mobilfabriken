@@ -2,7 +2,7 @@
 // pengaflödet (alla in- och utbetalningar går genom betala/intakt så att årsstatistiken stämmer),
 // händelsekön till gränssnittet (toast, banner, autopaus) och nyheterna.
 import { RIVALER, KONTOR } from '../data/varld.js';
-import { K_RIVALER } from '../data/konsol-varld.js';
+import { K_RIVALER, VERKTYG, VERKTYG_STEG } from '../data/konsol-varld.js';
 import { arAv, dagForAr, datumText, slump, klamp, kr } from './bas.js';
 import { $t } from '../core/i18n.js';
 
@@ -72,6 +72,15 @@ export function telefonRivaler(G, arv = G.arv) {
   arvRivaler(arv, G.bolag.namn).forEach((R, i) => rival('arv' + (i + 1), R, true));
 }
 export const arKonsolSpel = (G) => G?.lage === 'konsol';
+// Konsolspelets tempo (0.4.0, Carl 2026-12-01: "allt går långsammare"): forskningen, bygget och spelen tar så här
+// många gånger längre tid än i telefonspelet. Telefonspelet (snabbstarten) är oförändrat.
+export const K_TEMPO = { forskning: 1.5, bygge: 1.4, spel: 1.4 };
+// Studions verktyg (data/konsol-varld.js VERKTYG): faktorn för en effekt, ett steg per forskat verktyg.
+export const verktygF = (G, eff) => {
+  if (!arKonsolSpel(G) || !G.forskning) return 1;
+  let f = 1; for (const v of VERKTYG) if (v.effekt === eff && G.forskning.klara.includes('kverk-' + v.id)) f *= VERKTYG_STEG[eff];
+  return f;
+};
 export const startDag = (G) => G?.startDag ?? 0;
 export const startAr = (G) => arAv(startDag(G));
 // Prisnivån i konsolspelet: marknader, kontor och reklam kostar 40 % år 1982 och når 2007 års priser 2007.

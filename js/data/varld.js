@@ -32,12 +32,15 @@ export const REGIONER = [
 ];
 
 // Kontorsnivåerna. tak = högsta stjärnnivå hos kandidaterna, labb = parallella forskningar/byggen.
+// De stora kontoren kostar mycket (Carl 2026-11-26: "aldrig behövt vänta"): man sparar ihop till flytten. Balanstestet
+// tools/sim-ai.mjs: våning ~2011–2014, studio ~2014–2019, huvudkontor ~2021–2026, ingen fastnar. Konsolspelet har kvar
+// de gamla priserna (prisKonsol) tills det får en egen balansgenomgång.
 export const KONTOR = [
   { id: 'garage', namn: $t('GARAGE'), pris: 0, bord: 2, labb: 1, tak: 1, krav: null, kravText: '' },
   { id: 'litet', namn: $t('LITET KONTOR'), pris: 2_000_000, bord: 6, labb: 2, tak: 2, krav: { lanserade: 2 }, kravText: $t('2 LANSERADE MODELLER') },
-  { id: 'vaning', namn: $t('KONTORSVÅNING'), pris: 15_000_000, bord: 12, labb: 3, tak: 3, krav: { salda: 50000 }, kravText: $t('50 000 SÅLDA ENHETER') },
-  { id: 'studio', namn: $t('STUDIO'), pris: 80_000_000, bord: 20, labb: 4, tak: 4, krav: { enhetstyper: 3, salda: 250_000 }, kravText: $t('3 ENHETSTYPER + 250 000 SÅLDA') },
-  { id: 'hk', namn: $t('HUVUDKONTOR'), pris: 400_000_000, bord: 32, labb: 6, tak: 5, krav: { mal: 26, salda: 2_000_000 }, kravText: $t('MÅL 26 + 2 MILJONER SÅLDA') },
+  { id: 'vaning', namn: $t('KONTORSVÅNING'), pris: 50_000_000, prisKonsol: 15_000_000, bord: 12, labb: 3, tak: 3, krav: { salda: 50000 }, kravText: $t('50 000 SÅLDA ENHETER') },
+  { id: 'studio', namn: $t('STUDIO'), pris: 400_000_000, prisKonsol: 80_000_000, bord: 20, labb: 4, tak: 4, krav: { enhetstyper: 3, salda: 250_000 }, kravText: $t('3 ENHETSTYPER + 250 000 SÅLDA') },
+  { id: 'hk', namn: $t('HUVUDKONTOR'), pris: 3_000_000_000, prisKonsol: 400_000_000, bord: 32, labb: 6, tak: 5, krav: { mal: 26, salda: 2_000_000 }, kravText: $t('MÅL 26 + 2 MILJONER SÅLDA') },
 ];
 export const kontorAv = (id) => KONTOR.find((k) => k.id === id) || KONTOR[0];
 

@@ -5,9 +5,10 @@
 import { arAv, forstaIManaden, nyarsdag, kr, dec, manadText } from './bas.js';
 import { betala, signal, nyhet, lana, NODLAN, SALJ_AR, startDag, startAr, arKonsolSpel } from './spel.js';
 import { konsolDag } from './konsol.js';
+import { egetSpelAv, titelNod } from '../data/konsol-varld.js';
 import { handelserDag, rivalerDag, snitt, rimligtPris } from './marknad.js';
 import { dagligForskning } from './forskning.js';
-import { fpPerDag, lonPerManad, dagligMoral, manadsKandidater } from './personal.js';
+import { dagligaFP, lonPerManad, dagligMoral, manadsKandidater } from './personal.js';
 import { dagligtBygge, dagligForsaljning } from './projekt.js';
 import { kollaMal, kollaUtmarkelser } from './mal.js';
 import { $t } from '../core/i18n.js';
@@ -20,7 +21,7 @@ export function dagTick(G) {
   G.dag++;
   handelserDag(G);
   dagligForskning(G);
-  G.bolag.fp += fpPerDag(G);
+  dagligaFP(G);
   if (G.personal.length) betala(G, lonPerManad(G) / 30, 'loner');
   dagligtBygge(G);
   dagligForsaljning(G);
@@ -76,6 +77,11 @@ export function lagaSpel(G) {
     summa += p.salda;
   }
   if (G.bolag && !(Number.isFinite(G.bolag.totaltSalda) && G.bolag.totaltSalda >= summa)) G.bolag.totaltSalda = summa;
+  // 0.4.0: speltitlarna forskas fram. Titlar som bolaget redan gjort (eller lagt i lådan) räknas som forskade.
+  if (G.k && G.forskning) {
+    const gjorda = [...(G.k.spel || []).filter((s) => s.egen).map((s) => s.egetId), ...(G.projekt || []).map((p) => p.design?.packin?.id), ...(G.produkter || []).map((p) => p.design?.packin?.id)];
+    for (const id of gjorda) { const e = id && egetSpelAv(id); if (e?.fp && !G.forskning.klara.includes(titelNod(id))) G.forskning.klara.push(titelNod(id)); }
+  }
   return G;
 }
 

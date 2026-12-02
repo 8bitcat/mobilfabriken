@@ -137,25 +137,99 @@ export const K_KAMPANJER = [
 
 // Bolagets egna spel. PANG! följer med den första konsolen; resten görs av spelutvecklarna (sim/konsol.js).
 // Ett eget spel får stjärnor efter hur väl det putsades och hur duktiga spelutvecklarna är.
+// Sedan 0.4.0 forskas speltitlarna fram först (Carl 2026-12-01: "forska fram olika titlar, så att man först forskade
+// fram dem och sedan fick bygga dem"): varje titel är en nod i forskningens kategori SPELIDÉER (data/konsol-noder.js),
+// en rad per genre. En titel kräver föregående titel i samma genre och tekniken spelet behöver (kraver). fp = forskningens
+// listpris; 0 = finns från start (PANG! och RYMDSKYTTEN, handledningen 1982).
+const E = (id, titel, ar, genre, o = {}) => ({ id, titel, ar, genre, fp: ar <= 1982 ? 0 : 12 + 7 * (ar - 1982), ...o });
+export const GENRER = [
+  { id: 'arkad', namn: $t('ARKAD') }, { id: 'pussel', namn: $t('PUSSEL & FEST') }, { id: 'plattform', namn: $t('PLATTFORM') },
+  { id: 'racing', namn: $t('RACING') }, { id: 'sport', namn: $t('SPORT') }, { id: 'aventyr', namn: $t('ÄVENTYR') }, { id: 'sim', namn: $t('SIMULERING') },
+];
 export const EGNA_SPEL = [
-  { id: 'pang', titel: $t('PANG!'), ar: 1982, glimt: 'pang' },
-  { id: 'rymdskytten', titel: $t('RYMDSKYTTEN'), ar: 1982 },
-  { id: 'blockbrytaren', titel: $t('BLOCKBRYTAREN'), ar: 1983 },
-  { id: 'rymdstenar', titel: $t('RYMDSTENAR'), ar: 1984 },
-  { id: 'masken', titel: $t('MASKEN'), ar: 1985 },
-  { id: 'pixelhopparen', titel: $t('PIXELHOPPAREN'), ar: 1987, kraver: { kontroll: 'styrkors' } },
-  { id: 'racerkungen', titel: $t('RACERKUNGEN'), ar: 1990 },
-  { id: 'drakgrottan', titel: $t('DRAKGROTTAN'), ar: 1993, kraver: { spar: 'batteri' } },
-  { id: 'kubvarlden', titel: $t('KUBLANDET 3D'), ar: 1996, kraver: { grafik: '3d' } },
-  { id: 'fotbollsfeber', titel: $t('FOTBOLLSFEBER'), ar: 1999 },
-  { id: 'rymdkriget', titel: $t('RYMDKRIGET ONLINE'), ar: 2003, kraver: { nat: 'bredband' } },
-  { id: 'dansmattan', titel: $t('DANSMATTAN'), ar: 2006, kraver: { kontroll: 'rorelse' } },
-  { id: 'panghd', titel: $t('PANG! HD'), ar: 2010, kraver: { grafik: 'hd' } },
-  { id: 'byggbolaget', titel: $t('BYGGBOLAGET'), ar: 2014 },
-  { id: 'robotarenan', titel: $t('ROBOTARENAN'), ar: 2019 },
-  { id: 'fabriksspelet', titel: $t('FABRIKEN – SPELET'), ar: 2024 },
+  E('pang', $t('PANG!'), 1982, 'arkad', { glimt: 'pang' }),
+  E('rymdskytten', $t('RYMDSKYTTEN'), 1982, 'arkad'),
+  E('rymdstenar', $t('RYMDSTENAR'), 1984, 'arkad'),
+  E('blixtbollen', $t('BLIXTBOLLEN'), 1988, 'arkad', { kraver: { cpu: '8bit3' } }),
+  E('rymdkriget', $t('RYMDKRIGET ONLINE'), 2003, 'arkad', { kraver: { nat: 'bredband' } }),
+  E('panghd', $t('PANG! HD'), 2010, 'arkad', { kraver: { grafik: 'hd' } }),
+  E('trofejakten', $t('TROFÉJAKTEN'), 2009, 'arkad', { funk: 'trofeer' }),
+  E('robotarenan', $t('ROBOTARENAN'), 2019, 'arkad', { kraver: { cpu: '8karna' } }),
+  E('pang40', $t('PANG! 40 ÅR'), 2022, 'arkad'),
+  E('blockbrytaren', $t('BLOCKBRYTAREN'), 1983, 'pussel'),
+  E('masken', $t('MASKEN'), 1985, 'pussel'),
+  E('kubpusslet', $t('KUBPUSSLET'), 1991, 'pussel', { kraver: { minne: '512k' } }),
+  E('festkalaset', $t('FESTKALASET'), 2000, 'pussel', { kraver: { kontroll: 'analog' } }),
+  E('pekmala', $t('PEKMÅLA'), 2005, 'pussel', { funk: 'pekskarm' }),
+  E('dansmattan', $t('DANSMATTAN'), 2006, 'pussel', { kraver: { kontroll: 'rorelse' } }),
+  E('quizkvallen', $t('QUIZKVÄLLEN'), 2009, 'pussel', { kraver: { nat: 'butik' } }),
+  E('ordjakten', $t('ORDJAKTEN'), 2015, 'pussel', { kraver: { kontroll: 'pekplatta' } }),
+  E('festparty', $t('FESTKALASET PARTY'), 2021, 'pussel', { funk: 'tradlos' }),
+  E('grodhoppet', $t('GRODHOPPET'), 1984, 'plattform'),
+  E('pixelhopparen', $t('PIXELHOPPAREN'), 1987, 'plattform', { kraver: { kontroll: 'styrkors' } }),
+  E('grodficka', $t('GRODHOPPET FICKA'), 1990, 'plattform', { enhet: 'ficka' }),
+  E('pixelhopparen2', $t('PIXELHOPPAREN 2'), 1991, 'plattform', { kraver: { grafik: 'scroll' } }),
+  E('kubvarlden', $t('KUBLANDET 3D'), 1996, 'plattform', { kraver: { grafik: '3d' } }),
+  E('kubgalax', $t('KUBLANDET GALAX'), 2007, 'plattform', { kraver: { grafik: 'hd' } }),
+  E('pixelhd', $t('PIXELHOPPAREN HD'), 2013, 'plattform', { kraver: { grafik: 'fullhd' } }),
+  E('kubodysse', $t('KUBLANDET ODYSSÉ'), 2018, 'plattform', { kraver: { grafik: '4k' } }),
+  E('hybridhjaltar', $t('HYBRIDHJÄLTARNA'), 2019, 'plattform', { enhet: 'hybrid' }),
+  E('turbobanan', $t('TURBOBANAN'), 1986, 'racing'),
+  E('racerkungen', $t('RACERKUNGEN'), 1990, 'racing'),
+  E('racer64', $t('RACERKUNGEN 64'), 1997, 'racing', { kraver: { grafik: '3d', kontroll: 'analog' } }),
+  E('nattracet', $t('NATTRACET'), 2004, 'racing', { kraver: { grafik: 'shader' } }),
+  E('raceronline', $t('RACERKUNGEN ONLINE'), 2011, 'racing', { kraver: { nat: 'butik' } }),
+  E('vrbanan', $t('BERG- OCH DALBANAN VR'), 2020, 'racing', { enhet: 'vr' }),
+  E('racer4k', $t('RACERKUNGEN 4K'), 2021, 'racing', { kraver: { grafik: '4k' } }),
+  E('tennis', $t('TENNISMÄSTAREN'), 1984, 'sport'),
+  E('ishockey', $t('ISHOCKEYSTJÄRNAN'), 1989, 'sport', { kraver: { cpu: '16bit' } }),
+  E('golf', $t('GOLFRUNDAN'), 1994, 'sport', { kraver: { grafik: 'mode7' } }),
+  E('fotbollsfeber', $t('FOTBOLLSFEBER'), 1999, 'sport'),
+  E('skateparken', $t('SKATEPARKEN'), 2002, 'sport', { kraver: { kontroll: 'analog' } }),
+  E('fotbollonline', $t('FOTBOLLSFEBER ONLINE'), 2014, 'sport', { kraver: { nat: 'butik' } }),
+  E('sportfesten', $t('SPORTFESTEN'), 2017, 'sport', { funk: 'kamera' }),
+  E('skattkartan', $t('SKATTKARTAN'), 1986, 'aventyr', { kraver: { spar: 'batteri' } }),
+  E('drakgrottan', $t('DRAKGROTTAN'), 1993, 'aventyr', { kraver: { spar: 'batteri' } }),
+  E('drakgrottan2', $t('DRAKGROTTAN II'), 1997, 'aventyr', { kraver: { media: 'cd' } }),
+  E('stjarnresan', $t('STJÄRNRESAN'), 2001, 'aventyr', { kraver: { media: 'dvd' } }),
+  E('drakriket', $t('DRAKRIKET'), 2008, 'aventyr', { kraver: { grafik: 'hd' } }),
+  E('drakvarlden', $t('DRAKRIKET: VÄRLDEN'), 2016, 'aventyr', { kraver: { grafik: 'fullhd' } }),
+  E('stjarnresan2', $t('STJÄRNRESAN 2'), 2024, 'aventyr', { kraver: { grafik: 'ray' } }),
+  E('bondgarden', $t('BONDGÅRDEN'), 1992, 'sim', { kraver: { spar: 'batteri' } }),
+  E('tagbanan', $t('TÅGBANAN'), 1995, 'sim', { kraver: { minne: '2m' } }),
+  E('fickdjuret', $t('FICKDJURET'), 1997, 'sim', { enhet: 'ficka', kraver: { nat: 'lank' } }),
+  E('staden', $t('STADEN'), 2005, 'sim'),
+  E('byggbolaget', $t('BYGGBOLAGET'), 2014, 'sim'),
+  E('rymdstationen', $t('RYMDSTATIONEN'), 2020, 'sim', { kraver: { cpu: 'zen' } }),
+  E('fabriksspelet', $t('FABRIKEN – SPELET'), 2024, 'sim'),
 ];
 export const egetSpelAv = (id) => EGNA_SPEL.find((s) => s.id === id) || null;
+export const titelNod = (id) => 'kspel-' + id;
+
+// Studions verktyg (forskningens kategori STUDIO, 0.4.0): varje nod gör teamet lite bättre, för alltid.
+//   spel = spelutvecklarna gör spelen fortare · test = färre buggar hittas och de lagas fortare
+//   forsk = forskarna ger fler FP · fabrik = konsolerna kostar mindre att tillverka
+export const VERKTYG = [
+  { id: 'motor2d', namn: $t('SPELMOTOR 2D'), ar: 1985, effekt: 'spel', fp: 90, kraver: 'kdel-grafik-scroll' },
+  { id: 'motor3d', namn: $t('SPELMOTOR 3D'), ar: 1995, effekt: 'spel', fp: 280, kraver: 'kdel-grafik-3d' },
+  { id: 'egenmotor', namn: $t('EGEN SPELMOTOR'), ar: 2004, effekt: 'spel', fp: 450, kraver: 'kdel-grafik-shader' },
+  { id: 'molnmotor', namn: $t('MOLNMOTORN'), ar: 2017, effekt: 'spel', fp: 800 },
+  { id: 'testrum', namn: $t('TESTRUMMET'), ar: 1984, effekt: 'test', fp: 60 },
+  { id: 'buggdb', namn: $t('BUGGDATABASEN'), ar: 1993, effekt: 'test', fp: 220 },
+  { id: 'automattest', namn: $t('AUTOMATTESTER'), ar: 2002, effekt: 'test', fp: 420 },
+  { id: 'betatest', namn: $t('BETATESTARE'), ar: 2010, effekt: 'test', fp: 600, kraver: 'kdel-nat-butik' },
+  { id: 'aitest', namn: $t('AI-TESTARE'), ar: 2023, effekt: 'test', fp: 1000 },
+  { id: 'ritbord', namn: $t('RITBORDET'), ar: 1983, effekt: 'forsk', fp: 50 },
+  { id: 'datorlabb', namn: $t('DATORLABBET'), ar: 1990, effekt: 'forsk', fp: 180 },
+  { id: 'superdator', namn: $t('SUPERDATORN'), ar: 2001, effekt: 'forsk', fp: 420 },
+  { id: 'kvantlabb', namn: $t('KVANTLABBET'), ar: 2024, effekt: 'forsk', fp: 1100 },
+  { id: 'lopandeband', namn: $t('LÖPANDE BANDET'), ar: 1986, effekt: 'fabrik', fp: 110 },
+  { id: 'robotfabrik', namn: $t('ROBOTFABRIKEN'), ar: 1999, effekt: 'fabrik', fp: 350 },
+  { id: 'logistik', namn: $t('GLOBAL LOGISTIK'), ar: 2011, effekt: 'fabrik', fp: 650 },
+];
+export const VERKTYG_RAD = { spel: $t('SPELMOTOR'), test: $t('TESTLABB'), forsk: $t('FORSKARLABB'), fabrik: $t('FABRIK') };
+// hur mycket varje forskat verktyg ger: spel och forsk +15 %, test +25 %, fabrik −6 % på styckkostnaden
+export const VERKTYG_STEG = { spel: 1.15, test: 1.25, forsk: 1.15, fabrik: 0.94 };
 
 // Kontorsflytten i konsolspelet (telefonernas krav står i KONTOR i varld.js). spel = släppta spel till dina konsoler.
 export const K_KONTORSKRAV = {

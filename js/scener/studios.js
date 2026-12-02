@@ -1,7 +1,7 @@
 // STUDIOS (konsolspelet) – spelstudiorna som vill göra spel till dina konsoler (docs/KONSOLPLAN.md). Fem flikar:
 //   FÖRFRÅGNINGAR  ett kort per förfrågan: spelet på en liten tv, studion, avtalet och JA / FÖRHANDLA / EXKLUSIVT / NEJ
 //   BIBLIOTEK      spelen per konsol: på väg, ute (sålda, licensintäkt, reklamfilmen) och slutsålda
-//   EGNA SPEL      spelutvecklarnas nästa spel och det som görs nu (gröna prickar)
+//   EGNA SPEL      spelutvecklarnas nästa spel (forskade spelidéer, även till en konsol i buggjakten) och det som görs nu
 //   LÅNA           en studio lånar ut en utvecklare till konsolbygget
 //   RIVALER        rivalkonsolerna på marknaden och spelen som gick till dem
 // Logiken ligger i js/sim/konsol.js; tv-rutan (glimten eller titelkortet) i reklam.js. Tiden går som vanligt.
@@ -11,12 +11,14 @@ import { tvTyp, tvKant, tvSkarm, tvMedGlimt } from './reklam.js';
 import { visaKonsol, ritaKonsol2D } from '../konsol/konsol-vy.js';
 import {
   svara, jaChans, exklusivPris, studioKrav, utvecklingsdagar, LICENS, LICENS_MAX, egnaKonsoler, konsolProjekt, installeradBas, spelPa, spelKvar,
-  egnaSpelLediga, egetPagar, spelutvecklare, spelDagar, egnaStjarnor, startaEgetSpel, klararKrav, lanePris, lanbaraStudios, lanaUtvecklare,
+  egnaSpelLediga, egetPagar, spelutvecklare, spelDagar, egnaStjarnor, startaEgetSpel, klararKrav, spelKonsoler, lanePris, lanbaraStudios, lanaUtvecklare,
   aktivaRivalKonsoler, studioAv, spelAv, EGNA_SPEL,
 } from '../sim/konsol.js';
 import { konsolTel } from '../sim/design.js';
 import { bibliotek, aktivaEffekter } from '../sim/marknad.js';
-import { kDelAv, kEnhetAv } from '../data/konsol.js';
+import { kDelAv, kEnhetAv, K_FUNKTIONER } from '../data/konsol.js';
+import { titelNod } from '../data/konsol-varld.js';
+import { saknarTitel } from './design-konsol.js';
 import { kr, dec, tal, proc, datumText, arAv, forstaIManaden } from '../sim/bas.js';
 import { $t } from '../core/i18n.js';
 
@@ -247,38 +249,44 @@ export function studios(A, o = {}) {
       utv.slice(0, 4).forEach((p, i) => { text(kapa(p.namn, 100), 9, 124 + i * 9, F.text); stjarnor(130, 123 + i * 9, p.stjarnor, 5); });
       if (utv.length > 4) text($t`+${utv.length - 4} TILL`, 9, 160, F.dim);
     }
-    // höger: nästa egna spel
+    // höger: nästa egna spel. Titlarna forskas fram i FORSKNING → SPELIDÉER (0.4.0); ett spel kan göras till en konsol
+    // som säljs eller till en som är byggd men inte lanserad (buggjakten) – då släpps spelet samma dag som konsolen.
+    // Vissa titlar kräver en viss sorts konsol, en funktion eller delar (saknarTitel visar vad som fattas).
     const reserverade = new Set(G.projekt.map((pr) => pr.design?.packin?.id).filter(Boolean));
     const L = egnaSpelLediga(G).filter((e) => !reserverade.has(e.id));
     text($t('NÄSTA EGNA SPEL'), 196, 46, F.guld);
     if (!L.length) {
-      const nasta = EGNA_SPEL.find((e) => e.ar > arAv(G.dag));
-      stycke($t('ALLA EGNA SPEL SOM GÅR ATT GÖRA ÄN ÄR GJORDA (ELLER LIGGER I LÅDAN TILL ETT BYGGE).') + (nasta ? ' ' + $t`NÄSTA IDÉ: ${$t(nasta.titel)} (${nasta.ar}).` : ''), 196, 56, 178, F.dim);
+      const ide = EGNA_SPEL.filter((e) => e.fp && !G.forskning.klara.includes(titelNod(e.id))).sort((a, b) => a.ar - b.ar)[0];
+      stycke($t('INGA FORSKADE SPELIDÉER KVAR. FORSKA FRAM NYA I FORSKNING (SPELIDÉER) – SEDAN KAN SPELUTVECKLARNA GÖRA DEM.') + (ide ? ' ' + $t`NÄSTA IDÉ: ${$t(ide.titel)} (${ide.ar}).` : ''), 196, 56, 178, F.dim);
+      knapp(196, 100, 80, 12, $t('FORSKNING'), { stil: 'bla', klick: () => A.go('forskning', ide ? { nod: titelNod(ide.id) } : {}), namn: 'studios-forskning' });
       return;
     }
     let E = L.find((e) => e.id === valtEget); if (!E) { E = L[0]; valtEget = E.id; }
-    const aktiva = egnaKonsoler(G).filter((p) => p.aktiv);
-    let p = aktiva.find((x) => x.id === egenKonsol); if (!p && aktiva.length) { p = aktiva[aktiva.length - 1]; egenKonsol = p.id; }
+    const mal = spelKonsoler(G);
+    let p = mal.find((x) => x.id === egenKonsol); if (!p && mal.length) { p = mal[mal.length - 1]; egenKonsol = p.id; }
     lista(194, 52, 184, 72, L.length, 14, (i, y) => {
-      const e = L[i], ok = !p || klararKrav(p.design, e.kraver);
+      const e = L[i], ok = !p || !saknarTitel(p.design, e).length, sarskild = e.enhet || e.funk || (e.kraver && Object.keys(e.kraver).length);
       kort(196, y, 176, 13, { vald: e.id === E.id, klick: () => { valtEget = e.id; }, namn: 'studios-eget-' + i });
       text(kapa($t(e.titel), 110), 200, y + 4, ok ? F.text : F.dim);
       text(String(e.ar), 368, y + 4, F.dim2, { just: 'h' });
-      if (e.kraver && Object.keys(e.kraver).length) ikon(ok ? 'bock' : 'kryss', 342, y + 3, ok ? F.gron2 : F.rod2);
+      if (sarskild) ikon(ok ? 'bock' : 'kryss', 342, y + 3, ok ? F.gron2 : F.rod2);
     }, skE);
     text($t('TILL KONSOL'), 196, 128, F.dim);
-    if (!aktiva.length) text($t('INGEN KONSOL SÄLJS – LANSERA EN FÖRST'), 196, 137, F.orange2);
+    if (!mal.length) text($t('INGEN KONSOL ÄN – LANSERA ELLER BYGG EN'), 196, 137, F.orange2);
     let cx = 196;
-    for (const q of aktiva.slice(-4)) { const w = Math.min(86, tw(q.namn) + 8); if (cx + w > 376) break; cx += chip(cx, 135, kapa(q.namn, w - 8), { aktiv: q.id === egenKonsol, klick: () => { egenKonsol = q.id; }, w }) + 3; }
-    const klarar = p && klararKrav(p.design, E.kraver);
-    if (p && !klarar) {
-      const saknar = Object.entries(E.kraver || {}).filter(([g, id]) => !klararKrav(p.design, { [g]: id })).map(([g, id]) => (kDelAv(g, id)?.namn ? $t(kDelAv(g, id).namn) : id.toUpperCase()));
-      text(kapa($t`KONSOLEN SAKNAR: ${saknar.join(', ')}`, 178), 196, 149, F.rod2);
-    } else if (E.kraver && Object.keys(E.kraver).length) text(kapa($t`KRÄVER: ${Object.entries(E.kraver).map(([g, id]) => (kDelAv(g, id)?.namn ? $t(kDelAv(g, id).namn) : id)).join(', ')}`, 178), 196, 149, F.gron2);
+    for (const q of mal.slice(-4)) {
+      const namn = q.ny ? $t`${q.namn} (NY)` : q.namn, w = Math.min(86, tw(namn) + 8); if (cx + w > 376) break;
+      cx += chip(cx, 135, kapa(namn, w - 8), { aktiv: q.id === egenKonsol, klick: () => { egenKonsol = q.id; }, w }) + 3;
+    }
+    const brist = p ? saknarTitel(p.design, E) : [];
+    const krav = [...(E.enhet ? [kEnhetAv(E.enhet).namn] : []), ...(E.funk ? [K_FUNKTIONER.find((f) => f.id === E.funk)?.namn || E.funk] : []),
+      ...Object.entries(E.kraver || {}).map(([g, id]) => kDelAv(g, id)?.namn || id.toUpperCase())].map((x) => $t(x));
+    if (p && brist.length) text(kapa($t`KONSOLEN SAKNAR: ${brist.map((x) => $t(x)).join(', ')}`, 178), 196, 149, F.rod2);
+    else if (krav.length) text(kapa($t`KRÄVER: ${krav.join(', ')}`, 178), 196, 149, F.gron2);
     else text($t('KRÄVER INGET SÄRSKILT'), 196, 149, F.dim);
     const dagar = spelDagar(G);
-    text(utv.length ? $t`TID CA ${dagar} DAGAR · ${kr(500 * utv.length)}/DAG` : $t('ANSTÄLL EN SPELUTVECKLARE FÖRST'), 196, 158, utv.length ? F.dim : F.orange2);
-    const hinder = s ? $t('TEAMET GÖR REDAN ETT SPEL') : !utv.length ? $t('INGEN SPELUTVECKLARE') : !p ? $t('INGEN KONSOL SÄLJS') : !klarar ? $t('KONSOLEN KLARAR INTE SPELET') : null;
+    text(utv.length ? (p?.ny ? $t`CA ${dagar} DAGAR · SLÄPPS MED KONSOLEN` : $t`TID CA ${dagar} DAGAR · ${kr(500 * utv.length)}/DAG`) : $t('ANSTÄLL EN SPELUTVECKLARE FÖRST'), 196, 158, utv.length ? F.dim : F.orange2);
+    const hinder = s ? $t('TEAMET GÖR REDAN ETT SPEL') : !utv.length ? $t('INGEN SPELUTVECKLARE') : !p ? $t('INGEN KONSOL ÄN') : brist.length ? $t('KONSOLEN KLARAR INTE SPELET') : null;
     knapp(196, 172, 178, 16, hinder || kapa($t`STARTA ${$t(E.titel)}`, 170, BIG), { stil: 'gron', F: hinder ? undefined : BIG, av: !!hinder, namn: 'studios-eget-starta',
       klick: () => gjort(startaEgetSpel(G, E.id, p.id), () => { A.ljud('mynt'); meddela($t`SPELUTVECKLARNA BÖRJAR GÖRA ${$t(E.titel)}!`); }) });
   }

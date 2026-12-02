@@ -10,6 +10,8 @@
 //   node app/tools/asc-app.mjs bygge       koppla senaste bygget i ASC till 1.0
 //   node app/tools/asc-app.mjs allt        info + version + bilder + granskning + pris (+ bygge om det finns)
 //   node app/tools/asc-app.mjs skicka      Add for Review – körs BARA när Carl sagt till
+//   node app/tools/asc-app.mjs slapp       släpp en godkänd version (Pending Developer Release) – BARA när Carl sagt till
+//   node app/tools/asc-app.mjs autoslapp   versionen släpps själv när Apple godkänt den – BARA när Carl sagt till
 //   --bundle <id>   annan app (t.ex. io.eightbitcat.pixelcity) – bara för koll
 // App Privacy ("No, we do not collect data") går inte att sätta via API:t – ett klick för Carl.
 import fs from 'fs';
@@ -274,6 +276,21 @@ async function skicka() {
   console.log(`✓ inskickad till App Review: ${v.attributes.versionString} med bygge ${b.data.attributes.version}`);
 }
 
-const K = { koll, info, version, bilder, granskning, pris, bygge, skicka, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Kvar för Carl i ASC: App Privacy → "No, we do not collect data" → Publish. Sedan: node app/tools/asc-app.mjs skicka'); } };
+// släpp en godkänd version (PENDING_DEVELOPER_RELEASE) till App Store – körs BARA när Carl sagt till
+async function slapp() {
+  const app = await appen();
+  const v = (await alla(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=10`)).find((x) => (x.attributes.appStoreState || x.attributes.appVersionState) === 'PENDING_DEVELOPER_RELEASE');
+  if (!v) { console.log('- ingen godkänd version som väntar på släpp'); return; }
+  await call('POST', '/v1/appStoreVersionReleaseRequests', { data: { type: 'appStoreVersionReleaseRequests', relationships: { appStoreVersion: rel('appStoreVersions', v.id) } } });
+  console.log(`✓ ${app.attributes.name} ${v.attributes.versionString} släppt till App Store (syns inom några timmar)`);
+}
+// versionen går ut av sig själv när Apple godkänt den (i stället för manuellt släpp) – körs BARA när Carl sagt till
+async function autoslapp() {
+  const app = await appen(), v = await versionAv(app);
+  await call('PATCH', `/v1/appStoreVersions/${v.id}`, { data: { type: 'appStoreVersions', id: v.id, attributes: { releaseType: 'AFTER_APPROVAL' } } });
+  console.log(`✓ ${app.attributes.name} ${v.attributes.versionString} släpps automatiskt när den är godkänd`);
+}
+
+const K = { koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Kvar för Carl i ASC: App Privacy → "No, we do not collect data" → Publish. Sedan: node app/tools/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();

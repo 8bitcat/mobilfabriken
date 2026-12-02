@@ -10,7 +10,7 @@ import { K_DELAR, K_ENHETER, K_FUNKTIONER } from '../data/konsol.js';
 import { kontorAv } from '../data/varld.js';
 import { arAv, arsdel, klamp, kr } from './bas.js';
 import { $t } from '../core/i18n.js';
-import { signal, nyhet, betala, arKonsolSpel, prisniva } from './spel.js';
+import { signal, nyhet, betala, arKonsolSpel, prisniva, K_TEMPO } from './spel.js';
 import { kontorsVarden } from './kontor.js';
 import { oppnaMobil } from './konsol.js';
 import { APPLAGE } from '../core/applage.js';
@@ -23,7 +23,11 @@ export function fpPris(G, nod) {
 }
 // noder som också kostar pengar (TELEFONAVDELNINGEN): en ny avdelning är ett bygge, inte bara forskning
 export const krPris = (G, nod) => (nod.kostnadKr ? Math.round(nod.kostnadKr * prisniva(G) / 10_000) * 10_000 : 0);
-export function dagar(G, nod) { return Math.max(3, Math.round(Math.min(150, 14 + 0.16 * nod.fp) / kontorsVarden(G).forskning)); }
+// konsolspelets noder tar K_TEMPO.forskning gånger längre tid (0.4.0); 1982 (handledningen) som förut
+export function dagar(G, nod) {
+  const tempo = nod.linje === 'konsol' && nod.ar > 1982 ? K_TEMPO.forskning : 1;
+  return Math.max(3, Math.round(Math.min(150, 14 + 0.16 * nod.fp) * tempo / kontorsVarden(G).forskning));
+}
 export const labbspar = (G) => kontorAv(G.kontor.niva).labb;
 
 // noderna spelaren ser: telefonspelet bara telefonernas, konsolspelet båda (telefonernas låsta tills avdelningen finns)
@@ -87,6 +91,8 @@ export function vadLasesUpp(n) {
     case 'kfunk': return $t('NY KONSOLFUNKTION (+0,1 I BETYG)');
     case 'kenhet': return $t`NY SORTS KONSOL: ${K_ENHETER.find((e) => e.id === u.id).namn}!`;
     case 'mobil': return $t('NU KAN NI GÖRA TELEFONER!');
+    case 'kspel': return $t('NYTT SPEL ATT GÖRA');
+    case 'kverktyg': return { spel: $t('SPELUTVECKLARNA JOBBAR 15 % FORTARE'), test: $t('FÄRRE BUGGAR, LAGAS 25 % FORTARE'), forsk: $t('FORSKARNA GER 15 % FLER FP'), fabrik: $t('KONSOLERNA BLIR 6 % BILLIGARE') }[u.effekt] || '';
     default: return '';
   }
 }

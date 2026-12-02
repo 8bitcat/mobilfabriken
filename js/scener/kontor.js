@@ -3,11 +3,12 @@
 // Konsolspelet: ett konsolbygge med spel i lådan går i två faser – HÅRDVARA (blå prickar, som telefonen) och
 // SPELET I LÅDAN (gröna prickar till en tredje, grön ring). En lånad utvecklare från en studio syns i panelen,
 // och studiornas obesvarade förfrågningar blinkar ovanför den (→ STUDIOS).
+// 0.4.0: sista fasen BUGGJAKT (röd mätare: lagade buggar, LANSERA ÄNDÅ), och forskarnas poäng flyger som +1 till FP i hörnet.
 import { U, F, W, rect, ram, text, textB, knapp, panel, ikon, hit, inne, tw, kapa, matare, stjarnor, ljusa, mixa } from '../core/ui.js';
 import { ritaKontor } from '../art/kontor-vy.js';
 import { hud, flikrad, flikarFor } from './ram.js';
 import { kr, dec, datumText } from '../sim/bas.js';
-import { byggkostnadPerDag, kopPrick, lagaBugg, avbryt, direktbygg, lanseringsKalkyl, PRICK_FP } from '../sim/projekt.js';
+import { byggkostnadPerDag, kopPrick, lagaBugg, avbryt, direktbygg, lanseringsKalkyl, slutaBuggjakt, PRICK_FP } from '../sim/projekt.js';
 import { nastaMal, malLista } from '../sim/mal.js';
 import { arKonsolSpel } from '../sim/spel.js';
 import { packinDagar, lanbaraStudios, lanaUtvecklare, lanePris } from '../sim/konsol.js';
@@ -50,7 +51,7 @@ export function kontor(A) {
         if (h.typ === 'prick') {
           const plats = h.bord != null ? L.bord[h.bord] : L.bord[Math.floor(Math.random() * L.bord.length)], mal = prickMal(G, h.farg);
           if (h.lanad) pr.push({ x: 14, y: 192, farg: h.farg, t: 0, mal, over: true });
-          else if (plats) pr.push({ x: plats.x + 46 - kx, y: plats.fy - 30 - ky, farg: h.farg, t: 0, mal, over: mal[1] > 200 });
+          else if (plats) pr.push({ x: plats.x + 46 - kx, y: plats.fy - 30 - ky, farg: h.farg, t: 0, mal, n: h.n || 1, over: mal[1] > 200 || h.farg === 'fp' });
           if (h.farg === 'bla' || h.farg === 'rod') A.ljud(h.farg === 'bla' ? 'prick' : 'bugg');
         } else if (h.typ === 'ticker') { ticker = { text: String(h.text).replace(/−/g, '-'), x: W }; }
       }
@@ -79,6 +80,7 @@ function ritaPrickar(lista, over) {
     const f = Math.min(1, p.t / 1.4), x = p.x + (p.mal[0] - p.x) * f * f, y = p.y - 14 * Math.sin(f * Math.PI) + (p.mal[1] - p.y) * f * f;
     const c = p.farg === 'bla' ? F.bla2 : p.farg === 'rod' ? F.rod2 : F.gron2;
     if (p.farg === 'lagad') { ikon('bock', Math.round(p.x - 3), Math.round(p.y - 10 - p.t * 8), F.gron2); }
+    else if (p.farg === 'fp') { const t = `+${p.n}`; rect(Math.round(x) - 2, Math.round(y) - 2, tw(t) + 3, 8, 0x0a0d1a); text(t, Math.round(x), Math.round(y) - 1, F.bla2); }
     else { rect(Math.round(x) - 1, Math.round(y) - 1, 3, 3, c); rect(Math.round(x), Math.round(y) - 1, 1, 1, ljusa(c, 0.5)); }
   }
 }
@@ -104,6 +106,7 @@ const upplagg = (pr) => (pr?.design.linje === 'konsol' && pr.design.packin ? MED
 // vart en prick flyger: blå till KVALITET, röd till BUGGAR. Gröna prickar (spelutvecklarna) går till den gröna
 // ringen när spelet i lådan görs – annars är det ett eget spel, och de flyger till fliken STUDIOS.
 function prickMal(G, farg) {
+  if (farg === 'fp') return [170, 5];   // forskarens poäng: till FP i hörnet (ram.js hud)
   const pr = visatBygge(G), u = upplagg(pr);
   if (farg === 'bla') return [u.bla + 2, 178];
   if (farg === 'gron' && arKonsolSpel(G)) {
@@ -138,14 +141,18 @@ function panelen(A) {
   panel(2, y, 380, 39, { fyll: F.panel });
   if (arKonsolSpel(G)) studioKnapp(A, y - 13);
   if (pr) {
-    const klar = pr.status === 'klar', proc = Math.min(1, pr.dagNu / pr.dagar), u = upplagg(pr);
+    const klar = pr.status === 'klar', jakt = !klar && pr.fas === 'buggjakt', proc = Math.min(1, pr.dagNu / pr.dagar), u = upplagg(pr);
     const konsol = pr.design.linje === 'konsol', mjuk = pr.fas === 'mjukvara', spel = u.gron != null;
     const ikf = konsol && mjuk && !klar ? F.gron : F.orange;
     rect(8, y + 4, 14, 14, mixa(ikf, F.panel, 0.5)); ikon(konsol ? 'kontroll' : 'telefon', 11, y + 7, konsol && mjuk && !klar ? F.gron2 : F.orange2);
     textB(klar ? kapa(pr.design.namn, 150) : $t`BYGGER ${kapa(pr.design.namn, 150)}`, 27, y + 4, F.text);
     // (bara buggfixare putsar ett klart bygge – konsolspelet börjar utan dem)
     const putsas = !arKonsolSpel(G) || G.personal.some((p) => p.roll === 'buggfixare');
-    if (klar || !spel) text(klar ? $t`KLAR ${datumText(pr.klarDag)} · ${putsas ? $t('BUGGFIXARNA PUTSAR VIDARE') : $t('LANSERA NÄR DU VILL')}` : $t`DAG ${pr.dagNu} AV ${pr.dagar} · ${Math.round(proc * 100)} % KLART · ${kr(byggkostnadPerDag(G))}/DAG`, 27, y + 14, F.dim);
+    if (jakt) {
+      // BUGGJAKT: testarna har hittat buggar, teamet lagar dem (bocken stiger från bordet)
+      const lw = fasLapp($t('BUGGJAKT'), 27, y + 13, F.rod);
+      text(kapa(' ' + $t`DAG ${pr.jaktDag} · ${pr.buggar} KVAR · ${kr(byggkostnadPerDag(G))}/DAG`, u.kant - 27 - lw - 4), 27 + lw, y + 14, F.dim);
+    } else if (klar || !spel) text(klar ? $t`KLAR ${datumText(pr.klarDag)} · ${putsas ? $t('BUGGFIXARNA PUTSAR VIDARE') : $t('LANSERA NÄR DU VILL')}` : $t`DAG ${pr.dagNu} AV ${pr.dagar} · ${Math.round(proc * 100)} % KLART · ${kr(byggkostnadPerDag(G))}/DAG`, 27, y + 14, F.dim);
     else {
       // fasen: HÅRDVARA och sedan SPELET I LÅDAN, med fasens egen dagräkning
       // (spelDagar blir oändligt om hela teamet sades upp när hårdvaran blev klar)
@@ -156,7 +163,8 @@ function panelen(A) {
       const lw = fasLapp(lapp, 27, y + 13, mjuk ? F.gron : F.orange);
       text(rest, 27 + lw, y + 14, F.dim);
     }
-    if (!spel) matare(8, y + 21, u.kant - 8, 4, proc, klar ? F.gron : F.orange);
+    if (jakt) matare(8, y + 21, u.kant - 8, 4, 1 - pr.buggar / Math.max(1, pr.jaktStart || pr.buggar), F.rod);
+    else if (!spel) matare(8, y + 21, u.kant - 8, 4, proc, klar ? F.gron : F.orange);
     else {
       // mätaren i två delar: hårdvaran (orange) och spelet i lådan (grönt). Spelets längd är en uppskattning
       // tills hårdvaran är klar (packinDagar); delarna får mellan 40 och 75 % av bredden.
@@ -167,25 +175,28 @@ function panelen(A) {
     }
     // raden under mätaren: bekräftelsen för AVBRYT, gåvan DIREKTBYGGE (bara hårdvaran), LÅNA UTVECKLARE
     // eller den lånade, eller förklaringen av prickarna
-    const lanbar = konsol && !klar && !pr.lanad && lanbaraStudios(G).length > 0;
+    const lanbar = konsol && !klar && !jakt && !pr.lanad && lanbaraStudios(G).length > 0;
     if (!klar && A.bekrafta === pr.id) text($t('TRYCK X IGEN FÖR ATT AVBRYTA'), 8, y + 30, F.rod2);
+    else if (jakt) text(kapa($t('TEAMET LAGAR BUGGARNA'), u.radB), 8, y + 30, F.rod2);
     else if (!klar && !mjuk && G.inventarie.direktbygge > 0) knapp(8, y + 27, u.radB, 11, $t`DIREKTBYGGE (${G.inventarie.direktbygge} KVAR)`, { stil: 'guld', namn: 'kontor-direktbygge', klick: () => { if (direktbygg(G, pr.id).ok) A.ljud('klar'); else A.ljud('fel'); } });
     else if (lanbar) lanaKnapp(A, pr, 8, y + 27, u.radB);
     else if (konsol && !klar && pr.lanad) { ikon('team', 8, y + 29, F.lila2); text(kapa($t`LÅNAD FRÅN ${$t(pr.lanad.namn)}`, u.radB - 12), 18, y + 30, F.lila2); }
     else text(mjuk && !klar ? $t('GRÖN PRICK = SPELETS KVALITET') : $t('BLÅ PRICK = KVALITET · RÖD = BUGG'), 8, y + 30, F.dim2);
     // räcker inte kassan till lanseringen säger knappen det (lånet erbjuds på lanseringsskärmen)
     const fattig = klar && forLitePengar(G, pr);
-    knapp(u.lansX, y + 27, u.kant - u.lansX, 11, !klar ? $t('LANSERA NÄR KLAR') : fattig ? $t('LANSERA (FÖR LITE PENGAR)') : $t('LANSERA!'), { stil: fattig ? 'orange' : 'gron', av: !klar, klick: () => A.go('lansering', { projekt: pr.id }), namn: 'kontor-lansera' });
+    // under buggjakten: LANSERA ÄNDÅ (konsolen blir klar med buggarna som finns kvar, 0,1 i betyg per bugg)
+    if (jakt) knapp(u.lansX, y + 27, u.kant - u.lansX, 11, $t('LANSERA ÄNDÅ'), { stil: 'orange', klick: () => { if (slutaBuggjakt(G, pr.id).ok) A.go('lansering', { projekt: pr.id }); }, namn: 'kontor-lansera-anda' });
+    else knapp(u.lansX, y + 27, u.kant - u.lansX, 11, !klar ? $t('LANSERA NÄR KLAR') : fattig ? $t('LANSERA (FÖR LITE PENGAR)') : $t('LANSERA!'), { stil: fattig ? 'orange' : 'gron', av: !klar, klick: () => A.go('lansering', { projekt: pr.id }), namn: 'kontor-lansera' });
     // ringarna med köpknappar under
     ring(u.bla, y + 12, 9, F.bla); textB(String(pr.kvalitet), u.bla, y + 9, F.text, { just: 'c' }); text($t('KVALITET'), u.bla, y + 23, F.bla2, { just: 'c' });
     ring(u.rod, y + 12, 9, F.rod); textB(String(pr.buggar), u.rod, y + 9, F.text, { just: 'c' }); text($t('BUGGAR'), u.rod, y + 23, F.rod2, { just: 'c' });
-    knapp(u.bla - u.knappB / 2, y + 30, u.knappB, 8, $t`+${PRICK_FP} FP`, { stil: 'bla', klick: () => { if (!kopPrick(G, pr.id).ok) A.ljud('fel'); }, av: klar || G.bolag.fp < PRICK_FP });
+    knapp(u.bla - u.knappB / 2, y + 30, u.knappB, 8, $t`+${PRICK_FP} FP`, { stil: 'bla', klick: () => { if (!kopPrick(G, pr.id).ok) A.ljud('fel'); }, av: klar || jakt || G.bolag.fp < PRICK_FP });
     knapp(u.rod - u.knappB / 2, y + 30, u.knappB, 8, $t`LAGA ${PRICK_FP}`, { stil: 'rod', klick: () => { if (!lagaBugg(G, pr.id).ok) A.ljud('fel'); }, av: G.bolag.fp < PRICK_FP || !pr.buggar });
     if (spel) {
       // spelet i lådan: tänds när hårdvaran är klar; när konsolen är klar visas spelets stjärnor under ringen
-      const pa = mjuk || klar, c = pa ? F.gron : mixa(F.gron, F.panel, 0.6);
+      const pa = mjuk || klar || jakt, c = pa ? F.gron : mixa(F.gron, F.panel, 0.6);
       ring(u.gron, y + 12, 9, c); textB(String(pr.spelKval || 0), u.gron, y + 9, pa ? F.text : F.dim2, { just: 'c' }); text($t('SPELET'), u.gron, y + 23, pa ? F.gron2 : F.dim2, { just: 'c' });
-      if (klar && pr.packinStj) stjarnor(u.gron - 17, y + 30, pr.packinStj);
+      if ((klar || jakt) && pr.packinStj) stjarnor(u.gron - 17, y + 30, pr.packinStj);
       else text($t`MÅL ${pr.spelMal}`, u.gron, y + 31, pa ? F.dim : F.dim2, { just: 'c' });
     }
     if (!klar) knapp(362, y + 4, 16, 11, 'X', { stil: 'rod', klick: () => { if (A.bekrafta === pr.id) { avbryt(G, pr.id); A.bekrafta = null; } else { A.bekrafta = pr.id; setTimeout(() => { A.bekrafta = null; }, 2500); } } });

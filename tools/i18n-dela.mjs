@@ -6,7 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'url';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')), '..');
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const K = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/out/i18n-nycklar.json'), 'utf8'));
 const finns = process.argv.includes('--saknas') ? (await import(pathToFileURL(path.join(ROOT, 'js/i18n/en.js')).href)).default : {};
 const grupp = (f) => {

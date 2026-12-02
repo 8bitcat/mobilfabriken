@@ -12,10 +12,10 @@
 //     det (installerad bas × andel som vill ha spelet). Skräpspel (★–★★) sänker ryktet när biblioteket redan är stort.
 //   EGNA SPEL görs av spelutvecklarna och ger hela intäkten (minus 30 % för tillverkningen).
 //   RIVALSPEL: ett spel som ingen har tagit när året efter dess år är slut går till en rivalkonsol.
-import { SPEL, STUDIOS, K_RIVALER, EGNA_SPEL, studioAv, spelAv, egetSpelAv } from '../data/konsol-varld.js';
+import { SPEL, STUDIOS, K_RIVALER, EGNA_SPEL, studioAv, spelAv, egetSpelAv, titelNod } from '../data/konsol-varld.js';
 import { kNivaAv, kEnhetAv } from '../data/konsol.js';
 import { arAv, dagForAr, slump, slumpInt, slumpRund, klamp, kr, dec } from './bas.js';
-import { betala, intakt, signal, nyhet, telefonRivaler, KONSOL_START } from './spel.js';
+import { betala, intakt, signal, nyhet, telefonRivaler, KONSOL_START, K_TEMPO, verktygF } from './spel.js';
 import { kSnitt, kMarknadspris, aktivaEffekter } from './marknad.js';
 import { kontorsVarden } from './kontor.js';
 import { moralFaktor } from './personal.js';
@@ -45,6 +45,9 @@ export function klararKrav(d, krav = {}, enhet = null, funk = null) {
   for (const [g, id] of Object.entries(krav)) if (kNivaAv(g, d.val[g]) < kNivaAv(g, id)) return false;
   return true;
 }
+// klarar konsolen en av bolagets egna titlar? (delar, enhetstyp och funktion – Carl 2026-12-01: "vissa spel bara går att
+// göra till en konsol med vissa egenskaper")
+export const klararTitel = (d, e) => klararKrav(d, e?.kraver, e?.enhet, e?.funk);
 export function saknas(d, s) {
   const ut = [];
   if (s.enhet && d.enhet !== s.enhet) ut.push(kEnhetAv(s.enhet).namn);
@@ -227,25 +230,46 @@ export const spelKvar = (G, s) => Math.max(0, (s.klarDag ?? G.dag) - G.dag);
 // Stjärnor = 1 + 2 × puts + (bästa utvecklarens stjärnor − 1) / 2, avrundat (1–5).
 export const spelutvecklare = (G) => G.personal.filter((p) => p.roll === 'spelutvecklare');
 export const spelMal = (G) => 6 + Math.floor(Math.max(0, arAv(G.dag) - KONSOL_START) / 3);
-export const egnaSpelLediga = (G) => { const a = arAv(G.dag), gjorda = new Set(G.k.spel.filter((s) => s.egen).map((s) => s.egetId)); return EGNA_SPEL.filter((e) => e.ar <= a && !gjorda.has(e.id)); };
+// en titel går att göra när den är forskad (0.4.0) – PANG! och RYMDSKYTTEN finns från start
+export const titelForskad = (G, e) => !e.fp || G.forskning.klara.includes(titelNod(e.id));
+export const egnaSpelLediga = (G) => { const a = arAv(G.dag), gjorda = new Set(G.k.spel.filter((s) => s.egen).map((s) => s.egetId)); return EGNA_SPEL.filter((e) => e.ar <= a && !gjorda.has(e.id) && titelForskad(G, e)).sort((x, y) => x.ar - y.ar); };
 export const egetPagar = (G) => G.k.spel.find((s) => s.egen && s.status === 'utvecklas') || null;
+// spelen tar K_TEMPO.spel gånger längre tid (0.4.0); studions spelmotorer gör det fortare
 export function spelDagar(G) {
   const v = kontorsVarden(G), kraft = spelutvecklare(G).reduce((s, p) => s + p.kraft, 0);
   if (!kraft) return Infinity;
-  return Math.max(6, Math.ceil((12 + spelMal(G) / 3) / ((kraft / 2) * (1 + v.arbetsfart))));
+  return Math.max(6, Math.ceil((12 + spelMal(G) / 3) * K_TEMPO.spel / verktygF(G, 'spel') / ((kraft / 2) * (1 + v.arbetsfart))));
 }
+// Konsolerna ett eget spel kan göras till: dina konsoler till salu och (0.4.0, Carl 2026-12-01: "man ska också då kunna
+// skapa spel till den") en konsol som är byggd men inte lanserad – under buggjakten är spelutvecklarna lediga, och spelet
+// släpps samma dag som konsolen.
+export const spelKonsoler = (G) => [
+  ...G.produkter.filter((x) => x.aktiv && x.design.linje === 'konsol').map((p) => ({ id: p.id, namn: p.namn, design: p.design, ny: false })),
+  ...konsolProjekt(G).filter((pr) => pr.status === 'klar' || pr.fas === 'buggjakt').map((pr) => ({ id: pr.id, namn: pr.design.namn, design: pr.design, ny: true })),
+];
 export function startaEgetSpel(G, egetId, konsolId) {
   const E = egetSpelAv(egetId); if (!E) return { ok: false, fel: $t('FINNS INTE') };
+  if (!titelForskad(G, E)) return { ok: false, fel: $t('FORSKA FRAM SPELIDÉN FÖRST') };
   if (!spelutvecklare(G).length) return { ok: false, fel: $t('ANSTÄLL EN SPELUTVECKLARE FÖRST') };
   if (egetPagar(G)) return { ok: false, fel: $t('TEAMET GÖR REDAN ETT SPEL') };
-  const p = G.produkter.find((x) => x.id === konsolId && x.aktiv && x.design.linje === 'konsol');
-  if (!p) return { ok: false, fel: $t('VÄLJ EN KONSOL SOM SÄLJS') };
-  if (!klararKrav(p.design, E.kraver)) return { ok: false, fel: $t('KONSOLEN KLARAR INTE SPELET') };
+  const p = spelKonsoler(G).find((x) => x.id === konsolId);
+  if (!p) return { ok: false, fel: $t('VÄLJ EN KONSOL') };
+  if (!klararTitel(p.design, E)) return { ok: false, fel: $t('KONSOLEN KLARAR INTE SPELET') };
   const dagar = spelDagar(G);
   G.k.spel.push({ id: 'egen-' + (++G.k.lopnr), egetId: E.id, titel: E.titel, studio: 'egen', egen: true, stj: 1, konsol: p.id, status: 'utvecklas',
     startDag: G.dag, dagar, dagNu: 0, kval: 0, mal: spelMal(G), licens: 0, salda: 0, intakt: 0, veckaNu: 0, veckor: [], glimt: E.glimt || null });
   nyhet(G, 'DU', $t`SPELUTVECKLARNA BÖRJAR GÖRA ${E.titel}. BERÄKNAD TID: ${dagar} DAGAR.`);
   return { ok: true };
+}
+// ett konsolbygge las på hyllan: egna spel till det flyttas till den nyaste konsolen som säljs (ett klart spel släpps där)
+export function konsolAvbruten(G, prId) {
+  if (!G.k) return;
+  const akt = G.produkter.filter((x) => x.aktiv && x.design.linje === 'konsol').pop();
+  for (const s of G.k.spel) {
+    if (!s.egen || s.konsol !== prId) continue;
+    if (akt) { s.konsol = akt.id; if (s.status === 'vantar') slapp(G, s); }
+    else if (s.status === 'utvecklas') { G.k.spel = G.k.spel.filter((x) => x !== s); nyhet(G, 'DU', $t`${s.titel} LADES NED NÄR KONSOLEN LADES PÅ HYLLAN.`); }
+  }
 }
 export const egnaStjarnor = (G, kval, mal_) => {
   const basta = Math.max(1, ...spelutvecklare(G).map((p) => p.stjarnor));
@@ -256,12 +280,16 @@ export function dagligtEgetSpel(G) {
   const s = egetPagar(G); if (!s) return;
   const v = kontorsVarden(G), mf = moralFaktor(G);
   s.dagNu++;
-  for (const p of spelutvecklare(G)) if (s.kval < s.mal && slump(G) < UTV_P * p.kraft * mf * v.forskning) { s.kval++; signal(G, 'prick', { farg: 'gron', bord: p.bord }); }
+  // färre dagar med spelmotorn: lika många prickar per spel (chansen följer med)
+  const motor = verktygF(G, 'spel') / K_TEMPO.spel;
+  for (const p of spelutvecklare(G)) if (s.kval < s.mal && slump(G) < UTV_P * p.kraft * mf * v.forskning * motor) { s.kval++; signal(G, 'prick', { farg: 'gron', bord: p.bord }); }
   betala(G, 500 * spelutvecklare(G).length, 'spel');
   if (s.dagNu >= s.dagar) {
     s.stj = egnaStjarnor(G, s.kval, s.mal);
     G.flaggor.egetSpel = (G.flaggor.egetSpel || 0) + 1;
-    slapp(G, s);
+    // till en konsol som inte är lanserad än: spelet väntar och släpps med konsolen (konsolLanserad)
+    if (G.produkter.some((x) => x.id === s.konsol)) slapp(G, s);
+    else { s.status = 'vantar'; nyhet(G, 'DU', $t`${s.titel} ÄR KLART OCH SLÄPPS SAMMA DAG SOM KONSOLEN.`); signal(G, 'toast', { text: $t`${s.titel} ÄR KLART – SLÄPPS MED KONSOLEN`, farg: 'gron' }); }
   }
 }
 // mjukvarufasen i ett konsolbygge: spelet som följer med i lådan (sim/projekt.js anropar)
@@ -270,14 +298,14 @@ export function packinDagar(G) {
   // utan spelutvecklare gör resten av teamet spelet, med halva kraften
   const kraft = utv.length ? utv.reduce((s, p) => s + p.kraft, 0) : G.personal.reduce((s, p) => s + p.kraft, 0) / 2;
   if (!kraft) return Infinity;
-  return Math.max(4, Math.ceil((8 + spelMal(G) / 3) / ((kraft / 2) * (1 + v.arbetsfart))));
+  return Math.max(4, Math.ceil((8 + spelMal(G) / 3) * K_TEMPO.spel / verktygF(G, 'spel') / ((kraft / 2) * (1 + v.arbetsfart))));
 }
 export function dagligPackin(G, pr) {
-  const v = kontorsVarden(G), mf = moralFaktor(G), utv = spelutvecklare(G);
+  const v = kontorsVarden(G), mf = moralFaktor(G), utv = spelutvecklare(G), motor = verktygF(G, 'spel') / K_TEMPO.spel;
   pr.spelDagNu++;
   const folk = utv.length ? utv : G.personal.map((p) => ({ ...p, kraft: p.kraft / 2 }));
-  for (const p of folk) if (pr.spelKval < pr.spelMal && slump(G) < UTV_P * p.kraft * mf * v.forskning) { pr.spelKval++; signal(G, 'prick', { farg: 'gron', bord: p.bord }); }
-  if (pr.lanad && pr.spelKval < pr.spelMal && slump(G) < UTV_P * pr.lanad.kraft * v.forskning) { pr.spelKval++; signal(G, 'prick', { farg: 'gron', lanad: true }); }
+  for (const p of folk) if (pr.spelKval < pr.spelMal && slump(G) < UTV_P * p.kraft * mf * v.forskning * motor) { pr.spelKval++; signal(G, 'prick', { farg: 'gron', bord: p.bord }); }
+  if (pr.lanad && pr.spelKval < pr.spelMal && slump(G) < UTV_P * pr.lanad.kraft * v.forskning * motor) { pr.spelKval++; signal(G, 'prick', { farg: 'gron', lanad: true }); }
   return pr.spelDagNu >= pr.spelDagar;
 }
 

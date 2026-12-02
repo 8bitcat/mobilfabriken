@@ -23,9 +23,19 @@ export const kSnitt = (dag) => 6.2 + klamp((arsdel(dag) - 1982) / 30, 0, 1) * 1.
 export const snitt = (dag, linje) => (linje === 'konsol' ? kSnitt(dag) : tSnitt(dag));
 export const marknadspris = (dag) => 1740 * Math.pow(1.06, Math.max(0, arsdel(dag) - 2007));
 // 180 köpare/vecka 2007 (förlagan 100 – Carl 2026-11-25: "vi säljer inte många telefoner, det händer inte alls")
-export const bas = (dag) => 180 * Math.pow(1.2, Math.max(0, arsdel(dag) - 2007));
-export const kMarknadspris = (dag) => 1990 * Math.pow(1.03, Math.max(0, arsdel(dag) - 1982));
-export const kBas = (dag) => 60 * Math.pow(1.09, Math.max(0, arsdel(dag) - 1982));
+// Köparna (Carl 2026-11-25: "det händer inte alls"): 80 % fler köpare 2007, avtar till 0.2-nivån 2012. Fler köpare hela
+// vägen gjorde spelet för rikt (Carl 2026-11-26: "lätt att tjäna pengar … aldrig behövt vänta"): kontoren kom 2–5 år före
+// planen. Början har kvar fler köpare, mitten och slutet går som förut.
+// Konsolspelets telefonavdelning har kvar 0.3.0-kurvan (180 × 1,2^år): den nya kurvan tog HK ifrån konsolroboten (frö 2).
+const BAS_START = 0.8, BAS_SLUT = 2012;
+export const bas = (dag, G) => {
+  const y = arsdel(dag), tillvaxt = Math.pow(1.2, Math.max(0, y - 2007));
+  if (arKonsolSpel(G)) return 180 * tillvaxt;
+  return 100 * (1 + BAS_START * Math.max(0, Math.min(1, (BAS_SLUT - y) / (BAS_SLUT - 2007)))) * tillvaxt;
+};
+export const kMarknadspris = (dag) => 1790 * Math.pow(1.03, Math.max(0, arsdel(dag) - 1982));
+export const K_BAS = 26;   // köpare/vecka 1982 (0.4.0: 60 → 40, Carl 2026-12-01: "svårare att tjäna pengar")
+export const kBas = (dag) => K_BAS * Math.pow(1.09, Math.max(0, arsdel(dag) - 1982));
 // golv 15 %: ett betyg mer än fyra under snittet gav annars negativt pris → NaN i hela försäljningen.
 // enhet: en laptop med samma betyg är värd mer än en telefon (ENHETER.pris i data/delar.js). Rivalerna är telefoner.
 // Konsolernas enheter (hem, ficka, hybrid, vr) räknas på konsolmarknaden.
@@ -81,7 +91,7 @@ export function veckoEfterfragan(G, p, dag = G.dag, pris = p.pris) {
   if (eff.natBonus && ['5g', '5ga'].includes(p.design.val.nat)) h *= eff.natBonus.faktor;
   const flopp = p.betyg < 5 && veckaAv(p, dag) <= 8 ? 0.5 : 1;
   const skandal = p.skandal && veckaAv(p, dag) >= 2 && veckaAv(p, dag) <= 4 && !p.uppdaterad ? 0.8 : 1;
-  return bas(dag) * tackning(G) * enhet.bas * Math.pow(2, (p.betyg - snitt(dag)) / 2) * prisFaktor(rimligtPris(dag, p.betyg, enhet.id), pris)
+  return bas(dag, G) * tackning(G) * enhet.bas * Math.pow(2, (p.betyg - snitt(dag)) / 2) * prisFaktor(rimligtPris(dag, p.betyg, enhet.id), pris)
     * G.bolag.rykte * buzz(p, dag) * delning * h * flopp * skandal;
 }
 

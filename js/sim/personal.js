@@ -6,7 +6,7 @@
 import { makeLook } from '../core/people.js';
 import { LON, KRAFT, ROLLER, FORNAMN, kontorAv } from '../data/varld.js';
 import { slump, slumpInt, valj, klamp } from './bas.js';
-import { betala, signal, nyhet, arKonsolSpel } from './spel.js';
+import { betala, signal, nyhet, arKonsolSpel, verktygF } from './spel.js';
 import { kontorsVarden } from './kontor.js';
 import { $t } from '../core/i18n.js';
 
@@ -92,12 +92,31 @@ export function dagligMoral(G) {
   if (G.fest > 0) G.fest = Math.max(0, G.fest - 1);
 }
 export const lonPerManad = (G) => G.personal.reduce((s, p) => s + p.lon, 0);
+// En forskares FP per dag. Forskningspoängen kommer långsamt i båda spelen (Carl 2026-11-25: "gör forskningen långsam …
+// poängen går långsamt"); konsolteknikerna efter 1982 kostar mer i stället (fpPris i forskning.js).
+// Konsolspelet (0.4.0, Carl 2026-12-01: "forskningspoängen tydligare knutna till forskaren"): ännu färre poäng, och varje
+// forskare samlar sina egna – en hel poäng flyger från bordet till FP i hörnet (dagligaFP), och PERSONAL visar
+// varje forskares FP/MÅN. Studions forskarlabb (verktyget forsk) ger fler.
+export const FP_KONSOL = 0.15;
+export function fpPerson(G, p, v = kontorsVarden(G), mf = moralFaktor(G)) {
+  if (p.roll !== 'forskare') return 0;
+  const per = arKonsolSpel(G) ? FP_KONSOL : 0.6;
+  return per * p.kraft * mf * v.forskning * verktygF(G, 'forsk') * (G.arv ? 1 + 0.1 * G.arv.saldaBolag : 1);
+}
 export function fpPerDag(G) {
   const v = kontorsVarden(G), mf = moralFaktor(G);
-  // forskningspoängen kommer långsamt i båda spelen (Carl 2026-11-25: "gör forskningen långsam … poängen går långsamt");
-  // konsolteknikerna efter 1982 kostar mer i stället, så att FP inte samlas på hög där (fpPris i forskning.js)
-  const per = arKonsolSpel(G) ? 0.4 : 0.6;   // konsolspelet: tekniken kommer år för år, så färre poäng räcker
-  return G.personal.filter((p) => p.roll === 'forskare').reduce((s, p) => s + per * p.kraft * mf * v.forskning, 0) * (G.arv ? 1 + 0.1 * G.arv.saldaBolag : 1);
+  return G.personal.reduce((s, p) => s + fpPerson(G, p, v, mf), 0);
+}
+// dagens poäng in i bolaget: telefonspelet som förut (bråkdelar), konsolspelet per forskare och i hela poäng
+export function dagligaFP(G) {
+  if (!arKonsolSpel(G)) { G.bolag.fp += fpPerDag(G); return; }
+  const v = kontorsVarden(G), mf = moralFaktor(G);
+  for (const p of G.personal) {
+    const f = fpPerson(G, p, v, mf); if (!f) continue;
+    p.fpAck = (p.fpAck || 0) + f;
+    const hela = Math.floor(p.fpAck);
+    if (hela > 0) { p.fpAck -= hela; p.fpTot = (p.fpTot || 0) + hela; G.bolag.fp += hela; signal(G, 'prick', { farg: 'fp', bord: p.bord, n: hela }); }
+  }
 }
 // vad en sur figur ber om (pratbubbla i kontoret)
 export function onskemal(G) {

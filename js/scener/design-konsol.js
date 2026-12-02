@@ -55,16 +55,21 @@ export function forberedKonsol(G, d) {
   if (!k || k.enhet !== d.enhet) { const ny = nyasteKaross(G, d.enhet); if (ny) d.kaross = ny.id; }
   if (d.packin) {
     const lediga = packinLediga(G);
-    if (!lediga.some((e) => e.id === d.packin.id)) { const e = lediga.find((x) => klararKrav(d, x.kraver)); d.packin = e ? packinAv(e) : null; }
+    if (!lediga.some((e) => e.id === d.packin.id)) { const e = lediga.find((x) => !saknarTitel(d, x).length); d.packin = e ? packinAv(e) : null; }
   }
 }
 // delarna konsolen saknar för ett spels krav, som delarnas namn ('STYRKORS')
 export const saknadeDelar = (d, krav = {}) => Object.entries(krav).filter(([g, id]) => kNivaAv(g, d.val[g]) < kNivaAv(g, id)).map(([g, id]) => kDelAv(g, id)?.namn || id.toUpperCase());
+// allt konsolen saknar för en av bolagets titlar: sorts konsol, funktion och delar (0.4.0, Carl 2026-12-01: "vissa spel
+// bara går att göra till en konsol med vissa egenskaper")
+export const saknarTitel = (d, e) => [
+  ...(e?.enhet && d.enhet !== e.enhet ? [kEnhetAv(e.enhet).namn] : []),
+  ...(e?.funk && !(d.funktioner || []).includes(e.funk) ? [K_FUNKTIONER.find((f) => f.id === e.funk)?.namn || e.funk.toUpperCase()] : []),
+  ...saknadeDelar(d, e?.kraver)];
 export const fargNamnKonsol = (d, fargNamn) => (d.farg ? fargNamn(d) : $t('ORIGINALFÄRGER'));
-const kravFor = (id) => egetSpelAv(id)?.kraver || {};
 // Granskningsknappen: ett spel i lådan som konsolen inte längre klarar (delar bytta efteråt) stoppar starten
 export function konsolKontroll(d) {
-  const brist = d.packin ? saknadeDelar(d, kravFor(d.packin.id)) : [];
+  const brist = d.packin ? saknarTitel(d, egetSpelAv(d.packin.id)) : [];
   return brist.length ? { ok: false, fel: $t`SPELET KRÄVER ${brist[0]}` } : { ok: true };
 }
 
@@ -201,7 +206,7 @@ export function konsolSteg(api) {
         if (vald) ikon('bock', RX + kw - 13, yy + 2, F.bla2);
         text($t('INGET SPEL'), RX + 4, yy + 3, F.text);
       } }, ...lediga.map((e) => ({ rita: (yy, kw) => {
-        const brist = saknadeDelar(d, e.kraver), ok = !brist.length, vald = d.packin?.id === e.id;
+        const brist = saknarTitel(d, e), ok = !brist.length, vald = d.packin?.id === e.id;
         kort(RX, yy, kw, 11, { vald, av: !ok && !vald, kant: vald && !ok ? F.rod2 : null, namn: 'packin-' + e.id, klick: ok ? () => { d.packin = packinAv(e); } : null });
         let hw = 0;
         if (vald && ok) { ikon('bock', RX + kw - 13, yy + 2, F.bla2); hw = 7; } else if (!ok) hw = hoger(kapa(brist[0], 44), RX + kw - 6, yy + 3, F.orange2);
@@ -210,7 +215,7 @@ export function konsolSteg(api) {
       const yy = radLista(y, rader, 166);   // INGET SPEL + två spel syns, fler rullar
       // vad spelet gör för försäljningen: köpare per vecka med och utan spelet (utan valt spel: med det första lediga)
       const b = gissning().betyg, utan = Math.round(kopare(b, d.pris, null));
-      const ex = d.packin || lediga.filter((e) => klararKrav(d, e.kraver)).map(packinAv)[0], med = ex ? Math.round(kopare(b, d.pris, ex)) : null;
+      const ex = d.packin || lediga.filter((e) => !saknarTitel(d, e).length).map(packinAv)[0], med = ex ? Math.round(kopare(b, d.pris, ex)) : null;
       text(kapa(med == null ? $t`KÖPARE/V ~${utan}` : d.packin ? $t`KÖPARE/V ~${med} (UTAN ~${utan})` : $t`KÖPARE/V ~${utan} (MED SPEL ~${med})`, RW), RX, Math.min(yy, 168), F.dim2);
     },
     pris(y) {
@@ -243,7 +248,7 @@ export function konsolSteg(api) {
       y = radV(y, $t('KÖPARE/VECKA'), '~' + Math.round(kopare(b, d.pris)));
       const hw = byggdagar(G, d), sp = d.packin ? packinDagar(G) : 0;
       y = radV(y, $t('BYGGTID'), !isFinite(hw) ? '-' : d.packin && isFinite(sp) ? $t`${hw} + ${sp} DAGAR` : $t`${hw} DAGAR`);
-      const brist = d.packin ? saknadeDelar(d, kravFor(d.packin.id)) : [];
+      const brist = d.packin ? saknarTitel(d, egetSpelAv(d.packin.id)) : [];
       y = radV(y, [$t('I LÅDAN'), $t('SPEL')], kapa(d.packin ? d.packin.titel : $t('INGET SPEL'), 62), brist.length ? F.rod2 : d.packin ? F.guld : F.dim);
       radV(y, $t('NAMN'), kapa(d.namn || nastaNamn(G, d), 70), d.namn ? F.text : F.dim2);
     },

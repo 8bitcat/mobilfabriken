@@ -6,7 +6,7 @@ import { personSprite } from '../core/people.js';
 import { hud, flikrad } from './ram.js';
 import { ROLLER } from '../data/varld.js';
 import { kr, dec } from '../sim/bas.js';
-import { anstall, sparka, teamfest, festPris, omrull, omrullPris, kanTrana, trana, ledigaBord, lonPerManad, fpPerDag, moralFaktor, maxStjarnor } from '../sim/personal.js';
+import { anstall, sparka, teamfest, festPris, omrull, omrullPris, kanTrana, trana, ledigaBord, lonPerManad, fpPerDag, fpPerson, moralFaktor, maxStjarnor } from '../sim/personal.js';
 import { kontorsVarden } from '../sim/kontor.js';
 import { arKonsolSpel } from '../sim/spel.js';
 import { UTV_P } from '../sim/konsol.js';
@@ -70,6 +70,8 @@ export function personal(A) {
         byst(ctx, p.look, 12, y + 1);
         person(p, roll, 39, y);
         stjarnor(39, y + 16, p.stjarnor, 5);
+        // konsolspelet (0.4.0): forskarens egna poäng – samma som flyger från bordet i kontoret
+        if (konsol && p.roll === 'forskare') text($t`${dec(fpPerson(G, p) * 30, 0)} FP/MÅN`, 80, y + 17, F.bla2);
         text($t`${kr(p.lon)}/MÅN`, 182, y + 3, F.dim, { just: 'h' });
         if (kanTrana(G, p)) knapp(132, y + 13, 24, 9, $t('TRÄNA'), { stil: 'guld', klick: () => gjort(trana(G, p.id)) });
         knapp(158, y + 13, 24, 9, bekrafta === p.id ? $t('SÄKER?') : $t('SPARKA'), { stil: 'rod', klick: () => { if (bekrafta === p.id) { gjort(sparka(G, p.id)); bekrafta = null; } else bekrafta = p.id; } });

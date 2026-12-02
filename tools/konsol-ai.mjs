@@ -4,12 +4,12 @@
 // ★★★★★-spel går att få men inte alla, telefonavdelningen öppnar kring 2007–2010.
 import { nyttSpel } from '../js/sim/spel.js';
 import { placera, flytta, kravUppfyllt, lastOk, flyttPris } from '../js/sim/kontor.js';
-import { startKandidater, anstall, ledigaBord, omrull, teamfest, sparka, kanTrana, trana } from '../js/sim/personal.js';
+import { startKandidater, anstall, ledigaBord, omrull, omrullPris, teamfest, sparka, kanTrana, trana } from '../js/sim/personal.js';
 import { nyDesign, harDel, harKaross, harFunktion, harEnhet, antalLinserTillatna, minRam, minDjup, betyg as betygAv, packinLediga } from '../js/sim/design.js';
 import { startaUtveckling, lanseringsKalkyl, lansera, laggNer, pagaendeBygg, uppdatering, kampanjer } from '../js/sim/projekt.js';
 import { redo, starta, fpPris, labbspar, krPris } from '../js/sim/forskning.js';
 import { rimligtPris, snitt, tackning, regionPris, veckoEfterfragan } from '../js/sim/marknad.js';
-import { svara, startaEgetSpel, egnaSpelLediga, egetPagar, klararKrav, spelutvecklare, installeradBas, exklusivPris, lanaUtvecklare, lanbaraStudios, lanePris, spelPa, egnaKonsoler } from '../js/sim/konsol.js';
+import { svara, startaEgetSpel, egnaSpelLediga, egetPagar, klararKrav, klararTitel, spelutvecklare, installeradBas, exklusivPris, lanaUtvecklare, lanbaraStudios, lanePris, spelPa, egnaKonsoler } from '../js/sim/konsol.js';
 import { dagTick } from '../js/sim/tick.js';
 import { linjeAv } from '../js/data/linjer.js';
 import { spelAv } from '../js/data/konsol-varld.js';
@@ -17,7 +17,7 @@ import { KATALOG, MOBEL } from '../js/data/katalog.js';
 import { KONTOR, REGIONER } from '../js/data/varld.js';
 import { arAv, kr, dec } from '../js/sim/bas.js';
 
-const args = process.argv.slice(2), N = +(args.find((a) => /^\d+$/.test(a)) || 3), snal = args.includes('--snal'), tyst = args.includes('--tyst');
+const args = process.argv.slice(2), N = +(args.find((a) => /^\d+$/.test(a)) || 3), snal = args.includes('--snal'), tyst = args.includes('--tyst'), visa = +((args.find((a) => a.startsWith('--visa=')) || '--visa=1').slice(7));   // --visa=3: årstabellen för frö 3
 let rnd = () => 0.5;
 const fro = (s) => { let a = s >>> 0; rnd = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
@@ -32,7 +32,7 @@ function bastaKonsol(G) {
   d.kaross = k[k.length - 1].id;
   d.funktioner = K.FUNKTIONER.filter((f) => harFunktion(G, f.id, 'konsol')).map((f) => f.id);
   d.yta = ar >= 2000 ? 'borstad' : ar >= 1990 ? 'matt' : 'klassisk';
-  const pl = packinLediga(G).filter((e) => klararKrav(d, e.kraver));
+  const pl = packinLediga(G).filter((e) => klararTitel(d, e));
   d.packin = pl.length ? { id: pl[0].id, titel: pl[0].titel, glimt: pl[0].glimt || null } : null;
   const b = betygAv(G, d, ar, 8, 12, 1).betyg;
   d.pris = Math.round(rimligtPris(G.dag, b, d.enhet) * 1.0 / 10) * 10;
@@ -77,8 +77,9 @@ function personal(G) {
     const antal = (r) => G.personal.filter((p) => p.roll === r).length;
     const f = antal('forskare'), u = antal('spelutvecklare'), b = antal('buggfixare');
     const vill = u < Math.max(1, Math.round(G.personal.length / 4)) ? 'spelutvecklare' : f <= b * 1.5 ? 'forskare' : 'buggfixare';
-    const k = [...G.kandidater].sort((a, c) => c.stjarnor - a.stjarnor).find((x) => x.roll === vill) || [...G.kandidater].sort((a, c) => c.stjarnor - a.stjarnor)[0];
-    if (!k) { if (!omrull(G).ok) break; continue; }
+    // rätt roll, annars nya kandidater (förr tog roboten vem som helst och fick fyra spelutvecklare och en forskare)
+    const k = [...G.kandidater].sort((a, c) => c.stjarnor - a.stjarnor).find((x) => x.roll === vill);
+    if (!k) { if (G.bolag.kassa < omrullPris(G) * 20 || !omrull(G).ok) break; continue; }
     if (G.bolag.kassa < k.lon * 6) break;
     anstall(G, k.id);
   }
@@ -93,8 +94,14 @@ function forska(G) {
     const r = redo(G).filter((n) => fpPris(G, n) <= G.bolag.fp && krPris(G, n) * 2 < G.bolag.kassa);
     if (!r.length) return;
     const ar = arAv(G.dag);
-    r.sort((a, b) => (MOBILVAG.has(b.id)) - (MOBILVAG.has(a.id)) || (b.ar === ar) - (a.ar === ar) || (b.lasUpp.typ === 'kdel' || b.lasUpp.typ === 'del') - (a.lasUpp.typ === 'kdel' || a.lasUpp.typ === 'del') || fpPris(G, a) - fpPris(G, b));
-    if (!starta(G, r[0].id).ok) return;
+    // konsoldelar först (betyget hänger på dem), sedan årets nyheter; speltitlar och studioverktyg (0.4.0) bara när
+    // det blir poäng över – en titel när spelutvecklarna inte har något kvar att göra
+    const del = (n) => ['kdel', 'del', 'kkaross', 'kenhet'].includes(n.lasUpp.typ);
+    const extra = (n) => n.lasUpp.typ === 'kspel' || n.lasUpp.typ === 'kverktyg';
+    const behoverTitel = !egnaSpelLediga(G).length;
+    r.sort((a, b) => (MOBILVAG.has(b.id)) - (MOBILVAG.has(a.id)) || del(b) - del(a) || (b.ar === ar) - (a.ar === ar) || fpPris(G, a) - fpPris(G, b));
+    const n = r.find((x) => !extra(x) || (x.lasUpp.typ === 'kspel' ? behoverTitel : G.bolag.fp > fpPris(G, x) * 2.5));
+    if (!n || !starta(G, n.id).ok) return;
   }
 }
 function expandera(G) {
@@ -137,6 +144,7 @@ for (let seed = 1; seed <= N; seed++) {
     for (const pr of G.projekt.filter((p) => p.status === 'klar')) {
       let bast = 'ingen', bv = 0;
       if (!snal) for (const k of kampanjer(G, pr.design)) { const kal = lanseringsKalkyl(G, pr.id, k.id); if (kal.kvar > 1e6 && kal.reklamVinst > bv && !(k.tackningMin && tackning(G) < k.tackningMin)) { bv = kal.reklamVinst; bast = k.id; } }
+      if (process.env.DBG && pr.design.linje === 'konsol') console.log('LANS', arAv(G.dag), pr.design.namn, 'kval', pr.kvalitet + '/' + pr.kvalMal, 'buggar', pr.buggar, 'hittade', pr.hittade, 'jakt', pr.jaktDag, 'bygg', pr.dagar, 'folk', G.personal.map((p) => p.roll[0]).join(''), 'prognos', pr.prognosBetyg);
       const r = lansera(G, pr.id, bast);
       // telefoner läggs ner när en ny kommer; konsoler säljer vidare tills de är fem år eller säljer nästan inget
       if (r.ok && r.produkt.design.linje !== 'konsol') for (const p of G.produkter) if (p.aktiv && p !== r.produkt && p.design.linje !== 'konsol' && p.design.enhet === r.produkt.design.enhet) laggNer(G, p.id);
@@ -144,7 +152,7 @@ for (let seed = 1; seed <= N; seed++) {
     if (G.dag % 7 === 0) for (const p of egnaKonsoler(G)) if (p.aktiv && (G.dag - p.lanseradDag > 5 * 365 || (G.dag - p.lanseradDag > 365 && veckoEfterfragan(G, p) < 3))) laggNer(G, p.id);
     // egna spel
     const akt = egnaKonsoler(G).filter((p) => p.aktiv).pop();
-    if (akt && spelutvecklare(G).length && !egetPagar(G)) { const e = egnaSpelLediga(G).find((x) => klararKrav(akt.design, x.kraver)); if (e) startaEgetSpel(G, e.id, akt.id); }
+    if (akt && spelutvecklare(G).length && !egetPagar(G)) { const e = egnaSpelLediga(G).find((x) => klararTitel(akt.design, x)); if (e) startaEgetSpel(G, e.id, akt.id); }
     for (const p of G.produkter) if (p.aktiv && p.buggar && G.bolag.fp > p.buggar * 30 + 50) uppdatering(G, p.id);
     dagTick(G);
     minKassa = Math.min(minKassa, G.bolag.kassa);
@@ -161,7 +169,7 @@ for (let seed = 1; seed <= N; seed++) {
       forraAr = a;
     }
   }
-  if (seed === 1 && !tyst) {
+  if (seed === visa && !tyst) {
     console.log(`\nFRÖ ${seed}${snal ? ' (snål)' : ''}: år · kassa · årets resultat (varav spel) · lanserade betyg (snitt) · kontor · folk · tekniker · marknad · sålda · ägare · årets spel (★, e = eget) · mål`);
     for (const r of rader) console.log(`  ${r.ar}  ${kr(r.kassa, true).padStart(10)}  ${kr(r.resultat, true).padStart(10)} (${kr(r.spelInt, true).padStart(8)})  ${(r.betyg || '-').padEnd(10)} (${r.snitt})  ${r.kontor.padEnd(7)} ${String(r.folk).padStart(2)}  ${String(r.tek).padStart(3)} tek ${String(r.marknad).padStart(3)} %  ${String(r.salda).padStart(9)}  ${String(r.agare).padStart(8)}  ${(r.spel || '-').padEnd(8)} ${String(r.mal).padStart(2)} mål`);
   }

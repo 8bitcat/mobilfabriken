@@ -8,12 +8,12 @@ import { KAMPANJER, kontorAv } from '../data/varld.js';
 import { K_KAMPANJER } from '../data/konsol-varld.js';
 import { linjeAv } from '../data/linjer.js';
 import { arAv, slump, slumpRund, klamp, kr, dec, datumText } from './bas.js';
-import { betala, intakt, signal, nyhet, NODLAN, arKonsolSpel, prisniva } from './spel.js';
+import { betala, intakt, signal, nyhet, NODLAN, arKonsolSpel, prisniva, K_TEMPO, verktygF } from './spel.js';
 import { styckkostnad, betyg as betygAv, kvalitetsMal, delarOver, minDjup } from './design.js';
 import { kontorsVarden } from './kontor.js';
 import { moralFaktor } from './personal.js';
 import { veckoEfterfragan, aktivaEffekter, snitt, rimligtPris } from './marknad.js';
-import { packinDagar, dagligPackin, konsolLanserad, spelMal, egnaStjarnor, klararKrav } from './konsol.js';
+import { packinDagar, dagligPackin, konsolLanserad, spelMal, egnaStjarnor, klararTitel, konsolAvbruten } from './konsol.js';
 import { egetSpelAv } from '../data/konsol-varld.js';
 import { $t } from '../core/i18n.js';
 
@@ -27,8 +27,74 @@ export function byggdagar(G, d) {
   const v = kontorsVarden(G), kraft = G.personal.reduce((s, p) => s + p.kraft, 0);
   if (!kraft) return Infinity;
   const delar = linjeAv(d).GRUPPER.length + delarOver(d, arAv(G.dag));
-  return Math.max(4, Math.ceil((10 + delar) / ((kraft / 2) * (1 + v.arbetsfart))));
+  // Konsolspelet (0.4.0, Carl 2026-12-01: "allt går långsammare"): ett konsolbygge tar månader. Förr räckte ett stort team
+  // till 3–5 dagar; nu är grunden större, växer med åren, och ett större team kortar bygget högst 2,5 gånger.
+  const gammal = Math.max(4, Math.ceil((10 + delar) / ((kraft / 2) * (1 + v.arbetsfart))));
+  if (d.linje === 'konsol' && arKonsolSpel(G)) {
+    const fart = Math.min(2.5, Math.sqrt(kraft / 2) * (1 + v.arbetsfart));
+    return Math.max(gammal, 10, Math.ceil((20 + 2 * delar + 0.8 * Math.max(0, arAv(G.dag) - 1982)) * K_TEMPO.bygge / fart));
+  }
+  return gammal;
 }
+// Byggets takt: det längre konsolbygget ger lika många buggar som förut, utspridda över fler dagar (röda prickar och
+// buggfixarna under bygget har chansen × takt – buggjakten tar resten). Blå prickar: forskarna jobbar längre och konsolen
+// blir bättre. Telefonerna och snabbstarten: 1.
+// konsolbygget tar längre tid, så forskarna hinner fler blå prickar: målet är högre (full puts kräver fler)
+export const K_KVAL = 1.3;
+export function byggTakt(G, d) {
+  if (d.linje !== 'konsol' || !arKonsolSpel(G)) return 1;
+  const v = kontorsVarden(G), kraft = G.personal.reduce((s, p) => s + p.kraft, 0); if (!kraft) return 1;
+  const delar = linjeAv(d).GRUPPER.length + delarOver(d, arAv(G.dag));
+  return Math.min(1, Math.max(4, Math.ceil((10 + delar) / ((kraft / 2) * (1 + v.arbetsfart)))) / byggdagar(G, d));
+}
+
+// ---------- buggjakten (konsolspelet, 0.4.0) ----------
+// Carl 2026-12-01: "när man designat och byggt en konsol ska man ha en period där man rättar buggar … den ska ta längre
+// tid … man ska också då kunna skapa spel till den". När hårdvaran (och spelet i lådan) är klar testas konsolen:
+// testarna hittar BUGGAR = 3 + 0,25 per år sedan 1982 + 2 per del över förväntan (÷ studions testlabb; den första konsolen
+// högst 1, handledningen). Sedan lagar teamet dem, en i taget: buggfixare (p 0,05 × kraft × moral × buggfix × testlabb per dag) och
+// forskarna hjälper till (p 0,012 × kraft). Utan buggfixare lagar hela teamet, även spelutvecklarna (p 0,07 × kraft).
+// Med buggfixare är spelutvecklarna lediga och kan göra spel till konsolen (sim/konsol.js spelKonsoler).
+// Konsolen är klar när buggarna är borta – eller när du trycker LANSERA ÄNDÅ (varje bugg kostar 0,1 i betyg).
+const JAKT_FIX = 0.05, JAKT_HJALP = 0.012, JAKT_ALLA = 0.07;
+export function hittadeBuggar(G, pr) {
+  const forsta = !G.produkter.some((p) => p.design.linje === 'konsol');
+  const n = Math.round((3 + 0.25 * Math.max(0, arAv(G.dag) - 1982) + 2 * delarOver(pr.design, pr.ar)) / verktygF(G, 'test'));
+  return forsta ? Math.min(1, n) : n;
+}
+export const buggjaktPerDag = (G) => {
+  const v = kontorsVarden(G), mf = moralFaktor(G), test = verktygF(G, 'test');
+  const fixare = G.personal.filter((p) => p.roll === 'buggfixare');
+  if (!fixare.length) return G.personal.reduce((s, p) => s + JAKT_ALLA * p.kraft * mf * test, 0);
+  return fixare.reduce((s, p) => s + JAKT_FIX * p.kraft * mf * v.buggfix * test, 0)
+    + G.personal.filter((p) => p.roll === 'forskare').reduce((s, p) => s + JAKT_HJALP * p.kraft * mf * test, 0);
+};
+function startaBuggjakt(G, pr) {
+  if (pr.fas === 'mjukvara') pr.packinStj = egnaStjarnor(G, pr.spelKval, pr.spelMal);
+  const n = hittadeBuggar(G, pr);
+  pr.fas = 'buggjakt'; pr.hittade = n; pr.buggar += n; pr.jaktDag = 0; pr.jaktStart = pr.buggar;
+  if (!pr.buggar) { blirKlar(G, pr); return; }
+  nyhet(G, 'DU', $t`TESTARNA HITTADE ${n} BUGGAR I ${pr.design.namn}. NU BÖRJAR BUGGJAKTEN.`);
+  signal(G, 'toast', { text: $t`BUGGJAKT! ${pr.buggar} BUGGAR I ${pr.design.namn}`, farg: 'rod' });
+}
+function dagligBuggjakt(G, pr) {
+  const v = kontorsVarden(G), mf = moralFaktor(G), test = verktygF(G, 'test');
+  pr.jaktDag++;
+  const fixare = G.personal.filter((p) => p.roll === 'buggfixare');
+  const lagar = fixare.length
+    ? [...fixare.map((p) => [p, JAKT_FIX * p.kraft * mf * v.buggfix * test]), ...G.personal.filter((p) => p.roll === 'forskare').map((p) => [p, JAKT_HJALP * p.kraft * mf * test])]
+    : G.personal.map((p) => [p, JAKT_ALLA * p.kraft * mf * test]);
+  for (const [p, chans] of lagar) if (pr.buggar > 0 && slump(G) < chans) { pr.buggar--; signal(G, 'prick', { farg: 'lagad', bord: p.bord }); }
+  pr.prognosBetyg = betygAv(G, pr.design, arAv(G.dag), pr.kvalitet, pr.kvalMal, pr.buggar).betyg;
+  if (pr.buggar <= 0) blirKlar(G, pr);
+}
+// LANSERA ÄNDÅ: avbryt buggjakten, konsolen blir klar med buggarna som finns kvar
+export function slutaBuggjakt(G, prId) {
+  const pr = G.projekt.find((p) => p.id === prId); if (!pr || pr.fas !== 'buggjakt' || pr.status !== 'bygger') return { ok: false };
+  blirKlar(G, pr, true); return { ok: true };
+}
+// konsolen är klar med hårdvaran (och spelet i lådan): telefoner och snabbstarten blir klara direkt
+const fardig = (G, pr) => (pr.design.linje === 'konsol' && arKonsolSpel(G) ? startaBuggjakt(G, pr) : blirKlar(G, pr));
 export const byggkostnadPerDag = (G) => DAGKOSTNAD * G.personal.length;
 export const labbspar = (G) => kontorAv(G.kontor.niva).labb;
 export const pagaendeBygg = (G) => G.projekt.filter((p) => p.status === 'bygger');
@@ -41,7 +107,7 @@ export function kanStarta(G, d) {
   // konsolspelet: telefoner först när telefonavdelningen är öppen; snabbstarten gör inga konsoler
   if (d.linje === 'konsol' && !arKonsolSpel(G)) return { ok: false, fel: $t('KONSOLER FINNS I KONSOLSPELET') };
   if (d.linje !== 'konsol' && arKonsolSpel(G) && !G.flaggor.mobil) return { ok: false, fel: $t('FORSKA FRAM TELEFONAVDELNINGEN FÖRST') };
-  if (d.packin && !klararKrav(d, egetSpelAv(d.packin.id)?.kraver)) return { ok: false, fel: $t('KONSOLEN KLARAR INTE SPELET I LÅDAN') };
+  if (d.packin && egetSpelAv(d.packin.id) && !klararTitel(d, egetSpelAv(d.packin.id))) return { ok: false, fel: $t('KONSOLEN KLARAR INTE SPELET I LÅDAN') };
   return { ok: true };
 }
 export function startaUtveckling(G, design) {
@@ -52,8 +118,8 @@ export function startaUtveckling(G, design) {
   const dagar = byggdagar(G, d);
   // löpnummer per bolag: 'pr' + dag + antal kunde krocka (avbryt + starta samma dag). Gamla id har '-' och krockar inte.
   G.lopnr = (G.lopnr || 0) + 1;
-  const pr = { id: 'pr' + G.lopnr, design: d, startDag: G.dag, dagar, dagNu: 0, kvalitet: 0, kvalMal: kvalitetsMal(d, arAv(G.dag)), buggar: 0,
-    koptaPrickar: 0, kostnad: 0, status: 'bygger', ar: arAv(G.dag) };
+  const pr = { id: 'pr' + G.lopnr, design: d, startDag: G.dag, dagar, dagNu: 0, kvalitet: 0, kvalMal: Math.round(kvalitetsMal(d, arAv(G.dag)) * (d.linje === 'konsol' && arKonsolSpel(G) ? K_KVAL : 1)), buggar: 0,
+    koptaPrickar: 0, kostnad: 0, status: 'bygger', ar: arAv(G.dag), takt: byggTakt(G, d) };
   // en konsol byggs i två faser: hårdvaran (som telefonerna) och sedan spelet i lådan (gröna prickar)
   if (d.linje === 'konsol') { pr.fas = 'hardvara'; if (d.packin) { pr.spelDagar = 0; pr.spelDagNu = 0; pr.spelKval = 0; pr.spelMal = spelMal(G); } }
   G.projekt.push(pr);
@@ -77,19 +143,23 @@ export function dagligtBygge(G) {
     if (pr.status === 'bygger' && pr.fas === 'mjukvara') {
       // konsolens andra fas: spelutvecklarna gör spelet i lådan
       const kost = byggkostnadPerDag(G); betala(G, kost, 'utveckling'); pr.kostnad += kost;
-      if (dagligPackin(G, pr)) blirKlar(G, pr);
+      if (dagligPackin(G, pr)) fardig(G, pr);
+    } else if (pr.status === 'bygger' && pr.fas === 'buggjakt') {
+      // konsolens sista fas: buggjakten (lönerna och byggkostnaden löper på)
+      const kost = byggkostnadPerDag(G); betala(G, kost, 'utveckling'); pr.kostnad += kost;
+      dagligBuggjakt(G, pr);
     } else if (pr.status === 'bygger') {
       const kost = byggkostnadPerDag(G); betala(G, kost, 'utveckling'); pr.kostnad += kost;
       pr.dagNu++;
-      const over = delarOver(pr.design, pr.ar);
+      const over = delarOver(pr.design, pr.ar), takt = pr.takt ?? 1;
       for (const p of G.personal) {
         if (p.roll === 'forskare' && pr.kvalitet < pr.kvalMal && slump(G) < 0.22 * p.kraft * mf * v.forskning) { pr.kvalitet++; signal(G, 'prick', { farg: 'bla', bord: p.bord }); }
       }
       // en lånad utvecklare från en studio (sim/konsol.js lanaUtvecklare) jobbar som en ★★★-forskare
       if (pr.lanad && pr.kvalitet < pr.kvalMal && slump(G) < 0.22 * pr.lanad.kraft * v.forskning) { pr.kvalitet++; signal(G, 'prick', { farg: 'bla', lanad: true }); }
-      if (slump(G) < (0.15 + 0.05 * over) / v.buggfix) { pr.buggar++; signal(G, 'prick', { farg: 'rod' }); }
+      if (slump(G) < (0.15 + 0.05 * over) / v.buggfix * takt) { pr.buggar++; signal(G, 'prick', { farg: 'rod' }); }
       for (const p of G.personal) {
-        if (p.roll === 'buggfixare' && pr.buggar > 0 && slump(G) < FIX_P * p.kraft * mf * v.buggfix) { pr.buggar--; signal(G, 'prick', { farg: 'lagad', bord: p.bord }); }
+        if (p.roll === 'buggfixare' && pr.buggar > 0 && slump(G) < FIX_P * p.kraft * mf * v.buggfix * takt) { pr.buggar--; signal(G, 'prick', { farg: 'lagad', bord: p.bord }); }
       }
       if (pr.fas) pr.prognosBetyg = betygAv(G, pr.design, arAv(G.dag), pr.kvalitet, pr.kvalMal, pr.buggar).betyg;
       if (pr.dagNu >= pr.dagar) {
@@ -98,7 +168,7 @@ export function dagligtBygge(G) {
           const titel = pr.design.packin.titel;
           nyhet(G, 'DU', $t`HÅRDVARAN TILL ${pr.design.namn} ÄR KLAR. NU GÖR SPELUTVECKLARNA ${titel}.`);
           signal(G, 'toast', { text: $t`HÅRDVARAN KLAR! NU: ${titel}`, farg: 'gron' });
-        } else blirKlar(G, pr);
+        } else fardig(G, pr);
       }
     } else if (pr.status === 'klar') {
       // buggfixarna putsar vidare: ungefär en bugg var tredje dag
@@ -106,13 +176,17 @@ export function dagligtBygge(G) {
     }
   }
 }
-function blirKlar(G, pr) {
+function blirKlar(G, pr, tidigt = false) {
+  const jakt = pr.fas === 'buggjakt';
   pr.status = 'klar'; pr.klarDag = G.dag;
   if (pr.fas === 'mjukvara') pr.packinStj = egnaStjarnor(G, pr.spelKval, pr.spelMal);
-  nyhet(G, 'DU', $t`${pr.design.namn} ÄR KLAR ATT LANSERA!`);
+  // LANSERA ÄNDÅ (slutaBuggjakt) går direkt till lanseringen: inget kort
+  if (tidigt) { nyhet(G, 'DU', $t`${pr.design.namn} LANSERAS MED ${pr.buggar} BUGGAR KVAR.`); return; }
+  nyhet(G, 'DU', jakt ? $t`ALLA BUGGAR I ${pr.design.namn} ÄR LAGADE! KONSOLEN ÄR KLAR ATT LANSERA.` : $t`${pr.design.namn} ÄR KLAR ATT LANSERA!`);
   // konsolspelet börjar utan buggfixare (Lykke är spelutvecklare): då finns ingen som putsar vidare
   const putsar = !arKonsolSpel(G) || G.personal.some((p) => p.roll === 'buggfixare');
-  signal(G, 'stor', { rubrik: $t`${pr.design.namn} ÄR KLAR!`, text: putsar ? $t('LANSERA NU ELLER LÅT BUGGFIXARNA PUTSA VIDARE.') : $t('DAGS ATT LANSERA! (EN BUGGFIXARE KAN PUTSA BORT BUGGAR FÖRST.)'), paus: true, knapp: 'lansera', projekt: pr.id, ljud: 'klar' });
+  const text = jakt ? $t('INGA BUGGAR KVAR. DAGS ATT LANSERA!') : putsar ? $t('LANSERA NU ELLER LÅT BUGGFIXARNA PUTSA VIDARE.') : $t('DAGS ATT LANSERA! (EN BUGGFIXARE KAN PUTSA BORT BUGGAR FÖRST.)');
+  signal(G, 'stor', { rubrik: $t`${pr.design.namn} ÄR KLAR!`, text, paus: true, knapp: 'lansera', projekt: pr.id, ljud: 'klar' });
 }
 export function kopPrick(G, prId) {
   const pr = G.projekt.find((p) => p.id === prId); if (!pr || pr.status !== 'bygger') return { ok: false };
@@ -128,6 +202,7 @@ export function lagaBugg(G, prId) {
 export function avbryt(G, prId) {
   const pr = G.projekt.find((p) => p.id === prId); if (!pr) return { ok: false };
   G.projekt = G.projekt.filter((p) => p !== pr);
+  konsolAvbruten(G, pr.id);   // egna spel till konsolen flyttas till den nyaste som säljs
   // samma tak som SPARA i designern (8 koncept); samma design ligger aldrig två gånger på hyllan
   G.koncept = [pr.design, ...G.koncept.filter((c) => c.id !== pr.design.id)].slice(0, KONCEPT_MAX);
   nyhet(G, 'DU', $t`${pr.design.namn} LADES PÅ HYLLAN.`);
@@ -144,7 +219,7 @@ export function direktbygg(G, prId) {
   pr.dagNu = pr.dagar;
   // en konsol med spel i lådan: gåvan bygger hårdvaran, spelet görs som vanligt efteråt
   if (pr.fas === 'hardvara' && pr.design.packin) { pr.fas = 'mjukvara'; pr.spelDagar = packinDagar(G); return { ok: true }; }
-  blirKlar(G, pr);
+  fardig(G, pr);
   return { ok: true };
 }
 

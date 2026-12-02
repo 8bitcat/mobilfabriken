@@ -1,5 +1,33 @@
 # Nyheter i Mobilfabriken
 
+## 0.4.0 – Forska fram spelen (2026-12-02)
+
+Konsolspelet (Console Empire) blir svårare och långsammare, med mycket mer att forska. Telefonspelet är oförändrat.
+
+- **Spelen forskas fram.** Bolagets egna spel är nu 55 spelidéer i sju genrer (arkad, pussel och fest, plattform,
+  racing, sport, äventyr och simulering) i forskningens nya kategori SPELIDÉER. Man forskar först fram idén, sedan
+  gör spelutvecklarna spelet. PANG! och RYMDSKYTTEN finns från start.
+- **Vissa spel kräver en viss konsol.** En titel kan kräva delar (3D-grafik, CD, batterisparning …), en sorts konsol
+  (fickkonsol, hybrid, VR) eller en funktion (pekskärm, troféer, rörelsekamera). STUDIOS visar vad konsolen saknar.
+- **Studions verktyg.** En ny kategori i forskningen: spelmotorer (spelen går fortare), testlabb (färre buggar),
+  forskarlabb (fler forskningspoäng) och fabriker (billigare konsoler). Forskningen har nu 162 tekniker i stället för 93.
+- **Buggjakt.** När en konsol är byggd testas den: testarna hittar buggar och teamet lagar dem en i taget. Konsolen
+  är klar när buggarna är borta – eller tryck LANSERA ÄNDÅ (varje bugg kostar i betyg). Under buggjakten kan
+  spelutvecklarna göra spel till den nya konsolen, och spelen släpps samma dag som den.
+- **Forskarnas poäng syns.** Varje forskare samlar sina egna forskningspoäng och man ser +1 flyga från bordet till
+  FP i hörnet. PERSONAL visar hur många poäng varje forskare ger i månaden. Poängen kommer långsammare än förut.
+- **Allt tar längre tid och pengarna är färre.** Ett konsolbygge tar månader, forskningen och spelen tar längre tid,
+  konsolerna har färre köpare och lägre priser. Kontoren kommer flera år senare än förut.
+
+## 0.3.1 – Spara till kontoret (2026-11-26)
+
+- Telefonspelet var för lätt att tjäna pengar i: kontoren kom flera år för tidigt och kassan tog aldrig slut. Nu kostar
+  de stora kontoren mer (kontorsvåningen 50 miljoner, studion 400 miljoner, huvudkontoret 3 miljarder), så man får spara
+  ihop till flytten. Det lilla kontoret kostar som förut.
+- De extra köparna från 0.3.0 finns kvar i början, men avtar till den gamla nivån fram till 2012, så att pengarna inte
+  skenar i mitten av spelet.
+- Konsolspelet är oförändrat.
+
 ## 0.3.0 – Musik och ljud (2026-11-25)
 
 - Musik i hela spelet, komponerad medan du spelar. Den följer tiden: 8-bit på 80-talet, 16-bit på 90-talet, pop på

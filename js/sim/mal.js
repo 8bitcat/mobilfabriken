@@ -22,7 +22,7 @@ const harBetaltMobler = (G) => Object.values(G.stat?.ar || {}).some((s) => (s?.p
 const andel = (G) => {
   // sålda senaste 4 veckorna / (16 × bas) ≈ marknadsandel i den del av världen man säljer i (samma bas som efterfrågan)
   const s = G.produkter.reduce((sum, p) => sum + senasteVeckor(G, p, 4).reduce((a, b) => a + b, 0), 0);
-  return s / (16 * bas(G.dag) * Math.max(0.3, tackning(G)));
+  return s / (16 * bas(G.dag, G) * Math.max(0.3, tackning(G)));
 };
 export const MAL = [
   { nr: 1, text: $t('STÄLL UT 2 BORD'), belopp: 20_000, klart: (G) => G.kontor.bord.filter(Boolean).length >= 2 },

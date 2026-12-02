@@ -60,8 +60,11 @@ export const K_STEG = [
   { kap: 'LANSERA', rubrik: $n('SPOLA FRAM TIDEN'), text: (A) => (kBygge(A.G)?.design.packin ? $t`FÖRST BYGGS HÅRDVARAN, SEDAN GÖR ${utvecklare(A.G)} SPELET ${mening(kBygge(A.G).design.packin.titel)} TRYCK 4× FÖR ATT GÅ FORTARE.` : $t('TEAMET BYGGER NU KONSOLEN. TRYCK 4× FÖR ATT GÅ FORTARE.')),
     mal: 'fart-4', bygge: true, klar: (A) => (A.G.fart >= 4 && A.G.projekt.length > 0) || A.G.projekt.some((p) => p.status === 'klar') || A.G.produkter.length > 0 },
   { kap: 'LANSERA', rubrik: $n('FÖRST HÅRDVARAN'), text: (A) => (kBygge(A.G)?.design.packin ? $t('BLÅ PRICK = KVALITET, RÖD = BUGG. NÄR HÅRDVARAN ÄR KLAR BÖRJAR SPELET I LÅDAN.') : $t('BLÅ PRICK = KVALITET, RÖD = BUGG. INGET SPEL I LÅDAN DEN HÄR GÅNGEN.')),
-    mal: null, kontor: true, bygge: true, vantar: (A) => byggerKonsol(A.G), klar: (A) => { const p = kBygge(A.G); return !p || p.fas === 'mjukvara' || p.status === 'klar' || A.G.produkter.length > 0; } },
+    mal: null, kontor: true, bygge: true, vantar: (A) => byggerKonsol(A.G), klar: (A) => { const p = kBygge(A.G); return !p || p.fas === 'mjukvara' || p.fas === 'buggjakt' || p.status === 'klar' || A.G.produkter.length > 0; } },
   { kap: 'LANSERA', rubrik: (A) => kapa($t`SEDAN ${kBygge(A.G)?.design.packin?.titel || $t('SPELET')}`, 128), text: (A) => { const p = kBygge(A.G); return $t`HÅRDVARAN ÄR KLAR! NU GÖR ${utvecklare(A.G)} ${mening(p?.design.packin?.titel || $t('SPELET'))} GRÖN PRICK = SPELETS KVALITET. MÅLET ÄR ${p?.spelMal || 6}.`; },
+    mal: null, kontor: true, bygge: true, vantar: (A) => byggerKonsol(A.G), klar: (A) => { const p = kBygge(A.G); return !p || p.fas === 'buggjakt' || p.status === 'klar' || A.G.produkter.length > 0; } },
+  // 0.4.0: buggjakten – testarna hittar buggar, teamet lagar dem innan konsolen är klar
+  { kap: 'LANSERA', rubrik: $n('BUGGJAKT!'), text: $t('TESTARNA HITTADE BUGGAR. TEAMET LAGAR DEM NU – RÖD RING = BUGGAR KVAR. VARJE BUGG KOSTAR I BETYG. EN BUGGFIXARE GÅR FORTARE.'),
     mal: null, kontor: true, bygge: true, vantar: (A) => byggerKonsol(A.G), klar: (A) => { const p = kBygge(A.G); return !p || p.status === 'klar' || A.G.produkter.length > 0; } },
   { kap: 'LANSERA', rubrik: $n('LANSERA!'), text: $t('NÄR KONSOLEN ÄR KLAR: TRYCK LANSERA, VÄLJ REKLAM OCH LANSERA.'), texter: { lansering: $t('VÄLJ REKLAM OCH TRYCK PÅ LANSERA!') }, mal: () => (U.mark['lansera'] ? 'lansera' : 'kontor-lansera'),
     kontor: true, bygge: true, vantar: (A) => byggerKonsol(A.G), klar: (A) => A.G.produkter.length > 0 },

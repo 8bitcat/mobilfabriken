@@ -71,7 +71,7 @@ export function taBort(G, plats, salj = true) {
 // flytta till nästa kontorsnivå: platserna växer, möblerna följer med (fler platser blir tomma)
 // Konsolspelet har egna krav (K_KONTORSKRAV) och billigare lokaler innan 2007 (prisnivån).
 export const kontorKrav = (G, niva) => (arKonsolSpel(G) && K_KONTORSKRAV[niva]) || kontorAv(niva);
-export const flyttPris = (G, niva) => Math.round(kontorAv(niva).pris * (G.installningar.snabbt ? 0.5 : 1) * prisniva(G) / 10_000) * 10_000;
+export const flyttPris = (G, niva) => Math.round((arKonsolSpel(G) ? kontorAv(niva).prisKonsol ?? kontorAv(niva).pris : kontorAv(niva).pris) * (G.installningar.snabbt ? 0.5 : 1) * prisniva(G) / 10_000) * 10_000;
 export function kravUppfyllt(G, niva) {
   const k = kontorKrav(G, niva); if (!k.krav) return true;
   const c = k.krav;
