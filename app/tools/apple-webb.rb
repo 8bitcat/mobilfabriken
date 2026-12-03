@@ -5,6 +5,8 @@
 #   ruby apple-webb.rb koll
 #   ruby apple-webb.rb ny-app <bundle> "<namn>" <sku> [en-US]       skapar appen (New App) om den saknas
 #   ruby apple-webb.rb privacy <bundle>                              App Privacy: "No, we do not collect data" + publicera
+#   ruby apple-webb.rb dsa <bundle>                                  EU:s näringsidkarstatus (DSA) – annars syns appen inte i EU
+#   ruby apple-webb.rb medicin <bundle>                              «inte en medicinteknisk produkt» (Health & Fitness-appar, krävs före inskick)
 #   (köpen på första versionen: officiellt API, app/tools/asc-app.mjs skicka)
 require 'spaceship'
 
@@ -79,6 +81,51 @@ when 'privacy'
   else
     state.publish!
     puts 'App Privacy: publicerad nu'
+  end
+when 'dsa'
+  # EU:s näringsidkarstatus (Digital Services Act) per app. En app skapad med ny-app får traderAppOverride = null, och då
+  # står alla 27 EU-länder som TRADER_STATUS_VERIFICATION_STATUS_MISSING: appen syns inte i EU fast den är släppt
+  # (Smartphone Empire 2026-12-02). Sätts till samma värde som Pixelcity (false), som är ute i EU. Ändringen syns i
+  # API:t efter någon minut; kontrollera med: node app/tools/asc-app.mjs koll (raden Sverige ska bli AVAILABLE).
+  bundle = ARGV[1]
+  logga_in
+  app = Spaceship::ConnectAPI::App.find(bundle) or abort("ingen app #{bundle}")
+  iris = Spaceship::ConnectAPI.client.tunes_request_client
+  mall = iris.get("v1/apps/#{Spaceship::ConnectAPI::App.find(PIXELCITY_BUNDLE).id}?fields[apps]=traderAppOverride").body.dig('data', 'attributes', 'traderAppOverride')
+  abort("Pixelcity har inget värde (#{mall.inspect})") if mall.nil?
+  fore = iris.get("v1/apps/#{app.id}?fields[apps]=traderAppOverride").body.dig('data', 'attributes', 'traderAppOverride')
+  if fore.nil?
+    iris.patch("v1/apps/#{app.id}", { data: { type: 'apps', id: app.id, attributes: { traderAppOverride: mall } } })
+    puts "DSA: traderAppOverride satt till #{mall} (syns i API:t om någon minut)"
+  else
+    puts "DSA: redan #{fore}"
+  end
+when 'medicin'
+  # «Regulated medical device»-deklarationen (krävs sedan 2026 för appar i Health & Fitness/Medical i EES, UK och USA;
+  # utan den: CANNOT_SUBMIT_MISSING_REGULATED_MEDICAL_DEVICE_APP_DECLARATION vid inskick). Finns inte i det officiella
+  # API:t – webbsidans tjänst ppm/complianceform. Svarar «nej» om frågan är obesvarad; ändrar aldrig ett givet svar.
+  require 'json'
+  bundle = ARGV[1] or abort('ruby apple-webb.rb medicin <bundle>')
+  logga_in
+  c = Spaceship::Tunes.client
+  acc = c.user_details_data.dig('provider', 'publicProviderId')
+  app = Spaceship::ConnectAPI::App.find(bundle) or abort("hittar inte #{bundle}")
+  bas = "https://appstoreconnect.apple.com/ppm/complianceform/v1/accounts/#{acc}"
+  hdr = lambda { |req| req.headers['X-Csrf-Itc'] = 'itc'; req.headers['Origin'] = 'https://appstoreconnect.apple.com'; req.headers['Referer'] = "https://appstoreconnect.apple.com/apps/#{app.id}/distribution/info"; req.headers['Content-Type'] = 'application/json'; req.headers['Accept'] = 'application/json' }
+  js = lambda { |r| r.body.is_a?(String) ? JSON.parse(r.body) : r.body }
+  krav = js.call(c.send(:request, :get) { |req| req.url("#{bas}/requirements?contentId=#{app.id}"); hdr.call(req) })['requirementData'].flat_map { |rd| rd['requirements'] || [] }.find { |q| q['name'] == 'MEDICAL_DEVICE' }
+  if krav.nil?
+    puts '- inget MEDICAL_DEVICE-krav för appen'
+  else
+    d = js.call(c.send(:request, :get) { |req| req.url("#{bas}/requirements/#{krav['id']}/forms?contentId=#{app.id}"); hdr.call(req) })['data']
+    svar = d.dig('medicalDeviceData', 'declaration')
+    if svar
+      puts "✓ redan besvarad: #{svar} (#{krav['status']})"
+    else
+      form = d.reject { |k, _| k == 'medicalDeviceData' }.merge('countriesOrRegions' => %w[EEA GBR USA], 'medicalDeviceData' => (d['medicalDeviceData'] || {}).merge('declaration' => 'no'))
+      r = c.send(:request, :post) { |req| req.url("#{bas}/contents/#{app.id}/requirements/#{krav['id']}/forms"); hdr.call(req); req.body = form.to_json }
+      puts "✓ deklarerat: inte en medicinteknisk produkt (HTTP #{r.status})"
+    end
   end
 when 'kop-med-version'
   # Första köpen av en typ måste följa med en appversion (FIRST_CONSUMABLE_MUST_BE_SUBMITTED_ON_VERSION), och det
