@@ -2,6 +2,7 @@
 // Widgetarna registrerar klickytor (hit) som pekaren testar mot den senast ritade bildrutan.
 // Text ritas med bitmapstypsnitten SMALL (3×5) och BIG (5×7) ur floor-pix.js och cachas per färg.
 import { SMALL, BIG, eachTextPixel, textW } from './floor-pix.js';
+import { LANG_INFO } from './i18n.js';
 
 export const W = 384, H = 216;
 // färger (Neonnatts mörka paneler + Pixelcitys guld/grön/röd)
@@ -94,10 +95,11 @@ function textBild(s, Fn, c, k) {
   let b = CACHE.get(key);
   if (!b) {
     if (CACHE.size > 1500) CACHE.clear();
-    const w = Math.max(1, tw(s, Fn, k)), h = (Fn.h + 4) * k;
+    // plats för fyra rader ovanför versalhöjden (vietnamesiskans staplade accenter, arabiskan) och fyra under
+    const w = Math.max(1, tw(s, Fn, k)), h = (Fn.h + 8) * k;
     b = document.createElement('canvas'); b.width = w; b.height = h;
     const x = b.getContext('2d'); x.fillStyle = css(c);
-    eachTextPixel(Fn, s, 0, 2 * k, k, (px, py) => x.fillRect(px, py, 1, 1));
+    eachTextPixel(Fn, s, 0, 4 * k, k, (px, py) => x.fillRect(px, py, 1, 1));
     CACHE.set(key, b);
   }
   return b;
@@ -107,8 +109,8 @@ export function text(s, x, y, c = F.text, o = {}) {
   s = String(s ?? ''); if (!s) return 0;
   const Fn = o.F || SMALL, k = o.k || 1, w = tw(s, Fn, k);
   if (o.just === 'c') x = Math.round(x - w / 2); else if (o.just === 'h') x = Math.round(x - w);
-  if (o.skugga != null) U.ctx.drawImage(textBild(s, Fn, o.skugga, k), x + k, y - 2 * k + k);
-  U.ctx.drawImage(textBild(s, Fn, c, k), x, y - 2 * k);
+  if (o.skugga != null) U.ctx.drawImage(textBild(s, Fn, o.skugga, k), x + k, y - 4 * k + k);
+  U.ctx.drawImage(textBild(s, Fn, c, k), x, y - 4 * k);
   return w;
 }
 export const textB = (s, x, y, c = F.text, o = {}) => text(s, x, y, c, { F: BIG, ...o });
@@ -125,9 +127,13 @@ export function radbryt(s, maxW, Fn = SMALL, k = 1) {
   }
   return ut;
 }
+// arabiskan (höger till vänster): stycken står mot högerkanten och raderna får mer luft (bokstäverna är högre än
+// pixeltypsnittets versaler och har staplar under baslinjen)
+const RTL = !!LANG_INFO?.rtl;
 export function stycke(s, x, y, maxW, c = F.dim, o = {}) {
-  const rader = radbryt(s, maxW, o.F || SMALL, o.k || 1), rh = o.rad || ((o.F || SMALL).h + 2) * (o.k || 1);
-  rader.forEach((r, i) => text(r, x, y + i * rh, c, o));
+  const Fn = o.F || SMALL, k = o.k || 1, rader = radbryt(s, maxW, Fn, k);
+  const rh = o.rad ? o.rad + (RTL ? 2 * k : 0) : (Fn.h + (RTL ? 5 : 2)) * k;
+  rader.forEach((r, i) => (RTL && !o.just ? text(r, x + maxW, y + i * rh, c, { ...o, just: 'h' }) : text(r, x, y + i * rh, c, o)));
   return rader.length * rh;
 }
 // förkorta så att texten ryms

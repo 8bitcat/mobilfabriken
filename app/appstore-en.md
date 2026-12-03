@@ -40,12 +40,19 @@ A technology tree with 144 inventions, year by year: touch screens, apps, selfie
 GROW THE COMPANY
 Hire researchers and bug fixers, keep morale up and furnish the office with sixty pieces of furniture. Move from the garage to a small office, an office floor, a studio and a headquarters. Conquer Europe, America and Asia.
 
+Play in 15 languages: English, Swedish, Spanish, German, French, Polish, Italian, Portuguese, Dutch, Norwegian, Danish, Indonesian, Turkish, Vietnamese and Arabic.
+
 Pixel art, a guide named Mio who shows you the ropes, 28 goals, daily gifts and a museum of every phone you have made. No accounts and no ads. The game saves on your device and works offline. Optional purchases in the shop: investors, research packs, the Gold Pack and Supporter.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
 mobile,cell,simulator,business,designer,inventor,pixel,retro,strategy,tech,gadget,startup,builder
+```
+
+**What's New** (max 500)
+```
+Smartphone Empire now speaks 15 languages: Spanish, German, French, Polish, Italian, Portuguese, Dutch, Norwegian, Danish, Indonesian, Turkish, Vietnamese and Arabic join English and Swedish. Each country plays in its own currency. The economy is better balanced: offices cost more, so save up before the big move.
 ```
 
 **Support URL**
@@ -58,16 +65,11 @@ https://8bitcat.github.io/mobilfabriken/support.html
 https://8bitcat.github.io/mobilfabriken/
 ```
 
-**What's New** (not needed for 1.0)
-```
-First release.
-```
-
 **Notes** (App Review, English)
 ```
-Smartphone Empire (Mobilfabriken in Swedish) is a single-player pixel-art tycoon game in English and Swedish. You start a phone company in a garage in 2007, design smartphones (shown in real-time 3D), build and launch them, research new technology year by year and grow from a garage to a headquarters.
+Smartphone Empire (Mobilfabriken in Swedish) is a single-player pixel-art tycoon game available in 15 languages. You start a phone company in a garage in 2007, design smartphones (shown in real-time 3D), build and launch them, research new technology year by year and grow from a garage to a headquarters.
 
-How to play: tap NEW COMPANY, type a company name and follow the in-game guide Mio (13 steps). Landscape only. The language follows the device; MENU → LANGUAGE switches between English and Swedish.
+How to play: tap NEW COMPANY, type a company name and follow the in-game guide Mio (13 steps). Landscape only. The language follows the device; MENU → LANGUAGE switches between the 15 languages.
 
 In-app purchases: MENU (top right) → SHOP. Investor, Big Investor and Research Pack are consumables that add in-game cash or research points to the open company; the exact amount is shown before purchase. Gold Pack unlocks six cosmetic finishes; Supporter unlocks 16× game speed. RESTORE restores the non-consumables. Nothing is random.
 

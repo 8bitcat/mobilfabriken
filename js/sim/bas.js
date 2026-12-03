@@ -2,8 +2,9 @@
 // Ingen DOM här – hela js/sim går att köra i Node (tools/sim-test.mjs).
 // Formaten följer språket (js/core/i18n.js): engelska visar dollar = kronor / 10, punkt som decimaltecken
 // och komma mellan tusental. I Node är språket alltid svenska.
-import { LANG, $t, $n } from '../core/i18n.js';
+import { LANG, LANG_INFO, $t, $n } from '../core/i18n.js';
 const EN = LANG === 'en';
+const VAL = LANG_INFO?.v || { sym: 'KR', fore: false, f: 1, suf: null, tus: ' ', dec: ',', pm: true };
 
 // ---------- tid: dag 0 = 1 januari 2007 ----------
 export const DAG0 = Date.UTC(2007, 0, 1);
@@ -22,26 +23,29 @@ export const nyarsdag = (dag) => { const d = datumAv(dag); return d.getUTCMonth(
 export const dagIAret = (dag) => dag - dagForAr(arAv(dag));
 
 // ---------- format ----------
-const grupp = (n) => String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, EN ? ',' : ' ');
+const grupp = (n) => String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, VAL.tus);
 export const tal = (n) => (n < 0 ? '-' : '') + grupp(n);
-export const dec = (x, d = 1) => (x < 0 ? '-' : '') + (EN ? Math.abs(x).toFixed(d) : Math.abs(x).toFixed(d).replace('.', ','));
-// engelska: $66, $40K, $1.2M, $1.5B (kort = förkortat redan från tusental)
-function dollar(n, kort) {
-  const a = Math.abs(n), s = n < 0 ? '-' : '';
-  if (a >= 1e8) return s + '$' + dec(a / 1e9, a >= 1e10 ? 0 : 1) + 'B';
-  if (a >= 1e6) return s + '$' + dec(a / 1e6) + 'M';
-  if (kort && a >= 1e3) return s + '$' + Math.round(a / 1e3) + 'K';
-  return s + '$' + grupp(a);
+export const dec = (x, d = 1) => (x < 0 ? '-' : '') + Math.abs(x).toFixed(d).replace('.', VAL.dec);
+// andra språk än svenska (js/core/i18n.js LANGS v): $66, $40K, $1.2M, $1.5B · 66 €, 1,2 MIO. € · RP 99 JT …
+// (kort = förkortat redan från tusental). Beloppet räknas om till landets valuta med f.
+function valuta(n, kort) {
+  const a = Math.abs(n * VAL.f), s = n < 0 ? '-' : '', [K, M, B] = VAL.suf, sym = VAL.sym;
+  const med = (tal, suf) => { const t = suf ? (sym.length > 1 || !VAL.fore ? `${tal} ${suf}` : tal + suf) : tal; return VAL.fore ? `${sym}${sym.length > 1 ? ' ' : ''}${t}` : `${t} ${sym}`; };
+  if (a >= 1e8) return s + med(dec(a / 1e9, a >= 1e10 ? 0 : 1), B);
+  if (a >= 1e6) return s + med(dec(a / 1e6), M);
+  if (kort && a >= 1e3) return s + med(String(Math.round(a / 1e3)), K);
+  return s + med(grupp(a));
 }
 export function kr(n, kort = false) {
-  if (EN) return dollar(n / 10, kort);
+  if (VAL.suf) return valuta(n, kort);
   const a = Math.abs(n), s = n < 0 ? '-' : '';
   if (a >= 1e9) return s + dec(a / 1e9) + ' MDR' + (kort ? '' : ' KR');
   if (a >= 1e7 || (kort && a >= 1e6)) return s + dec(a / 1e6) + ' MKR';
   if (kort && a >= 1e4) return s + Math.round(a / 1e3) + ' TKR';
   return s + grupp(a) + ' KR';
 }
-export const proc = (x) => Math.round(x * 100) + (EN ? '%' : ' %');
+// turkiskan skriver procenttecknet före talet (%60)
+export const proc = (x) => (LANG === 'tr' ? '%' + Math.round(x * 100) : Math.round(x * 100) + (VAL.pm ? ' %' : '%'));
 export const betygText = (b) => dec(b, 1);
 
 // ---------- slump (mulberry32, tillståndet sparas i spelet) ----------

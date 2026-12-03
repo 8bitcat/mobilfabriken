@@ -26,24 +26,34 @@ Start a game console company in a garage on January 1, 1982 – and build it int
 DESIGN YOUR CONSOLES
 Sixteen steps: processor, graphics, sound, memory, cartridge or disc, controller, online, saving and case. Thirty console shapes from the eighties to today, all in real 3D that you can spin around with your finger. Put your own game in the box – PANG! comes first.
 
+BUG HUNT BEFORE LAUNCH
+Every new console is tested before it ships. Your team fixes the bugs one at a time – or you launch anyway and take the hit in the reviews. Meanwhile your developers can make games that come out the same day as the console.
+
 STUDIOS COME KNOCKING
 The better your console and the more homes it is in, the bigger the studios that want to make games for it. Say yes, negotiate the license, pay for an exclusive or turn them down. Every game appears as a small animated clip in the resolution of its era and gets a TV commercial on release day.
 
 MAKE YOUR OWN GAMES
-Hire game developers and release your own titles. Borrow developers from the studios to build faster.
+Research 55 game ideas in seven genres – arcade, puzzle and party, platform, racing, sports, adventure and simulation – then hire game developers to make them and release your own titles. Some games need the right console: certain parts, a handheld, a hybrid or VR, a touch screen, trophies or a motion camera. Borrow developers from the studios to build faster.
 
 RESEARCH 1982–2026
-A technology tree year by year: 16-bit, CD, 3D graphics, analog sticks, DVD, online stores, HD, motion controls, handhelds, hybrids, VR and ray tracing.
+A technology tree year by year: 16-bit, CD, 3D graphics, analog sticks, DVD, online stores, HD, motion controls, handhelds, hybrids, VR and ray tracing. Plus studio tools: game engines, test labs, research labs and factories. Every researcher earns their own points, and the climb to the top is long and hard.
 
 GROW THE COMPANY
 Hire researchers and bug fixers, keep morale up and furnish the office. Move from the garage to a small office, an office floor, a studio and a headquarters. Survive the great game crash of 1983, the CD revolution, piracy and the chip shortage, and compete with thirty rival consoles.
 
 Pixel art, a guide named Mio who shows you the ropes, 28 goals, daily gifts and a museum of every console you have made. No accounts and no ads. The game saves on your device and works offline. Optional purchases in the shop: investors, research packs, the Gold Pack and Supporter.
+
+Play in 15 languages: English, Swedish, Spanish, German, French, Polish, Italian, Portuguese, Dutch, Norwegian, Danish, Indonesian, Turkish, Vietnamese and Arabic.
 ```
 
 **Keywords** (max 100, commas without spaces)
 ```
 retro,video game,gaming,8-bit,arcade,studio,simulator,business,pixel,strategy,games,company,history
+```
+
+**What's New** (max 500)
+```
+Console Empire now speaks 15 languages, with local currency. Games are now researched: 55 game ideas in seven genres to unlock before your developers can make them – and some need the right console. Every new console goes through a bug hunt before launch, and meanwhile you can make games that release the same day. Researchers earn their own points, and everything is slower and tougher than before.
 ```
 
 **Support URL**
@@ -58,9 +68,9 @@ https://8bitcat.github.io/mobilfabriken/
 
 **Notes** (App Review, English)
 ```
-Console Empire (Konsolimperiet in Swedish) is a single-player pixel-art tycoon game in English and Swedish. You start a game console company in a garage in 1982, design consoles (shown in real-time 3D), sign game studios, release games and grow from a garage to a headquarters until 2026.
+Console Empire (Konsolimperiet in Swedish) is a single-player pixel-art tycoon game in 15 languages. You start a game console company in a garage in 1982, design consoles (shown in real-time 3D), sign game studios, release games and grow from a garage to a headquarters until 2026.
 
-How to play: tap NEW COMPANY, type a company name and follow the in-game guide Mio. Landscape only. The language follows the device; MENU → LANGUAGE switches between English and Swedish.
+How to play: tap NEW COMPANY, type a company name and follow the in-game guide Mio. Landscape only. The language follows the device; MENU → LANGUAGE switches between the 15 languages.
 
 In-app purchases: MENU (top right) → SHOP. Investor, Big Investor and Research Pack are consumables that add in-game cash or research points to the open company; the exact amount is shown before purchase. Gold Pack unlocks six cosmetic finishes; Supporter unlocks 16× game speed. RESTORE restores the non-consumables. Nothing is random.
 

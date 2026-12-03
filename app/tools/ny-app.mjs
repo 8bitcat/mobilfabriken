@@ -67,4 +67,7 @@ if (a) {
   console.log(`✓ Appen finns i App Store Connect: ${a.attributes.name} – Apple ID ${a.id} (codemagic.yaml APP_STORE_APPLE_ID)`);
   const p = webb('privacy', BUNDLE);
   console.log(p.ok ? p.ut.trim().split('\n').map((l) => '✓ ' + l).join('\n') : `✗ App Privacy: ${sista(p.ut)}`);
+  // EU:s näringsidkarstatus – utan den syns appen inte i något EU-land (APPSTORE-AUTOMATION.md, fallgropar)
+  const d = webb('dsa', BUNDLE);
+  console.log(d.ok ? `✓ ${sista(d.ut)}` : `✗ EU-status (DSA): ${sista(d.ut)}`);
 }

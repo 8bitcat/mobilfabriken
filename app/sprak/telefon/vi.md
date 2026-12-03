@@ -1,0 +1,52 @@
+# Smartphone Empire – trang App Store tiếng Việt (vi)
+
+Samma fält som `app/appstore-en.md` (kodblocken under varje fetstilt rubrik). Namnet är Smartphone Empire på alla språk.
+
+**Name** (max 30)
+```
+Smartphone Empire
+```
+
+**Subtitle** (max 30)
+```
+Ông trùm công ty điện thoại
+```
+
+**Promotional Text** (max 170)
+```
+Mở công ty điện thoại trong gara năm 2007, thiết kế smartphone 3D thật, ra mắt trên sân khấu và phát triển từ gara lên trụ sở chính.
+```
+
+**Description** (max 4,000)
+```
+Mở một công ty điện thoại trong gara vào ngày 1 tháng 1 năm 2007 – với 5 tỷ đồng và hai người – rồi gây dựng thành một đế chế công nghệ.
+
+THIẾT KẾ ĐIỆN THOẠI
+Mười ba bước: màn hình, camera, chip, bộ nhớ, pin, mạng, phần mềm, chất liệu, màu sắc, lớp hoàn thiện và logo. Chiếc điện thoại hiện lên bằng 3D thật, thay đổi theo từng lựa chọn và xoay được bằng ngón tay.
+
+SẢN XUẤT VÀ RA MẮT
+Đội ngũ của bạn chế tạo điện thoại – chấm xanh dương là chất lượng, bug đỏ cần phải sửa. Chọn chiến dịch quảng cáo, đặt lô hàng đầu tiên và ra mắt tại một sự kiện nơi giới phê bình chấm điểm.
+
+BÁN HÀNG TỪNG TUẦN
+Theo dõi doanh số, giảm giá, tạo cơn sốt, phát hành bản cập nhật 1.1 – và để mắt đến các đối thủ ra mẫu mới mỗi năm. Mùa mua sắm cuối năm, khủng hoảng tài chính và tình trạng thiếu chip lần lượt ập đến.
+
+NGHIÊN CỨU 2007–2026
+Cây công nghệ với 144 phát minh, qua từng năm: màn hình cảm ứng, ứng dụng, camera selfie, 5G và điện thoại gập. Cùng các thiết bị mới – máy tính bảng, laptop, đồng hồ thông minh và tai nghe.
+
+PHÁT TRIỂN CÔNG TY
+Tuyển nhà nghiên cứu và thợ săn bug, giữ vững tinh thần đội ngũ và bày biện văn phòng với sáu mươi món nội thất. Chuyển từ gara lên văn phòng nhỏ, tầng văn phòng, studio và trụ sở chính. Chinh phục châu Âu, châu Mỹ và châu Á.
+
+Chơi bằng 15 ngôn ngữ: tiếng Việt, tiếng Anh, tiếng Thụy Điển, tiếng Tây Ban Nha, tiếng Đức, tiếng Pháp, tiếng Ba Lan, tiếng Ý, tiếng Bồ Đào Nha, tiếng Hà Lan, tiếng Na Uy, tiếng Đan Mạch, tiếng Indonesia, tiếng Thổ Nhĩ Kỳ và tiếng Ả Rập.
+
+Đồ họa pixel, hướng dẫn viên Mio chỉ đường cho bạn, 28 mục tiêu, quà mỗi ngày và một bảo tàng trưng bày mọi chiếc điện thoại bạn đã làm. Không tài khoản, không quảng cáo. Trò chơi lưu trên thiết bị của bạn và chơi được khi không có mạng. Mua tùy chọn trong cửa hàng: nhà đầu tư, gói nghiên cứu, Gói vàng và Người ủng hộ.
+```
+
+**Keywords** (max 100, commas without spaces)
+```
+tycoon,mô phỏng,kinh doanh,doanh nhân,quản lý,khởi nghiệp,pixel,retro,chiến thuật,phát minh,di động
+```
+
+**What's New** (max 500)
+```
+Smartphone Empire nay đã có 15 ngôn ngữ. Mỗi quốc gia chơi bằng đồng tiền của riêng mình. Kinh tế cân bằng hơn: văn phòng đắt hơn, nên bạn phải dành dụm trước khi chuyển trụ sở.
+```

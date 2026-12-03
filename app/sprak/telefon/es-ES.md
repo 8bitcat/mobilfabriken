@@ -1,0 +1,52 @@
+# Smartphone Empire – página de App Store en español (es-ES)
+
+Samma fält som `app/appstore-en.md` (kodblocken under varje fetstilt rubrik). Namnet är Smartphone Empire på alla språk.
+
+**Name** (max 30)
+```
+Smartphone Empire
+```
+
+**Subtitle** (max 30)
+```
+Tycoon: tu empresa de móviles
+```
+
+**Promotional Text** (max 170)
+```
+Funda una empresa de móviles en un garaje en 2007, diseña smartphones en 3D real, preséntalos en el escenario y pasa del garaje a la sede central.
+```
+
+**Description** (max 4,000)
+```
+Funda una empresa de móviles en un garaje el 1 de enero de 2007, con 200.000 € y dos personas, y conviértela en un imperio tecnológico.
+
+DISEÑA TUS MÓVILES
+Trece pasos: pantalla, cámaras, chip, memoria, batería, red, software, materiales, colores, acabado y logo. Tu móvil se ve en 3D real, cambia mientras eliges y puedes girarlo con el dedo.
+
+FABRICA Y LANZA
+Tu equipo fabrica el móvil: los puntos azules son calidad y los bugs rojos hay que arreglarlos. Elige una campaña de publicidad, encarga el primer lote y preséntalo en un evento donde la crítica pone nota.
+
+VENDE SEMANA A SEMANA
+Sigue las ventas, baja el precio, hazte viral, lanza la actualización 1.1 y vigila a la competencia, que saca modelos nuevos cada año. La campaña de Navidad, la crisis financiera y la escasez de chips llegan para todos.
+
+INVESTIGA DE 2007 A 2026
+Un árbol tecnológico con 144 inventos, año a año: pantallas táctiles, apps, cámaras para selfis, 5G y móviles plegables. Y nuevos aparatos: tablets, portátiles, relojes inteligentes y auriculares.
+
+HAZ CRECER LA EMPRESA
+Contrata investigadores y cazadores de bugs, mantén alta la moral y amuebla la oficina con sesenta muebles. Pasa del garaje a una oficinita, una planta de oficinas, un estudio y la sede central. Conquista Europa, América y Asia.
+
+Juega en 15 idiomas: español, inglés, sueco, alemán, francés, polaco, italiano, portugués, neerlandés, noruego, danés, indonesio, turco, vietnamita y árabe.
+
+Pixel art, una guía llamada Mio que te lo enseña todo, 28 objetivos, regalos diarios y un museo con todos los móviles que has creado. Sin cuentas y sin anuncios. La partida se guarda en tu dispositivo y funciona sin conexión. Compras opcionales en la tienda: inversores, packs de ciencia, el Pack de oro y Mecenas.
+```
+
+**Keywords** (max 100, commas without spaces)
+```
+magnate,simulador,negocios,teléfono,celular,pixel,retro,estrategia,inventor,startup,tecnología
+```
+
+**What's New** (max 500)
+```
+Smartphone Empire ya está en 15 idiomas. Cada país juega con su propia moneda. La economía está mejor equilibrada: las oficinas cuestan más, así que toca ahorrar para la mudanza.
+```

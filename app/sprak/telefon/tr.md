@@ -1,0 +1,52 @@
+# Smartphone Empire – Türkçe App Store sayfası (tr)
+
+Samma fält som `app/appstore-en.md` (kodblocken under varje fetstilt rubrik). Namnet är Smartphone Empire på alla språk.
+
+**Name** (max 30)
+```
+Smartphone Empire
+```
+
+**Subtitle** (max 30)
+```
+Telefon Şirketi Tycoon
+```
+
+**Promotional Text** (max 170)
+```
+2007'de bir garajda telefon şirketi kur, akıllı telefonları gerçek 3D'de tasarla, sahnede tanıt ve garajdan genel merkeze kadar büyü.
+```
+
+**Description** (max 4,000)
+```
+1 Ocak 2007'de bir garajda, 8 milyon TL ve iki kişiyle bir telefon şirketi kur ve onu bir teknoloji imparatorluğuna dönüştür.
+
+TELEFONLARINI TASARLA
+On üç adım: ekran, kameralar, çip, bellek, batarya, ağ, yazılım, malzemeler, renkler, kaplama ve logo. Telefonun gerçek 3D'de görünür, sen seçtikçe değişir ve parmağınla döndürülebilir.
+
+ÜRET VE PİYASAYA SÜR
+Ekibin telefonu üretir – mavi noktalar kaliteyi, kırmızı böcekler ise düzeltilmesi gereken hataları gösterir. Bir reklam kampanyası seç, ilk partiyi sipariş et ve eleştirmenlerin puan verdiği bir lansmanda telefonunu tanıt.
+
+HAFTA HAFTA SAT
+Satışları izle, fiyatı düşür, viral ol, 1.1 güncellemesini yayınla – ve her yıl yeni modeller çıkaran rakiplerine karşı gözünü dört aç. Yılbaşı alışverişi, finansal kriz ve çip krizi herkesi vurur.
+
+ARAŞTIR: 2007–2026
+144 icatlık bir teknoloji ağacı, yıl yıl: dokunmatik ekran, uygulamalar, selfie kamerası, 5G ve katlanabilir telefonlar. Ayrıca yeni cihazlar – tabletler, dizüstü bilgisayarlar, akıllı saatler ve kulaklıklar.
+
+ŞİRKETİ BÜYÜT
+Araştırmacı ve hata avcısı işe al, moralleri yüksek tut ve ofisi altmış mobilyayla döşe. Garajdan küçük bir ofise, bir ofis katına, bir stüdyoya ve genel merkeze taşın. Avrupa'yı, Amerika'yı ve Asya'yı fethet.
+
+15 dilde oyna: Türkçe, İngilizce, İsveççe, İspanyolca, Almanca, Fransızca, Lehçe, İtalyanca, Portekizce, Hollandaca, Norveççe, Danca, Endonezce, Vietnamca ve Arapça.
+
+Piksel grafikler, sana yolu gösteren rehber Mio, 28 hedef, günlük hediyeler ve yaptığın tüm telefonların sergilendiği bir müze. Hesap yok, reklam yok. Oyun cihazına kaydedilir ve internetsiz çalışır. Mağazada isteğe bağlı satın alımlar: yatırımcılar, araştırma paketleri, Altın Paket ve Destekçi.
+```
+
+**Keywords** (max 100, commas without spaces)
+```
+simülasyon,simülatör,işletme,iş,akıllı,cep,patron,piksel,retro,strateji,mucit,girişim,teknoloji
+```
+
+**What's New** (max 500)
+```
+Smartphone Empire artık 15 dilde. Her ülke kendi para birimiyle oynuyor. Ekonomi daha dengeli: ofisler daha pahalı, bu yüzden taşınmak için para biriktirmen gerekiyor.
+```

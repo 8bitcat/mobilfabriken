@@ -15,7 +15,8 @@ const fileOf = {};
 for (const [f, ks] of Object.entries(KEYS.byFile)) for (const k of ks) fileOf[k] ??= f;
 const isSign = (k) => /[A-ZÅÄÖ]/.test(k);   // Mobilfabriken: all text är versal och ritas i pixeltypsnittet
 const lineW = (s) => Math.max(...String(s).split('\n').map((l) => textW(SMALL, l.replace(/\{\d+\}/g, '00'))));
-for (const id of ['en']) {
+// arabiskan ritas med webbläsarens typsnitt (floor-pix.js) och kan inte mätas i Node
+for (const id of (process.argv.slice(2).length ? process.argv.slice(2) : ['en', 'es', 'de', 'fr', 'pl', 'it', 'pt', 'nl', 'nb', 'da', 'id', 'tr', 'vi', 'ar']).filter((x) => x !== 'ar')) {
   if (!fs.existsSync(path.join(ROOT, `js/i18n/${id}.js`))) continue;   // språk som inte är byggt än
   const dict = (await import(pathToFileURL(path.join(ROOT, `js/i18n/${id}.js`)).href)).default;
   const wide = [];

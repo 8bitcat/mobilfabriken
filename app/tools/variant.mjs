@@ -24,8 +24,13 @@ json('package.json', (p) => ({ ...p, applage: V }));
 json('capacitor.config.json', (c) => ({ ...c, appId: X.bundle, appName: X.en }));
 rw('ios/App/App.xcodeproj/project.pbxproj', (s) => s.replace(/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/g, `PRODUCT_BUNDLE_IDENTIFIER = ${X.bundle};`));
 rw('ios/App/App/Info.plist', (s) => s.replace(/(<key>CFBundleDisplayName<\/key>\s*<string>)[^<]*(<\/string>)/, `$1${X.en}$2`));
-rw('ios/App/App/en.lproj/InfoPlist.strings', () => `/* ${X.en} – en */\n"CFBundleDisplayName" = "${X.en}";\n`);
-rw('ios/App/App/sv.lproj/InfoPlist.strings', () => `/* ${X.sv} – sv */\n"CFBundleDisplayName" = "${X.sv}";\n`);
+// namnet på hemskärmen per språk: svenska har sitt eget, alla andra (14 språk sedan 2026-12-02) det engelska
+for (const l of ['en', 'sv', 'es', 'de', 'fr', 'pl', 'it', 'pt', 'nl', 'nb', 'da', 'id', 'tr', 'vi', 'ar']) {
+  const n = l === 'sv' ? X.sv : X.en, rel = `ios/App/App/${l}.lproj/InfoPlist.strings`, f = path.join(APP, rel);
+  fs.mkdirSync(path.dirname(f), { recursive: true });
+  if (!fs.existsSync(f)) fs.writeFileSync(f, '');
+  rw(rel, () => `/* ${n} – ${l} */\n"CFBundleDisplayName" = "${n}";\n`);
+}
 // ikon och startbild: färdiga filer i app/variant/<app>/ (gjorda med ikon-app.mjs; Codemagics Mac har ingen PIL)
 const XC = path.join(APP, 'ios/App/App/Assets.xcassets');
 fs.copyFileSync(path.join(APP, 'variant', V, 'AppIcon.png'), path.join(XC, 'AppIcon.appiconset/AppIcon-512@2x.png'));

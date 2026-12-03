@@ -4,7 +4,7 @@ import { kr, dec, datumText, arsdel, arAv } from '../sim/bas.js';
 import { ljudPa, sattLjud } from '../core/ljud.js';
 import { kontorsVarden } from '../sim/kontor.js';
 import { gavaKlar } from './gavor.js';
-import { $t } from '../core/i18n.js';
+import { $t, LANG_INFO } from '../core/i18n.js';
 import { arSupporter } from '../core/kop.js';
 
 export const INNEHALL = { y: 14, h: 188 };   // ytan mellan HUD och flikrad
@@ -33,10 +33,13 @@ export function hud(A) {
   // så årslinjen börjar på x 61 och täcker aldrig årtalets sista siffra
   text(kapa(b.namn, 78), 15, 2, F.text);
   text(datumText(G.dag), 15, 8, F.dim);
-  const del = arsdel(G.dag) - arAv(G.dag); rect(61, 9, 31, 3, F.lo); rect(61, 9, Math.round(31 * del), 3, F.bla);
+  const del = arsdel(G.dag) - arAv(G.dag);
+  if (!LANG_INFO?.rtl) { rect(61, 9, 31, 3, F.lo); rect(61, 9, Math.round(31 * del), 3, F.bla); }   // det arabiska datumet är bredare
   hit(13, 0, 81, 13, { klick: () => A.go('bolaget'), namn: 'hud-bolag' });
   const cell = (x, ik, ikc, etikett, varde, vc, namn, klick) => {
-    ikon(ik, x, 3, ikc); text(etikett, x + 9, 2, F.dim2); text(varde, x + 9, 8, vc);
+    // arabiskan är för hög för två rader i den 14 px höga raden: ikonen räcker som etikett och värdet centreras
+    if (LANG_INFO?.rtl) { ikon(ik, x, 3, ikc); text(varde, x + 9, 5, vc); }
+    else { ikon(ik, x, 3, ikc); text(etikett, x + 9, 2, F.dim2); text(varde, x + 9, 8, vc); }
     if (klick) hit(x - 1, 0, 50, 13, { klick, namn });
   };
   cell(96, 'pengar', F.gron, $t('KASSA'), kr(b.kassa, b.kassa >= 1e7), b.kassa < 0 ? F.rod2 : F.text, 'hud-kassa', () => A.go('bolaget'));
@@ -80,17 +83,23 @@ export const K_FLIKAR = [
 ];
 export const flikarFor = (G) => (G?.lage === 'konsol' ? K_FLIKAR : FLIKAR);
 export function flikrad(A, aktiv) {
-  const y = 202, lista = flikarFor(A.G), w = Math.floor(W / lista.length), smal = w < 48;
+  const y = 202, lista = flikarFor(A.G), lika = Math.floor(W / lista.length);
+  // Lika breda flikar så länge namnen ryms. Annars (långa namn på andra språk, 2026-12-02) får varje flik bredd
+  // efter sitt namn och resten delas lika, så att en lång etikett lånar plats av sina korta grannar.
+  const nat = lista.map((f) => tw(f.namn) + 6), ryms = nat.every((n) => n - 4 <= lika);   // texten + 1 px marginal
+  const bredder = ryms ? lista.map(() => lika) : (() => { const extra = Math.max(0, W - nat.reduce((a, b) => a + b, 0)); return nat.map((n) => n + Math.floor(extra / lista.length)); })();
+  const start = Math.max(0, Math.floor((W - bredder.reduce((a, b) => a + b, 0)) / 2));
   rect(0, y, W, 14, 0x0a0d1a); rect(0, y, W, 1, F.hi);
   lista.forEach((f, i) => {
     // smala flikar (nio i konsolspelet): ikonen bara på den valda, annars namnet centrerat
-    const x = i * w + (smal ? Math.floor((W - w * lista.length) / 2) : 0), valt = f.id === aktiv, hov = inne(x, y, w, 14);
+    const w = bredder[i], smal = w < 48;
+    const x = start + bredder.slice(0, i).reduce((a, b) => a + b, 0), valt = f.id === aktiv, hov = inne(x, y, w, 14);
     const bas = valt ? (f.farg ? mixa(f.farg, F.panel, 0.55) : F.panel3) : hov ? F.panel2 : 0x0a0d1a;
     rect(x + 1, y + 2, w - 2, 12, bas);
     if (f.farg) { rect(x + 1, y + 2, w - 2, 1, f.farg); }
     if (valt) rect(x + 1, y + 13, w - 2, 1, f.farg || F.bla2);
     const tc = valt ? F.text : F.dim;
-    if (!smal) { ikon(f.ikon, x + 3, y + 5, valt ? (f.farg || F.bla2) : F.dim2); text(f.namn, x + 12, y + 6, tc); }
+    if (!smal && tw(f.namn) + 14 <= w) { ikon(f.ikon, x + 3, y + 5, valt ? (f.farg || F.bla2) : F.dim2); text(f.namn, x + 12, y + 6, tc); }
     else if (tw(f.namn) + 12 <= w) { ikon(f.ikon, x + 3, y + 5, valt ? (f.farg || F.bla2) : F.dim2); text(f.namn, x + 11, y + 6, tc); }
     else text(f.namn, x + Math.floor(w / 2), y + 6, tc, { just: 'c' });
     hit(x, y, w, 14, { klick: () => A.go(f.id), namn: 'flik-' + f.id });

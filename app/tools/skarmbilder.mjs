@@ -30,14 +30,34 @@ const ENHETER = {
   ipad: { vp: [1376, 1032], dsf: 2 },
 };
 const BILD = 'const bild = async () => { for (let q = 0; q < 2; q++) await new Promise((r) => requestAnimationFrame(r)); };';
-const KB = LANG === 'en' ? 'PIXELBOX CO' : 'PIXELBOX AB', TB = LANG === 'en' ? 'MICROWAVE CO' : 'MIKROVÅG MOBIL';
+// bolagen i bilderna heter som bolag i landet (konsolbolaget, telefonbolaget) – 2026-12-02, 15 språk
+const BOLAG = {
+  sv: ['PIXELBOX AB', 'MIKROVÅG MOBIL'], en: ['PIXELBOX CO', 'MICROWAVE CO'], de: ['PIXELBOX GMBH', 'MIKROWELLE GMBH'],
+  fr: ['PIXELBOX SA', 'MICRO-ONDE SA'], es: ['PIXELBOX S.A.', 'MICROONDAS S.A.'], it: ['PIXELBOX SPA', 'MICROONDE SPA'],
+  pt: ['PIXELBOX LDA', 'MICRO-ONDAS LDA'], nl: ['PIXELBOX BV', 'MAGNETRON BV'], nb: ['PIXELBOX AS', 'MIKROBØLGE AS'],
+  da: ['PIXELBOX APS', 'MIKROBØLGE APS'], pl: ['PIXELBOX S.A.', 'MIKROFALA S.A.'], id: ['PT PIXELBOX', 'PT MIKRO PONSEL'],
+  tr: ['PIXELBOX A.Ş.', 'MİKRODALGA A.Ş.'], vi: ['PIXELBOX JSC', 'VI SÓNG JSC'], ar: ['PIXELBOX', 'MICROWAVE'],   // latinska: ett arabiskt namn krockar med datumet under i toppraden
+};
+const [KB, TB] = BOLAG[LANG] || BOLAG.en;
 const K = `nyttTestspel({ lage: 'konsol', namn: '${KB}' });`, KLANS = K + ' forstaKonsolen(); lanseraKonsolen();';
 const TILL_KLAR = " let n = 0; while (A.G.projekt[0].status !== 'klar' && n++ < 300) dagar(1);";
+// Senare år (2026-12-02, Carl: "visa intressanta bilder så man får se designen"): hoppa till året med allt forskat
+// fram till dess, och ett möblerat kontor med fullt team. ERA(år) först, sedan KONTORET(nivå, antal bord).
+const ERA = (ar, linje) => ` const BAS = await import('/js/sim/bas.js'), NOD = await import('/js/data/noder.js'); A.G.dag = BAS.dagForAr(${ar}) + 150; A.G.bolag.kassa = 2e9; A.G.forskning.klara = NOD.${linje === 'konsol' ? 'K_NODER' : 'NODER'}.filter((n) => n.ar <= ${ar}).map((n) => n.id);`;
+const KONTORET = (niva, n) => ` { const G = A.G, V = await import('/js/data/varld.js'), S = await import('/js/sim/spel.js'), KO = V.kontorAv('${niva}'), P = S.PLATSER['${niva}'], ko = G.kontor;
+  ko.niva = '${niva}'; const fyll = (l, m) => { const u = l.slice(0, m); while (u.length < m) u.push(null); return u; }; ko.bord = fyll(ko.bord, KO.bord); ko.golv = fyll(ko.golv, P.golv); ko.vagg = fyll(ko.vagg, P.vagg);
+  for (let i = 0; i < ${n}; i++) { kont.placera(G, { typ: 'bord', i }, 'glasbord'); kont.placera(G, { typ: 'bord', i }, i % 3 ? 'platt' : 'dubbel'); kont.placera(G, { typ: 'bord', i }, 'ergostol'); }
+  ['palm', 'arkad', 'soffa', 'kaffe', 'serverrack', 'testbank', 'hogvaxt', 'biljard', 'krukvaxt', 'golvlampa', 'varuautomat', 'bokhylla', 'robotarm', 'vattenautomat', 'matta', 'jordglob', 'bonsai', 'ledpelare'].slice(0, P.golv).forEach((m, i) => kont.placera(G, { typ: 'golv', i }, m));
+  ['whiteboard', 'neonskylt', 'tavla', 'kristallkrona', 'tavla', 'neonskylt', 'whiteboard', 'tavla', 'neonskylt'].slice(0, P.vagg).forEach((m, i) => kont.placera(G, { typ: 'vagg', i }, m));
+  kont.placera(G, { typ: 'golvtyp' }, 'parkett'); kont.placera(G, { typ: 'vaggtyp' }, 'tegel');
+  for (let i = 0; i < ${n} - 2; i++) { const k = pers.nyKandidat(G); G.kandidater.push(k); pers.anstall(G, k.id); } }`;
+// en konsol från ett senare år i designern: formen (karossen) och dess enhet
+const KONSOLFORM = (kaross, enhet) => ` A.G.utkast = des.nyDesign(A.G, null, 'konsol'); A.G.utkast.kaross = '${kaross}'; A.G.utkast.enhet = '${enhet}';`;
 // ordningen är ordningen i App Store (högst tio)
 const SCENER_ALLA = [
   ['startval', BILD + " A.go('start'); await bild(); const m = window.__U.mark['start-nytt']; const UI = await import('/js/core/ui.js'); UI.pekareNer(m.x + 2, m.y + 2); UI.pekareUpp(m.x + 2, m.y + 2);"],
   ['konsol-design', K + " A.go('design', { steg: " + opt('ksteg', 6) + " });"],
-  ['show', K + ' forstaKonsolen();' + TILL_KLAR + " const r = proj.lansera(A.G, A.G.projekt[0].id, 'tv'); A.G.ko = []; A.go('show', { produkt: r.produkt.id, t: 30 });"],
+  ['show', K + ' forstaKonsolen();' + TILL_KLAR + " A.G.bolag.kassa += 2e7; const r = proj.lansera(A.G, A.G.projekt[0].id, 'tv'); A.G.ko = []; A.go('show', { produkt: r.produkt.id, t: 30 });"],
   ['studios', KLANS + " dagar(40); A.G.ko = []; A.go('studios');"],
   ['reklam', KLANS + " A.G.ko = []; A.go('reklam', { konsol: A.G.produkter[0].id, t: 5 });"],
   ['kontor', K + " forstaKonsolen(); dagar(5); A.G.ko = []; A.go('kontor');"],
@@ -52,9 +72,10 @@ const SCENER_TELEFON = [
   ['start', BILD + " A.go('start'); await bild(); const m = window.__U.mark['start-nytt']; const UI = await import('/js/core/ui.js'); UI.pekareNer(m.x + 2, m.y + 2); UI.pekareUpp(m.x + 2, m.y + 2);"],
   ['design', T + ` A.go('design', { steg: ${opt('tsteg', 12)} });`],
   ['show', T + ' forstaTelefonen();' + TKLAR + " const r = proj.lansera(A.G, A.G.projekt[0].id, 'natet'); A.G.ko = []; A.go('show', { produkt: r.produkt.id, t: 30 });"],
-  ['kontor', T + " forstaTelefonen(); dagar(8); A.G.ko = []; A.go('kontor');"],
+  ['kontor', T + ERA(2016, 'telefon') + KONTORET('studio', 14) + " forstaTelefonen(); dagar(4); A.G.ko = []; A.go('kontor');"],
   ['telefoner', T + ' forstaTelefonen();' + TKLAR + " proj.lansera(A.G, A.G.projekt[0].id, 'natet'); dagar(70); A.G.ko = []; A.go('telefoner');"],
-  ['design-farg', T + " A.go('design', { steg: 10 });"],
+  // en modern telefon 2020: hela framsidan skärm, tre linser, mörkblå
+  ['design-2020', T + ERA(2020, 'telefon') + " const u = des.nyDesign(A.G); u.hemknapp = false; u.linser = 3; u.form = { ...u.form, hojd: 1.2, ram: 0.02, haka: 0.02, radie: 0.12 }; u.farg = '#2b3a55'; A.G.utkast = u; A.go('design', { steg: 10 });"],
   ['forskning', T + " dagar(40); A.G.ko = []; A.go('forskning', { nod: 'funk-gps' });"],
   ['lansering', T + ' forstaTelefonen();' + TKLAR + " A.G.ko = []; A.go('lansering', { projekt: A.G.projekt[0].id });"],
   ['bolaget', T + ' forstaTelefonen();' + TKLAR + " proj.lansera(A.G, A.G.projekt[0].id, 'natet'); dagar(120); A.G.ko = []; A.go('bolaget');"],
@@ -63,12 +84,13 @@ const SCENER_TELEFON = [
 const SCENER_KONSOL = [
   ['start', BILD + " A.go('start'); await bild(); const m = window.__U.mark['start-nytt']; const UI = await import('/js/core/ui.js'); UI.pekareNer(m.x + 2, m.y + 2); UI.pekareUpp(m.x + 2, m.y + 2);"],
   ['design', K + " A.go('design', { steg: " + opt('ksteg', 6) + " });"],
-  ['show', K + ' forstaKonsolen();' + TILL_KLAR + " const r = proj.lansera(A.G, A.G.projekt[0].id, 'tv'); A.G.ko = []; A.go('show', { produkt: r.produkt.id, t: 30 });"],
-  ['studios', KLANS + " dagar(40); A.G.ko = []; A.go('studios');"],
+  ['design-1996', K + ERA(1996, 'konsol') + KONSOLFORM('tretand', 'hem') + " A.go('design', { steg: 1 });"],
+  ['show', K + ' forstaKonsolen();' + TILL_KLAR + " A.G.bolag.kassa += 2e7; const r = proj.lansera(A.G, A.G.projekt[0].id, 'tv'); A.G.ko = []; A.go('show', { produkt: r.produkt.id, t: 30 });"],
+  ['kontor', K + ERA(2005, 'konsol') + KONTORET('studio', 14) + " forstaKonsolen(); dagar(4); A.G.ko = []; A.go('kontor');"],
+  ['studios', KLANS + " for (let i = 0; i < 120 && !A.G.k.forfragningar.length; i++) dagar(1); A.G.ko = []; A.go('studios');"],
+  ['design-2017', K + ERA(2017, 'konsol') + KONSOLFORM('hybridform', 'hybrid') + " A.go('design', { steg: 12 });"],
   ['reklam', KLANS + " A.G.ko = []; A.go('reklam', { konsol: A.G.produkter[0].id, t: 5 });"],
-  ['kontor', K + " forstaKonsolen(); dagar(5); A.G.ko = []; A.go('kontor');"],
-  ['design-lada', K + " A.go('design', { steg: 13 });"],
-  ['forskning', K + " A.go('forskning');"],
+  ['forskning', K + ERA(1994, 'konsol') + " A.go('forskning', { nod: 'kspel-blixtbollen' });"],
   ['konsoler', KLANS + " dagar(60); A.G.ko = []; A.go('telefoner');"],
 ];
 const APPV = opt('app', 'telefon');   // telefon = Smartphone Empire, konsol = Console Empire, alla = webbens båda lägen
@@ -109,7 +131,7 @@ for (const [enhet, E] of Object.entries(ENHETER)) {
       const forstaTelefonen = () => { const d = des.nyDesign(A.G); d.namn = proj.nastaNamn ? proj.nastaNamn(A.G, d) : 'PIXELFON 1'; proj.startaUtveckling(A.G, d); };
       const forstaKonsolen = () => { const d = des.nyDesign(A.G, null, 'konsol'); d.namn = 'PIXELBOX 1'; proj.startaUtveckling(A.G, d); };
       const lanseraKonsolen = (kamp = 'ingen') => { let n = 0; while (A.G.projekt[0] && A.G.projekt[0].status !== 'klar' && n++ < 300) tick.dagTick(A.G); return proj.lansera(A.G, A.G.projekt[0].id, kamp); };
-      try { const f = new Function('A', 'nyttTestspel', 'dagar', 'forstaKonsolen', 'lanseraKonsolen', 'proj', 'des', 'tick', 'forstaTelefonen', 'return (async () => {' + kod + '})()'); await f(A, nyttTestspel, dagar, forstaKonsolen, lanseraKonsolen, proj, des, tick, forstaTelefonen); }
+      try { const f = new Function('A', 'nyttTestspel', 'dagar', 'forstaKonsolen', 'lanseraKonsolen', 'proj', 'des', 'tick', 'forstaTelefonen', 'kont', 'pers', 'kons', 'return (async () => {' + kod + '})()'); await f(A, nyttTestspel, dagar, forstaKonsolen, lanseraKonsolen, proj, des, tick, forstaTelefonen, kont, pers, await import('/js/sim/konsol.js')); }
       catch (e) { return { fel: String(e.stack || e) }; }
       A.G && (A.G.fart = 0);   // stilla bild
       return { ok: true, canvas: [document.getElementById('c').width, document.getElementById('c').height, document.getElementById('c').getBoundingClientRect().height] };

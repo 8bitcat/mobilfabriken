@@ -72,12 +72,19 @@ Ett teknikträd med 144 uppfinningar, år för år: pekskärm, appar, selfiekame
 VÄX MED BOLAGET
 Anställ forskare och buggfixare, håll moralen uppe och möblera kontoret med sextio möbler. Flytta från garaget till litet kontor, kontorsvåning, studio och huvudkontor. Erövra Europa, Amerika och Asien.
 
+Spela på 15 språk: svenska, engelska, spanska, tyska, franska, polska, italienska, portugisiska, nederländska, norska, danska, indonesiska, turkiska, vietnamesiska och arabiska.
+
 Pixelgrafik, guiden Mio som visar vägen, 28 mål, gåvor varje dag och ett museum med alla dina telefoner. Inga konton och ingen reklam. Spelet sparas på din enhet och fungerar utan internet. Frivilliga köp i butiken: investerare, forskningspaket, Guldpaketet och Supporter.
 ```
 
 **Keywords** (högst 100 tecken, kommatecken utan mellanslag)
 ```
 tycoon,mobiltelefon,smartphone,bolag,simulering,pixel,strategi,design,forskning,uppfinnare,företag
+```
+
+**What's New** (högst 500 tecken)
+```
+Mobilfabriken finns nu på 15 språk. Varje land spelar med sin egen valuta. Ekonomin är bättre balanserad: kontoren kostar mer, så du får spara ihop till flytten.
 ```
 
 **Support URL**

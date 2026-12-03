@@ -301,7 +301,8 @@ export function design(A, o = {}) {
       // rubrikraden slutar före KONCEPT-knappen (x W − 146) även med långa bolagsnamn
       const svans = $t(' · TIDEN STÅR STILL'), fore = ar + ' · ';
       if (vaxel) text(kapa(ar + svans, W - 146 - 4 - hx), hx, 17, F.dim);
-      else text(fore + kapa(G.bolag.namn, W - 146 - 4 - 58 - tw(fore) - tw(svans)) + svans, 58, 17, F.dim);
+      else { const rx = Math.max(58, 4 + tw($t('DESIGNSTUDIO')) + 5);   // långa rubriker på andra språk skjuter raden åt höger
+        text(fore + kapa(G.bolag.namn, W - 146 - 4 - rx - tw(fore) - tw(svans)) + svans, rx, 17, F.dim); }
       text($t('DESIGNSTUDIO'), 4, 17, F.guld);
       knapp(W - 76, 15, 72, 9, $t('TILL KONTORET'), { stil: 'orange', klick: () => A.go('kontor'), namn: 'design-kontoret' });
       knapp(W - 146, 15, 66, 9, $t`KONCEPT (${G.koncept.length})`, { stil: 'morkt', klick: () => { lage = lage === 'koncept' ? 'design' : 'koncept'; } });

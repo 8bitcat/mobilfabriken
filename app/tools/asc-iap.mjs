@@ -6,6 +6,8 @@
 //   node asc-iap.mjs allt               skapa det som saknas: produkter, språk, pris, länder, bild, Review Notes
 import fs from 'fs';
 import crypto from 'crypto';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 // --app konsol = Console Empire (6839358453, io.eightbitcat.consoleempire.*), standard Smartphone Empire
 const KONSOL = process.argv.includes('--app') && process.argv[process.argv.indexOf('--app') + 1] === 'konsol';
@@ -47,8 +49,18 @@ const PRODUKTER = [
   { namn: 'Supporter', sku: SKU + 'supporter', typ: 'NON_CONSUMABLE', pris: 49, loc: {
     sv: ['Supporter', '16× fart och ett stort tack.'], en: ['Supporter', '16× game speed and a big thank you.'] } },
 ];
+// övriga språk (2026-12-02): app/iap-sprak.json = { "<App Store-locale>": { "<sku-slut>": [namn, beskrivning] } }
+const IAP_SPRAK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'iap-sprak.json');
+if (fs.existsSync(IAP_SPRAK)) {
+  for (const [locale, prod] of Object.entries(JSON.parse(fs.readFileSync(IAP_SPRAK, 'utf8')))) {
+    LOC[locale] = locale;
+    for (const p of PRODUKTER) { const t = prod[p.sku.slice(SKU.length)]; if (t) p.loc[locale] = t; }
+  }
+}
 for (const p of PRODUKTER) for (const [l, [n, d]] of Object.entries(p.loc)) { if (n.length > 30 || d.length > 45) throw new Error(`för lång text (${p.sku} ${l}): "${n}" ${n.length}/30, "${d}" ${d.length}/45`); }
 
+// bara läsning: köpens versioner och deras läge (en ändring i ett godkänt köp ger en ny version att granska)
+async function versioner() { for (const iap of await befintliga()) { const v = await alla(`/v2/inAppPurchases/${iap.id}/versions?limit=20`).catch((e) => [{ attributes: { state: 'FEL ' + e.status } }]); console.log(iap.attributes.productId, iap.attributes.state, v.map((x) => x.attributes.state + (x.attributes.versionString ? ' ' + x.attributes.versionString : '')).join(' | ')); } }
 const befintliga = () => alla(`/v1/apps/${APP}/inAppPurchasesV2?limit=200`);
 async function status(iap) {
   const id = iap.id;
@@ -65,7 +77,7 @@ async function status(iap) {
   }
   if (avail?.data) {
     const t = await alla(`/v1/inAppPurchaseAvailabilities/${avail.data.id}/availableTerritories?limit=200`);
-    lander = t.length + (avail.data.attributes.availableInNewTerritories ? '+nya' : '');
+    lander = t.length + (avail.data.attributes.availableInNewTerritories ? '+nya' : '') + (t.some((x) => x.id === 'CHN') ? ' MED KINA' : ' utan Kina');
   }
   return { sku: iap.attributes.productId, namn: iap.attributes.name, typ: iap.attributes.inAppPurchaseType, state: iap.attributes.state, sprak: loc.map((l) => l.attributes.locale).sort().join(' ') || '–', pris, lander, bild: bild?.data ? (bild.data.attributes.assetDeliveryState?.state || 'finns') : '–', note: iap.attributes.reviewNote ? 'ja' : '–', id };
 }
@@ -99,6 +111,7 @@ if (cmd === 'bild') {   // node asc-iap.mjs bild <fil> [del av produkt-ID] – b
     console.log(iap.attributes.productId, await laddaUppBild(iap.id, fil));
   }
 }
+if (cmd === 'versioner') { await versioner(); }
 if (cmd === 'lista') {
   const list = await befintliga();
   for (const iap of list) console.log(await status(iap));

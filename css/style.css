@@ -3,6 +3,8 @@
    3D-telefonen (#gl) och textfältet (#falt) läggs ovanpå i samma koordinater. */
 @font-face { font-family: 'Pixelstad'; src: url(../fonts/pixelstad.otf) format('opentype'); font-display: block; }
 @font-face { font-family: 'Pixelstad Fet'; src: url(../fonts/pixelstad-fet.otf) format('opentype'); font-display: block; }
+/* arabiskan (js/core/floor-pix.js): kantigt Kufi-typsnitt, SIL Open Font License (fonts/OFL.txt) */
+@font-face { font-family: 'Noto Kufi Arabic'; src: url(../fonts/noto-kufi-arabic.woff2) format('woff2'); font-weight: 500; font-display: block; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F; }
 :root { --bg: #070912; --fg: #f1ebe0; --guld: #ffd23f; color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); overflow: hidden; overscroll-behavior: none;

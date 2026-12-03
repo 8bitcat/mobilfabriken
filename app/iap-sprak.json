@@ -1,0 +1,100 @@
+{
+  "da": {
+    "investerare.liten": ["Investor", "Penge direkte i kassen i dit firma."],
+    "investerare.stor": ["Stor investor", "Mange penge direkte i kassen."],
+    "forskning.paket": ["Forskningspakke", "Forskningspoint til næste opfindelse."],
+    "guld": ["Guldpakken", "Seks legendariske overflader i alle firmaer."],
+    "supporter": ["Supporter", "16× hastighed og en stor tak."]
+  },
+  "de-DE": {
+    "investerare.liten": ["Investor", "Geld direkt in die Kasse deiner Firma."],
+    "investerare.stor": ["Großinvestor", "Viel Geld direkt in die Kasse deiner Firma."],
+    "forskning.paket": ["Forschungspaket", "Forschungspunkte für die nächste Erfindung."],
+    "guld": ["Goldpaket", "Sechs legendäre Oberflächen für jede Firma."],
+    "supporter": ["Supporter", "16× Spieltempo und ein großes Dankeschön."]
+  },
+  "es-ES": {
+    "investerare.liten": ["Inversor", "Dinero directo a la caja de tu empresa."],
+    "investerare.stor": ["Gran inversor", "Mucho dinero directo a tu empresa."],
+    "forskning.paket": ["Pack de ciencia", "Puntos de ciencia para tu próximo invento."],
+    "guld": ["Pack de oro", "Seis acabados legendarios en cada empresa."],
+    "supporter": ["Mecenas", "Velocidad 16× y un enorme gracias."]
+  },
+  "fr-FR": {
+    "investerare.liten": ["Investisseur", "De l'argent frais pour ton entreprise."],
+    "investerare.stor": ["Gros investisseur", "Beaucoup d'argent pour ton entreprise."],
+    "forskning.paket": ["Pack recherche", "Des points pour ta prochaine invention."],
+    "guld": ["Pack or", "Six finitions légendaires dans chaque partie."],
+    "supporter": ["Supporter", "Vitesse 16× et un grand merci."]
+  },
+  "id": {
+    "investerare.liten": ["Investor", "Uang tunai langsung ke kas perusahaanmu."],
+    "investerare.stor": ["Investor Besar", "Banyak uang langsung ke kas perusahaanmu."],
+    "forskning.paket": ["Paket Riset", "Poin riset untuk penemuan berikutnya."],
+    "guld": ["Paket Emas", "Enam lapisan legendaris di setiap perusahaan."],
+    "supporter": ["Pendukung", "Kecepatan 16× dan terima kasih besar."]
+  },
+  "it": {
+    "investerare.liten": ["Investitore", "Soldi dritti nella cassa della tua azienda."],
+    "investerare.stor": ["Mega investitore", "Tantissimi soldi dritti in cassa."],
+    "forskning.paket": ["Pacchetto ricerca", "Punti ricerca per la prossima invenzione."],
+    "guld": ["Pacco oro", "Sei finiture leggendarie in ogni azienda."],
+    "supporter": ["Supporter", "Velocità 16× e un grande grazie."]
+  },
+  "nl-NL": {
+    "investerare.liten": ["Investeerder", "Geld direct in de kas van je bedrijf."],
+    "investerare.stor": ["Grote investeerder", "Heel veel geld direct in de kas."],
+    "forskning.paket": ["Onderzoekspakket", "Onderzoekspunten voor je volgende uitvinding."],
+    "guld": ["Goudpakket", "Zes legendarische finishes in elk bedrijf."],
+    "supporter": ["Supporter", "16× speelsnelheid en een dikke dankjewel."]
+  },
+  "no": {
+    "investerare.liten": ["Investor", "Penger rett i kassa til selskapet ditt."],
+    "investerare.stor": ["Stor investor", "Mye penger rett i kassa."],
+    "forskning.paket": ["Forskningspakke", "Forskningspoeng til neste oppfinnelse."],
+    "guld": ["Gullpakken", "Seks legendariske overflater i hvert selskap."],
+    "supporter": ["Supporter", "16× fart og en stor takk."]
+  },
+  "pl": {
+    "investerare.liten": ["Inwestor", "Gotówka prosto do kasy twojej firmy."],
+    "investerare.stor": ["Duży inwestor", "Dużo gotówki prosto do kasy firmy."],
+    "forskning.paket": ["Pakiet badań", "Punkty badań na kolejny wynalazek."],
+    "guld": ["Złoty pakiet", "Sześć legendarnych wykończeń w każdej firmie."],
+    "supporter": ["Mecenas", "Prędkość 16× i wielkie dzięki."]
+  },
+  "pt-BR": {
+    "investerare.liten": ["Investidor", "Dinheiro direto no caixa da sua empresa."],
+    "investerare.stor": ["Grande investidor", "Muito dinheiro direto no caixa."],
+    "forskning.paket": ["Pacote de pesquisa", "Pontos de pesquisa para a próxima invenção."],
+    "guld": ["Pacote de ouro", "Seis acabamentos lendários em cada empresa."],
+    "supporter": ["Apoiador", "Velocidade 16× e um grande obrigado."]
+  },
+  "pt-PT": {
+    "investerare.liten": ["Investidor", "Dinheiro direto para a caixa da tua empresa."],
+    "investerare.stor": ["Grande investidor", "Muito dinheiro direto para a caixa."],
+    "forskning.paket": ["Pacote de investigação", "Pontos para a tua próxima invenção."],
+    "guld": ["Pacote de ouro", "Seis acabamentos lendários em cada empresa."],
+    "supporter": ["Apoiante", "Velocidade 16× e um grande obrigado."]
+  },
+  "tr": {
+    "investerare.liten": ["Yatırımcı", "Şirketinin kasasına doğrudan nakit."],
+    "investerare.stor": ["Büyük Yatırımcı", "Şirketinin kasasına bolca nakit."],
+    "forskning.paket": ["Araştırma Paketi", "Sonraki icadın için araştırma puanı."],
+    "guld": ["Altın Paket", "Her şirkette altı efsanevi kaplama."],
+    "supporter": ["Destekçi", "16× oyun hızı ve kocaman bir teşekkür."]
+  },
+  "vi": {
+    "investerare.liten": ["Nhà đầu tư", "Tiền mặt rót thẳng vào công ty của bạn."],
+    "investerare.stor": ["Nhà đầu tư lớn", "Rất nhiều tiền rót thẳng vào công ty."],
+    "forskning.paket": ["Gói nghiên cứu", "Điểm nghiên cứu cho phát minh tiếp theo."],
+    "guld": ["Gói vàng", "Sáu lớp vỏ huyền thoại cho mọi công ty."],
+    "supporter": ["Người ủng hộ", "Tốc độ 16× và lời cảm ơn chân thành."]
+  },
+  "ar-SA": {
+    "investerare.liten": ["مستثمر", "أموال مباشرة إلى خزينة شركتك."],
+    "investerare.stor": ["مستثمر كبير", "أموال كثيرة مباشرة إلى خزينة شركتك."],
+    "forskning.paket": ["حزمة بحث", "نقاط بحث لاختراعك القادم."],
+    "guld": ["الحزمة الذهبية", "ست لمسات أسطورية في كل شركة."],
+    "supporter": ["داعم", "سرعة 16× وشكر كبير منا."]
+  }
+}

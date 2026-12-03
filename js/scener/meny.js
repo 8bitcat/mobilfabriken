@@ -1,12 +1,12 @@
 // MENYN – inställningar, spara, starta om handledningen, tillbaka till startskärmen.
 // Texterna följer spelläget: konsolspelet (G.lage 'konsol', från 1982) eller SNABBSTART 2007 (telefonerna).
-import { F, W, rect, text, textB, knapp, panel, stycke, ikon } from '../core/ui.js';
+import { F, W, rect, text, textB, knapp, panel, stycke, ikon, morkna } from '../core/ui.js';
 import { hud, flikrad } from './ram.js';
 import { sattLjud, ljudPa } from '../core/ljud.js';
 import { musikPa, sattMusik } from '../core/musik.js';
 import { VERSION, DATE, TITLE } from '../version.js';
 // versionstitlarna som nycklar (TITLE skrivs i js/version.js och visas med $t nedan)
-$n('Konsolfabriken 1982');
+$n('Konsolfabriken 1982'); $n('Forska fram spelen'); $n('Femton språk');
 import { arKonsolSpel } from '../sim/spel.js';
 import { $n, $t, LANG, LANGS, setLang } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
@@ -19,7 +19,7 @@ const OM = {
 
 export function meny(A) {
   const G = A.G;
-  let sparat = '';
+  let sparat = '', valjSprak = false;
   const konsol = arKonsolSpel(G);
   return {
     tid: false,
@@ -52,9 +52,17 @@ export function meny(A) {
       text($t('TANGENTER'), 202, 122, F.text);
       stycke($t('MELLANSLAG = PAUS · 1-4 = FART · ESC = TILL KONTORET · PILAR = BLÄDDRA I DESIGNERN'), 202, 130, 168, F.dim);
       stycke(konsol ? $t('BYGGT I PIXELSTADENS STIL. KONSOLERNA RITAS I RIKTIG 3D ELLER SOM PIXLAR.') : $t('BYGGT I PIXELSTADENS STIL. TELEFONEN RITAS I RIKTIG 3D ELLER SOM PIXLAR.'), 202, 160, 168, F.dim2);
-      // språket: SPRÅK / LANGUAGE står på båda språken, och varje språk heter sitt eget namn. Klick sparar och laddar om.
-      text('SPRÅK / LANGUAGE', 202, 184, F.text);
-      LANGS.forEach((l, i) => knapp(274 + i * 50, 182, 46, 10, l.name, { stil: 'dim', aktiv: l.id === LANG, klick: () => setLang(l.id), namn: 'meny-sprak-' + l.id }));
+      // språket: LANGUAGE står alltid (alla känner igen ordet), knappen visar valt språk och öppnar listan med alla
+      // språk, var och ett med sitt eget namn. Klick sparar och laddar om. (15 språk sedan 2026-12-02)
+      text('LANGUAGE', 202, 184, F.text);
+      knapp(262, 182, 108, 10, (LANGS.find((l) => l.id === LANG) || LANGS[0]).name, { stil: 'dim', klick: () => { valjSprak = true; }, namn: 'meny-sprak' });
+      if (valjSprak) {
+        morkna(0, 14, W, 188, 0.8);
+        panel(40, 30, 304, 160);
+        text('LANGUAGE', 48, 36, F.guld);
+        LANGS.forEach((l, i) => knapp(48 + (i % 3) * 98, 50 + Math.floor(i / 3) * 22, 92, 16, l.name, { stil: l.id === LANG ? 'gron' : 'dim', aktiv: l.id === LANG, klick: () => { valjSprak = false; if (l.id !== LANG) setLang(l.id); }, namn: 'meny-sprak-' + l.id }));
+        knapp(292, 34, 46, 10, 'X', { stil: 'morkt', klick: () => { valjSprak = false; } });
+      }
       hud(A);
     },
   };

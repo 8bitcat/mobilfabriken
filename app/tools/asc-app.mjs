@@ -10,6 +10,7 @@
 //   node app/tools/asc-app.mjs bygge       koppla senaste bygget i ASC till 1.0
 //   node app/tools/asc-app.mjs allt        info + version + bilder + granskning + pris (+ bygge om det finns)
 //   node app/tools/asc-app.mjs skicka      Add for Review – körs BARA när Carl sagt till
+//   node app/tools/asc-app.mjs nyversion --version 1.1   ny version när den förra är ute (sedan version, bilder, bygge)
 //   node app/tools/asc-app.mjs slapp       släpp en godkänd version (Pending Developer Release) – BARA när Carl sagt till
 //   node app/tools/asc-app.mjs autoslapp   versionen släpps själv när Apple godkänt den – BARA när Carl sagt till
 //   --bundle <id>   annan app (t.ex. io.eightbitcat.pixelcity) – bara för koll
@@ -55,16 +56,23 @@ function lasTexter(fil) {
   const block = (rubrik, maste = true) => { const m = MD.match(new RegExp(`\\*\\*${rubrik}\\*\\*[^\\n]*\\n\`\`\`\\n([\\s\\S]*?)\\n\`\`\``)); if (!m && maste) throw new Error(`hittar inte kodblocket efter **${rubrik}** i ${fil}`); return m ? m[1].trim() : null; };
   return {
     namn: block('Name', false), undertitel: block('Subtitle', false) || (MD.match(/\*\*Subtitle\*\*[^`]*`([^`]+)`/) || [])[1],
-    promo: block('Promotional Text'), beskrivning: block('Description'), nyckelord: block('Keywords'),
-    support: block('Support URL'), marknad: block('Marketing URL'), noter: block('Notes', false), copyright: block('Copyright', false),
+    promo: block('Promotional Text'), beskrivning: block('Description'), nyckelord: block('Keywords'), nytt: block("What's New", false),
+    support: block('Support URL', false), marknad: block('Marketing URL', false), noter: block('Notes', false), copyright: block('Copyright', false),
   };
 }
 const SPRAK = KONSOL ? { 'en-US': lasTexter('appstore-konsol-en.md'), sv: lasTexter('appstore-konsol.md') } : { 'en-US': lasTexter('appstore-en.md'), sv: lasTexter('appstore.md') };
+// övriga språk (2026-12-02, samma språk som Pixelcity + arabiska): app/sprak/<telefon|konsol>/<locale>.md
+const SPRAKMAPP = path.join(APP, 'sprak', KONSOL ? 'konsol' : 'telefon');
+if (fs.existsSync(SPRAKMAPP)) for (const f of fs.readdirSync(SPRAKMAPP).filter((x) => x.endsWith('.md')).sort()) SPRAK[f.slice(0, -3)] = lasTexter(path.join('sprak', KONSOL ? 'konsol' : 'telefon', f));
+for (const T of Object.values(SPRAK)) { T.support ||= SPRAK['en-US'].support; T.marknad ||= SPRAK['en-US'].marknad; }
 SPRAK.sv.namn ||= 'Mobilfabriken';
+// spelets språk (js/core/i18n.js) per App Store-språk: skärmbilderna i app/store/skarmbilder*/<spel>/ (svenskan i roten)
+const SPELSPRAK = { sv: '', 'en-US': 'en', da: 'da', 'de-DE': 'de', 'es-ES': 'es', 'fr-FR': 'fr', id: 'id', it: 'it', 'nl-NL': 'nl', no: 'nb', pl: 'pl', 'pt-BR': 'pt', 'pt-PT': 'pt', tr: 'tr', vi: 'vi', 'ar-SA': 'ar' };
 const TEXT = { integritet: 'https://8bitcat.github.io/mobilfabriken/integritet.html', copyright: SPRAK.sv.copyright || '2026 8bitcat Productions', noter: SPRAK['en-US'].noter };
-const granser = [['namn', 30], ['undertitel', 30], ['promo', 170], ['beskrivning', 4000], ['nyckelord', 100], ['noter', 4000]];
+const granser = [['namn', 30], ['undertitel', 30], ['promo', 170], ['beskrivning', 4000], ['nyckelord', 100], ['noter', 4000], ['nytt', 4000]];
 for (const [loc, T] of Object.entries(SPRAK)) for (const [k, max] of granser) if (T[k] && T[k].length > max) throw new Error(`${loc} ${k} är ${T[k].length} tecken (högst ${max})`);
-const lokal = (lista, loc) => lista.find((l) => l.attributes.locale === loc) || lista.find((l) => l.attributes.locale.split('-')[0] === loc.split('-')[0]);
+// exakt språk – pt-BR och pt-PT är olika lokaliseringar (förr matchades på språket före bindestrecket)
+const lokal = (lista, loc) => lista.find((l) => l.attributes.locale === loc);
 
 // ---------- appen, info, version ----------
 async function appen() {
@@ -112,8 +120,10 @@ async function koll() {
   }
   const ps = await tyst404(call('GET', `/v1/appPriceSchedules/${app.id}/manualPrices?include=appPricePoint`));
   console.log(`  pris: ${ps?.data?.length ? (ps.included || []).map((p) => p.attributes.customerPrice).join(', ') : 'inget prisschema'}`);
-  const av = await tyst404(call('GET', `/v2/appAvailabilities/${app.id}/territoryAvailabilities?limit=200`));
+  const av = await tyst404(call('GET', `/v2/appAvailabilities/${app.id}/territoryAvailabilities?include=territory&limit=200`));
   console.log(`  länder: ${av?.data ? av.data.filter((t) => t.attributes.available).length : '?'}`);
+  const swe = av?.data?.find((t) => t.relationships?.territory?.data?.id === 'SWE');
+  if (swe) console.log(`  Sverige: ${JSON.stringify(swe.attributes)}`);
   const builds = await alla(`/v1/builds?filter[app]=${app.id}&sort=-uploadedDate&limit=5`);
   console.log(`  byggen i ASC: ${builds.map((b) => `${b.attributes.version} ${b.attributes.processingState} ${b.attributes.uploadedDate?.slice(0, 16)}`).join(' | ') || 'inga'}`);
 }
@@ -157,9 +167,11 @@ async function version() {
   for (const [loc, T] of Object.entries(SPRAK)) {
     const finns = lokal(lok, loc);
     const attr = { description: T.beskrivning, keywords: T.nyckelord, promotionalText: T.promo, supportUrl: T.support, marketingUrl: T.marknad };
+    // What's New finns inte på första versionen (Apple svarar fel), bara på uppdateringar
+    if (T.nytt && v.attributes.versionString !== '1.0') attr.whatsNew = T.nytt;
     if (finns) await call('PATCH', `/v1/appStoreVersionLocalizations/${finns.id}`, { data: { type: 'appStoreVersionLocalizations', id: finns.id, attributes: attr } });
     else await call('POST', '/v1/appStoreVersionLocalizations', { data: { type: 'appStoreVersionLocalizations', attributes: { locale: loc, ...attr }, relationships: { appStoreVersion: rel('appStoreVersions', v.id) } } });
-    console.log(`✓ ${loc}: beskrivning (${T.beskrivning.length}), nyckelord (${T.nyckelord.length}), promo (${T.promo.length}), support- och marknads-URL`);
+    console.log(`✓ ${loc}: beskrivning (${T.beskrivning.length}), nyckelord (${T.nyckelord.length}), promo (${T.promo.length})${attr.whatsNew ? `, nytt (${attr.whatsNew.length})` : ''}`);
   }
 }
 
@@ -188,8 +200,10 @@ async function laddaUppBild(setId, fil) {
 async function bilder() {
   const app = await appen(), v = await versionAv(app);
   const lok = await alla(`/v1/appStoreVersions/${v.id}/appStoreVersionLocalizations`);
-  // engelska bilder i app/store/skarmbilder/en/, svenska i app/store/skarmbilder/
-  for (const [loc, under] of [['en-US', 'en'], ['sv', '']]) {
+  // bilderna på spelets eget språk: app/store/skarmbilder/<spelspråk>/ (svenskan i roten). --sprak de-DE,fr-FR för några
+  const bara = opt('sprak', '') ? opt('sprak', '').split(',') : null;
+  for (const loc of Object.keys(SPRAK).filter((l) => !bara || bara.includes(l))) {
+    const under = SPELSPRAK[loc] ?? 'en';
     const l = lokal(lok, loc);
     if (!l) { console.log(`✗ ingen lokalisering ${loc} – kör version först`); continue; }
     const mapp = path.join(APP, 'store', KONSOL ? 'skarmbilder-konsol' : 'skarmbilder', under);
@@ -264,7 +278,9 @@ async function skicka() {
   //    (inAppPurchaseSubmissions ger FIRST_CONSUMABLE_MUST_BE_SUBMITTED_ON_VERSION; lärt av tddworks/asc-cli PR #27).
   const iInskick = new Set(items.map((i) => i.relationships?.inAppPurchaseVersion?.data?.id).filter(Boolean));
   for (const iap of await alla(`/v1/apps/${app.id}/inAppPurchasesV2?limit=200`)) {
-    if (iap.attributes.state !== 'READY_TO_SUBMIT') continue;
+    // nya köp (READY_TO_SUBMIT) och godkända köp med en ändrad version (t.ex. nya språk 2026-12-02: köpet står kvar
+    // som APPROVED, den nya versionen är PREPARE_FOR_SUBMISSION) – men inte köp som redan granskas
+    if (['WAITING_FOR_REVIEW', 'IN_REVIEW'].includes(iap.attributes.state)) continue;
     const iv = (await alla(`/v2/inAppPurchases/${iap.id}/versions?limit=20`)).find((x) => ['PREPARE_FOR_SUBMISSION', 'REJECTED', 'DEVELOPER_REJECTED'].includes(x.attributes.state));
     if (!iv) { console.log(`- ${iap.attributes.productId}: ingen version att skicka`); continue; }
     if (iInskick.has(iv.id)) { console.log(`✓ köp redan i inskicket: ${iap.attributes.productId}`); continue; }
@@ -276,6 +292,16 @@ async function skicka() {
   console.log(`✓ inskickad till App Review: ${v.attributes.versionString} med bygge ${b.data.attributes.version}`);
 }
 
+// ny App Store-version (t.ex. 1.1) när den förra är ute – texterna och bilderna fylls sedan med version/bilder
+async function nyversion() {
+  const app = await appen(), vs = opt('version', '');
+  if (!/^\d+\.\d+(\.\d+)?$/.test(vs)) throw new Error('ange --version 1.1');
+  const alla_ = await alla(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=10`);
+  const f = alla_.find((x) => x.attributes.versionString === vs);
+  if (f) { console.log(`- ${vs} finns redan (${f.attributes.appStoreState || f.attributes.appVersionState})`); return; }
+  await call('POST', '/v1/appStoreVersions', { data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: vs, copyright: TEXT.copyright, releaseType: 'MANUAL' }, relationships: { app: rel('apps', app.id) } } });
+  console.log(`✓ ${app.attributes.name} ${vs} skapad (PREPARE_FOR_SUBMISSION)`);
+}
 // släpp en godkänd version (PENDING_DEVELOPER_RELEASE) till App Store – körs BARA när Carl sagt till
 async function slapp() {
   const app = await appen();
@@ -291,6 +317,6 @@ async function autoslapp() {
   console.log(`✓ ${app.attributes.name} ${v.attributes.versionString} släpps automatiskt när den är godkänd`);
 }
 
-const K = { koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Kvar för Carl i ASC: App Privacy → "No, we do not collect data" → Publish. Sedan: node app/tools/asc-app.mjs skicka'); } };
+const K = { koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Kvar för Carl i ASC: App Privacy → "No, we do not collect data" → Publish. Sedan: node app/tools/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();

@@ -181,17 +181,115 @@ export const BIG = {
   '$': g(['.####', '#.#..', '#.#..', '.###.', '..#.#', '..#.#', '####.', '..#..'], ['..#..']),
 };
 
-const ALIAS = { '–': '-', '—': '-', '−': '-', '’': "'", '´': "'", '“': '"', '”': '"', 'Ü': 'U', 'Á': 'A', 'È': 'E' };
-const glyph = (F, ch) => F[ch] || F[ch.toUpperCase()] || F[ALIAS[ch]] || F[ALIAS[ch.toUpperCase()]] || F['?'];
+// ---------- Fler språk (2026-12-02, Carl: "alla språken som Pixelcity plus arabiska") ----------
+// Egna glyfer för bokstäver som inte är en bas + accent, och tecken som valutorna behöver.
+Object.assign(SMALL, {
+  'Æ': g(['.###', '#.#.', '####', '#.#.', '#.##']), 'Ø': g(['.##.', '#.##', '##.#', '#..#', '.##.']),
+  'Ł': g(['#..', '#..', '##.', '#..', '###']), 'Đ': g(['##.', '#.#', '###', '#.#', '##.']), 'Œ': g(['.###', '#.#.', '#.##', '#.#.', '.###']),
+  '€': g(['..##', '.#..', '###.', '.#..', '..##']), '¡': g(['#', '.', '#', '#', '#']), '¿': g(['.#.', '...', '.#.', '#..', '.##']),
+});
+Object.assign(BIG, {
+  'Æ': g(['.####', '#.#..', '#.#..', '#####', '#.#..', '#.#..', '#.###']), 'Ø': g(['.###.', '#..##', '#.#.#', '#.#.#', '#.#.#', '##..#', '.###.']),
+  'Ł': g(['#....', '#....', '#.#..', '##...', '#....', '#....', '#####']), 'Đ': g(['####.', '#...#', '#...#', '###.#', '#...#', '#...#', '####.']),
+  'Œ': g(['.####', '#.#..', '#.#..', '#.###', '#.#..', '#.#..', '.####']), '€': g(['..###', '.#...', '####.', '.#...', '####.', '.#...', '..###']),
+  '¡': g(['#', '.', '#', '#', '#', '#', '#']), '¿': g(['..#..', '.....', '..#..', '.#...', '#....', '#...#', '.###.']),
+});
+// Accenterna ritas av grundbokstaven + accenttecknen (Unicode NFD): Ą Ć Ę Ń Ś Ź Ż, Ğ İ Ş, À Â Ã Ç Ê Í Õ Ú Ñ Ü …
+// och vietnamesiskans dubbla tecken (Ấ Ầ Ẩ Ẫ Ậ, Ơ Ư …). Tecken ovanför staplas uppåt, under hamnar under baslinjen.
+// mark(w, stor) → rader för en glyf som är w bred; stor = BIG (7 hög), annars SMALL.
+const rad = (w, ...pos) => Array.from({ length: w }, (_, i) => (pos.includes(i) ? '#' : '.')).join('');
+const OVER = {
+  '́': (w, c, s) => (s ? [rad(w, c + 1), rad(w, c)] : [rad(w, Math.min(w - 1, c + 1))]),                  // akut
+  '̀': (w, c, s) => (s ? [rad(w, c - 1), rad(w, c)] : [rad(w, Math.max(0, c - 1))]),                      // grav
+  '̂': (w, c) => [rad(w, c), rad(w, c - 1, c + 1)],                                                       // cirkumflex
+  '̌': (w, c) => [rad(w, c - 1, c + 1), rad(w, c)],                                                       // hake
+  '̆': (w, c) => [rad(w, c - 1, c + 1), rad(w, c)],                                                       // breve (Ğ Ă)
+  '̃': (w, c) => [rad(w, c, c + 1), rad(w, c - 1, c)],                                                     // tilde
+  '̈': (w, c, s) => (s ? [rad(w, c - 1, c + 1), rad(w)] : [rad(w, 0, w - 1)]),                            // trema
+  '̊': (w, c, s) => (s ? [rad(w, c), rad(w, c - 1, c + 1)] : [rad(w, c)]),                                 // ring
+  '̇': (w, c) => [rad(w, c)],                                                                              // prick (Ż İ)
+  '̉': (w, c) => [rad(w, c - 1, c), rad(w, c)],                                                            // krok (vietnamesiska)
+  '̋': (w, c) => [rad(w, c, c + 2)],                                                                       // dubbel akut
+};
+const UNDER = { '̧': (w, c) => [rad(w, c)], '̨': (w, c) => [rad(w, Math.min(w - 1, c + 1))], '̣': (w, c) => [rad(w, c)], '̦': (w, c) => [rad(w, c)] };
+const SAMMANSATT = new WeakMap();
+function sammansatt(F, ch) {
+  let cache = SAMMANSATT.get(F); if (!cache) SAMMANSATT.set(F, (cache = new Map()));
+  if (cache.has(ch)) return cache.get(ch);
+  const [bas, ...marks] = ch.normalize('NFD');
+  let B = marks.length ? F[bas] : null, G = null;
+  if (B) {
+    let rows = [...B.rows], up = [...B.up], w = B.w;
+    const stor = F.h > 5, c = Math.floor(w / 2);
+    // vietnamesiskans hatt + tonmärke staplas (Ế = tre rader ovanför); textbilden i ui.js har plats för fyra
+    for (const m of marks.filter((x) => OVER[x])) {
+      const ny = OVER[m](w, c, stor), topp = up.length ? up[0] : rows[0];
+      // accenten får inte smälta ihop med bokstaven: rör den en tänd pixel rakt under, läggs en tom rad emellan
+      const ror = ny[ny.length - 1].split('').some((p, i) => p === '#' && topp[i] === '#');
+      up = [...ny, ...(ror ? [rad(w)] : []), ...up];
+    }
+    for (const m of marks) {
+      if (UNDER[m]) rows = [...rows, ...(B.rows.length > F.h ? [] : UNDER[m](w, c, stor))];
+      else if (m === '̛') { rows = rows.map((r, j) => r + (j === 0 ? '#' : '.')); up = up.map((r) => r + '.'); w += 1; }   // horn (Ơ Ư)
+    }
+    G = { rows, up, w };
+  }
+  cache.set(ch, G);
+  return G;
+}
+const ALIAS = { '–': '-', '—': '-', '−': '-', '’': "'", '´': "'", '‘': "'", '“': '"', '”': '"', '„': '"', '«': '"', '»': '"', '‹': '<', '›': '>', ' ': ' ', ' ': ' ' };
+const glyph = (F, ch) => F[ch] || F[ch.toUpperCase()] || sammansatt(F, ch.toUpperCase()) || F[ALIAS[ch]] || F[ALIAS[ch.toUpperCase()]] || F['?'];
+// ---------- Arabiska ----------
+// Bokstäverna binds ihop och skrivs från höger till vänster, så de går inte att rita som pixelglyfer en och en.
+// Webbläsaren formar texten (canvas fillText, direction rtl) i ett typsnitt med raka, kantiga former (Kufi), och
+// resultatet görs till pixlar med en tröskel – samma färg och pixelkänsla som resten. Varje text ritas en gång och
+// sparas (ritlooparna frågar efter samma texter varje bildruta).
+const ARABISKA = /[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/;
+export const AR_FONT = '"Noto Kufi Arabic", "Geeza Pro", "Segoe UI", Tahoma, sans-serif';
+const AR_CACHE = new Map();
+let arCanvas = null;
+function arabiskText(F, s, scale) {
+  const px = Math.round((F.h > 5 ? 12 : 9) * scale), key = `${px}|${s}`;   // 9/12 px läses bäst (prov 2026-12-02)
+  let r = AR_CACHE.get(key);
+  if (r) return r;
+  if (typeof document === 'undefined') return { w: 0, pix: [], upp: 0 };
+  if (!arCanvas) arCanvas = document.createElement('canvas');
+  const ctx = arCanvas.getContext('2d', { willReadFrequently: true });
+  ctx.font = `500 ${px}px ${AR_FONT}`;
+  const w = Math.ceil(ctx.measureText(s).width) + 2, h = Math.ceil(px * 1.6);
+  if (arCanvas.width < w || arCanvas.height < h) { arCanvas.width = Math.max(arCanvas.width, w); arCanvas.height = Math.max(arCanvas.height, h); }
+  ctx.clearRect(0, 0, arCanvas.width, arCanvas.height);
+  ctx.font = `500 ${px}px ${AR_FONT}`; ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = '#fff';
+  const bas = Math.round(px * 1.05);
+  ctx.fillText(s, w - 1, bas);
+  const d = ctx.getImageData(0, 0, w, h).data, pix = [];
+  let minX = w, maxX = -1;
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (d[(j * w + i) * 4 + 3] > 150) { pix.push(i, j); if (i < minX) minX = i; if (i > maxX) maxX = i; }
+  for (let k = 0; k < pix.length; k += 2) pix[k] -= minX;
+  // baslinjen läggs vid versalhöjdens underkant: (x, y) är som för de latinska glyferna versalernas övre kant
+  r = { w: maxX >= minX ? maxX - minX + 1 : 0, pix, upp: bas - F.h * scale };
+  if (AR_CACHE.size > 3000) AR_CACHE.clear();
+  AR_CACHE.set(key, r);
+  return r;
+}
+
 export function textW(F, s, scale = 1) {
+  s = String(s);
+  if (ARABISKA.test(s)) return arabiskText(F, s, scale).w;
   let w = 0;
-  for (const ch of String(s).toUpperCase()) w += glyph(F, ch).w + 1;
+  for (const ch of s.toUpperCase().normalize('NFC')) w += glyph(F, ch).w + 1;
   return Math.max(0, w - 1) * scale;
 }
 // Ritar text med övre vänstra hörnet av versalhöjden i (x, y). fn(x, y) anropas per tänd pixel.
 export function eachTextPixel(F, s, x, y, scale, fn) {
+  s = String(s);
+  if (ARABISKA.test(s)) {
+    const r = arabiskText(F, s, scale), x0 = Math.round(x), y0 = Math.round(y) - r.upp;
+    for (let k = 0; k < r.pix.length; k += 2) fn(x0 + r.pix[k], y0 + r.pix[k + 1]);
+    return;
+  }
   let cx = Math.round(x);
-  for (const ch of String(s).toUpperCase()) {
+  for (const ch of s.toUpperCase().normalize('NFC')) {
     const G = glyph(F, ch);
     const rows = [...G.up, ...G.rows], y0 = Math.round(y) - G.up.length * scale;
     rows.forEach((row, j) => {

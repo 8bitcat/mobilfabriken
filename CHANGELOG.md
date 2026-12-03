@@ -1,5 +1,22 @@
 # Nyheter i Mobilfabriken
 
+## 0.5.0 – Femton språk (2026-12-02)
+
+Båda apparna (Smartphone Empire och Console Empire) och webben finns nu på samma språk som Pixelcity plus arabiska.
+
+- **15 språk:** svenska, engelska, spanska, tyska, franska, polska, italienska, portugisiska, nederländska, norska,
+  danska, indonesiska, turkiska, vietnamesiska och arabiska. Alla 1 964 texter är översatta och lokaliserade:
+  Pixelstaden heter som i Pixelcity (Pixelstadt, Pixelville, Ciudad Píxel …), och svenska spelnamn har fått lokala
+  namn. Språket följer telefonen. MENY → LANGUAGE öppnar en lista med alla språk.
+- **Pengar i landets valuta:** euro, kronor, złoty, lira, rupiah, đồng och dollar, omräknade så att priserna ser ut
+  som i landet. Tal, decimaler och procent skrivs som i landet.
+- **Pixeltypsnittet** har fått accenter för alla språken (Ą Ć Ę Ł Ś Ź Ż, Ğ İ Ş, Æ Ø, Ã Õ, vietnamesiskans staplade
+  tecken) och ett eurotecken. Arabiskan skrivs från höger till vänster med sammanbundna bokstäver, i ett kantigt
+  Kufi-typsnitt (Noto Kufi Arabic, fri licens) som följer med appen.
+- I konsolspelet säger neonskylten på kontoret GAME på alla språk utom svenska.
+- Appen 1.1: App Store-sidan, köpen och skärmbilderna på alla 15 språk. Skärmbilderna visar konsoler från tre
+  årtionden, ett möblerat studiokontor och studior som knackar på.
+
 ## 0.4.0 – Forska fram spelen (2026-12-02)
 
 Konsolspelet (Console Empire) blir svårare och långsammare, med mycket mer att forska. Telefonspelet är oförändrat.

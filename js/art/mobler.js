@@ -2,6 +2,7 @@
 // väggsaker i (mitten, överkant). Arbetsplatsens delar (bord, dator, stol) ritas för sig runt personen.
 // Ljus från vänster uppe, ramper med varma högdagrar, färgad kontur – som Snabbfilen.
 import { Pix, mix, mul, hash, bayer, ramp, kant, nz, qmix, tex, disc, glod, skugga, lada, golvSkugga, sprite, ritaSprite, VARM, DJUP, SKUGGA } from './kit.js';
+import { LANG } from '../core/i18n.js';
 
 // ======================================================================
 // ARBETSPLATSEN: bord (framför personen), dator (skärmens baksida), stol (ryggen bakom personen)
@@ -221,8 +222,11 @@ const VAGG = {
   neonskylt_spel: [56, 18, (P, ax, ay) => {
     const x = ax - 26, y = ay + 2; glod(P, ax, y + 6, 30, 11, 0x40ff90, 0.3, 3);
     P.rect(x, y, 52, 13, 0x0e1a14); P.box(x, y, 52, 13, 0x40ff90); P.box(x + 1, y + 1, 50, 11, 0x1e6a3e);
-    const t = ['.##.##..###.#..', '#...#.#.#...#..', '.#..##..##..#..', '..#.#...#...#..', '##..#...###.###'];
-    for (let j = 0; j < 5; j++) for (let i = 0; i < 15; i++) if (t[j][i] === '#') { P.px(x + 11 + i * 2, y + 4 + j, 0xd8ffe8); P.px(x + 12 + i * 2, y + 4 + j, 0x40ff90); }
+    // SPEL på svenska, GAME på alla andra språk (15 språk sedan 2026-12-02 – ordet förstås överallt)
+    const t = LANG === 'sv' ? ['.##.##..###.#..', '#...#.#.#...#..', '.#..##..##..#..', '..#.#...#...#..', '##..#...###.###']
+      : ['.###..#..#...#.###', '#....#.#.##.##.#..', '#.##.###.#.#.#.##.', '#..#.#.#.#...#.#..', '.###.#.#.#...#.###'];
+    const x0 = x + 26 - t[0].length;
+    for (let j = 0; j < 5; j++) for (let i = 0; i < t[0].length; i++) if (t[j][i] === '#') { P.px(x0 + i * 2, y + 4 + j, 0xd8ffe8); P.px(x0 + 1 + i * 2, y + 4 + j, 0x40ff90); }
   }],
   kristallkrona: [34, 26, (P, ax, ay) => {
     P.vl(ax, ay, 6, 0xd8b24a); glod(P, ax, ay + 14, 18, 12, 0xfff0c0, 0.3, 3);

@@ -563,6 +563,8 @@ export default {
   "FUNKTIONER": "FEATURES",
   "FUNKTIONERNA KOMMER MED FORSKNINGEN.": "FEATURES COME WITH RESEARCH.",
   "FYRKÄRNA": "QUAD-CORE",
+  "Femton språk": "Fifteen languages",
+  "Forska fram spelen": "Research your games",
   "FÄLLBORD": "CARD TABLE",
   "FÄLLBORDET ÄR GRATIS. VÄLJ DET OCH TRYCK PÅ DE GRÖNA PLATSERNA.": "THE FOLDING TABLE IS FREE. PICK IT AND TAP THE GREEN SPOTS.",
   "FÄRG": "COLOR",
