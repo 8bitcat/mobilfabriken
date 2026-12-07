@@ -4,12 +4,12 @@ Samma fält som `app/appstore-en.md` (kodblocken under varje fetstilt rubrik). N
 
 **Name** (max 30)
 ```
-Smartphone Empire
+Smartphone Empire: Tycoon
 ```
 
 **Subtitle** (max 30)
 ```
-Telefon Şirketi Tycoon
+Kendi telefon şirketini kur
 ```
 
 **Promotional Text** (max 170)
@@ -48,5 +48,9 @@ simülasyon,simülatör,işletme,iş,akıllı,cep,patron,piksel,retro,strateji,m
 
 **What's New** (max 500)
 ```
-Smartphone Empire artık 15 dilde. Her ülke kendi para birimiyle oynuyor. Ekonomi daha dengeli: ofisler daha pahalı, bu yüzden taşınmak için para biriktirmen gerekiyor.
+8bitcat'ten daha fazla oyun: başlangıç ekranındaki yeni düğme diğer oyunlarımızı – Pixelcity, Imperium ve Momiji – App Store'da tek dokunuş uzağında gösteriyor.
+
+Harika bir lansman şovundan sonra artık Smartphone Empire'ı puanlayabilirsin. Bu küçük bir stüdyoya çok yardımcı olur.
+
+Yılbaşı alışverişi: App Store etkinliklerindeki bağlantılar oyunu doğrudan telefon tasarımcısında açıyor.
 ```

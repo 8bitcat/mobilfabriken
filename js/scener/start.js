@@ -13,6 +13,7 @@ import { sattLjud } from '../core/ljud.js';
 import { VERSION } from '../version.js';
 import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
+import { flerspelKnapp } from './flerspel.js';
 
 const HJALTE = { bredd: 0.74, hojd: 1.58, djup: 0.08, radie: 0.15, ram: 0.015, haka: 0.015, kameraStorlek: 0.3, kameror: 3, selfie: true, kropp: '#d8ccf4', glas: '#10142a', kamera: '#3a6bc2', marke: 'M', yta: 'klassisk' };
 const FORSLAG = [$t('MIKROVÅG MOBIL'), $t('PIXELFON AB'), $t('LUREN & CO'), $t('GARAGEGENIET'), $t('TELEFONKUNGEN'), $t('SMARTBOLAGET'), $t('APPELKNAPP'), $t('SIGNALEN')];
@@ -113,6 +114,9 @@ export function start(A, o = {}) {
         if (kvitto) { text(kapa(kvitto, 240), tx, y, F.gron2); y += 10; }
         if (n) { text(n === 1 ? $t`ARV: ${n} SÅLT BOLAG · +${n * 10} % STARTKASSA OCH FORSKNING` : $t`ARV: ${n} SÅLDA BOLAG · +${n * 10} % STARTKASSA OCH FORSKNING`, tx, y, F.guld); y += 10; }
         if (fel) text(fel, tx, y, F.rod2);
+        // FLER SPEL FRÅN 8BITCAT (appen 1.2): våra andra spel i App Store, längst ned till vänster
+        const fs = flerspelKnapp();
+        knapp(tx, H - 18, tw(fs) + 22, 12, fs, { stil: 'dim', ikon: 'stjarna', klick: () => A.go('flerspel', { tillbaka: 'start' }), namn: 'start-flerspel' });
       } else if (lage === 'val') {
         SPELVAL.forEach((v, i) => spelkort(ctx, v, kortX(i)));
         knapp(tx, 192, 60, 12, $t('TILLBAKA'), { stil: 'morkt', klick: () => { lage = 'meny'; fel = ''; }, namn: 'start-val-tillbaka' });

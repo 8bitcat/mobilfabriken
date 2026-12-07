@@ -2,7 +2,7 @@
 //   telefon = Smartphone Empire / Mobilfabriken   io.eightbitcat.mobilfabriken   (repots standard)
 //   konsol  = Console Empire / Konsolimperiet     io.eightbitcat.consoleempire
 // Skriver: app/package.json applage, capacitor.config.json (appId, appName), project.pbxproj
-// (PRODUCT_BUNDLE_IDENTIFIER), Info.plist + en/sv InfoPlist.strings (namnet på hemskärmen), appikonen och startbilden.
+// (PRODUCT_BUNDLE_IDENTIFIER), Info.plist (namnet och djuplänkarnas URL-schema) + en/sv InfoPlist.strings (namnet på hemskärmen), appikonen och startbilden.
 // Codemagic-workflowen ios-console kör `node app/tools/variant.mjs konsol` före bygget; i repot ligger telefon.
 //   node app/tools/variant.mjs <telefon|konsol>
 import fs from 'fs';
@@ -12,8 +12,8 @@ import { fileURLToPath } from 'url';
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const V = process.argv[2];
 const VARIANTER = {
-  telefon: { bundle: 'io.eightbitcat.mobilfabriken', en: 'Smartphone Empire', sv: 'Mobilfabriken' },
-  konsol: { bundle: 'io.eightbitcat.consoleempire', en: 'Console Empire', sv: 'Konsolimperiet' },
+  telefon: { bundle: 'io.eightbitcat.mobilfabriken', en: 'Smartphone Empire', sv: 'Mobilfabriken', schema: 'smartphoneempire' },
+  konsol: { bundle: 'io.eightbitcat.consoleempire', en: 'Console Empire', sv: 'Konsolimperiet', schema: 'consoleempire' },
 };
 const X = VARIANTER[V];
 if (!X) { console.log('använd: node app/tools/variant.mjs <telefon|konsol>'); process.exit(1); }
@@ -24,6 +24,8 @@ json('package.json', (p) => ({ ...p, applage: V }));
 json('capacitor.config.json', (c) => ({ ...c, appId: X.bundle, appName: X.en }));
 rw('ios/App/App.xcodeproj/project.pbxproj', (s) => s.replace(/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/g, `PRODUCT_BUNDLE_IDENTIFIER = ${X.bundle};`));
 rw('ios/App/App/Info.plist', (s) => s.replace(/(<key>CFBundleDisplayName<\/key>\s*<string>)[^<]*(<\/string>)/, `$1${X.en}$2`));
+// djuplänkarna (js/core/djuplank.js, App Store-händelserna): smartphoneempire:// eller consoleempire://
+rw('ios/App/App/Info.plist', (s) => s.replace(/(<key>CFBundleURLName<\/key>\s*<string>)[^<]*(<\/string>\s*<key>CFBundleURLSchemes<\/key>\s*<array>\s*<string>)[^<]*(<\/string>)/, `$1${X.bundle}$2${X.schema}$3`));
 // namnet på hemskärmen per språk: svenska har sitt eget, alla andra (14 språk sedan 2026-12-02) det engelska
 for (const l of ['en', 'sv', 'es', 'de', 'fr', 'pl', 'it', 'pt', 'nl', 'nb', 'da', 'id', 'tr', 'vi', 'ar']) {
   const n = l === 'sv' ? X.sv : X.en, rel = `ios/App/App/${l}.lproj/InfoPlist.strings`, f = path.join(APP, rel);
@@ -40,6 +42,7 @@ const koll = [
   JSON.parse(fs.readFileSync(path.join(APP, 'capacitor.config.json'), 'utf8')).appId === X.bundle,
   (fs.readFileSync(path.join(APP, 'ios/App/App.xcodeproj/project.pbxproj'), 'utf8').match(/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/g) || []).every((m) => m === `PRODUCT_BUNDLE_IDENTIFIER = ${X.bundle};`),
   JSON.parse(fs.readFileSync(path.join(APP, 'package.json'), 'utf8')).applage === V,
+  fs.readFileSync(path.join(APP, 'ios/App/App/Info.plist'), 'utf8').includes(`<string>${X.schema}</string>`),
 ];
 if (koll.includes(false)) { console.log('✗ variant: något pekar fel', koll); process.exit(1); }
 console.log(`✓ appen är nu ${X.en} / ${X.sv} (${X.bundle})`);

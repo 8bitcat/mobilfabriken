@@ -5,12 +5,12 @@ Spelet visar euro på portugisiska (samma valuta som pt-PT), därför står belo
 
 **Name** (max 30)
 ```
-Smartphone Empire
+Smartphone Empire: Tycoon
 ```
 
 **Subtitle** (max 30)
 ```
-Tycoon de empresa de celular
+Crie sua empresa de celulares
 ```
 
 **Promotional Text** (max 170)
@@ -49,5 +49,9 @@ simulador,telefone,negócios,gestão,magnata,empreendedor,pixel,retro,estratégi
 
 **What's New** (max 500)
 ```
-O Smartphone Empire agora está em 15 idiomas. O dinheiro aparece na moeda de cada idioma. A economia está mais equilibrada: os escritórios custam mais, então é preciso juntar dinheiro para a mudança.
+Mais jogos da 8bitcat: um novo botão na tela inicial mostra nossos outros jogos (Pixelcity, Imperium e Momiji), a um toque na App Store.
+
+Depois de um ótimo lançamento, agora você pode avaliar Smartphone Empire. Isso ajuda muito um estúdio pequeno.
+
+Corrida de Natal: os links dos eventos da App Store abrem o jogo direto no designer de celulares.
 ```

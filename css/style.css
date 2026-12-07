@@ -23,6 +23,13 @@ body { display: flex; align-items: center; justify-content: center; font-family:
 /* Pixelstad Fet har ett gement m som blir en kloss i små storlekar – feta ord skrivs med versaler */
 #hemskarm b { font-family: 'Pixelstad Fet', 'Pixelstad', monospace; font-weight: 400; color: var(--guld); text-transform: uppercase; }
 #hemskarm.dold { display: none; }
+/* webben: «Hämta i App Store» på startskärmen (js/main.js visar den; finns inte i appen) */
+#appstore { position: fixed; z-index: 4; right: calc(env(safe-area-inset-right, 0px) + 10px); bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  font: 400 15px 'Pixelstad Fet', 'Pixelstad', 'Noto Kufi Arabic', monospace; text-transform: uppercase; text-decoration: none; color: #fff;
+  background: #000; border: 2px solid #f1ebe0; border-radius: 8px; padding: 9px 14px 8px; box-shadow: 3px 3px 0 #05060f; }
+#appstore::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 8px; background: var(--guld); box-shadow: 0 0 0 2px #8a2a6a; vertical-align: 1px; }
+#appstore:hover { background: #1b2340; }
+#appstore.dold { display: none; }
 #vand { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; background: var(--bg); text-align: center; padding: 24px; }
 #vand.dold { display: none; }
 #vand b { font: 400 24px 'Pixelstad Fet', monospace; color: var(--guld); text-transform: uppercase; }

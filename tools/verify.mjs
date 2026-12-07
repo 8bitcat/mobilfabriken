@@ -65,6 +65,8 @@ steg('musik och ljud', kor('musik-test.mjs', [], 300000), (u) => /✓ musik-test
 steg('pekskärm: dra och tryck', kor('pek-test.mjs', [], 200000), (u) => /✓ pek-test/.test(u));
 // köpen i appen (js/core/kop.js, butiken) med låtsat StoreKit, och att webben inte har någon butik
 steg('köp i appen (låtsat StoreKit)', kor('../app/tools/kop-test.mjs', [], 600000), (u) => /✓ kop-test/.test(u));
+// App Store-delarna (appen 1.2): betygsfrågan, FLER SPEL FRÅN 8BITCAT, djuplänkarna och webbens «Hämta i App Store»
+steg('betygsfrågan, fler spel, djuplänkar, App Store-knappen', kor('aso-test.mjs', [], 400000), (u) => /✓ aso-test/.test(u));
 // ENGELSKAN (2026-11-24, docs/SPRAK.md): varje text har en översättning, och alla scener ritar utan konsolfel på engelska
 steg('engelska: alla texter översatta', kor('i18n-nycklar.mjs'), (u) => /en: (\d+)\/\1 översatta/.test(u));
 for (const [namn, kod] of [...scener.map(([n, k]) => ['t-' + n, k]), ...kScener.map(([n, k]) => ['k-' + n, k])]) steg('engelska ' + namn, kor('snap.mjs', ['verify-en-' + namn, kod, '--lang', 'en'], 120000), (u) => { const j = JSON.parse(u.slice(0, u.lastIndexOf('}') + 1)); return j.resultat.ok !== false && !j.fel.length; });

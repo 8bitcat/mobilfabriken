@@ -13,6 +13,7 @@ import { $t } from './core/i18n.js';
 import { startaAppuppdatering } from './core/appuppdatering.js';
 import { startKop, kopIBolaget } from './core/kop.js';
 import { uppdateraMusik } from './core/musik.js';
+import { djuplankInit } from './core/djuplank.js';   // 🔗 smartphoneempire://julhandel … (App Store-händelserna, appen 1.2)
 
 export const DAG_SEK = 2;
 const $ = (s) => document.querySelector(s);
@@ -25,6 +26,11 @@ document.title = $t('Mobilfabriken');
   if (anda) anda.textContent = $t('Spela stående ändå');
   if (tips) tips.innerHTML = $t('Större spel utan Safaris fält: tryck på <b>Dela</b> och välj <b>Lägg till på hemskärmen</b>.');
 }
+// webben: knappen «Hämta i App Store» (index.html) på Apples egna ord per språk – syns bara på startskärmen och
+// aldrig i appen (app/build.mjs tar bort den ur appens index.html)
+const appstore = $('#appstore');
+if (appstore) appstore.textContent = ({ sv: 'Hämta i App Store', en: 'Download on the App Store', es: 'Descárgalo en el App Store', de: 'Laden im App Store', fr: "Télécharger dans l'App Store", pl: 'Pobierz z App Store', it: 'Scarica su App Store', pt: 'Descarregar na App Store', nl: 'Download in de App Store', nb: 'Last ned fra App Store', da: 'Hent i App Store', id: 'Unduh di App Store', tr: "App Store'dan İndirin", vi: 'Tải về trên App Store', ar: 'حمّله من App Store' })[document.documentElement.lang] || 'Download on the App Store';
+const iAppen = !!window.Capacitor?.isNativePlatform?.();
 const stage = $('#spel'), cv = $('#c'), ctx = cv.getContext('2d'), falt = $('#falt');
 const buf = document.createElement('canvas'); buf.width = UI.W; buf.height = UI.H;
 const b = buf.getContext('2d'); b.imageSmoothingEnabled = false;
@@ -40,6 +46,7 @@ export const A = {
     A.dolj();
     if (A.G) kopIBolaget(A.G);   // guldytor och köp som väntat (köp i appen)
     A.scenNamn = namn; A.scen = SCENER[namn](A, o); A.scen.enter?.();
+    appstore?.classList.toggle('dold', namn !== 'start' || iAppen || A.test);
     if (A.G) A.spara();
   },
   spara() { if (A.G && !A.test) Spara.spara(A.G); },
@@ -217,6 +224,7 @@ function loop(nu) {
 A.go('start');
 requestAnimationFrame(loop);
 startaAppuppdatering(A);
+djuplankInit(A);   // länkar från App Store-händelserna (appen) och ?lank=design (webben)
 startKop(A);   // bara i appen: köp som godkänns senare och engångsköpen från Apple-kontot   // bara i App Store-appen: nya spelversioner hämtas tyst och gäller vid nästa start
 window.__A = A;   // testrobotarna (tools/*.mjs) styr spelet härifrån
 window.__U = UI.U;

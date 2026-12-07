@@ -4,7 +4,8 @@
 //   node app/tools/asc-app.mjs koll        finns appen? versioner, språk, bygge, pris, granskning, åldersgräns
 //   node app/tools/asc-app.mjs info        App Information: kategorier, innehållsrättigheter, åldersgräns 4+, namn/undertitel/integritets-URL
 //   node app/tools/asc-app.mjs version     iOS 1.0: copyright, manuell release, beskrivning, nyckelord, promo, support-/marknads-URL
-//   node app/tools/asc-app.mjs bilder      skärmbilderna i app/store/skarmbilder (iPhone 6,3" → APP_IPHONE_61, iPad 13" → APP_IPAD_PRO_3GEN_129)
+//   node app/tools/asc-app.mjs bilder      skärmbilderna (Smartphone Empire: app/store/ramar ur ramar.mjs, stående med rubrik;
+//                                          Console Empire: app/store/skarmbilder-konsol) – iPhone 6,3" → APP_IPHONE_61, iPad 13" → APP_IPAD_PRO_3GEN_129
 //   node app/tools/asc-app.mjs granskning  App Review: kontakt (kopieras från Pixelcity) + Notes
 //   node app/tools/asc-app.mjs pris        gratis, alla länder
 //   node app/tools/asc-app.mjs bygge       koppla senaste bygget i ASC till 1.0
@@ -67,7 +68,10 @@ if (fs.existsSync(SPRAKMAPP)) for (const f of fs.readdirSync(SPRAKMAPP).filter((
 for (const T of Object.values(SPRAK)) { T.support ||= SPRAK['en-US'].support; T.marknad ||= SPRAK['en-US'].marknad; }
 SPRAK.sv.namn ||= 'Mobilfabriken';
 // spelets språk (js/core/i18n.js) per App Store-språk: skärmbilderna i app/store/skarmbilder*/<spel>/ (svenskan i roten)
-const SPELSPRAK = { sv: '', 'en-US': 'en', da: 'da', 'de-DE': 'de', 'es-ES': 'es', 'fr-FR': 'fr', id: 'id', it: 'it', 'nl-NL': 'nl', no: 'nb', pl: 'pl', 'pt-BR': 'pt', 'pt-PT': 'pt', tr: 'tr', vi: 'vi', 'ar-SA': 'ar' };
+const SPELSPRAK = { sv: '', 'en-US': 'en', da: 'da', 'de-DE': 'de', 'es-ES': 'es', 'es-MX': 'es', 'fr-FR': 'fr', id: 'id', it: 'it', 'nl-NL': 'nl', no: 'nb', pl: 'pl', 'pt-BR': 'pt', 'pt-PT': 'pt', tr: 'tr', vi: 'vi', 'ar-SA': 'ar' };
+// Smartphone Empire (sedan 1.2, 2026-12-07): stående bilder med rubrik ur app/tools/ramar.mjs i app/store/ramar/<mapp>/ –
+// egna mappar för pt-BR (br) och es-MX (mx), som har egna rubriker. Console Empire har kvar de liggande bilderna.
+const RAMSPRAK = { ...SPELSPRAK, 'pt-BR': 'br', 'es-MX': 'mx' };
 const TEXT = { integritet: 'https://8bitcat.github.io/mobilfabriken/integritet.html', copyright: SPRAK.sv.copyright || '2026 8bitcat Productions', noter: SPRAK['en-US'].noter };
 const granser = [['namn', 30], ['undertitel', 30], ['promo', 170], ['beskrivning', 4000], ['nyckelord', 100], ['noter', 4000], ['nytt', 4000]];
 for (const [loc, T] of Object.entries(SPRAK)) for (const [k, max] of granser) if (T[k] && T[k].length > max) throw new Error(`${loc} ${k} är ${T[k].length} tecken (högst ${max})`);
@@ -203,11 +207,11 @@ async function bilder() {
   // bilderna på spelets eget språk: app/store/skarmbilder/<spelspråk>/ (svenskan i roten). --sprak de-DE,fr-FR för några
   const bara = opt('sprak', '') ? opt('sprak', '').split(',') : null;
   for (const loc of Object.keys(SPRAK).filter((l) => !bara || bara.includes(l))) {
-    const under = SPELSPRAK[loc] ?? 'en';
+    const under = (KONSOL ? SPELSPRAK : RAMSPRAK)[loc] ?? 'en';
     const l = lokal(lok, loc);
     if (!l) { console.log(`✗ ingen lokalisering ${loc} – kör version först`); continue; }
-    const mapp = path.join(APP, 'store', KONSOL ? 'skarmbilder-konsol' : 'skarmbilder', under);
-    if (!fs.existsSync(mapp)) { console.log(`✗ ${mapp} saknas – kör node app/tools/skarmbilder.mjs${under ? ' --lang ' + under : ''}`); continue; }
+    const mapp = path.join(APP, 'store', KONSOL ? 'skarmbilder-konsol' : 'ramar', under);
+    if (!fs.existsSync(mapp)) { console.log(`✗ ${mapp} saknas – kör node app/tools/${KONSOL ? 'skarmbilder.mjs --app konsol' + (under ? ' --lang ' + under : '') : 'ramar.mjs'}`); continue; }
     console.log(`${loc}:`);
     await bilderFor(l, mapp);
   }

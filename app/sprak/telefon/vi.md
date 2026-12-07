@@ -4,12 +4,12 @@ Samma fält som `app/appstore-en.md` (kodblocken under varje fetstilt rubrik). N
 
 **Name** (max 30)
 ```
-Smartphone Empire
+Smartphone Empire: Tycoon
 ```
 
 **Subtitle** (max 30)
 ```
-Ông trùm công ty điện thoại
+Xây công ty điện thoại của bạn
 ```
 
 **Promotional Text** (max 170)
@@ -43,10 +43,14 @@ Chơi bằng 15 ngôn ngữ: tiếng Việt, tiếng Anh, tiếng Thụy Điển
 
 **Keywords** (max 100, commas without spaces)
 ```
-tycoon,mô phỏng,kinh doanh,doanh nhân,quản lý,khởi nghiệp,pixel,retro,chiến thuật,phát minh,di động
+mô phỏng,kinh doanh,doanh nhân,quản lý,khởi nghiệp,pixel,retro,chiến thuật,phát minh,di động,tỷ phú
 ```
 
 **What's New** (max 500)
 ```
-Smartphone Empire nay đã có 15 ngôn ngữ. Mỗi quốc gia chơi bằng đồng tiền của riêng mình. Kinh tế cân bằng hơn: văn phòng đắt hơn, nên bạn phải dành dụm trước khi chuyển trụ sở.
+Thêm trò chơi từ 8bitcat: nút mới trên màn hình bắt đầu giới thiệu các trò chơi khác của chúng tôi – Pixelcity, Imperium và Momiji – chỉ một chạm đến App Store.
+
+Sau một buổi ra mắt thành công, giờ bạn có thể đánh giá Smartphone Empire. Điều đó giúp một studio nhỏ rất nhiều.
+
+Mùa mua sắm Giáng sinh: liên kết từ sự kiện App Store mở trò chơi thẳng vào phần thiết kế điện thoại.
 ```

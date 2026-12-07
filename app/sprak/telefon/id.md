@@ -4,12 +4,12 @@ Samma fält som `app/appstore-en.md` (kodblocken under varje fetstilt rubrik). N
 
 **Name** (max 30)
 ```
-Smartphone Empire
+Smartphone Empire: Tycoon
 ```
 
 **Subtitle** (max 30)
 ```
-Tycoon perusahaan ponsel
+Bangun perusahaan ponselmu
 ```
 
 **Promotional Text** (max 170)
@@ -48,5 +48,9 @@ simulasi,simulator,bisnis,hp,handphone,pengusaha,startup,pixel,retro,strategi,pe
 
 **What's New** (max 500)
 ```
-Smartphone Empire kini tersedia dalam 15 bahasa. Setiap negara bermain dengan mata uangnya sendiri. Ekonomi kini lebih seimbang: kantor lebih mahal, jadi kamu harus menabung untuk pindah.
+Game lain dari 8bitcat: tombol baru di layar awal menampilkan game kami yang lain – Pixelcity, Imperium, dan Momiji – cukup satu ketukan ke App Store.
+
+Setelah peluncuran yang sukses, kini kamu bisa memberi rating untuk Smartphone Empire. Itu sangat membantu studio kecil.
+
+Musim belanja Natal: tautan dari acara App Store kini membuka game langsung di perancang ponsel.
 ```

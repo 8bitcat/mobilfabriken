@@ -29,8 +29,16 @@ Den här filen är den svenska sidan (namnet **Mobilfabriken**). Verktyget fylle
 
 ## App Information
 
-- **Name** (svenska): `Mobilfabriken` (högst 30 tecken) · engelska: `Smartphone Empire`
-- **Subtitle** (högst 30): `Bygg ett mobilimperium` (22 tecken)
+**Name** (svenska, högst 30 – engelska: Smartphone Empire: Tycoon i app/appstore-en.md)
+```
+Mobilfabriken: Tycoon
+```
+
+**Subtitle** (högst 30)
+```
+Designa mobiler – bygg bolaget
+```
+
 - **Primary Category:** Games → **Simulation** · **Secondary:** Games → **Strategy**
 - **Content Rights:** innehåller inte tredjepartsinnehåll (kryssa *No*).
 - **Age Rating:** svara *None/No* på allt (inget våld visas, inga köp, ingen chatt, inga konton) → **4+**.
@@ -79,12 +87,16 @@ Pixelgrafik, guiden Mio som visar vägen, 28 mål, gåvor varje dag och ett muse
 
 **Keywords** (högst 100 tecken, kommatecken utan mellanslag)
 ```
-tycoon,mobiltelefon,smartphone,bolag,simulering,pixel,strategi,design,forskning,uppfinnare,företag
+mobiltelefon,smartphone,telefon,simulator,företag,ekonomi,startup,strategi,pixel,retro,uppfinnare
 ```
 
 **What's New** (högst 500 tecken)
 ```
-Mobilfabriken finns nu på 15 språk. Varje land spelar med sin egen valuta. Ekonomin är bättre balanserad: kontoren kostar mer, så du får spara ihop till flytten.
+Fler spel från 8bitcat: en ny knapp på startskärmen visar våra andra spel – Pixelcity, Imperium, Momiji och Pixelskolan – ett tryck bort i App Store.
+
+Efter en riktigt bra lanseringsshow kan du nu betygsätta Mobilfabriken. Det hjälper en liten studio mycket.
+
+Julhandeln: länkar från App Store-händelser öppnar nu spelet direkt i designern, så att du hinner bygga årets succételefon till julrushen.
 ```
 
 **Support URL**

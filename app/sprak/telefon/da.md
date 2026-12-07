@@ -4,12 +4,12 @@ Samma fält som `app/appstore-en.md` (kodblocken under varje fetstilt rubrik). N
 
 **Name** (max 30)
 ```
-Smartphone Empire
+Smartphone Empire: Tycoon
 ```
 
 **Subtitle** (max 30)
 ```
-Tycoon: byg dit mobilfirma
+Byg dit eget mobilfirma
 ```
 
 **Promotional Text** (max 170)
@@ -48,5 +48,9 @@ mobiltelefon,telefon,simulator,firma,virksomhed,erhverv,pixel,retro,strategi,opf
 
 **What's New** (max 500)
 ```
-Smartphone Empire findes nu på 15 sprog. Hvert land spiller med sin egen valuta. Økonomien er bedre afbalanceret: kontorerne koster mere, så du skal spare op til flytningen.
+Flere spil fra 8bitcat: en ny knap på startskærmen viser vores andre spil – Pixelcity, Imperium og Momiji – ét tryk væk i App Store.
+
+Efter et rigtig godt lanceringsshow kan du nu bedømme Smartphone Empire. Det hjælper et lille studie meget.
+
+Julehandlen: links fra App Store-begivenheder åbner nu spillet direkte i telefondesigneren.
 ```

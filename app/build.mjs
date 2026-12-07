@@ -40,6 +40,9 @@ let html = fs.readFileSync(idx, 'utf8');
 const n = (html.match(cdn) || []).length;
 if (n !== 1) throw new Error(`index.html: hittade ${n} three.js-rader från cdnjs (väntade 1) – uppdatera app/build.mjs`);
 html = html.replace(cdn, '<script src="vendor/three.min.js" defer></script>');
+// webbens egna delar (Smart App Banner, «Hämta i App Store») hör inte hemma i appen: <!-- webb --> … <!-- /webb -->
+html = html.replace(/[ \t]*<!-- webb -->[\s\S]*?<!-- \/webb -->\n?/g, '');
+if (/apple-itunes-app|id="appstore"/.test(html)) throw new Error('index.html: webbens App Store-delar kom med i appen');
 // vilken app: app/package.json "applage" ('telefon' = Smartphone Empire, 'konsol' = Console Empire) – js/core/applage.js
 const argApplage = process.argv.includes('--applage') ? process.argv[process.argv.indexOf('--applage') + 1] : process.env.APPLAGE;
 const APPLAGE = argApplage || JSON.parse(fs.readFileSync(path.join(APP, 'package.json'), 'utf8')).applage;
@@ -51,9 +54,10 @@ if (/https?:\/\//.test(html.replace(/<!--[\s\S]*?-->/g, ''))) throw new Error('i
 fs.writeFileSync(idx, html);
 
 // inget i spelet får hämta något utifrån (localStorage + lokala filer är allt appen behöver) – utom
-// självuppdateringen (js/core/appuppdatering.js), som hämtar nya spelversioner från GitHub
+// självuppdateringen (js/core/appuppdatering.js), som hämtar nya spelversioner från GitHub, och länkarna till App
+// Store (js/scener/flerspel.js – de öppnas i App Store-appen, inget hämtas)
 const yttre = [];
-(function gå(dir) { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) gå(p); else if (/\.(js|css|html)$/.test(e.name) && !p.includes('vendor') && e.name !== 'appuppdatering.js') { const t = fs.readFileSync(p, 'utf8'); for (const m of t.matchAll(/https?:\/\/[^\s'")]+/g)) if (!/^\s*\/\//.test(t.slice(t.lastIndexOf('\n', m.index) + 1, m.index))) yttre.push(`${path.relative(WWW, p)}: ${m[0]}`); } } })(WWW);
+(function gå(dir) { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) gå(p); else if (/\.(js|css|html)$/.test(e.name) && !p.includes('vendor') && e.name !== 'appuppdatering.js') { const t = fs.readFileSync(p, 'utf8'); for (const m of t.matchAll(/https?:\/\/[^\s'")]+/g)) if (!m[0].startsWith('https://apps.apple.com/') && !/^\s*\/\//.test(t.slice(t.lastIndexOf('\n', m.index) + 1, m.index))) yttre.push(`${path.relative(WWW, p)}: ${m[0]}`); } } })(WWW);
 if (yttre.length) throw new Error('externa adresser i spelet:\n' + yttre.join('\n'));
 
 const antal = (function räkna(dir) { let k = 0; for (const e of fs.readdirSync(dir, { withFileTypes: true })) k += e.isDirectory() ? räkna(path.join(dir, e.name)) : 1; return k; })(WWW);

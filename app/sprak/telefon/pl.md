@@ -4,7 +4,7 @@ Samma fält som `app/appstore-en.md` (kodblocken under varje fetstilt rubrik). N
 
 **Name** (max 30)
 ```
-Smartphone Empire
+Smartphone Empire: Tycoon
 ```
 
 **Subtitle** (max 30)
@@ -43,10 +43,14 @@ Grafika pikselowa, przewodnik Mio, który wszystko ci pokaże, 28 celów, codzie
 
 **Keywords** (max 100, commas without spaces)
 ```
-tycoon,telefon,smartfon,biznes,ekonomiczna,przedsiębiorca,pixel,retro,strategia,wynalazca,startup
+telefon,smartfon,biznes,przedsiębiorca,pixel,retro,strategia,wynalazca,startup,magnat,symulacja
 ```
 
 **What's New** (max 500)
 ```
-Smartphone Empire jest teraz dostępny w 15 językach. Każdy kraj gra we własnej walucie. Ekonomia jest lepiej zbalansowana: biura kosztują więcej, więc trzeba odłożyć na przeprowadzkę.
+Więcej gier od 8bitcat: nowy przycisk na ekranie startowym pokazuje nasze inne gry – Pixelcity, Imperium i Momiji – jedno dotknięcie do App Store.
+
+Po udanym pokazie premierowym możesz teraz ocenić Smartphone Empire. To bardzo pomaga małemu studiu.
+
+Świąteczne zakupy: linki z wydarzeń w App Store otwierają grę od razu w projektancie telefonów.
 ```

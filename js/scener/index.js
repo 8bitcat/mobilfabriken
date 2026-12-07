@@ -15,5 +15,6 @@ import { gavor } from './gavor.js';
 import { studios } from './studios.js';
 import { reklam } from './reklam.js';
 import { butik } from './butik.js';
+import { flerspel } from './flerspel.js';   // FLER SPEL FRÅN 8BITCAT (appen 1.2)
 
-export const SCENER = { start, kontor, design, personal, bygg, lansering, show, telefoner, forskning, nyheter, bolaget, meny, gavor, studios, reklam, butik };
+export const SCENER = { start, kontor, design, personal, bygg, lansering, show, telefoner, forskning, nyheter, bolaget, meny, gavor, studios, reklam, butik, flerspel };

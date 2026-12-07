@@ -13,6 +13,7 @@ import { rimligtPris } from '../sim/marknad.js';
 import { kr, dec, tal } from '../sim/bas.js';
 import { K_TIDNINGAR } from '../data/konsol-varld.js';
 import { $t } from '../core/i18n.js';
+import { betygOgonblick } from '../core/betyg.js';   // ⭐ Apples betygsruta efter ett riktigt bra betyg (appen 1.2)
 
 let SCEN = null;
 const SX = 116;   // scenens mitt (betygskortet står till höger)
@@ -91,7 +92,7 @@ export function show(A, o = {}) {
       t += dt; spin += dt * (t < 3 ? 2.5 : 0.8);
       if (ljudSteg === 0) { A.ljud('trumvirvel'); ljudSteg = 1; }
       if (ljudSteg === 1 && t > 1.6) { A.ljud('fanfar'); ljudSteg = 2; }
-      if (ljudSteg === 2 && t > 5.6) { if (p.betyg >= 7) { konfetti(120); A.ljud('mal'); } else if (p.betyg < 5) A.ljud('tomat'); else A.ljud('kaching'); ljudSteg = 3; }
+      if (ljudSteg === 2 && t > 5.6) { if (p.betyg >= 7) { konfetti(120); A.ljud('mal'); betygOgonblick('show', { ny: G.produkter.length < 2 }); } else if (p.betyg < 5) A.ljud('tomat'); else A.ljud('kaching'); ljudSteg = 3; }
       ctx.drawImage(scenBild(), 0, 0);
       // titeln
       text($t('PRESENTERAR'), SX, 20, F.lila2, { just: 'c' });

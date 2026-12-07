@@ -8,12 +8,12 @@ the phone game only (from 2007); the console game becomes its own app, Console E
 
 **Name** (max 30)
 ```
-Smartphone Empire
+Smartphone Empire: Tycoon
 ```
 
 **Subtitle** (max 30)
 ```
-Phone Company Tycoon
+Design Phones, Run a Business
 ```
 
 **Promotional Text** (max 170)
@@ -47,12 +47,16 @@ Pixel art, a guide named Mio who shows you the ropes, 28 goals, daily gifts and 
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-mobile,cell,simulator,business,designer,inventor,pixel,retro,strategy,tech,gadget,startup,builder
+mobile,cell,simulator,startup,company,manager,inventor,ceo,entrepreneur,tech,pixel,retro,strategy
 ```
 
 **What's New** (max 500)
 ```
-Smartphone Empire now speaks 15 languages: Spanish, German, French, Polish, Italian, Portuguese, Dutch, Norwegian, Danish, Indonesian, Turkish, Vietnamese and Arabic join English and Swedish. Each country plays in its own currency. The economy is better balanced: offices cost more, so save up before the big move.
+More Games from 8bitcat: a new button on the start screen shows our other games - Pixelcity, Imperium and Momiji - one tap away in the App Store.
+
+After a great launch show you can now rate Smartphone Empire. It helps a small studio a lot.
+
+Holiday Rush: links from App Store events now open the game straight in the phone designer, so you can build your hit phone for the December sales.
 ```
 
 **Support URL**
