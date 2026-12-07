@@ -31,10 +31,10 @@ CÁC STUDIO TÌM ĐẾN
 Máy càng tốt và càng có mặt trong nhiều nhà thì studio muốn làm game cho nó càng lớn. Đồng ý, thương lượng giấy phép, trả tiền để độc quyền hoặc từ chối. Mỗi game hiện lên như một đoạn phim hoạt hình nhỏ theo độ phân giải của thời đó và có quảng cáo truyền hình vào ngày phát hành.
 
 TỰ LÀM GAME
-Nghiên cứu 55 ý tưởng game thuộc bảy thể loại – arcade, giải đố và party, đi cảnh, đua xe, thể thao, phiêu lưu và mô phỏng – rồi tuyển lập trình viên biến chúng thành game của riêng bạn. Một số game cần đúng loại máy: linh kiện nhất định, máy cầm tay, máy lai hoặc VR, màn hình cảm ứng, cúp thành tích hoặc camera chuyển động. Mượn lập trình viên từ các studio để làm nhanh hơn.
+Nghiên cứu 78 ý tưởng game thuộc mười hai thể loại – arcade, giải đố và party, đi cảnh, đua xe, thể thao, phiêu lưu, mô phỏng, nhập vai, chiến thuật, nhịp điệu và âm nhạc, vận động, xây dựng và sáng tạo – rồi tuyển lập trình viên biến chúng thành game của riêng bạn. Một số game cần đúng loại máy: linh kiện nhất định, máy cầm tay, máy lai hoặc VR, màn hình cảm ứng, cúp thành tích hoặc camera chuyển động. Mượn lập trình viên từ các studio để làm nhanh hơn.
 
 NGHIÊN CỨU 1982–2026
-Cây công nghệ theo từng năm: 16-bit, CD, đồ họa 3D, cần analog, DVD, cửa hàng trực tuyến, HD, điều khiển chuyển động, máy cầm tay, máy lai, VR và dò tia. Thêm công cụ cho studio: engine game, phòng thử nghiệm, phòng nghiên cứu và nhà máy. Mỗi nhà nghiên cứu tự tích điểm riêng, và con đường lên đỉnh dài và gian nan.
+Cây công nghệ theo từng năm: 16-bit, CD, đồ họa 3D, cần analog, DVD, cửa hàng trực tuyến, HD, điều khiển chuyển động, máy cầm tay, máy lai, VR và dò tia. Thêm công cụ cho studio: engine game, phòng thử nghiệm, phòng nghiên cứu và nhà máy. Mới có thương hiệu (linh vật, câu lạc bộ fan, streamer) giúp bán thêm máy, sự kiện (hội chợ game, đĩa demo, livestream) tạo thêm hype khi ra mắt, và dịch vụ (câu lạc bộ game, vé game, chơi game đám mây) mang về thu nhập mỗi tháng. Mỗi nhà nghiên cứu tự tích điểm riêng, và con đường lên đỉnh dài và gian nan.
 
 PHÁT TRIỂN CÔNG TY
 Tuyển nhà nghiên cứu và thợ săn bug, giữ tinh thần cả đội và sắm sửa văn phòng. Chuyển từ gara đến văn phòng nhỏ, một tầng văn phòng, một studio và trụ sở chính. Vượt qua cuộc khủng hoảng game lớn năm 1983, cuộc cách mạng CD, nạn băng lậu và cơn khan hiếm chip, và cạnh tranh với ba mươi máy đối thủ.
@@ -51,5 +51,5 @@ tycoon,mô phỏng,kinh doanh,công ty,pixel,chiến thuật,studio,8-bit,điệ
 
 **What's New** (max 500)
 ```
-Console Empire nay có 15 ngôn ngữ, dùng tiền tệ của nước bạn. Game giờ phải được nghiên cứu: 55 ý tưởng game thuộc bảy thể loại, và một số cần đúng loại máy. Mỗi máy mới đều qua một đợt săn bug trước khi ra mắt, và trong lúc đó bạn có thể làm game phát hành cùng ngày. Nhà nghiên cứu tự tích điểm riêng, và mọi thứ chậm hơn, khó hơn trước.
+Mới: nhập vai, chiến thuật, nhịp điệu, vận động, sáng tạo, cùng công cụ thương hiệu, sự kiện và dịch vụ. Console Empire nay có 15 ngôn ngữ, dùng tiền tệ của nước bạn. Game giờ phải được nghiên cứu: 78 ý tưởng game thuộc mười hai thể loại, và một số cần đúng loại máy. Mỗi máy mới đều qua một đợt săn bug trước khi ra mắt, và trong lúc đó bạn có thể làm game phát hành cùng ngày. Nhà nghiên cứu tự tích điểm riêng, và mọi thứ chậm hơn, khó hơn trước.
 ```

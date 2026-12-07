@@ -1,5 +1,25 @@
 # Nyheter i Mobilfabriken
 
+## 0.6.0 – Fem nya genrer (2026-12-07)
+
+Mer att forska fram i båda spelen (Carl: "mer saker i forskningsträdet"). Forskningsträdet växer från 162 till 194
+konsoltekniker och från 144 till 149 telefontekniker.
+
+- **Fem nya genrer i konsolspelet med 23 nya spelidéer:**
+  - **Rollspel:** Kristallsagan, Monstersamlaren för fickkonsolen.
+  - **Strategi:** Schackmästaren, Tornförsvaret med pekskärm.
+  - **Rytm & musik:** Trummaskinen, Gitarrhjälten, Karaokekvällen.
+  - **Motion & dans:** Aerobicpasset, Balansbrädan, VR-dansen.
+  - **Bygg & skapa:** Ritplattan, Kubbyggarna, Spelskaparen.
+  
+  Alla är för hela familjen. De nya genrerna kostar dubbelt så mycket att forska fram.
+- **Tre nya sorters studioverktyg:**
+  - **Varumärke:** bolagsmaskoten, fanklubben och streamarna. Konsolerna säljer 4 % mer per verktyg.
+  - **Evenemang:** spelmässan, demoskivan och livesändningen. De ger mer hype när en konsol lanseras.
+  - **Tjänster:** spelklubben, spelpasset och molnspelet. De ger en intäkt varje månad från alla som har en av dina konsoler.
+- **Telefonspelet** har fem nya funktioner: eSIM, omvänd laddning, supersnabb laddning, kamera under skärmen och liveöversättning.
+- **Balansen** är kontrollerad med balansroboten: konsolspelet hamnar på samma nivå som 0.5.0 (huvudkontoret 2014–16).
+
 ## 0.5.0 – Femton språk (2026-12-02)
 
 Båda apparna (Smartphone Empire och Console Empire) och webben finns nu på samma språk som Pixelcity plus arabiska.

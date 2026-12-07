@@ -14,7 +14,7 @@ import { enhetAv } from '../data/delar.js';
 import { kEnhetAv, kNivaAv } from '../data/konsol.js';
 import { arKonsolEnhet } from '../data/linjer.js';
 import { arsdel, arAv, dagForAr, dagIAret, slump, slumpInt, klamp, kr, dec, datumAv } from './bas.js';
-import { nyhet, signal, arKonsolSpel, prisniva } from './spel.js';
+import { nyhet, signal, arKonsolSpel, prisniva, verktygF } from './spel.js';
 import { $t } from '../core/i18n.js';
 
 const tSnitt = (dag) => 6.2 + klamp((arsdel(dag) - 2007) / 13, 0, 1) * 1.0;
@@ -130,7 +130,7 @@ export function kVeckoEfterfragan(G, p, dag = G.dag, pris = p.pris) {
   const flopp = p.betyg < 5 && veckaAv(p, dag) <= 8 ? 0.5 : 1;
   const skandal = p.skandal && veckaAv(p, dag) >= 2 && veckaAv(p, dag) <= 4 && !p.uppdaterad ? 0.8 : 1;
   return kBas(dag) * tackning(G) * enhet.bas * Math.pow(2, (p.betyg - kSnitt(dag)) / 2) * prisFaktor(rimligtPris(dag, p.betyg, enhet.id), pris)
-    * G.bolag.rykte * buzz(p, dag) * delning * bibliotek(G, p, dag) * h * flopp * skandal;
+    * G.bolag.rykte * buzz(p, dag) * delning * bibliotek(G, p, dag) * h * flopp * skandal * verktygF(G, 'salj');   // varumärket (0.6.0)
 }
 
 // ungefärlig efterfrågan för en design som inte lanserats än (granskningen, lanseringspanelen)

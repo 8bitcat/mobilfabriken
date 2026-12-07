@@ -31,10 +31,10 @@ LOS ESTUDIOS LLAMAN A TU PUERTA
 Cuanto mejor sea tu consola y en más hogares esté, más grandes serán los estudios que quieran hacer juegos para ella. Di que sí, negocia la licencia, paga por la exclusiva o recházalos. Cada juego aparece como un pequeño clip animado con la resolución de su época y estrena anuncio de televisión el día del lanzamiento.
 
 CREA TUS PROPIOS JUEGOS
-Investiga 55 ideas de juego en siete géneros (arcade, puzles y fiesta, plataformas, carreras, deportes, aventura y simulación) y contrata desarrolladores que las conviertan en tus propios títulos. Algunos juegos necesitan la consola adecuada: ciertas piezas, una portátil, una híbrida o realidad virtual, pantalla táctil, trofeos o cámara de movimiento. Pide desarrolladores prestados a los estudios para ir más rápido.
+Investiga 78 ideas de juego en doce géneros (arcade, puzles y fiesta, plataformas, carreras, deportes, aventura, simulación, rol, estrategia, ritmo y música, movimiento, y construir y crear) y contrata desarrolladores que las conviertan en tus propios títulos. Algunos juegos necesitan la consola adecuada: ciertas piezas, una portátil, una híbrida o realidad virtual, pantalla táctil, trofeos o cámara de movimiento. Pide desarrolladores prestados a los estudios para ir más rápido.
 
 INVESTIGA DE 1982 A 2026
-Un árbol tecnológico año a año: 16 bits, CD, gráficos 3D, sticks analógicos, DVD, tiendas online, HD, control por movimiento, portátiles, híbridas, realidad virtual y trazado de rayos. Además, herramientas de estudio: motores de juego, laboratorios de pruebas, laboratorios de investigación y fábricas. Cada investigador suma sus propios puntos, y el camino a la cima es largo y duro.
+Un árbol tecnológico año a año: 16 bits, CD, gráficos 3D, sticks analógicos, DVD, tiendas online, HD, control por movimiento, portátiles, híbridas, realidad virtual y trazado de rayos. Además, herramientas de estudio: motores de juego, laboratorios de pruebas, laboratorios de investigación y fábricas. Novedad: la marca (mascota, club de fans, streamers) vende más consolas, los eventos (feria de videojuegos, disco de demos, directo) dan más hype en el lanzamiento y los servicios (club de juegos, pase de juegos, juego en la nube) generan ingresos cada mes. Cada investigador suma sus propios puntos, y el camino a la cima es largo y duro.
 
 HAZ CRECER LA EMPRESA
 Contrata investigadores y cazadores de bugs, mantén alta la moral y amuebla la oficina. Pasa del garaje a una pequeña oficina, una planta de oficinas, un estudio y una sede central. Sobrevive a la gran crisis del videojuego de 1983, la revolución del CD, la piratería y la escasez de chips, y compite con treinta consolas rivales.
@@ -51,5 +51,5 @@ tycoon,videojuegos,simulador,empresa,negocios,retro,pixel,estrategia,estudio,8 b
 
 **What's New** (max 500)
 ```
-Console Empire ya está en 15 idiomas, con la moneda de tu país. Ahora los juegos se investigan: 55 ideas de juego en siete géneros, y algunas necesitan la consola adecuada. Cada consola nueva pasa por una caza de bugs antes del lanzamiento, y mientras tanto puedes crear juegos que salgan el mismo día. Los investigadores suman sus propios puntos, y todo va más lento y es más difícil que antes.
+Novedad: cinco géneros más y herramientas de marca, eventos y servicios. Console Empire ya está en 15 idiomas, con la moneda de tu país. Ahora los juegos se investigan: 78 ideas de juego en doce géneros, y algunas necesitan la consola adecuada. Cada consola nueva pasa por una caza de bugs antes del lanzamiento, y mientras tanto puedes crear juegos que salgan el mismo día. Los investigadores suman sus propios puntos, y todo va más lento y es más difícil que antes.
 ```

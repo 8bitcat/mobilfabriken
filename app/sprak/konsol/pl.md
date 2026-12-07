@@ -31,10 +31,10 @@ STUDIA PUKAJĄ DO DRZWI
 Im lepsza konsola i w im większej liczbie domów stoi, tym większe studia chcą robić na nią gry. Zgódź się, wynegocjuj licencję, zapłać za wyłączność albo odmów. Każda gra pojawia się jako krótki animowany klip w rozdzielczości swojej epoki i dostaje reklamę telewizyjną w dniu premiery.
 
 TWÓRZ WŁASNE GRY
-Opracuj 55 pomysłów na gry w siedmiu gatunkach – zręcznościowe, logiczne i imprezowe, platformówki, wyścigi, sport, przygodowe i symulacje – i zatrudnij twórców gier, którzy zrobią z nich twoje własne tytuły. Niektóre gry wymagają odpowiedniej konsoli: konkretnych podzespołów, konsoli przenośnej, hybrydy lub VR, ekranu dotykowego, trofeów albo kamery ruchu. Pożycz twórców od studiów, żeby budować szybciej.
+Opracuj 78 pomysłów na gry w dwunastu gatunkach – zręcznościowe, logiczne i imprezowe, platformówki, wyścigi, sport, przygodowe, symulacje, RPG, strategiczne, rytmiczne i muzyczne, ruchowe oraz budowanie i tworzenie – i zatrudnij twórców gier, którzy zrobią z nich twoje własne tytuły. Niektóre gry wymagają odpowiedniej konsoli: konkretnych podzespołów, konsoli przenośnej, hybrydy lub VR, ekranu dotykowego, trofeów albo kamery ruchu. Pożycz twórców od studiów, żeby budować szybciej.
 
 BADANIA 1982–2026
-Drzewko technologii rok po roku: 16 bitów, CD, grafika 3D, gałki analogowe, DVD, sklepy internetowe, HD, sterowanie ruchem, konsole przenośne, hybrydy, VR i ray tracing. Do tego narzędzia studia: silniki gier, laboratoria testowe, laboratoria badawcze i fabryki. Każdy badacz zbiera własne punkty, a droga na szczyt jest długa i trudna.
+Drzewko technologii rok po roku: 16 bitów, CD, grafika 3D, gałki analogowe, DVD, sklepy internetowe, HD, sterowanie ruchem, konsole przenośne, hybrydy, VR i ray tracing. Do tego narzędzia studia: silniki gier, laboratoria testowe, laboratoria badawcze i fabryki. Nowość: marka (maskotka, fanklub, streamerzy) zwiększa sprzedaż konsol, wydarzenia (targi gier, płyta demo, transmisja na żywo) dają więcej hype’u przy premierze, a usługi (klub gier, karnet na gry, granie w chmurze) przynoszą dochód co miesiąc. Każdy badacz zbiera własne punkty, a droga na szczyt jest długa i trudna.
 
 ROZWIJAJ FIRMĘ
 Zatrudniaj badaczy i łowców bugów, dbaj o morale i urządzaj biuro. Przenieś się z garażu do małego biura, na piętro biurowca, do studia i do siedziby głównej. Przetrwaj wielki krach gier wideo z 1983 roku, rewolucję CD, piractwo i niedobór chipów, i rywalizuj z trzydziestoma konkurencyjnymi konsolami.
@@ -51,5 +51,5 @@ symulator,biznes,firma,gry wideo,piksele,strategia,studio,8-bit,arcade,ekonomia,
 
 **What's New** (max 500)
 ```
-Console Empire jest teraz dostępne w 15 językach, z walutą twojego kraju. Gry trzeba teraz opracować w badaniach: 55 pomysłów na gry w siedmiu gatunkach, a niektóre wymagają odpowiedniej konsoli. Każda nowa konsola przechodzi przed premierą bugobranie, a w tym czasie możesz robić gry, które ukażą się tego samego dnia. Badacze zbierają własne punkty, a wszystko idzie wolniej i jest trudniejsze niż wcześniej.
+Nowość: pięć nowych gatunków oraz marka, wydarzenia i usługi studia. Console Empire jest teraz dostępne w 15 językach, z walutą twojego kraju. Gry trzeba teraz opracować w badaniach: 78 pomysłów na gry w dwunastu gatunkach, a niektóre wymagają odpowiedniej konsoli. Każda nowa konsola przechodzi przed premierą bugobranie, a w tym czasie możesz robić gry, które ukażą się tego samego dnia. Badacze zbierają własne punkty, a wszystko idzie wolniej i jest trudniejsze niż wcześniej.
 ```

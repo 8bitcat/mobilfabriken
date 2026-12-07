@@ -31,10 +31,10 @@ LES STUDIOS FRAPPENT À TA PORTE
 Plus ta console est bonne et présente dans de nombreux foyers, plus les studios qui veulent la soutenir sont gros. Accepte, négocie la licence, paie pour une exclusivité ou refuse. Chaque jeu apparaît sous forme de petit clip animé dans la résolution de son époque et a droit à sa pub télé le jour de sa sortie.
 
 CRÉE TES PROPRES JEUX
-Recherche 55 idées de jeux dans sept genres (arcade, puzzle et party, plateforme, course, sport, aventure et simulation), puis embauche des développeurs pour en faire tes propres titres. Certains jeux exigent la bonne console : des composants précis, une portable, une hybride ou la réalité virtuelle, un écran tactile, des trophées ou une caméra de mouvement. Emprunte des développeurs aux studios pour aller plus vite.
+Recherche 78 idées de jeux dans douze genres (arcade, puzzle et party, plateforme, course, sport, aventure, simulation, jeu de rôle, stratégie, rythme et musique, mouvement, construction et création), puis embauche des développeurs pour en faire tes propres titres. Certains jeux exigent la bonne console : des composants précis, une portable, une hybride ou la réalité virtuelle, un écran tactile, des trophées ou une caméra de mouvement. Emprunte des développeurs aux studios pour aller plus vite.
 
 RECHERCHE 1982–2026
-Un arbre technologique année après année : 16 bits, CD, graphismes 3D, sticks analogiques, DVD, boutiques en ligne, HD, détection de mouvement, consoles portables, hybrides, réalité virtuelle et ray tracing. Et des outils de studio : moteurs de jeu, labos de test, labos de recherche et usines. Chaque chercheur accumule ses propres points, et le chemin vers le sommet est long et difficile.
+Un arbre technologique année après année : 16 bits, CD, graphismes 3D, sticks analogiques, DVD, boutiques en ligne, HD, détection de mouvement, consoles portables, hybrides, réalité virtuelle et ray tracing. Et des outils de studio : moteurs de jeu, labos de test, labos de recherche et usines. Nouveau : la marque (mascotte, fan-club, streamers) fait vendre plus de consoles, les événements (salon du jeu, disque de démos, direct) donnent plus de hype au lancement et les services (club de jeux, pass de jeux, cloud gaming) rapportent chaque mois. Chaque chercheur accumule ses propres points, et le chemin vers le sommet est long et difficile.
 
 FAIS GRANDIR L'ENTREPRISE
 Embauche des chercheurs et des correcteurs de bugs, garde le moral au beau fixe et aménage le bureau. Passe du garage à un petit bureau, un plateau de bureaux, un studio et un siège social. Survis au grand krach du jeu vidéo de 1983, à la révolution du CD, au piratage et à la pénurie de puces, et affronte trente consoles rivales.
@@ -51,5 +51,5 @@ tycoon,jeu vidéo,simulation,gestion,entreprise,rétro,pixel,stratégie,studio,8
 
 **What's New** (max 500)
 ```
-Console Empire est désormais disponible en 15 langues, avec la monnaie de ton pays. Les jeux se recherchent désormais : 55 idées de jeux dans sept genres, et certaines exigent la bonne console. Chaque nouvelle console passe par une chasse aux bugs avant sa sortie, et pendant ce temps tu peux créer des jeux qui sortent le même jour. Les chercheurs accumulent leurs propres points, et tout est plus lent et plus difficile qu'avant.
+Nouveau : cinq genres et trois outils de studio. Console Empire est désormais disponible en 15 langues, avec la monnaie de ton pays. Les jeux se recherchent désormais : 78 idées de jeux dans douze genres, et certaines exigent la bonne console. Chaque nouvelle console passe par une chasse aux bugs avant sa sortie, et pendant ce temps tu peux créer des jeux qui sortent le même jour. Les chercheurs accumulent leurs propres points, et tout est plus lent et plus difficile qu'avant.
 ```

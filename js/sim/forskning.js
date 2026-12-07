@@ -92,7 +92,7 @@ export function vadLasesUpp(n) {
     case 'kenhet': return $t`NY SORTS KONSOL: ${K_ENHETER.find((e) => e.id === u.id).namn}!`;
     case 'mobil': return $t('NU KAN NI GÖRA TELEFONER!');
     case 'kspel': return $t('NYTT SPEL ATT GÖRA');
-    case 'kverktyg': return { spel: $t('SPELUTVECKLARNA JOBBAR 15 % FORTARE'), test: $t('FÄRRE BUGGAR, LAGAS 25 % FORTARE'), forsk: $t('FORSKARNA GER 15 % FLER FP'), fabrik: $t('KONSOLERNA BLIR 6 % BILLIGARE') }[u.effekt] || '';
+    case 'kverktyg': return { spel: $t('SPELUTVECKLARNA JOBBAR 15 % FORTARE'), test: $t('FÄRRE BUGGAR, LAGAS 25 % FORTARE'), forsk: $t('FORSKARNA GER 15 % FLER FP'), fabrik: $t('KONSOLERNA BLIR 6 % BILLIGARE'), salj: $t('KONSOLERNA SÄLJER 4 % MER'), hype: $t('MER HYPE NÄR KONSOLEN LANSERAS'), pass: $t('INTÄKT VARJE MÅNAD FRÅN SPELARNA') }[u.effekt] || '';
     default: return '';
   }
 }

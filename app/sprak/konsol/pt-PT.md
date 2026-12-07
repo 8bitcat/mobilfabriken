@@ -31,10 +31,10 @@ OS ESTÚDIOS BATEM À PORTA
 Quanto melhor for a consola e em mais casas estiver, maiores são os estúdios que querem fazer jogos para ela. Diz que sim, negocia a licença, paga pela exclusividade ou recusa. Cada jogo aparece como um pequeno clipe animado na resolução da sua época e tem direito a anúncio de televisão no dia do lançamento.
 
 CRIA OS TEUS PRÓPRIOS JOGOS
-Investiga 55 ideias de jogos em sete géneros (arcada, puzzle e festa, plataformas, corridas, desporto, aventura e simulação) e contrata programadores que as transformem em títulos teus. Alguns jogos exigem a consola certa: certas peças, uma portátil, uma híbrida ou realidade virtual, ecrã tátil, troféus ou câmara de movimento. Pede programadores emprestados aos estúdios para andar mais depressa.
+Investiga 78 ideias de jogos em doze géneros (arcada, puzzle e festa, plataformas, corridas, desporto, aventura, simulação, RPG, estratégia, ritmo e música, movimento, e construir e criar) e contrata programadores que as transformem em títulos teus. Alguns jogos exigem a consola certa: certas peças, uma portátil, uma híbrida ou realidade virtual, ecrã tátil, troféus ou câmara de movimento. Pede programadores emprestados aos estúdios para andar mais depressa.
 
 INVESTIGAÇÃO DE 1982 A 2026
-Uma árvore tecnológica ano a ano: 16 bits, CD, gráficos 3D, manípulos analógicos, DVD, lojas online, HD, controlo por movimento, portáteis, híbridas, realidade virtual e ray tracing. E ainda ferramentas de estúdio: motores de jogo, laboratórios de testes, laboratórios de investigação e fábricas. Cada investigador acumula os seus próprios pontos, e o caminho até ao topo é longo e difícil.
+Uma árvore tecnológica ano a ano: 16 bits, CD, gráficos 3D, manípulos analógicos, DVD, lojas online, HD, controlo por movimento, portáteis, híbridas, realidade virtual e ray tracing. E ainda ferramentas de estúdio: motores de jogo, laboratórios de testes, laboratórios de investigação e fábricas. Novidade: a marca (mascote, clube de fãs, streamers) vende mais consolas, os eventos (feira de jogos, disco de demos, transmissão em direto) dão mais hype no lançamento e os serviços (clube de jogos, passe de jogos, jogos na nuvem) rendem todos os meses. Cada investigador acumula os seus próprios pontos, e o caminho até ao topo é longo e difícil.
 
 FAZ A EMPRESA CRESCER
 Contrata investigadores e caçadores de bugs, mantém o moral em alta e mobila o escritório. Passa da garagem para um pequeno escritório, um piso de escritórios, um estúdio e uma sede. Sobrevive à grande crise dos videojogos de 1983, à revolução do CD, à pirataria e à falta de chips, e enfrenta trinta consolas rivais.
@@ -51,5 +51,5 @@ tycoon,simulador,empresa,negócios,videojogos,retro,pixel,estratégia,estúdio,8
 
 **What's New** (max 500)
 ```
-O Console Empire está agora disponível em 15 línguas, com a moeda do teu país. Os jogos agora investigam-se: 55 ideias de jogos em sete géneros, e algumas exigem a consola certa. Cada consola nova passa por uma caça aos bugs antes do lançamento e, entretanto, podes criar jogos que saem no mesmo dia. Os investigadores acumulam os seus próprios pontos, e tudo é mais lento e mais difícil do que antes.
+Novidade: mais cinco géneros e ferramentas de marca, eventos e serviços. O Console Empire está agora disponível em 15 línguas, com a moeda do teu país. Os jogos agora investigam-se: 78 ideias de jogos em doze géneros, e algumas exigem a consola certa. Cada consola nova passa por uma caça aos bugs antes do lançamento e, entretanto, podes criar jogos que saem no mesmo dia. Os investigadores acumulam os seus próprios pontos, e tudo é mais lento e mais difícil do que antes.
 ```

@@ -1,4 +1,4 @@
 // Skrivs av tools/release.mjs vid varje släpp – ändra inte för hand.
-export const VERSION = '0.5.0';
-export const DATE = '2026-12-02';
-export const TITLE = 'Femton språk';
+export const VERSION = '0.6.0';
+export const DATE = '2026-12-07';
+export const TITLE = 'Fem nya genrer';

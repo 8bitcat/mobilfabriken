@@ -31,10 +31,10 @@ STÜDYOLAR KAPINI ÇALIYOR
 Konsolun ne kadar iyiyse ve ne kadar çok evde varsa, ona oyun yapmak isteyen stüdyolar da o kadar büyük olur. Kabul et, lisansın pazarlığını yap, özel anlaşma için öde ya da reddet. Her oyun, kendi döneminin çözünürlüğünde küçük bir animasyonlu klip olarak görünür ve çıkış gününde bir TV reklamı alır.
 
 KENDİ OYUNLARINI YAP
-Yedi türde 55 oyun fikrini araştır – arcade, bulmaca ve parti, platform, yarış, spor, macera ve simülasyon – ve onları senin oyunlarına dönüştürecek geliştiricileri işe al. Bazı oyunlar doğru konsolu ister: belirli parçalar, el konsolu, hibrit ya da VR, dokunmatik ekran, kupalar ya da hareket kamerası. Daha hızlı ilerlemek için stüdyolardan geliştirici ödünç al.
+On iki türde 78 oyun fikrini araştır – arcade, bulmaca ve parti, platform, yarış, spor, macera, simülasyon, rol yapma, strateji, ritim ve müzik, hareket, inşa ve yaratma – ve onları senin oyunlarına dönüştürecek geliştiricileri işe al. Bazı oyunlar doğru konsolu ister: belirli parçalar, el konsolu, hibrit ya da VR, dokunmatik ekran, kupalar ya da hareket kamerası. Daha hızlı ilerlemek için stüdyolardan geliştirici ödünç al.
 
 ARAŞTIRMA 1982–2026
-Yıl yıl bir teknoloji ağacı: 16-bit, CD, 3D grafik, analog çubuklar, DVD, çevrim içi mağazalar, HD, hareket kontrolü, el konsolları, hibritler, VR ve ışın izleme. Ayrıca stüdyo araçları: oyun motorları, test laboratuvarları, araştırma laboratuvarları ve fabrikalar. Her araştırmacı kendi puanlarını toplar ve zirveye giden yol uzun ve zorludur.
+Yıl yıl bir teknoloji ağacı: 16-bit, CD, 3D grafik, analog çubuklar, DVD, çevrim içi mağazalar, HD, hareket kontrolü, el konsolları, hibritler, VR ve ışın izleme. Ayrıca stüdyo araçları: oyun motorları, test laboratuvarları, araştırma laboratuvarları ve fabrikalar. Yeni: marka (maskot, hayran kulübü, yayıncılar) daha çok konsol sattırır, etkinlikler (oyun fuarı, demo diski, canlı yayın) çıkışta heyecanı artırır, hizmetler (oyun kulübü, oyun abonesi, bulut oyun) her ay gelir getirir. Her araştırmacı kendi puanlarını toplar ve zirveye giden yol uzun ve zorludur.
 
 ŞİRKETİNİ BÜYÜT
 Araştırmacı ve hata avcısı işe al, morali yüksek tut ve ofisi döşe. Garajdan küçük bir ofise, bir ofis katına, bir stüdyoya ve bir genel merkeze taşın. 1983'teki büyük oyun krizini, CD devrimini, korsanlığı ve çip krizini atlat, otuz rakip konsolla yarış.
@@ -51,5 +51,5 @@ tycoon,simülasyon,işletme,patron,piksel,strateji,stüdyo,8-bit,retro,arcade,ta
 
 **What's New** (max 500)
 ```
-Console Empire artık 15 dilde ve ülkenin kendi para birimiyle. Oyunlar artık araştırılıyor: yedi türde 55 oyun fikri var ve bazıları doğru konsolu istiyor. Her yeni konsol çıkıştan önce bir hata avından geçiyor; bu sırada aynı gün çıkacak oyunlar yapabilirsin. Araştırmacılar kendi puanlarını topluyor ve her şey eskisinden daha yavaş ve daha zor.
+Yeni: rol yapma, strateji, ritim, hareket ve inşa türleri; marka, etkinlik ve hizmet araçları. Console Empire artık 15 dilde ve ülkenin kendi para birimiyle. Oyunlar artık araştırılıyor: on iki türde 78 oyun fikri var ve bazıları doğru konsolu istiyor. Her yeni konsol çıkıştan önce bir hata avından geçiyor; bu sırada aynı gün çıkacak oyunlar yapabilirsin. Araştırmacılar kendi puanlarını topluyor ve her şey eskisinden daha yavaş ve daha zor.
 ```

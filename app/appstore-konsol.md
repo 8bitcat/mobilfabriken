@@ -31,10 +31,10 @@ STUDIOS KNACKAR PÅ
 Ju bättre konsol och ju fler hem den finns i, desto större spelstudios vill göra spel till den. Säg ja, förhandla om licensen, betala för exklusivitet eller tacka nej. Varje spel visas som en animerad glimt i sin tids upplösning och får en reklamfilm vid släppet.
 
 GÖR EGNA SPEL
-Forska fram 55 spelidéer i sju genrer – arkad, pussel och fest, plattform, racing, sport, äventyr och simulering – och anställ spelutvecklare som gör dem till egna titlar. Vissa spel kräver rätt konsol: vissa delar, en fickkonsol, en hybrid eller VR, pekskärm, troféer eller rörelsekamera. Låna utvecklare av studiorna för att bygga snabbare.
+Forska fram 78 spelidéer i tolv genrer – arkad, pussel och fest, plattform, racing, sport, äventyr, simulering, rollspel, strategi, rytm och musik, rörelse samt bygg och skapa – och anställ spelutvecklare som gör dem till egna titlar. Vissa spel kräver rätt konsol: vissa delar, en fickkonsol, en hybrid eller VR, pekskärm, troféer eller rörelsekamera. Låna utvecklare av studiorna för att bygga snabbare.
 
 FORSKA 1982–2026
-Ett teknikträd år för år: 16 bitar, cd, 3D-grafik, analoga spakar, dvd, nätbutiker, HD, rörelsekontroller, fickkonsoler, hybrider, VR och strålspårning. Dessutom studioverktyg: spelmotorer, testlabb, forskarlabb och fabriker. Varje forskare samlar egna poäng, och vägen till toppen är lång och svår.
+Ett teknikträd år för år: 16 bitar, cd, 3D-grafik, analoga spakar, dvd, nätbutiker, HD, rörelsekontroller, fickkonsoler, hybrider, VR och strålspårning. Dessutom studioverktyg: spelmotorer, testlabb, forskarlabb och fabriker. Nytt är varumärket (maskot, fanklubb, streamare) som säljer fler konsoler, evenemang (spelmässa, demoskiva, livesändning) som ger mer hype vid lanseringen och tjänster (spelklubb, spelpass, molnspel) som ger intäkter varje månad. Varje forskare samlar egna poäng, och vägen till toppen är lång och svår.
 
 VÄX MED BOLAGET
 Anställ forskare och buggfixare, håll moralen uppe och möblera kontoret. Flytta från garaget till litet kontor, kontorsvåning, studio och huvudkontor. Överlev spelkraschen 1983, cd-revolutionen, piratkopieringen och chipbristen, och tävla mot trettio rivalkonsoler.
@@ -51,7 +51,7 @@ tycoon,spelkonsol,tv-spel,retro,80-tal,spelstudio,simulering,pixel,strategi,för
 
 **What's New** (högst 500)
 ```
-Konsolimperiet finns nu på 15 språk, med landets egen valuta. Spelen forskas nu fram: 55 spelidéer i sju genrer, och vissa kräver rätt konsol. Varje ny konsol går igenom en buggjakt före lanseringen, och under tiden kan du göra spel som släpps samma dag. Forskarna samlar egna poäng, och allt går långsammare och är svårare än förut.
+Nytt: rollspel, strategi, rytm och musik, rörelse samt bygg och skapa, och studioverktyg för varumärke, evenemang och tjänster. Konsolimperiet finns nu på 15 språk, med landets egen valuta. Spelen forskas nu fram: 78 spelidéer i tolv genrer, och vissa kräver rätt konsol. Varje ny konsol går igenom en buggjakt före lanseringen, och under tiden kan du göra spel som släpps samma dag. Forskarna samlar egna poäng, och allt går långsammare och är svårare än förut.
 ```
 
 **Support URL**

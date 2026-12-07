@@ -141,10 +141,16 @@ export const K_KAMPANJER = [
 // fram dem och sedan fick bygga dem"): varje titel är en nod i forskningens kategori SPELIDÉER (data/konsol-noder.js),
 // en rad per genre. En titel kräver föregående titel i samma genre och tekniken spelet behöver (kraver). fp = forskningens
 // listpris; 0 = finns från start (PANG! och RYMDSKYTTEN, handledningen 1982).
-const E = (id, titel, ar, genre, o = {}) => ({ id, titel, ar, genre, fp: ar <= 1982 ? 0 : 12 + 7 * (ar - 1982), ...o });
+// de fem genrerna från 0.6.0 kostar dubbelt så mycket att forska fram (balansroboten: med normalpris kom HK två år för
+// tidigt, eftersom fler egna spel ger både intäkt och ett större bibliotek)
+const NYA_GENRER = new Set(['rpg', 'strategi', 'rytm', 'fitness', 'skapa']);
+const E = (id, titel, ar, genre, o = {}) => ({ id, titel, ar, genre, fp: ar <= 1982 ? 0 : (12 + 7 * (ar - 1982)) * (NYA_GENRER.has(genre) ? 2 : 1), ...o });
 export const GENRER = [
   { id: 'arkad', namn: $t('ARKAD') }, { id: 'pussel', namn: $t('PUSSEL & FEST') }, { id: 'plattform', namn: $t('PLATTFORM') },
   { id: 'racing', namn: $t('RACING') }, { id: 'sport', namn: $t('SPORT') }, { id: 'aventyr', namn: $t('ÄVENTYR') }, { id: 'sim', namn: $t('SIMULERING') },
+  // 0.6.0: fem nya genrer (alla för 4+: inget våld)
+  { id: 'rpg', namn: $t('ROLLSPEL') }, { id: 'strategi', namn: $t('STRATEGI') }, { id: 'rytm', namn: $t('RYTM & MUSIK') },
+  { id: 'fitness', namn: $t('MOTION & DANS') }, { id: 'skapa', namn: $t('BYGG & SKAPA') },
 ];
 export const EGNA_SPEL = [
   E('pang', $t('PANG!'), 1982, 'arkad', { glimt: 'pang' }),
@@ -202,6 +208,30 @@ export const EGNA_SPEL = [
   E('byggbolaget', $t('BYGGBOLAGET'), 2014, 'sim'),
   E('rymdstationen', $t('RYMDSTATIONEN'), 2020, 'sim', { kraver: { cpu: 'zen' } }),
   E('fabriksspelet', $t('FABRIKEN – SPELET'), 2024, 'sim'),
+  // 0.6.0: rollspel, strategi, rytm & musik, rörelse och bygg & skapa
+  E('kristallsagan', $t('KRISTALLSAGAN'), 1987, 'rpg', { kraver: { spar: 'batteri' } }),
+  E('kristallsagan2', $t('KRISTALLSAGAN II'), 1994, 'rpg', { kraver: { minne: '2m' } }),
+  E('monstersamlaren', $t('MONSTERSAMLAREN'), 1998, 'rpg', { enhet: 'ficka', kraver: { nat: 'lank' } }),
+  E('gillet', $t('ÄVENTYRARGILLET'), 2012, 'rpg', { kraver: { nat: 'butik' } }),
+  E('kristall7', $t('KRISTALLSAGAN VII'), 2022, 'rpg', { kraver: { media: 'ssd' } }),
+  E('schack', $t('SCHACKMÄSTAREN'), 1983, 'strategi'),
+  E('kungariket', $t('KUNGARIKET'), 1991, 'strategi', { kraver: { cpu: '16bit' } }),
+  E('rymdimperiet', $t('RYMDIMPERIET'), 1997, 'strategi', { kraver: { media: 'cd' } }),
+  E('tornforsvaret', $t('TORNFÖRSVARET'), 2010, 'strategi', { funk: 'pekskarm' }),
+  E('galaxradet', $t('GALAXRÅDET'), 2023, 'strategi', { kraver: { nat: 'moln' } }),
+  E('trummaskinen', $t('TRUMMASKINEN'), 1989, 'rytm', { kraver: { ljud: 'fm' } }),
+  E('rytmrobotten', $t('RYTMROBOTEN'), 1996, 'rytm', { kraver: { ljud: 'cdljud' } }),
+  E('gitarrhjalten', $t('GITARRHJÄLTEN'), 2005, 'rytm', { kraver: { ljud: 'surround' } }),
+  E('karaoke', $t('KARAOKEKVÄLLEN'), 2009, 'rytm', { kraver: { nat: 'butik' } }),
+  E('synthstudion', $t('SYNTHSTUDION'), 2020, 'rytm', { kraver: { ljud: '3dljud' } }),
+  E('aerobic', $t('AEROBICPASSET'), 1987, 'fitness'),
+  E('balansbradan', $t('BALANSBRÄDAN'), 2008, 'fitness', { kraver: { kontroll: 'rorelse' } }),
+  E('yogastunden', $t('YOGASTUNDEN'), 2011, 'fitness', { funk: 'kamera' }),
+  E('vrdansen', $t('VR-DANSEN'), 2021, 'fitness', { enhet: 'vr' }),
+  E('ritplattan', $t('RITPLATTAN'), 1990, 'skapa', { kraver: { spar: 'batteri' } }),
+  E('banbyggaren', $t('BANBYGGAREN'), 1999, 'skapa', { kraver: { minne: '32m' } }),
+  E('kubbyggarna', $t('KUBBYGGARNA'), 2011, 'skapa', { kraver: { nat: 'butik' } }),
+  E('spelskaparen', $t('SPELSKAPAREN'), 2023, 'skapa', { kraver: { nat: 'moln' } }),
 ];
 export const egetSpelAv = (id) => EGNA_SPEL.find((s) => s.id === id) || null;
 export const titelNod = (id) => 'kspel-' + id;
@@ -226,10 +256,23 @@ export const VERKTYG = [
   { id: 'lopandeband', namn: $t('LÖPANDE BANDET'), ar: 1986, effekt: 'fabrik', fp: 110 },
   { id: 'robotfabrik', namn: $t('ROBOTFABRIKEN'), ar: 1999, effekt: 'fabrik', fp: 350 },
   { id: 'logistik', namn: $t('GLOBAL LOGISTIK'), ar: 2011, effekt: 'fabrik', fp: 650 },
+  // 0.6.0 (Carl 2026-12-07: "mer saker i forskningsträdet"): varumärke, evenemang och tjänster
+  { id: 'maskot', namn: $t('BOLAGSMASKOTEN'), ar: 1988, effekt: 'salj', fp: 150 },
+  { id: 'fanklubb', namn: $t('FANKLUBBEN'), ar: 1997, effekt: 'salj', fp: 320 },
+  { id: 'streamare', namn: $t('STREAMARNA'), ar: 2014, effekt: 'salj', fp: 720, kraver: 'kdel-nat-butik' },
+  { id: 'massa', namn: $t('SPELMÄSSAN'), ar: 1991, effekt: 'hype', fp: 200 },
+  { id: 'demoskiva', namn: $t('DEMOSKIVAN'), ar: 1996, effekt: 'hype', fp: 280, kraver: 'kdel-media-cd' },
+  { id: 'livesandning', namn: $t('LIVESÄNDNINGEN'), ar: 2012, effekt: 'hype', fp: 660, kraver: 'kdel-nat-butik' },
+  { id: 'spelklubben', namn: $t('SPELKLUBBEN'), ar: 1990, effekt: 'pass', fp: 190 },
+  { id: 'spelpasset', namn: $t('SPELPASSET'), ar: 2017, effekt: 'pass', fp: 860, kraver: 'kdel-nat-butik' },
+  { id: 'molnspel', namn: $t('MOLNSPELET'), ar: 2021, effekt: 'pass', fp: 1050, kraver: 'kdel-nat-moln' },
 ];
-export const VERKTYG_RAD = { spel: $t('SPELMOTOR'), test: $t('TESTLABB'), forsk: $t('FORSKARLABB'), fabrik: $t('FABRIK') };
-// hur mycket varje forskat verktyg ger: spel och forsk +15 %, test +25 %, fabrik −6 % på styckkostnaden
-export const VERKTYG_STEG = { spel: 1.15, test: 1.25, forsk: 1.15, fabrik: 0.94 };
+export const VERKTYG_RAD = { spel: $t('SPELMOTOR'), test: $t('TESTLABB'), forsk: $t('FORSKARLABB'), fabrik: $t('FABRIK'), salj: $t('VARUMÄRKE'), hype: $t('EVENEMANG'), pass: $t('TJÄNSTER') };
+// hur mycket varje forskat verktyg ger: spel och forsk +15 %, test +25 %, fabrik −6 % på styckkostnaden,
+// salj +4 % köpare (0.6.0, balansroboten: 8 % gav HK två år för tidigt). hype (+0,12 hype vid lanseringen) och pass (intäkt varje månad) räknas per nod (verktygN).
+export const VERKTYG_STEG = { spel: 1.15, test: 1.25, forsk: 1.15, fabrik: 0.94, salj: 1.04 };
+export const HYPE_PER_EVENEMANG = 0.12;
+export const PASS_KR_PER_KONSOL = 1.5;   // per installerad konsol och månad och tjänst, gånger prisnivån
 
 // Kontorsflytten i konsolspelet (telefonernas krav står i KONTOR i varld.js). spel = släppta spel till dina konsoler.
 export const K_KONTORSKRAV = {

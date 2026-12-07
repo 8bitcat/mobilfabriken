@@ -31,10 +31,10 @@ STUDIO DATANG MENGETUK
 Makin bagus konsolmu dan makin banyak rumah yang memilikinya, makin besar studio yang ingin membuat game untuknya. Terima, negosiasikan lisensinya, bayar untuk eksklusivitas, atau tolak. Setiap game tampil sebagai klip animasi kecil dengan resolusi zamannya dan mendapat iklan TV di hari rilis.
 
 BUAT GAME SENDIRI
-Riset 55 ide game dalam tujuh genre – arcade, puzzle dan party, platform, balap, olahraga, petualangan, dan simulasi – lalu rekrut pengembang game yang menjadikannya judul milikmu sendiri. Beberapa game butuh konsol yang tepat: komponen tertentu, konsol genggam, hibrida atau VR, layar sentuh, trofi, atau kamera gerak. Pinjam pengembang dari studio supaya lebih cepat.
+Riset 78 ide game dalam dua belas genre – arcade, puzzle dan party, platform, balap, olahraga, petualangan, simulasi, RPG, strategi, ritme dan musik, gerak, serta bangun dan kreasi – lalu rekrut pengembang game yang menjadikannya judul milikmu sendiri. Beberapa game butuh konsol yang tepat: komponen tertentu, konsol genggam, hibrida atau VR, layar sentuh, trofi, atau kamera gerak. Pinjam pengembang dari studio supaya lebih cepat.
 
 RISET 1982–2026
-Pohon teknologi tahun demi tahun: 16-bit, CD, grafis 3D, stik analog, DVD, toko online, HD, kontrol gerak, konsol genggam, hibrida, VR, dan ray tracing. Ditambah perlengkapan studio: mesin game, lab pengujian, lab riset, dan pabrik. Setiap peneliti mengumpulkan poinnya sendiri, dan jalan ke puncak itu panjang dan berat.
+Pohon teknologi tahun demi tahun: 16-bit, CD, grafis 3D, stik analog, DVD, toko online, HD, kontrol gerak, konsol genggam, hibrida, VR, dan ray tracing. Ditambah perlengkapan studio: mesin game, lab pengujian, lab riset, dan pabrik. Baru: merek (maskot, klub penggemar, streamer) yang menjual lebih banyak konsol, acara (pameran game, cakram demo, siaran langsung) untuk hype saat peluncuran, dan layanan (klub game, pass game, cloud gaming) yang memberi pemasukan tiap bulan. Setiap peneliti mengumpulkan poinnya sendiri, dan jalan ke puncak itu panjang dan berat.
 
 BESARKAN PERUSAHAAN
 Rekrut peneliti dan pemburu bug, jaga semangat tim, dan isi kantormu dengan perabot. Pindah dari garasi ke kantor kecil, satu lantai kantor, studio, lalu kantor pusat. Bertahanlah melewati krisis besar video game 1983, revolusi CD, pembajakan, dan kelangkaan chip, dan bersainglah dengan tiga puluh konsol saingan.
@@ -51,5 +51,5 @@ simulasi,retro,pixel,strategi,perusahaan,usaha,pengusaha,manajemen,studio,8-bit,
 
 **What's New** (max 500)
 ```
-Console Empire kini tersedia dalam 15 bahasa, dengan mata uang negaramu sendiri. Game sekarang harus diriset dulu: 55 ide game dalam tujuh genre, dan sebagian butuh konsol yang tepat. Setiap konsol baru menjalani perburuan bug sebelum peluncuran, dan sementara itu kamu bisa membuat game yang rilis di hari yang sama. Peneliti mengumpulkan poin sendiri, dan semuanya lebih lambat dan lebih sulit dari sebelumnya.
+Baru: lima genre lagi dan alat studio untuk merek, acara, dan layanan. Console Empire kini tersedia dalam 15 bahasa, dengan mata uang negaramu sendiri. Game sekarang harus diriset dulu: 78 ide game dalam dua belas genre, dan sebagian butuh konsol yang tepat. Setiap konsol baru menjalani perburuan bug sebelum peluncuran, dan sementara itu kamu bisa membuat game yang rilis di hari yang sama. Peneliti mengumpulkan poin sendiri, dan semuanya lebih lambat dan lebih sulit dari sebelumnya.
 ```

@@ -31,10 +31,10 @@ DIE STUDIOS KLOPFEN AN
 Je besser deine Konsole und je mehr Haushalte sie haben, desto größere Studios wollen Spiele dafür machen. Sag zu, verhandle die Lizenz, zahl für Exklusivität oder lehne ab. Jedes Spiel erscheint als kleiner animierter Clip in der Auflösung seiner Zeit und bekommt am Erscheinungstag einen TV-Spot.
 
 EIGENE SPIELE
-Erforsche 55 Spielideen in sieben Genres – Arcade, Puzzle und Party, Jump 'n' Run, Rennspiel, Sport, Abenteuer und Simulation – und stell Spieleentwickler ein, die daraus deine eigenen Titel machen. Manche Spiele brauchen die passende Konsole: bestimmte Bauteile, einen Handheld, ein Hybridgerät oder VR, Touchscreen, Trophäen oder Bewegungskamera. Leih dir Entwickler von den Studios, um schneller fertig zu werden.
+Erforsche 78 Spielideen in zwölf Genres – Arcade, Puzzle und Party, Jump 'n' Run, Rennspiel, Sport, Abenteuer, Simulation, Rollenspiel, Strategie, Rhythmus und Musik, Bewegung sowie Bauen und Gestalten – und stell Spieleentwickler ein, die daraus deine eigenen Titel machen. Manche Spiele brauchen die passende Konsole: bestimmte Bauteile, einen Handheld, ein Hybridgerät oder VR, Touchscreen, Trophäen oder Bewegungskamera. Leih dir Entwickler von den Studios, um schneller fertig zu werden.
 
 FORSCHUNG 1982–2026
-Ein Technologiebaum Jahr für Jahr: 16 Bit, CD, 3D-Grafik, Analogsticks, DVD, Online-Shops, HD, Bewegungssteuerung, Handhelds, Hybride, VR und Raytracing. Dazu Studio-Werkzeuge: Spiele-Engines, Testlabore, Forschungslabore und Fabriken. Jeder Forscher sammelt eigene Punkte, und der Weg nach oben ist lang und hart.
+Ein Technologiebaum Jahr für Jahr: 16 Bit, CD, 3D-Grafik, Analogsticks, DVD, Online-Shops, HD, Bewegungssteuerung, Handhelds, Hybride, VR und Raytracing. Dazu Studio-Werkzeuge: Spiele-Engines, Testlabore, Forschungslabore und Fabriken. Neu sind die Marke (Maskottchen, Fanclub, Streamer), die mehr Konsolen verkauft, Events (Spielemesse, Demo-Disc, Livestream) für mehr Hype zum Start und Dienste (Spieleclub, Spielepass, Cloud-Gaming), die jeden Monat Geld bringen. Jeder Forscher sammelt eigene Punkte, und der Weg nach oben ist lang und hart.
 
 LASS DIE FIRMA WACHSEN
 Stell Forscher und Bugfixer ein, halte die Moral hoch und richte das Büro ein. Zieh von der Garage in ein kleines Büro, eine Büroetage, ein Studio und eine Firmenzentrale. Überstehe den großen Videospiel-Crash von 1983, die CD-Revolution, Raubkopien und den Chipmangel, und tritt gegen dreißig Rivalenkonsolen an.
@@ -51,5 +51,5 @@ Wirtschaftssimulation,Retro,Videospiele,Manager,Firma,Pixel,Strategie,Spielestud
 
 **What's New** (max 500)
 ```
-Console Empire gibt es jetzt in 15 Sprachen, mit der Währung deines Landes. Spiele werden jetzt erforscht: 55 Spielideen in sieben Genres, und manche brauchen die passende Konsole. Jede neue Konsole durchläuft vor dem Start eine Bugjagd, und währenddessen kannst du Spiele machen, die am selben Tag erscheinen. Forscher sammeln eigene Punkte, und alles dauert länger und ist schwerer als vorher.
+Neu: fünf weitere Genres und Studio-Werkzeuge für Marke, Events und Dienste. Console Empire gibt es jetzt in 15 Sprachen, mit der Währung deines Landes. Spiele werden jetzt erforscht: 78 Spielideen in zwölf Genres, und manche brauchen die passende Konsole. Jede neue Konsole durchläuft vor dem Start eine Bugjagd, und währenddessen kannst du Spiele machen, die am selben Tag erscheinen. Forscher sammeln eigene Punkte, und alles dauert länger und ist schwerer als vorher.
 ```

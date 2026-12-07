@@ -6,7 +6,7 @@ import { sattLjud, ljudPa } from '../core/ljud.js';
 import { musikPa, sattMusik } from '../core/musik.js';
 import { VERSION, DATE, TITLE } from '../version.js';
 // versionstitlarna som nycklar (TITLE skrivs i js/version.js och visas med $t nedan)
-$n('Konsolfabriken 1982'); $n('Forska fram spelen'); $n('Femton språk');
+$n('Konsolfabriken 1982'); $n('Forska fram spelen'); $n('Femton språk'); $n('Fem nya genrer');
 import { arKonsolSpel } from '../sim/spel.js';
 import { $n, $t, LANG, LANGS, setLang } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';

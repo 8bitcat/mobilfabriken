@@ -109,6 +109,9 @@ export const FUNKTIONER = [
   D('vatten', $t('VATTENTÄT'), 2016, 50, 441), D('ansikte', $t('ANSIKTSUPPLÅSNING'), 2017, 70, 474), D('fall', $t('FALLDETEKTERING'), 2018, 30, 507),
   D('spatial', $t('SPATIALT LJUD'), 2020, 40, 749), D('sos', $t('SATELLIT-SOS'), 2022, 90, 1039),
   D('rost', $t('RÖSTASSISTENT'), 2011, 20, 150), D('ar', $t('AR-KAMERA'), 2017, 50, 500), D('uwb', $t('ULTRABREDBAND'), 2019, 35, 650), D('aiass', $t('AI-ASSISTENT'), 2023, 60, 1100),
+  // 0.6.0 (Carl 2026-12-07: "mer saker i forskningsträdet")
+  D('esim', $t('ESIM'), 2017, 10, 470), D('omvand', $t('OMVÄND LADDNING'), 2019, 25, 640), D('snabbladd', $t('SUPERSNABB LADDNING'), 2020, 30, 760),
+  D('underkam', $t('KAMERA UNDER SKÄRMEN'), 2021, 70, 900), D('oversatt', $t('LIVEÖVERSÄTTNING'), 2024, 40, 1200),
 ];
 
 // Enhetstyper. bas = marknadens storlek jämfört med telefoner, fabrik = faktor på fabrikskostnaden,

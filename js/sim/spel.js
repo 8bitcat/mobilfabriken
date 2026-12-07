@@ -81,6 +81,8 @@ export const verktygF = (G, eff) => {
   let f = 1; for (const v of VERKTYG) if (v.effekt === eff && G.forskning.klara.includes('kverk-' + v.id)) f *= VERKTYG_STEG[eff];
   return f;
 };
+// antal forskade verktyg av en sort (0.6.0: evenemang ger hype, tjänster intäkt per nod)
+export const verktygN = (G, eff) => (!arKonsolSpel(G) || !G.forskning ? 0 : VERKTYG.filter((v) => v.effekt === eff && G.forskning.klara.includes('kverk-' + v.id)).length);
 export const startDag = (G) => G?.startDag ?? 0;
 export const startAr = (G) => arAv(startDag(G));
 // Prisnivån i konsolspelet: marknader, kontor och reklam kostar 40 % år 1982 och når 2007 års priser 2007.

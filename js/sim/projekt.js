@@ -8,7 +8,8 @@ import { KAMPANJER, kontorAv } from '../data/varld.js';
 import { K_KAMPANJER } from '../data/konsol-varld.js';
 import { linjeAv } from '../data/linjer.js';
 import { arAv, slump, slumpRund, klamp, kr, dec, datumText } from './bas.js';
-import { betala, intakt, signal, nyhet, NODLAN, arKonsolSpel, prisniva, K_TEMPO, verktygF } from './spel.js';
+import { betala, intakt, signal, nyhet, NODLAN, arKonsolSpel, prisniva, K_TEMPO, verktygF, verktygN } from './spel.js';
+import { HYPE_PER_EVENEMANG } from '../data/konsol-varld.js';
 import { styckkostnad, betyg as betygAv, kvalitetsMal, delarOver, minDjup } from './design.js';
 import { kontorsVarden } from './kontor.js';
 import { moralFaktor } from './personal.js';
@@ -255,7 +256,7 @@ export function lanseringsKalkyl(G, prId, kampanjId) {
   // ner"): kritikerna jämför priset med vad prylen är värd (rimligt pris för betyget utan priset).
   const v = prisVarde(G.dag, b0.betyg, pr.design.pris, pr.design.enhet);
   const b = { ...b0, betyg: Math.round(klamp(b0.betyg + v.justering, 1, 10) * 10) / 10, varde: v.varde, prisJustering: v.justering };
-  const hype = kamp.hype + (G.flaggor.influencer ? 0.6 : 0);
+  const hype = kamp.hype + (G.flaggor.influencer ? 0.6 : 0) + HYPE_PER_EVENEMANG * verktygN(G, 'hype');   // evenemangen (0.6.0)
   const p = { id: '?' + pr.id, prognos: pr.id, packinStj: pr.packinStj, design: pr.design, betyg: b.betyg, pris: pr.design.pris, hype, lanseradDag: G.dag, aktiv: true };
   const ord = G.produkter; G.produkter = [...ord, p];
   const forsta = veckoEfterfragan(G, p);
@@ -280,7 +281,7 @@ export function lansera(G, prId, kampanjId) {
   const prod = {
     id: 't' + G.dag + '-' + G.produkter.length, design: d, namn: d.namn, lanseradDag: G.dag, ar: arAv(G.dag),
     betyg: k.betyg.betyg, staplar: { teknik: Math.min(1, k.betyg.teknik), design: k.betyg.design, puts: k.betyg.puts, varde: k.betyg.varde, prisJustering: k.betyg.prisJustering }, buggar: pr.buggar, kvalitet: pr.kvalitet,
-    pris: d.pris, styck: styckkostnad(G, d), kampanj: k.kamp.id, hype: k.kamp.hype + (G.flaggor.influencer ? 0.6 : 0),
+    pris: d.pris, styck: styckkostnad(G, d), kampanj: k.kamp.id, hype: k.kamp.hype + (G.flaggor.influencer ? 0.6 : 0) + HYPE_PER_EVENEMANG * verktygN(G, 'hype'),
     lager: FORSTA_PARTI, tillverkade: FORSTA_PARTI, bestallning: null, salda: 0, missade: 0, intakt: 0,
     kostnader: { fabrik: k.fabrik, utveckling: pr.kostnad, reklam: k.kamp.pris, tillverkning: k.parti },
     veckor: [], veckaNu: 0, forraVeckan: 0, aktiv: true, viralDag: null, prisDag: null, rimligt: Math.round(rimligtPris(G.dag, k.betyg.betyg - (k.betyg.prisJustering || 0), d.enhet)),   // värdet utan prisstraffet

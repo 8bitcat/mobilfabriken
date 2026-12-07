@@ -31,10 +31,10 @@ STUDIOENE BANKER PÅ
 Jo bedre konsollen er og jo flere hjem den står i, desto større spillstudioer vil lage spill til den. Si ja, forhandle om lisensen, betal for eksklusivitet eller takk nei. Hvert spill vises som et lite animert klipp i sin tids oppløsning og får en TV-reklame på lanseringsdagen.
 
 LAG DINE EGNE SPILL
-Forsk frem 55 spillideer i sju sjangre – arkade, puslespill og fest, plattform, racing, sport, eventyr og simulering – og ansett spillutviklere som gjør dem til dine egne titler. Noen spill krever riktig konsoll: bestemte deler, en håndholdt konsoll, en hybrid eller VR, berøringsskjerm, trofeer eller bevegelseskamera. Lån utviklere fra studioene for å bygge raskere.
+Forsk frem 78 spillideer i tolv sjangre – arkade, puslespill og fest, plattform, racing, sport, eventyr, simulering, rollespill, strategi, rytme og musikk, bevegelse samt bygg og skap – og ansett spillutviklere som gjør dem til dine egne titler. Noen spill krever riktig konsoll: bestemte deler, en håndholdt konsoll, en hybrid eller VR, berøringsskjerm, trofeer eller bevegelseskamera. Lån utviklere fra studioene for å bygge raskere.
 
 FORSKNING 1982–2026
-Et teknologitre år for år: 16-bit, CD, 3D-grafikk, analoge styrespaker, DVD, nettbutikker, HD, bevegelseskontroller, håndholdte konsoller, hybrider, VR og strålesporing. I tillegg studioverktøy: spillmotorer, testlaber, forskningslaber og fabrikker. Hver forsker samler sine egne poeng, og veien til toppen er lang og tøff.
+Et teknologitre år for år: 16-bit, CD, 3D-grafikk, analoge styrespaker, DVD, nettbutikker, HD, bevegelseskontroller, håndholdte konsoller, hybrider, VR og strålesporing. I tillegg studioverktøy: spillmotorer, testlaber, forskningslaber og fabrikker. Nytt er varemerket (maskot, fanklubb, strømmere) som selger flere konsoller, arrangementer (spillmesse, demoplate, direktesending) som gir mer hype ved lanseringen, og tjenester (spillklubb, spillpass, skyspill) som gir inntekter hver måned. Hver forsker samler sine egne poeng, og veien til toppen er lang og tøff.
 
 VOKS MED SELSKAPET
 Ansett forskere og feilfiksere, hold moralen oppe og møbler kontoret. Flytt fra garasjen til et lite kontor, en kontoretasje, et studio og et hovedkontor. Overlev det store spillkrakket i 1983, CD-revolusjonen, piratkopieringen og chipmangelen, og konkurrer mot tretti rivaliserende konsoller.
@@ -51,5 +51,5 @@ simulator,retro,tv-spill,videospill,pikselkunst,strategi,firma,bedrift,spillstud
 
 **What's New** (max 500)
 ```
-Console Empire finnes nå på 15 språk, med ditt eget lands valuta. Spillene må nå forskes frem: 55 spillideer i sju sjangre, og noen krever riktig konsoll. Hver nye konsoll går gjennom en bugjakt før lanseringen, og i mellomtiden kan du lage spill som kommer ut samme dag. Forskerne samler sine egne poeng, og alt går saktere og er vanskeligere enn før.
+Nytt: rollespill, strategi, rytme, bevegelse samt bygg og skap, og studioverktøy for varemerke, arrangementer og tjenester. Console Empire finnes nå på 15 språk, med ditt eget lands valuta. Spillene må nå forskes frem: 78 spillideer i tolv sjangre, og noen krever riktig konsoll. Hver nye konsoll går gjennom en bugjakt før lanseringen, og i mellomtiden kan du lage spill som kommer ut samme dag. Forskerne samler sine egne poeng, og alt går saktere og er vanskeligere enn før.
 ```

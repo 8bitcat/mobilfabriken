@@ -10,7 +10,7 @@ import { starta, status, synligaNoder } from '../js/sim/forskning.js';
 import { dagTick } from '../js/sim/tick.js';
 import { kSnitt, rimligtPris, bibliotek, kVeckoEfterfragan } from '../js/sim/marknad.js';
 import { svara, startaEgetSpel, egnaSpelLediga, installeradBas, studioKrav, ledigaSpel, egetPagar } from '../js/sim/konsol.js';
-import { NOD, K_NODER } from '../js/data/noder.js';
+import { NOD, K_NODER, NODER } from '../js/data/noder.js';
 import { kr, dec, datumText, dagForAr, arAv } from '../js/sim/bas.js';
 
 const fel = [];
@@ -90,7 +90,7 @@ ok(res.every((r) => Number.isFinite(r.p.salda) && Number.isFinite(r.G.bolag.kass
 {
   const G = nyttSpel({ seed: 3, lage: 'konsol' });
   ok(status(G, NOD['funk-gps']) === 'last' && !starta(G, 'funk-gps').ok, 'telefonnoderna är låsta 1982');
-  ok(synligaNoder(G).length === K_NODER.length + 144 && K_NODER.length >= 150, `konsolspelet visar ${K_NODER.length} konsolnoder (speltitlar och studioverktyg 0.4.0) + 144 telefonnoder`);
+  ok(synligaNoder(G).length === K_NODER.length + NODER.length && K_NODER.length >= 190, `konsolspelet visar ${K_NODER.length} konsolnoder (speltitlar, genrer och studioverktyg 0.6.0) + ${NODER.length} telefonnoder`);
   ok(!startaUtveckling(G, nyDesign(G)).ok, 'ingen telefon utan telefonavdelningen');
   G.dag = dagForAr(2007) + 10; G.bolag.fp = 5000; G.bolag.kassa = 50_000_000;
   G.forskning.klara.push('kenhet-ficka', 'kfunk-pekskarm', 'kfunk-wifi', 'kfunk-bakat', 'kfunk-tradlos');
@@ -101,7 +101,7 @@ ok(res.every((r) => Number.isFinite(r.p.salda) && Number.isFinite(r.G.bolag.kass
   ok(status(G, NOD['funk-gps']) === 'redo', 'GPS går att forska när avdelningen är öppen');
   const T = nyttSpel({ seed: 3 });
   ok(!T.k && !T.lage && T.dag === 0 && T.marknad.rivaler.length === 9, 'snabbstarten 2007 är som förut');
-  ok(synligaNoder(T).length === 144 && status(T, NOD['kdel-cpu-8bit3']) === 'last', 'snabbstarten ser bara telefonnoderna');
+  ok(synligaNoder(T).length === NODER.length && status(T, NOD['kdel-cpu-8bit3']) === 'last', 'snabbstarten ser bara telefonnoderna');
 }
 
 // ---------- marknaden över tid ----------

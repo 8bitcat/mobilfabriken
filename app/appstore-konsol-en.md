@@ -33,10 +33,10 @@ STUDIOS COME KNOCKING
 The better your console and the more homes it is in, the bigger the studios that want to make games for it. Say yes, negotiate the license, pay for an exclusive or turn them down. Every game appears as a small animated clip in the resolution of its era and gets a TV commercial on release day.
 
 MAKE YOUR OWN GAMES
-Research 55 game ideas in seven genres – arcade, puzzle and party, platform, racing, sports, adventure and simulation – then hire game developers to make them and release your own titles. Some games need the right console: certain parts, a handheld, a hybrid or VR, a touch screen, trophies or a motion camera. Borrow developers from the studios to build faster.
+Research 78 game ideas in twelve genres – arcade, puzzle and party, platform, racing, sports, adventure, simulation, RPG, strategy, rhythm and music, motion, and build and create – then hire game developers to make them and release your own titles. Some games need the right console: certain parts, a handheld, a hybrid or VR, a touch screen, trophies or a motion camera. Borrow developers from the studios to build faster.
 
 RESEARCH 1982–2026
-A technology tree year by year: 16-bit, CD, 3D graphics, analog sticks, DVD, online stores, HD, motion controls, handhelds, hybrids, VR and ray tracing. Plus studio tools: game engines, test labs, research labs and factories. Every researcher earns their own points, and the climb to the top is long and hard.
+A technology tree year by year: 16-bit, CD, 3D graphics, analog sticks, DVD, online stores, HD, motion controls, handhelds, hybrids, VR and ray tracing. Plus studio tools: game engines, test labs, research labs and factories. New: your brand (mascot, fan club, streamers) sells more consoles, events (game expo, demo disc, livestream) build hype for launch, and services (game club, game pass, cloud gaming) bring in money every month. Every researcher earns their own points, and the climb to the top is long and hard.
 
 GROW THE COMPANY
 Hire researchers and bug fixers, keep morale up and furnish the office. Move from the garage to a small office, an office floor, a studio and a headquarters. Survive the great game crash of 1983, the CD revolution, piracy and the chip shortage, and compete with thirty rival consoles.
@@ -53,7 +53,7 @@ retro,video game,gaming,8-bit,arcade,studio,simulator,business,pixel,strategy,ga
 
 **What's New** (max 500)
 ```
-Console Empire now speaks 15 languages, with local currency. Games are now researched: 55 game ideas in seven genres to unlock before your developers can make them – and some need the right console. Every new console goes through a bug hunt before launch, and meanwhile you can make games that release the same day. Researchers earn their own points, and everything is slower and tougher than before.
+New: five more genres, plus studio tools for brand, events and services. Console Empire now speaks 15 languages, with local currency. Games are now researched: 78 game ideas in twelve genres to unlock before your developers can make them – and some need the right console. Every new console goes through a bug hunt before launch, and meanwhile you can make games that release the same day. Researchers earn their own points, and everything is slower and tougher than before.
 ```
 
 **Support URL**
