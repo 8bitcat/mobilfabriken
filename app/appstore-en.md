@@ -77,6 +77,8 @@ How to play: tap NEW COMPANY, type a company name and follow the in-game guide M
 
 In-app purchases: MENU (top right) → SHOP. Investor, Big Investor and Research Pack are consumables that add in-game cash or research points to the open company; the exact amount is shown before purchase. Gold Pack unlocks six cosmetic finishes; Supporter unlocks 16× game speed. RESTORE restores the non-consumables. Nothing is random.
 
+New in 1.2: MORE GAMES (bottom of the start screen) lists our other apps and opens their App Store pages. The rating prompt uses Apple's SKStoreReviewController after a successful launch show, never for a new player and at most once every 120 days. Deep links for the in-app event Holiday Rush: smartphoneempire://julhandel opens the newest company in the design studio (in-game December gives +30 % demand); smartphoneempire://flerspel opens MORE GAMES.
+
 The app has no accounts, no login, no ads and no analytics. The game saves to local storage on the device and runs offline (three.js is bundled). The only network use is StoreKit and an optional check for new game content on GitHub Pages; no personal data is sent. All rival companies and products are invented names; no real logos or artwork are used.
 
 Contact: hello@8bitcat.io
