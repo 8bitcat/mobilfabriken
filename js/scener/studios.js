@@ -12,7 +12,7 @@ import { visaKonsol, ritaKonsol2D } from '../konsol/konsol-vy.js';
 import {
   svara, jaChans, exklusivPris, studioKrav, utvecklingsdagar, LICENS, LICENS_MAX, egnaKonsoler, konsolProjekt, installeradBas, spelPa, spelKvar,
   egnaSpelLediga, egetPagar, spelutvecklare, spelDagar, egnaStjarnor, startaEgetSpel, klararKrav, spelKonsoler, lanePris, lanbaraStudios, lanaUtvecklare,
-  aktivaRivalKonsoler, studioAv, spelAv, EGNA_SPEL,
+  aktivaRivalKonsoler, studioAv, spelAv, EGNA_SPEL, serieFans, remasterLediga, REMASTER_SALJ,
 } from '../sim/konsol.js';
 import { konsolTel } from '../sim/design.js';
 import { bibliotek, aktivaEffekter } from '../sim/marknad.js';
@@ -253,7 +253,8 @@ export function studios(A, o = {}) {
     // som säljs eller till en som är byggd men inte lanserad (buggjakten) – då släpps spelet samma dag som konsolen.
     // Vissa titlar kräver en viss sorts konsol, en funktion eller delar (saknarTitel visar vad som fattas).
     const reserverade = new Set(G.projekt.map((pr) => pr.design?.packin?.id).filter(Boolean));
-    const L = egnaSpelLediga(G).filter((e) => !reserverade.has(e.id));
+    // remasters (0.6.0) sist i listan: gamla egna hits som kan göras om med den egna spelmotorn
+    const L = [...egnaSpelLediga(G).filter((e) => !reserverade.has(e.id)), ...remasterLediga(G)];
     text($t('NÄSTA EGNA SPEL'), 196, 46, F.guld);
     if (!L.length) {
       const ide = EGNA_SPEL.filter((e) => e.fp && !G.forskning.klara.includes(titelNod(e.id))).sort((a, b) => a.ar - b.ar)[0];
@@ -269,7 +270,8 @@ export function studios(A, o = {}) {
       kort(196, y, 176, 13, { vald: e.id === E.id, klick: () => { valtEget = e.id; }, namn: 'studios-eget-' + i });
       text(kapa($t(e.titel), 110), 200, y + 4, ok ? F.text : F.dim);
       text(String(e.ar), 368, y + 4, F.dim2, { just: 'h' });
-      if (sarskild) ikon(ok ? 'bock' : 'kryss', 342, y + 3, ok ? F.gron2 : F.rod2);
+      if (sarskild && !e.remasterAv) ikon(ok ? 'bock' : 'kryss', 342, y + 3, ok ? F.gron2 : F.rod2);
+      if (!e.remasterAv && serieFans(G, e)) ikon('stjarna', 330, y + 3, F.guld);   // uppföljare: fansen väntar
     }, skE);
     text($t('TILL KONSOL'), 196, 128, F.dim);
     if (!mal.length) text($t('INGEN KONSOL ÄN – LANSERA ELLER BYGG EN'), 196, 137, F.orange2);
@@ -281,10 +283,13 @@ export function studios(A, o = {}) {
     const brist = p ? saknarTitel(p.design, E) : [];
     const krav = [...(E.enhet ? [kEnhetAv(E.enhet).namn] : []), ...(E.funk ? [K_FUNKTIONER.find((f) => f.id === E.funk)?.namn || E.funk] : []),
       ...Object.entries(E.kraver || {}).map(([g, id]) => kDelAv(g, id)?.namn || id.toUpperCase())].map((x) => $t(x));
+    const fans = !E.remasterAv && serieFans(G, E);
     if (p && brist.length) text(kapa($t`KONSOLEN SAKNAR: ${brist.map((x) => $t(x)).join(', ')}`, 178), 196, 149, F.rod2);
+    else if (fans) text(kapa($t`UPPFÖLJARE TILL ${fans.titel}: FANSEN GER +1 ★`, 178), 196, 149, F.guld);
+    else if (E.remasterAv) text(kapa($t`REMASTER: HALVA TIDEN, SÄLJER ${Math.round(REMASTER_SALJ * 100)} %`, 178), 196, 149, F.guld);
     else if (krav.length) text(kapa($t`KRÄVER: ${krav.join(', ')}`, 178), 196, 149, F.gron2);
     else text($t('KRÄVER INGET SÄRSKILT'), 196, 149, F.dim);
-    const dagar = spelDagar(G);
+    const dagar = E.remasterAv ? Math.max(4, Math.ceil(spelDagar(G) / 2)) : spelDagar(G);
     text(utv.length ? (p?.ny ? $t`CA ${dagar} DAGAR · SLÄPPS MED KONSOLEN` : $t`TID CA ${dagar} DAGAR · ${kr(500 * utv.length)}/DAG`) : $t('ANSTÄLL EN SPELUTVECKLARE FÖRST'), 196, 158, utv.length ? F.dim : F.orange2);
     const hinder = s ? $t('TEAMET GÖR REDAN ETT SPEL') : !utv.length ? $t('INGEN SPELUTVECKLARE') : !p ? $t('INGEN KONSOL ÄN') : brist.length ? $t('KONSOLEN KLARAR INTE SPELET') : null;
     knapp(196, 172, 178, 16, hinder || kapa($t`STARTA ${$t(E.titel)}`, 170, BIG), { stil: 'gron', F: hinder ? undefined : BIG, av: !!hinder, namn: 'studios-eget-starta',

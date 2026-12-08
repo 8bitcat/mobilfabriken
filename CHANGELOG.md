@@ -1,5 +1,13 @@
 # Nyheter i Mobilfabriken
 
+## 0.7.0 – Spelserier (2026-12-08)
+
+- **Spelserier i konsolspelet:** Pang!, Pixelhopparen, Kublandet, Racerkungen, Drakgrottan, Kristallsagan med flera hänger
+  ihop. Blev ett tidigare spel i serien minst ★★★ väntar fansen, och uppföljaren får en stjärna till. STUDIOS → EGNA SPEL
+  visar en guldstjärna på uppföljare med fans.
+- **Remaster:** med den egna spelmotorn (forskning STUDIO, 2004) kan egna hits (★★★★ eller bättre) som är minst åtta år
+  gamla göras om – på halva tiden och med halva putsen klar, men de säljer 60 % av ett nytt spel.
+
 ## 0.6.0 – Fem nya genrer (2026-12-07)
 
 Mer att forska fram i båda spelen (Carl: "mer saker i forskningsträdet"). Forskningsträdet växer från 162 till 194

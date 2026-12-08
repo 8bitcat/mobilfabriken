@@ -9,7 +9,8 @@ import { startaUtveckling, lansera, lanseringsKalkyl, modellVinst, kampanjer, fa
 import { starta, status, synligaNoder } from '../js/sim/forskning.js';
 import { dagTick } from '../js/sim/tick.js';
 import { kSnitt, rimligtPris, bibliotek, kVeckoEfterfragan } from '../js/sim/marknad.js';
-import { svara, startaEgetSpel, egnaSpelLediga, installeradBas, studioKrav, ledigaSpel, egetPagar } from '../js/sim/konsol.js';
+import { svara, startaEgetSpel, egnaSpelLediga, installeradBas, studioKrav, ledigaSpel, egetPagar, serieFans, remasterLediga } from '../js/sim/konsol.js';
+import { egetSpelAv } from '../js/data/konsol-varld.js';
 import { NOD, K_NODER, NODER } from '../js/data/noder.js';
 import { kr, dec, datumText, dagForAr, arAv } from '../js/sim/bas.js';
 
@@ -115,6 +116,22 @@ ok(res.every((r) => Number.isFinite(r.p.salda) && Number.isFinite(r.G.bolag.kass
   }
   console.log('  ' + rader.join('\n  '));
   ok(kampanjer(G, nyDesign(G, null, 'konsol')).some((k) => k.id === 'natet'), 'nätannonser finns 2026');
+}
+
+// ---------- spelserier och remasters (0.6.0) ----------
+{
+  const G = nyttSpel({ namn: 'SERIE AB', seed: 3, lage: 'konsol' });
+  G.dag = dagForAr(1995);
+  const falsk = (egetId, stj, slappAr) => ({ id: 'egen-t' + egetId, egetId, titel: egetSpelAv(egetId).titel, egen: true, stj, status: 'ute', slappDag: dagForAr(slappAr), salda: 0, intakt: 0, veckor: [] });
+  G.k.spel.push(falsk('pixelhopparen', 4, 1987));
+  ok(!!serieFans(G, egetSpelAv('pixelhopparen2')), 'uppföljaren PIXELHOPPAREN 2 har fans efter en ★★★★-etta');
+  ok(!serieFans(G, egetSpelAv('kubvarlden')), 'KUBLANDET 3D (en ny serie) har inga fans');
+  G.k.spel.push(falsk('grodhoppet', 2, 1984));
+  ok(!serieFans(G, egetSpelAv('grodficka')), 'ett ★★-spel ger inga fans');
+  ok(remasterLediga(G).length === 0, 'ingen remaster utan den egna spelmotorn');
+  G.forskning.klara.push('kverk-egenmotor');
+  const R = remasterLediga(G);
+  ok(R.length === 1 && R[0].remasterAv === 'pixelhopparen', `remaster av en ★★★★-hit som är 8 år gammal (${R.map((x) => x.titel).join(', ')})`);
 }
 
 console.log(fel.length ? `✗ konsol-sim-test: ${fel.length} fel` : '✓ konsol-sim-test: konsolspelet 1982 fungerar');

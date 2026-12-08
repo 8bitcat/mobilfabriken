@@ -233,6 +233,22 @@ export const EGNA_SPEL = [
   E('kubbyggarna', $t('KUBBYGGARNA'), 2011, 'skapa', { kraver: { nat: 'butik' } }),
   E('spelskaparen', $t('SPELSKAPAREN'), 2023, 'skapa', { kraver: { nat: 'moln' } }),
 ];
+// Spelserier (0.6.0, Carl: "bygg ännu fler saker"): blev ett tidigare spel i serien minst ★★★ väntar fansen, och
+// uppföljaren får en stjärna till (sim/konsol.js serieFans). Ordningen är seriens.
+export const SERIER = {
+  pang: ['pang', 'panghd', 'pang40'],
+  rymd: ['rymdskytten', 'rymdstenar', 'rymdkriget'],
+  festkalaset: ['festkalaset', 'festparty'],
+  grodhoppet: ['grodhoppet', 'grodficka'],
+  pixelhopparen: ['pixelhopparen', 'pixelhopparen2', 'pixelhd'],
+  kublandet: ['kubvarlden', 'kubgalax', 'kubodysse'],
+  racerkungen: ['racerkungen', 'racer64', 'raceronline', 'racer4k'],
+  fotboll: ['fotbollsfeber', 'fotbollonline'],
+  drak: ['drakgrottan', 'drakgrottan2', 'drakriket', 'drakvarlden'],
+  stjarnresan: ['stjarnresan', 'stjarnresan2'],
+  kristall: ['kristallsagan', 'kristallsagan2', 'kristall7'],
+};
+for (const [serie, ids] of Object.entries(SERIER)) for (const id of ids) { const e = EGNA_SPEL.find((x) => x.id === id); if (e) e.serie = serie; }
 export const egetSpelAv = (id) => EGNA_SPEL.find((s) => s.id === id) || null;
 export const titelNod = (id) => 'kspel-' + id;
 

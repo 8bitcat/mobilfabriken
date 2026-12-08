@@ -12,7 +12,7 @@
 //     det (installerad bas × andel som vill ha spelet). Skräpspel (★–★★) sänker ryktet när biblioteket redan är stort.
 //   EGNA SPEL görs av spelutvecklarna och ger hela intäkten (minus 30 % för tillverkningen).
 //   RIVALSPEL: ett spel som ingen har tagit när året efter dess år är slut går till en rivalkonsol.
-import { SPEL, STUDIOS, K_RIVALER, EGNA_SPEL, studioAv, spelAv, egetSpelAv, titelNod, PASS_KR_PER_KONSOL } from '../data/konsol-varld.js';
+import { SPEL, STUDIOS, K_RIVALER, EGNA_SPEL, SERIER, studioAv, spelAv, egetSpelAv, titelNod, PASS_KR_PER_KONSOL } from '../data/konsol-varld.js';
 import { kNivaAv, kEnhetAv } from '../data/konsol.js';
 import { arAv, dagForAr, slump, slumpInt, slumpRund, klamp, kr, dec } from './bas.js';
 import { betala, intakt, signal, nyhet, telefonRivaler, KONSOL_START, K_TEMPO, verktygF, verktygN, prisniva } from './spel.js';
@@ -209,7 +209,7 @@ export function dagligaSpel(G) {
     const p = G.produkter.find((x) => x.id === s.konsol);
     if (!p) continue;
     // Varje vecka köper 5 % av ägarna som ännu inte har spelet; nya ägare vill också ha det
-    const vill = (p.installerade || 0) * ATTACH[s.stj] * (s.packin ? 0 : 1) * (s.ss ? 1.2 : 1) * (s.exklusiv ? 1.2 : 1);
+    const vill = (p.installerade || 0) * ATTACH[s.stj] * (s.packin ? 0 : 1) * (s.ss ? 1.2 : 1) * (s.exklusiv ? 1.2 : 1) * (s.remaster ? REMASTER_SALJ : 1);
     const vecka = Math.max(0, vill - s.salda) * 0.05 * eff.spelsalj;
     const salda = slumpRund(G, vecka / 7);
     if (salda > 0) {
@@ -247,17 +247,43 @@ export const spelKonsoler = (G) => [
   ...G.produkter.filter((x) => x.aktiv && x.design.linje === 'konsol').map((p) => ({ id: p.id, namn: p.namn, design: p.design, ny: false })),
   ...konsolProjekt(G).filter((pr) => pr.status === 'klar' || pr.fas === 'buggjakt').map((pr) => ({ id: pr.id, namn: pr.design.namn, design: pr.design, ny: true })),
 ];
+// ---------- spelserier och remasters (0.6.0, Carl: "bygg ännu fler saker") ----------
+// Fansen: ett tidigare spel i samma serie som du släppt och som blev ★★★ eller bättre → uppföljaren får en stjärna till.
+export function serieFans(G, E) {
+  if (!E?.serie || !G.k) return null;
+  const ids = SERIER[E.serie] || [], i = ids.indexOf(E.id);
+  const forr = G.k.spel.filter((s) => s.egen && !s.remaster && s.slappDag != null && s.stj >= 3 && ids.indexOf(s.egetId) >= 0 && ids.indexOf(s.egetId) < i);
+  return forr.sort((a, b) => b.stj - a.stj)[0] || null;
+}
+// Remaster: med den egna spelmotorn (STUDIO, 2004) kan en egen hit (★★★★+) som är minst åtta år gammal göras om –
+// på halva tiden, med halva putsen redan klar, men den säljer bara 60 % av ett nytt spel.
+export const REMASTER_SALJ = 0.6, REMASTER_AR = 8;
+export const kanRemaster = (G) => !!G.forskning?.klara.includes('kverk-egenmotor');
+export function remasterLediga(G) {
+  if (!G.k || !kanRemaster(G)) return [];
+  const gjorda = new Set(G.k.spel.filter((s) => s.remaster).map((s) => s.remasterAv));
+  const ut = [];
+  for (const s of G.k.spel) {
+    if (!s.egen || s.remaster || s.stj < 4 || s.slappDag == null || G.dag - s.slappDag < REMASTER_AR * 365 || gjorda.has(s.egetId)) continue;
+    const E = egetSpelAv(s.egetId); if (!E) continue;
+    gjorda.add(s.egetId);
+    ut.push({ ...E, id: 'remaster-' + E.id, titel: $t`${E.titel} REMASTER`, remasterAv: E.id, ar: arAv(G.dag), fp: 0 });
+  }
+  return ut;
+}
 export function startaEgetSpel(G, egetId, konsolId) {
-  const E = egetSpelAv(egetId); if (!E) return { ok: false, fel: $t('FINNS INTE') };
-  if (!titelForskad(G, E)) return { ok: false, fel: $t('FORSKA FRAM SPELIDÉN FÖRST') };
+  const remaster = String(egetId).startsWith('remaster-');
+  const E = remaster ? remasterLediga(G).find((x) => x.id === egetId) : egetSpelAv(egetId); if (!E) return { ok: false, fel: $t('FINNS INTE') };
+  if (!remaster && !titelForskad(G, E)) return { ok: false, fel: $t('FORSKA FRAM SPELIDÉN FÖRST') };
   if (!spelutvecklare(G).length) return { ok: false, fel: $t('ANSTÄLL EN SPELUTVECKLARE FÖRST') };
   if (egetPagar(G)) return { ok: false, fel: $t('TEAMET GÖR REDAN ETT SPEL') };
   const p = spelKonsoler(G).find((x) => x.id === konsolId);
   if (!p) return { ok: false, fel: $t('VÄLJ EN KONSOL') };
   if (!klararTitel(p.design, E)) return { ok: false, fel: $t('KONSOLEN KLARAR INTE SPELET') };
-  const dagar = spelDagar(G);
-  G.k.spel.push({ id: 'egen-' + (++G.k.lopnr), egetId: E.id, titel: E.titel, studio: 'egen', egen: true, stj: 1, konsol: p.id, status: 'utvecklas',
-    startDag: G.dag, dagar, dagNu: 0, kval: 0, mal: spelMal(G), licens: 0, salda: 0, intakt: 0, veckaNu: 0, veckor: [], glimt: E.glimt || null });
+  const dagar = remaster ? Math.max(4, Math.ceil(spelDagar(G) / 2)) : spelDagar(G), mal_ = spelMal(G);
+  G.k.spel.push({ id: 'egen-' + (++G.k.lopnr), egetId: remaster ? E.remasterAv : E.id, titel: E.titel, studio: 'egen', egen: true, stj: 1, konsol: p.id, status: 'utvecklas',
+    startDag: G.dag, dagar, dagNu: 0, kval: remaster ? Math.floor(mal_ / 2) : 0, mal: mal_, licens: 0, salda: 0, intakt: 0, veckaNu: 0, veckor: [], glimt: E.glimt || null,
+    ...(remaster ? { remaster: true, remasterAv: E.remasterAv } : {}) });
   nyhet(G, 'DU', $t`SPELUTVECKLARNA BÖRJAR GÖRA ${E.titel}. BERÄKNAD TID: ${dagar} DAGAR.`);
   return { ok: true };
 }
@@ -286,6 +312,8 @@ export function dagligtEgetSpel(G) {
   betala(G, 500 * spelutvecklare(G).length, 'spel');
   if (s.dagNu >= s.dagar) {
     s.stj = egnaStjarnor(G, s.kval, s.mal);
+    const fans = !s.remaster && serieFans(G, egetSpelAv(s.egetId));
+    if (fans && s.stj < 5) { s.stj++; s.uppfoljare = true; nyhet(G, 'DU', $t`FANSEN AV ${fans.titel} HAR VÄNTAT PÅ ${s.titel} – EN STJÄRNA TILL!`); }
     G.flaggor.egetSpel = (G.flaggor.egetSpel || 0) + 1;
     // till en konsol som inte är lanserad än: spelet väntar och släpps med konsolen (konsolLanserad)
     if (G.produkter.some((x) => x.id === s.konsol)) slapp(G, s);
