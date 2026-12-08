@@ -35,9 +35,10 @@ const cmd = args.find((a) => !a.startsWith('--') && a !== opt('bundle', '') && a
 
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
+// iat backdateras 60 s: datorns klocka gick före Apples och tokens med iat = nu fick 401 (2026-12-08)
 function jwt() {
   const now = Math.floor(Date.now() / 1000);
-  const h = b64({ alg: 'ES256', kid: KID, typ: 'JWT' }), p = b64({ iss: ISS, iat: now, exp: now + 1200, aud: 'appstoreconnect-v1' });
+  const h = b64({ alg: 'ES256', kid: KID, typ: 'JWT' }), p = b64({ iss: ISS, iat: now - 60, exp: now + 1140, aud: 'appstoreconnect-v1' });
   return `${h}.${p}.${crypto.sign('sha256', Buffer.from(`${h}.${p}`), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
 }
 const API = 'https://api.appstoreconnect.apple.com';
