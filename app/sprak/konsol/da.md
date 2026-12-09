@@ -51,5 +51,7 @@ retro,tv-spil,computerspil,simulator,firma,pixel,strategi,spilstudie,8-bit,arkad
 
 **What's New** (max 500)
 ```
-Nyt: rollespil, strategi, rytme, bevægelse samt byg og skab, og studieværktøjer til varemærke, events og tjenester. Console Empire findes nu på 15 sprog med dit lands egen valuta. Spillene skal nu forskes frem: 78 spilidéer i tolv genrer, og nogle kræver den rigtige konsol. Hver ny konsol gennemgår en bugjagt før lanceringen, og imens kan du lave spil, der udkommer samme dag. Forskerne samler deres egne point, og alt går langsommere og er sværere end før.
+Stimer: spil flere dage i træk, og de daglige gaver vokser, op til det dobbelte. Venner: inviter en ven med din kode, konkurrer firma mod firma og se hinandens lanceringer. Notifikationer: en påmindelse når en gave venter, besked når en ven lancerer, og når spillet får nyt indhold. Tydeligere menuer og en ny butik, der viser, hvad der hjælper dit firma lige nu.
+
+Ny forskningsgren: tilbehør – lyspistol, hukommelseskort, dansemåtte og mere, som giver indtægter hver måned.
 ```

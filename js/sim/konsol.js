@@ -12,7 +12,7 @@
 //     det (installerad bas × andel som vill ha spelet). Skräpspel (★–★★) sänker ryktet när biblioteket redan är stort.
 //   EGNA SPEL görs av spelutvecklarna och ger hela intäkten (minus 30 % för tillverkningen).
 //   RIVALSPEL: ett spel som ingen har tagit när året efter dess år är slut går till en rivalkonsol.
-import { SPEL, STUDIOS, K_RIVALER, EGNA_SPEL, SERIER, studioAv, spelAv, egetSpelAv, titelNod, PASS_KR_PER_KONSOL } from '../data/konsol-varld.js';
+import { SPEL, STUDIOS, K_RIVALER, EGNA_SPEL, SERIER, studioAv, spelAv, egetSpelAv, titelNod, PASS_KR_PER_KONSOL, TILLBEHOR_KR_PER_KONSOL } from '../data/konsol-varld.js';
 import { kNivaAv, kEnhetAv } from '../data/konsol.js';
 import { arAv, dagForAr, slump, slumpInt, slumpRund, klamp, kr, dec } from './bas.js';
 import { betala, intakt, signal, nyhet, telefonRivaler, KONSOL_START, K_TEMPO, verktygF, verktygN, prisniva, brist } from './spel.js';
@@ -403,5 +403,8 @@ export function konsolDag(G, forsta, nyar) {
   // tjänsterna (0.6.0): spelklubben, spelpasset och molnspelet ger en intäkt varje månad från alla som har en konsol
   const pass = forsta ? verktygN(G, 'pass') : 0;
   if (pass) { const belopp = Math.round(installeradBas(G) * PASS_KR_PER_KONSOL * pass * prisniva(G)); if (belopp > 0) intakt(G, belopp, 'spel'); }
+  // tillbehören (0.9.0): handkontroller, ljuspistol, ratt … säljs till dem som redan har en konsol
+  const tb = forsta ? verktygN(G, 'tillbehor') : 0;
+  if (tb) { const belopp = Math.round(installeradBas(G) * TILLBEHOR_KR_PER_KONSOL * tb * prisniva(G)); if (belopp > 0) intakt(G, belopp, 'forsaljning'); }
 }
 export { studioAv, spelAv, egetSpelAv, SPEL, STUDIOS, EGNA_SPEL };

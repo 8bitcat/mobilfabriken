@@ -48,9 +48,5 @@ mobiltelefon,telefon,simulator,firma,virksomhed,erhverv,pixel,retro,strategi,opf
 
 **What's New** (max 500)
 ```
-Flere spil fra 8bitcat: en ny knap på startskærmen viser vores andre spil – Pixelcity, Imperium og Momiji – ét tryk væk i App Store.
-
-Efter et rigtig godt lanceringsshow kan du nu bedømme Smartphone Empire. Det hjælper et lille studie meget.
-
-Julehandlen: links fra App Store-begivenheder åbner nu spillet direkte i telefondesigneren.
+Stimer: spil flere dage i træk, og de daglige gaver vokser, op til det dobbelte. Venner: inviter en ven med din kode, konkurrer firma mod firma og se hinandens lanceringer. Notifikationer: en påmindelse når en gave venter, besked når en ven lancerer, og når spillet får nyt indhold. Tydeligere menuer og en ny butik, der viser, hvad der hjælper dit firma lige nu.
 ```

@@ -1,0 +1,26 @@
+// «NYTT I SPELET» (0.10.0, Carl 2026-12-09: «när vi släpper nya saker … ska man få en notis om att det finns nya
+// saker»). Rutan visas en gång när spelet startar i en ny version (main.js dagligt), med raderna för varje version
+// sedan den man senast spelade. Samma rubrik går ut som push till alla med appen (tools/empire-notis.mjs).
+// Nyast först. Håll raderna korta (rutan är 260 punkter bred).
+import { $t } from '../core/i18n.js';
+
+export const NYTT = [
+  { v: '0.10.0', rubrik: $t('STREAKS, NOTISER OCH KOMPISAR'), rader: [
+    $t('SPELA FLERA DAGAR I RAD: GÅVORNA BLIR UPP TILL DUBBELT SÅ STORA'),
+    $t('BJUD IN EN KOMPIS UNDER BOLAGET · KOMPISAR OCH TÄVLA MOT VARANDRA'),
+    $t('NOTISER NÄR EN KOMPIS LANSERAR OCH NÄR DET FINNS NYTT I SPELET'),
+  ] },
+  { v: '0.9.0', rubrik: $t('TYDLIGARE MENYER'), rader: [
+    $t('FLIKARNA ÄR GRUPPERADE: KONTOR, TELEFONER, FORSKNING OCH BOLAGET'),
+    $t('NY BUTIK SOM VISAR VAD SOM HJÄLPER BOLAGET JUST NU'),
+    $t('KONSOLSPELET: NY FORSKNINGSGREN MED TILLBEHÖR'),
+  ] },
+  { v: '0.8.0', rubrik: $t('TUFFARE MARKNAD'), rader: [
+    $t('MARKNADEN BLIR HÅRDARE FRÅN 2009 – TÄNK EFTER INNAN DU LANSERAR'),
+    $t('FÖRETAGET: FEMTON NYA VERKTYG I FORSKNINGEN'),
+  ] },
+];
+const tal = (v) => String(v).split('.').map((x) => +x || 0);
+export const nyare = (a, b) => { const x = tal(a), y = tal(b); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+// versionerna som är nyare än den man senast såg (högst tre)
+export const nyttSedan = (sett) => NYTT.filter((n) => nyare(n.v, sett)).slice(0, 3);

@@ -51,5 +51,7 @@ simulator,retro,tv-spill,videospill,pikselkunst,strategi,firma,bedrift,spillstud
 
 **What's New** (max 500)
 ```
-Nytt: rollespill, strategi, rytme, bevegelse samt bygg og skap, og studioverktøy for varemerke, arrangementer og tjenester. Console Empire finnes nå på 15 språk, med ditt eget lands valuta. Spillene må nå forskes frem: 78 spillideer i tolv sjangre, og noen krever riktig konsoll. Hver nye konsoll går gjennom en bugjakt før lanseringen, og i mellomtiden kan du lage spill som kommer ut samme dag. Forskerne samler sine egne poeng, og alt går saktere og er vanskeligere enn før.
+Rekker: spill flere dager på rad, så vokser de daglige gavene, opptil det dobbelte. Venner: inviter en venn med koden din, konkurrer selskap mot selskap og se hverandres lanseringer. Varsler: en påminnelse når en gave venter, beskjed når en venn lanserer og når spillet får nytt innhold. Tydeligere menyer og en ny butikk som viser hva som hjelper selskapet ditt akkurat nå.
+
+Ny forskningsgren: tilbehør – lyspistol, minnekort, dansematte og mer, som gir inntekter hver måned.
 ```

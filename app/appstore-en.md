@@ -52,11 +52,7 @@ mobile,cell,simulator,startup,company,manager,inventor,ceo,entrepreneur,tech,pix
 
 **What's New** (max 500)
 ```
-More Games from 8bitcat: a new button on the start screen shows our other games - Pixelcity, Imperium and Momiji - one tap away in the App Store.
-
-After a great launch show you can now rate Smartphone Empire. It helps a small studio a lot.
-
-Holiday Rush: links from App Store events now open the game straight in the phone designer, so you can build your hit phone for the December sales.
+Streaks: play several days in a row and your daily gifts grow, up to double. Friends: invite a friend with your code, compete company against company and see each other's launches. Notifications: a reminder when a gift is waiting, a heads-up when a friend launches and when the game gets new content. Clearer menus and a new shop that shows what helps your company right now.
 ```
 
 **Support URL**
@@ -79,7 +75,9 @@ In-app purchases: MENU (top right) → SHOP. Investor, Big Investor and Research
 
 New in 1.2: MORE GAMES (bottom of the start screen) lists our other apps and opens their App Store pages. The rating prompt uses Apple's SKStoreReviewController after a successful launch show, never for a new player and at most once every 120 days. Deep links for the in-app event Holiday Rush: smartphoneempire://julhandel opens the newest company in the design studio (in-game December gives +30 % demand); smartphoneempire://flerspel opens MORE GAMES.
 
-The app has no accounts, no login, no ads and no analytics. The game saves to local storage on the device and runs offline (three.js is bundled). The only network use is StoreKit and an optional check for new game content on GitHub Pages; no personal data is sent. All rival companies and products are invented names; no real logos or artwork are used.
+New in 1.3: shop entry points are clearer (a SHOP tab and gold + buttons next to cash and research points open the same shop as MENU → SHOP). Daily streaks make the daily gifts bigger. Notifications are optional: after the first product launch the game asks in its own dialog, and only a YES shows the iOS permission prompt. Local reminders (gift waiting, 3 and 7 days) are scheduled on the device. Push notifications are used only when a friend launches a product or a game update arrives; never for ads. Friends: COMPANY → FRIENDS shows a six-character code. INVITE A FRIEND shares a link (https://empire.8bitcat.io/k/CODE) that opens the app; ENTER A FRIEND'S CODE adds a rival manually. To test with two devices or one: enter any code shown on another device, or open smartphoneempire://kompis to reach the screen.
+
+The app has no accounts, no login, no ads and no analytics. The game saves to local storage on the device and runs offline (three.js is bundled). Network use: StoreKit, an optional check for new game content on GitHub Pages, and our small server empire.8bitcat.io (Cloudflare) for the optional friends feature and push tokens. It stores only the in-game company name, a random code and in-game numbers; no names, e-mail, accounts or locations (declared as Gameplay Content, not linked to the user). All rival companies and products are invented names; no real logos or artwork are used.
 
 Contact: hello@8bitcat.io
 ```

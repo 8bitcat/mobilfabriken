@@ -51,5 +51,7 @@ simulatie,games,videogames,bedrijf,pixel,strategie,studio,8-bit,arcade,spellen,o
 
 **What's New** (max 500)
 ```
-Nieuw: vijf genres extra en studiotools voor merk, evenementen en diensten. Console Empire is er nu in 15 talen, met de munteenheid van je eigen land. Games worden nu onderzocht: 78 game-ideeën in twaalf genres, en sommige vragen om de juiste console. Elke nieuwe console gaat voor de lancering door een bugjacht, en intussen kun je games maken die op dezelfde dag uitkomen. Onderzoekers verzamelen hun eigen punten, en alles gaat trager en is moeilijker dan voorheen.
+Reeksen: speel meerdere dagen achter elkaar en je dagelijkse cadeaus groeien, tot het dubbele. Vrienden: nodig een vriend uit met je code, strijd bedrijf tegen bedrijf en zie elkaars lanceringen. Meldingen: een herinnering als er een cadeau klaarligt, een seintje als een vriend lanceert en als het spel nieuwe inhoud krijgt.
+
+Nieuwe onderzoekstak: accessoires – lichtpistool, geheugenkaart, dansmat en meer, met elke maand inkomsten.
 ```

@@ -51,5 +51,7 @@ Wirtschaftssimulation,Retro,Videospiele,Manager,Firma,Pixel,Strategie,Spielestud
 
 **What's New** (max 500)
 ```
-Neu: fünf weitere Genres und Studio-Werkzeuge für Marke, Events und Dienste. Console Empire gibt es jetzt in 15 Sprachen, mit der Währung deines Landes. Spiele werden jetzt erforscht: 78 Spielideen in zwölf Genres, und manche brauchen die passende Konsole. Jede neue Konsole durchläuft vor dem Start eine Bugjagd, und währenddessen kannst du Spiele machen, die am selben Tag erscheinen. Forscher sammeln eigene Punkte, und alles dauert länger und ist schwerer als vorher.
+Serien: Spiele mehrere Tage hintereinander und deine täglichen Geschenke wachsen, bis aufs Doppelte. Freunde: Lade einen Freund mit deinem Code ein, tretet Firma gegen Firma an und seht eure Launches. Mitteilungen: eine Erinnerung, wenn ein Geschenk wartet, ein Hinweis, wenn ein Freund launcht und wenn das Spiel neue Inhalte bekommt.
+
+Neuer Forschungszweig: Zubehör – Lichtpistole, Memory Card, Tanzmatte und mehr, mit Einnahmen jeden Monat.
 ```

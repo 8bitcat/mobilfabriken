@@ -48,9 +48,5 @@ simulation,gestion,téléphone,portable,magnat,pixel,rétro,stratégie,inventeur
 
 **What's New** (max 500)
 ```
-Plus de jeux d'8bitcat : un nouveau bouton sur l'écran d'accueil montre nos autres jeux (Pixelcity, Imperium et Momiji), à un toucher dans l'App Store.
-
-Après un lancement réussi, tu peux maintenant noter Smartphone Empire. Ça aide beaucoup un petit studio.
-
-Ruée de Noël : les liens des événements de l'App Store ouvrent le jeu directement dans le designer de mobiles.
+Séries : joue plusieurs jours d'affilée et tes cadeaux quotidiens grandissent, jusqu'au double. Amis : invite un ami avec ton code, affrontez-vous entreprise contre entreprise et voyez vos lancements. Notifications : un rappel quand un cadeau t'attend, une alerte quand un ami lance un produit et quand le jeu reçoit du nouveau contenu. Des menus plus clairs et une nouvelle boutique qui montre ce qui aide ton entreprise maintenant.
 ```

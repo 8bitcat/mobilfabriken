@@ -92,11 +92,7 @@ mobiltelefon,smartphone,telefon,simulator,företag,ekonomi,startup,strategi,pixe
 
 **What's New** (högst 500 tecken)
 ```
-Fler spel från 8bitcat: en ny knapp på startskärmen visar våra andra spel – Pixelcity, Imperium, Momiji och Pixelskolan – ett tryck bort i App Store.
-
-Efter en riktigt bra lanseringsshow kan du nu betygsätta Mobilfabriken. Det hjälper en liten studio mycket.
-
-Julhandeln: länkar från App Store-händelser öppnar nu spelet direkt i designern, så att du hinner bygga årets succételefon till julrushen.
+Streaks: spela flera dagar i rad så växer de dagliga gåvorna, upp till dubbelt så stora. Kompisar: bjud in en kompis med din kod, tävla bolag mot bolag och se varandras lanseringar. Notiser: en påminnelse när en gåva väntar, en notis när en kompis lanserar och när spelet får nytt innehåll. Tydligare menyer och en ny butik som visar vad som hjälper bolaget just nu.
 ```
 
 **Support URL**

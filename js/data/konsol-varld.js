@@ -282,8 +282,19 @@ export const VERKTYG = [
   { id: 'spelklubben', namn: $t('SPELKLUBBEN'), ar: 1990, effekt: 'pass', fp: 190 },
   { id: 'spelpasset', namn: $t('SPELPASSET'), ar: 2017, effekt: 'pass', fp: 860, kraver: 'kdel-nat-butik' },
   { id: 'molnspel', namn: $t('MOLNSPELET'), ar: 2021, effekt: 'pass', fp: 1050, kraver: 'kdel-nat-moln' },
+  // 0.9.0 TILLBEHÖR (Carl 2026-12-09: "lägg till fler forskningssaker"): egen gren i trädet. Varje tillbehör säljs till
+  // dem som redan har en konsol och ger en intäkt varje månad (TILLBEHOR_KR_PER_KONSOL per installerad konsol).
+  { id: 'extrakontroll', namn: $t('EXTRA HANDKONTROLLER'), ar: 1984, effekt: 'tillbehor', fp: 90 },
+  { id: 'ljuspistol', namn: $t('LJUSPISTOLEN'), ar: 1987, effekt: 'tillbehor', fp: 160 },
+  { id: 'minneskort', namn: $t('MINNESKORTET'), ar: 1995, effekt: 'tillbehor', fp: 260, kraver: 'kdel-media-cd' },
+  { id: 'ratten', namn: $t('RATTEN'), ar: 1998, effekt: 'tillbehor', fp: 320 },
+  { id: 'dansmattan', namn: $t('DANSMATTAN'), ar: 2001, effekt: 'tillbehor', fp: 400 },
+  { id: 'gitarren', namn: $t('GITARRKONTROLLEN'), ar: 2006, effekt: 'tillbehor', fp: 520 },
+  { id: 'prokontroll', namn: $t('PROKONTROLLEN'), ar: 2011, effekt: 'tillbehor', fp: 680 },
+  { id: 'vrglas', namn: $t('VR-GLASÖGONEN'), ar: 2016, effekt: 'tillbehor', fp: 900 },
 ];
-export const VERKTYG_RAD = { spel: $t('SPELMOTOR'), test: $t('TESTLABB'), forsk: $t('FORSKARLABB'), fabrik: $t('FABRIK'), salj: $t('VARUMÄRKE'), hype: $t('EVENEMANG'), pass: $t('TJÄNSTER') };
+export const VERKTYG_RAD = { spel: $t('SPELMOTOR'), test: $t('TESTLABB'), forsk: $t('FORSKARLABB'), fabrik: $t('FABRIK'), salj: $t('VARUMÄRKE'), hype: $t('EVENEMANG'), pass: $t('TJÄNSTER'), tillbehor: $t('TILLBEHÖR') };
+export const TILLBEHOR_KR_PER_KONSOL = 1;   // per installerad konsol och månad och tillbehör, gånger prisnivån
 // hur mycket varje forskat verktyg ger: spel och forsk +15 %, test +25 %, fabrik −6 % på styckkostnaden,
 // salj +4 % köpare (0.6.0, balansroboten: 8 % gav HK två år för tidigt). hype (+0,12 hype vid lanseringen) och pass (intäkt varje månad) räknas per nod (verktygN).
 export const VERKTYG_STEG = { spel: 1.15, test: 1.25, forsk: 1.15, fabrik: 0.94, salj: 1.04, bygg: 1.15 };   // bygg: telefonens FÖRETAGET

@@ -51,5 +51,7 @@ tycoon,jeu vidéo,simulation,gestion,entreprise,rétro,pixel,stratégie,studio,8
 
 **What's New** (max 500)
 ```
-Nouveau : cinq genres et trois outils de studio. Console Empire est désormais disponible en 15 langues, avec la monnaie de ton pays. Les jeux se recherchent désormais : 78 idées de jeux dans douze genres, et certaines exigent la bonne console. Chaque nouvelle console passe par une chasse aux bugs avant sa sortie, et pendant ce temps tu peux créer des jeux qui sortent le même jour. Les chercheurs accumulent leurs propres points, et tout est plus lent et plus difficile qu'avant.
+Séries : joue plusieurs jours d'affilée et tes cadeaux quotidiens grandissent, jusqu'au double. Amis : invite un ami avec ton code, affrontez-vous entreprise contre entreprise et voyez vos lancements. Notifications : un rappel quand un cadeau t'attend, une alerte quand un ami lance un produit et quand le jeu reçoit du nouveau contenu.
+
+Nouvelle branche de recherche : accessoires – pistolet optique, carte mémoire, tapis de danse et plus, avec des revenus chaque mois.
 ```

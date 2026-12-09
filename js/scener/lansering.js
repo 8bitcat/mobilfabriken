@@ -12,6 +12,9 @@ import { tackning } from '../sim/marknad.js';
 import { kr, dec, tal, proc } from '../sim/bas.js';
 import { lana, NODLAN } from '../sim/spel.js';
 import { $t } from '../core/i18n.js';
+import { butikSyns, tillButiken } from '../core/butikslank.js';
+import { rapporteraLansering } from '../core/kompis.js';
+import { fragaOmLov } from '../core/pushnotis.js';
 
 // konsolkampanjernas namn på korten: det längsta som ryms (korten är 61 px, eller 42/51 px när de är fem)
 const K_KORTNAMN = { ingen: [$t('INGEN REKLAM'), $t('INGEN')], tidning: [$t('SPELTIDNINGAR'), $t('TIDNINGAR'), $t('TIDNING')], natet: [$t('NÄTANNONSER'), $t('NÄTET')], tv: [$t('TV-REKLAM'), $t('TV')], global: [$t('GLOBAL LANSERING'), $t('GLOBAL')] };
@@ -92,13 +95,21 @@ export function lansering(A, o = {}) {
           const r = lana(G, behov, $t`BANKEN LÅNAR ${G.bolag.namn} ${kr(behov)} TILL LANSERINGEN AV ${pr.design.namn}. RÄNTAN ÄR 10 % OM ÅRET.`);
           if (r?.ok) { fel = ''; A.ljud('mynt'); }
         } });
-        text($t('AV BANKEN · 10 % RÄNTA OM ÅRET'), RX + 86, 171, F.dim);
-      } else if (k.kvar < 0) text($t('FÖR DYR REKLAM – VÄLJ EN BILLIGARE'), RX, 172, F.orange2);
+        // 0.9.0: en investerare i stället för lånet (bara där butiken finns)
+        let tx = RX + 86;
+        if (butikSyns()) { const it = $t('INVESTERARE'), iw = tw(it) + 8; knapp(tx, 169, iw, 9, it, { stil: 'guld', namn: 'lansering-investerare', klick: () => tillButiken(A, 'lan') }); tx += iw + 4; }
+        text(kapa($t('AV BANKEN · 10 % RÄNTA OM ÅRET'), RX + 254 - tx), tx, 171, F.dim);
+      } else if (k.kvar < 0) {
+        text($t('FÖR DYR REKLAM – VÄLJ EN BILLIGARE'), RX, 172, F.orange2);
+        if (butikSyns()) { const pt = `+${$t('KASSA')}`, pw = tw(pt) + 8; knapp(RX + 254 - pw, 169, pw, 9, pt, { stil: 'guld', namn: 'lansering-plus', klick: () => tillButiken(A, 'pengar') }); }
+      }
       else if (fel) text(fel, RX, 172, F.rod2);
       knapp(RX, 180, 90, 18, $t('INTE ÄN'), { stil: 'morkt', klick: () => A.go('kontor') });
       knapp(RX + 96, 180, 158, 18, $t('LANSERA!'), { stil: 'gron', F: BIG, av: k.kvar < 0, klick: () => {
         const r = lansera(G, pr.id, kamp); if (!r.ok) { fel = r.fel; A.ljud('fel'); return; }
         if (influencer) G.inventarie.influencer--;
+        rapporteraLansering(G, r.produkt);   // kompisarna får en notis (0.10.0)
+        fragaOmLov(G);   // första lanseringen: frågan om notiser (en gång, bara i appen)
         A.go('show', { produkt: r.produkt.id });
       }, namn: 'lansera' });
       hud(A);

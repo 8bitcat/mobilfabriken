@@ -1,0 +1,16 @@
+# EMPIRE – Cloudflare Worker för Smartphone Empire och Console Empire (kompisar, push). Driftsätt: bash tools/empire-deploy.sh
+# Hemligheter (wrangler secret put): APNS_KEY = Apples .p8 (teamnyckeln LSUKCX663J, samma som CAP och Pixelcity),
+# ADMIN_HEMLIG = lösen för /skicka (.secrets/empire-admin.txt).
+name = "empire"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+workers_dev = true
+routes = [{ pattern = "empire.8bitcat.io", custom_domain = true }]
+
+[vars]
+TEAM_ID = "GYTVJ3CTBJ"
+APNS_KEY_ID = "LSUKCX663J"
+
+[[kv_namespaces]]
+binding = "EMP"
+id = "e7cbcd0fef974ab18737acf08a9e69ef"

@@ -51,5 +51,7 @@ gestionale,simulatore,azienda,pixel,strategia,studio,8 bit,arcade,giochi,storia,
 
 **What's New** (max 500)
 ```
-Novità: ruolo, strategia, ritmo, movimento, costruisci e crea, e strumenti per marchio, eventi e servizi. Console Empire ora è disponibile in 15 lingue, con la valuta del tuo paese. I giochi ora si ricercano: 78 idee di gioco in dodici generi, e alcune richiedono la console giusta. Ogni nuova console affronta una caccia ai bug prima del lancio, e nel frattempo puoi creare giochi che escono lo stesso giorno. I ricercatori accumulano i propri punti, e tutto è più lento e più difficile di prima.
+Serie: gioca più giorni di fila e i regali giornalieri crescono, fino al doppio. Amici: invita un amico con il tuo codice, sfidatevi azienda contro azienda e vedete i rispettivi lanci. Notifiche: un promemoria quando ti aspetta un regalo, un avviso quando un amico lancia qualcosa e quando il gioco riceve nuovi contenuti.
+
+Nuovo ramo di ricerca: accessori – pistola ottica, memory card, tappetino da ballo e altro, con entrate ogni mese.
 ```

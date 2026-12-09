@@ -53,7 +53,9 @@ retro,video game,gaming,8-bit,arcade,studio,simulator,business,pixel,strategy,ga
 
 **What's New** (max 500)
 ```
-New: five more genres, plus studio tools for brand, events and services. Console Empire now speaks 15 languages, with local currency. Games are now researched: 78 game ideas in twelve genres to unlock before your developers can make them – and some need the right console. Every new console goes through a bug hunt before launch, and meanwhile you can make games that release the same day. Researchers earn their own points, and everything is slower and tougher than before.
+Streaks: play several days in a row and your daily gifts grow, up to double. Friends: invite a friend with your code, compete company against company and see each other's launches. Notifications: a reminder when a gift is waiting, a heads-up when a friend launches and when the game gets new content. Clearer menus and a new shop that shows what helps your company right now.
+
+New research branch: accessories – light gun, memory card, dance mat and more, each earning money every month.
 ```
 
 **Support URL**
@@ -74,7 +76,9 @@ How to play: tap NEW COMPANY, type a company name and follow the in-game guide M
 
 In-app purchases: MENU (top right) → SHOP. Investor, Big Investor and Research Pack are consumables that add in-game cash or research points to the open company; the exact amount is shown before purchase. Gold Pack unlocks six cosmetic finishes; Supporter unlocks 16× game speed. RESTORE restores the non-consumables. Nothing is random.
 
-The app has no accounts, no login, no ads and no analytics. The game saves to local storage on the device and runs offline (three.js is bundled). The only network use is StoreKit and an optional check for new game content on GitHub Pages; no personal data is sent. All rival companies, consoles, studios and games are invented names; no real logos or artwork are used.
+New in 1.1: shop entry points are clearer (a SHOP tab and gold + buttons next to cash and research points open the same shop as MENU → SHOP). Daily streaks make the daily gifts bigger. Notifications are optional: after the first product launch the game asks in its own dialog, and only a YES shows the iOS permission prompt. Local reminders (gift waiting, 3 and 7 days) are scheduled on the device. Push notifications are used only when a friend launches a product or a game update arrives; never for ads. Friends: COMPANY → FRIENDS shows a six-character code. INVITE A FRIEND shares a link (https://empire.8bitcat.io/k/CODE) that opens the app; ENTER A FRIEND'S CODE adds a rival manually. To test with two devices or one: enter any code shown on another device, or open consoleempire://kompis to reach the screen.
+
+The app has no accounts, no login, no ads and no analytics. The game saves to local storage on the device and runs offline (three.js is bundled). Network use: StoreKit, an optional check for new game content on GitHub Pages, and our small server empire.8bitcat.io (Cloudflare) for the optional friends feature and push tokens. It stores only the in-game company name, a random code and in-game numbers; no names, e-mail, accounts or locations (declared as Gameplay Content, not linked to the user). All rival companies, consoles, studios and games are invented names; no real logos or artwork are used.
 
 Contact: hello@8bitcat.io
 ```

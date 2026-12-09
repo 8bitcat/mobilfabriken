@@ -51,5 +51,7 @@ tycoon,videojuegos,simulador,empresa,negocios,retro,pixel,estrategia,estudio,8 b
 
 **What's New** (max 500)
 ```
-Novedad: cinco géneros más y herramientas de marca, eventos y servicios. Console Empire ya está en 15 idiomas, con la moneda de tu país. Ahora los juegos se investigan: 78 ideas de juego en doce géneros, y algunas necesitan la consola adecuada. Cada consola nueva pasa por una caza de bugs antes del lanzamiento, y mientras tanto puedes crear juegos que salgan el mismo día. Los investigadores suman sus propios puntos, y todo va más lento y es más difícil que antes.
+Rachas: juega varios días seguidos y tus regalos diarios crecen, hasta el doble. Amigos: invita a un amigo con tu código, competid empresa contra empresa y ved los lanzamientos del otro. Notificaciones: un aviso cuando te espera un regalo, cuando un amigo lanza algo y cuando el juego recibe contenido nuevo.
+
+Nueva rama de investigación: accesorios – pistola de luz, tarjeta de memoria, alfombra de baile y más, con ingresos cada mes.
 ```

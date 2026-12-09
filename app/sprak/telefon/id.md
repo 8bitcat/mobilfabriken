@@ -48,9 +48,5 @@ simulasi,simulator,bisnis,hp,handphone,pengusaha,startup,pixel,retro,strategi,pe
 
 **What's New** (max 500)
 ```
-Game lain dari 8bitcat: tombol baru di layar awal menampilkan game kami yang lain – Pixelcity, Imperium, dan Momiji – cukup satu ketukan ke App Store.
-
-Setelah peluncuran yang sukses, kini kamu bisa memberi rating untuk Smartphone Empire. Itu sangat membantu studio kecil.
-
-Musim belanja Natal: tautan dari acara App Store kini membuka game langsung di perancang ponsel.
+Beruntun: main beberapa hari berturut-turut dan hadiah harianmu bertambah, hingga dua kali lipat. Teman: undang teman dengan kodemu, bersaing perusahaan lawan perusahaan dan lihat peluncuran masing-masing. Notifikasi: pengingat saat ada hadiah, kabar saat teman meluncurkan produk dan saat game mendapat konten baru. Menu lebih jelas dan toko baru yang menunjukkan apa yang membantu perusahaanmu sekarang.
 ```

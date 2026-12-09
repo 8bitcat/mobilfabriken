@@ -51,7 +51,9 @@ tycoon,spelkonsol,tv-spel,retro,80-tal,spelstudio,simulering,pixel,strategi,för
 
 **What's New** (högst 500)
 ```
-Nytt: rollspel, strategi, rytm och musik, rörelse samt bygg och skapa, och studioverktyg för varumärke, evenemang och tjänster. Konsolimperiet finns nu på 15 språk, med landets egen valuta. Spelen forskas nu fram: 78 spelidéer i tolv genrer, och vissa kräver rätt konsol. Varje ny konsol går igenom en buggjakt före lanseringen, och under tiden kan du göra spel som släpps samma dag. Forskarna samlar egna poäng, och allt går långsammare och är svårare än förut.
+Streaks: spela flera dagar i rad så växer de dagliga gåvorna, upp till dubbelt så stora. Kompisar: bjud in en kompis med din kod, tävla bolag mot bolag och se varandras lanseringar. Notiser: en påminnelse när en gåva väntar, en notis när en kompis lanserar och när spelet får nytt innehåll. Tydligare menyer och en ny butik som visar vad som hjälper bolaget just nu.
+
+Ny forskningsgren: tillbehör – ljuspistol, minneskort, dansmatta med mera, som ger intäkter varje månad.
 ```
 
 **Support URL**

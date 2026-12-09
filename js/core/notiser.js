@@ -8,6 +8,7 @@ import { tvTyp, tvKant, tvSkarm, tvMedGlimt } from '../scener/reklam.js';
 import { spelAv, studioAv } from '../data/konsol-varld.js';
 import { $t } from './i18n.js';
 import { butikSyns, tillButiken } from './butikslank.js';
+import { begarLov, avstaLov } from './pushnotis.js';
 
 const N = { toasts: [], banner: null, stora: [], konfetti: [], mal: [], brist: null };
 const FARG = { gron: F.gron, rod: F.rod, bla: F.bla, lila: F.lila, guld: F.guld2, orange: F.orange };
@@ -23,6 +24,7 @@ export function ta(h, A) {
     // konsolspelet: studions förfrågan och ett spelsläpp (ett ★★★★–★★★★★-spel får konfetti)
     case 'studio': N.stora.push({ ...h }); break;
     // pengar eller FP fattas, nödlån, 16× (0.8.0): en ruta med vägen till butiken – bara där butiken finns
+    case 'nytt': case 'notislov': N.stora.push({ ...h }); break;
     case 'brist': if (butikSyns()) N.brist = { vad: h.vad, t: 0 }; break;
     case 'spelslapp': N.stora.push({ ...h }); if ((A?.G?.k?.spel.find((s) => s.id === h.spel)?.stj || 0) >= 4) konfetti(); break;
     default: return false;
@@ -98,7 +100,7 @@ export function rita(A, dt) {
     panel(x, y, w, 16, { fyll: F.panel2, block: false }); rect(x, y, 2, 16, F.guld);
     Vy3d.skymma({ x, y, w: w + 2, h: 18 });
     text(kapa(rubrik, w - 66), x + 6, y + 6, F.text);
-    knapp(x + w - 56, y + 3, 52, 10, $t('BUTIKEN'), { stil: 'guld', klick: () => { N.brist = null; tillButiken(A); }, namn: 'brist-butik' });
+    knapp(x + w - 56, y + 3, 52, 10, $t('BUTIKEN'), { stil: 'guld', klick: () => { const vad = b.vad; N.brist = null; tillButiken(A, vad); }, namn: 'brist-butik' });
     if (b.t > 7) N.brist = null;
   }
   // stora kort (ett i taget, tiden står still medan de visas)
@@ -109,6 +111,8 @@ export function rita(A, dt) {
   if (s.typ === 'mal') return malKort(A, s);
   if (s.typ === 'studio') return studioKort(A, s);
   if (s.typ === 'spelslapp') return slappKort(A, s);
+  if (s.typ === 'nytt') return nyttKort(A, s);
+  if (s.typ === 'notislov') return lovKort(A, s);
   const w = 220, rader = radbryt(s.text || '', w - 20), h = 44 + rader.length * 7;
   const x = (W - w) / 2, y = (H - h) / 2;
   panel(x, y, w, h, { fyll: F.panel });
@@ -119,6 +123,31 @@ export function rita(A, dt) {
     knapp(x + 10, by, 96, 11, $t('SENARE'), { stil: 'morkt', klick: () => stang(A), namn: 'stor-senare' });
     knapp(x + w - 106, by, 96, 11, $t('TILL LANSERINGEN'), { stil: 'gron', klick: () => { stang(A); A.go('lansering', { projekt: s.projekt }); }, namn: 'stor-lansera' });
   } else knapp(x + w / 2 - 40, by, 80, 11, $t('OK'), { stil: 'bla', klick: () => stang(A), namn: 'stor-ok' });
+}
+// NYTT I SPELET (0.10.0): versionernas rader, nyast först (js/data/nytt.js)
+function nyttKort(A, s) {
+  const w = 268, rader = s.versioner.flatMap((v) => [{ r: v.rubrik, v: v.v }, ...v.rader.flatMap((t) => radbryt(t, w - 30).map((x, i) => ({ t: x, forsta: i === 0 })))]);
+  const h = 40 + rader.length * 8, x = (W - w) / 2, y = Math.max(16, (H - h) / 2);
+  panel(x, y, w, h, { fyll: F.panel }); rect(x, y, w, 2, F.guld);
+  textB($t('NYTT I SPELET'), W / 2, y + 7, F.guld, { just: 'c' });
+  let ry = y + 22;
+  for (const r of rader) {
+    if (r.r) { text(r.r, x + 10, ry, F.text); text(r.v, x + w - 10, ry, F.dim2, { just: 'h' }); }
+    else { if (r.forsta) rect(x + 12, ry + 2, 2, 2, F.gron2); text(r.t, x + 18, ry, F.dim); }
+    ry += 8;
+  }
+  knapp(x + w / 2 - 40, y + h - 15, 80, 11, $t('KUL!'), { stil: 'gron', klick: () => stang(A), namn: 'nytt-ok' });
+}
+// frågan om notiser (en gång, efter första lanseringen) – spelets ruta först, sedan iOS egen fråga
+function lovKort(A) {
+  const w = 240, text1 = $t('VI PÅMINNER OM DIN STREAK OCH DAGENS GÅVA, BERÄTTAR NÄR EN KOMPIS LANSERAR OCH NÄR DET FINNS NYTT I SPELET. INGEN REKLAM.');
+  const rader = radbryt(text1, w - 20), h = 46 + rader.length * 7, x = (W - w) / 2, y = (H - h) / 2;
+  panel(x, y, w, h, { fyll: F.panel }); rect(x, y, w, 2, F.orange2);
+  ikon('eld', x + 10, y + 8, F.orange2); textB($t('VILL DU HA NOTISER?'), W / 2, y + 7, F.guld, { just: 'c' });
+  rader.forEach((r, i) => text(r, W / 2, y + 21 + i * 7, F.dim, { just: 'c' }));
+  const by = y + h - 16;
+  knapp(x + 10, by, 96, 11, $t('NEJ TACK'), { stil: 'morkt', klick: () => { avstaLov(); stang(A); }, namn: 'lov-nej' });
+  knapp(x + w - 106, by, 96, 11, $t('JA, GÄRNA'), { stil: 'gron', klick: () => { stang(A); begarLov(); }, namn: 'lov-ja' });
 }
 function hitBlock() { U.hits.push({ x: 0, y: 0, w: W, h: H, block: true }); }
 // kortet stängs. Pausade loopen spelet för att något hände (autopaus, A.autopausad i main.js) går tiden

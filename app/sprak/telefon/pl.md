@@ -48,9 +48,5 @@ telefon,smartfon,biznes,przedsiębiorca,pixel,retro,strategia,wynalazca,startup,
 
 **What's New** (max 500)
 ```
-Więcej gier od 8bitcat: nowy przycisk na ekranie startowym pokazuje nasze inne gry – Pixelcity, Imperium i Momiji – jedno dotknięcie do App Store.
-
-Po udanym pokazie premierowym możesz teraz ocenić Smartphone Empire. To bardzo pomaga małemu studiu.
-
-Świąteczne zakupy: linki z wydarzeń w App Store otwierają grę od razu w projektancie telefonów.
+Serie: graj kilka dni z rzędu, a codzienne prezenty rosną, nawet dwukrotnie. Znajomi: zaproś znajomego swoim kodem, rywalizujcie firma na firmę i oglądajcie swoje premiery. Powiadomienia: przypomnienie, gdy czeka prezent, informacja, gdy znajomy coś wypuszcza i gdy gra dostaje nową zawartość. Czytelniejsze menu i nowy sklep, który pokazuje, co teraz pomoże twojej firmie.
 ```

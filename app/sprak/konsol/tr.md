@@ -51,5 +51,7 @@ tycoon,simülasyon,işletme,patron,piksel,strateji,stüdyo,8-bit,retro,arcade,ta
 
 **What's New** (max 500)
 ```
-Yeni: rol yapma, strateji, ritim, hareket ve inşa türleri; marka, etkinlik ve hizmet araçları. Console Empire artık 15 dilde ve ülkenin kendi para birimiyle. Oyunlar artık araştırılıyor: on iki türde 78 oyun fikri var ve bazıları doğru konsolu istiyor. Her yeni konsol çıkıştan önce bir hata avından geçiyor; bu sırada aynı gün çıkacak oyunlar yapabilirsin. Araştırmacılar kendi puanlarını topluyor ve her şey eskisinden daha yavaş ve daha zor.
+Seriler: art arda birkaç gün oyna, günlük hediyelerin büyüsün, iki katına kadar. Arkadaşlar: kodunla bir arkadaşını davet et, şirket şirkete yarışın ve birbirinizin lansmanlarını görün. Bildirimler: bir hediye beklediğinde hatırlatma, bir arkadaşın lansman yaptığında ve oyuna yeni içerik geldiğinde haber.
+
+Yeni araştırma dalı: aksesuarlar – ışık tabancası, hafıza kartı, dans halısı ve daha fazlası, her ay gelir getirir.
 ```

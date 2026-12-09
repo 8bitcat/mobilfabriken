@@ -14,6 +14,7 @@ import { ritaKonsol2D } from '../konsol/konsol-vy.js';
 import { arsdel, arAv, dec, kr } from '../sim/bas.js';
 import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
+import { butikSyns, tillButiken } from '../core/butikslank.js';
 
 const AR1 = 2026, KOLW = 50, RADH = 17, VX = 188, VY = 38, VW = W - VX - 2, VH = 202 - VY - 2;
 const KX = 122;   // kategorikolumnen
@@ -234,6 +235,11 @@ export function forskning(A, o = {}) {
     knapp(x + w - 18, y + 3, 14, 9, 'X', { stil: 'morkt', namn: 'detalj-stang', klick: () => { vald = null; } });
     // TELEFONAVDELNINGEN kostar både FP och kronor: bredare knapp
     const kw = kronor ? 112 : 92, by = kronor ? 34 : 30, bh = kronor ? 12 : 16;
+    // 0.9.0: räcker inte FP:n (eller kronorna) visar ett guldplus vägen till butiken bredvid STARTA
+    if (st === 'redo' && butikSyns() && (G.bolag.fp < pris || (kronor > 0 && G.bolag.kassa < kronor))) {
+      const fattas = G.bolag.fp < pris ? 'fp' : 'pengar', pt = fattas === 'fp' ? `+${$t('FP')}` : `+${$t('KASSA')}`, pw = tw(pt) + 8;
+      knapp(x + w - kw - 8 - pw, y + by, pw, bh, pt, { stil: 'guld', namn: 'forskning-plus', klick: () => tillButiken(A, fattas) });
+    }
     if (st === 'redo') knapp(x + w - kw - 4, y + by, kw, bh, $t`STARTA · ${pris} FP${kronor ? ' + ' + kr(kronor, true) : ''}`, { stil: 'rosa', av: G.bolag.fp < pris || (kronor > 0 && G.bolag.kassa < kronor), namn: 'starta-forskning', klick: () => {
       const r = starta(G, n.id); if (!r.ok) { fel = r.fel; A.ljud('fel'); return; } fel = ''; A.ljud('forskning'); vald = null;
     } });

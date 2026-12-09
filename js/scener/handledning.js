@@ -10,6 +10,7 @@ import * as Vy3d from '../telefon/vy3d.js';
 import { LICENS } from '../sim/konsol.js';
 import { datumText, forstaIManaden } from '../sim/bas.js';
 import { $t, $n } from '../core/i18n.js';
+import { dolda } from './ram.js';
 
 const MIO = { skin: '#c68a5c', hair: '#8e5bd1', style: 'long', top: 'tee', shirt: '#e07a2e', accent: '#f4f1ea', bottom: 'jeans', pants: '#2d3a5c', shoes: '#c23b3b', build: 5, glasses: false };
 const KAP = { BYGG: F.orange, TEAM: F.rosa, DESIGN: F.gron, LANSERA: F.guld2, STUDIOS: F.lila2, 'VÄX': F.bla2 };
@@ -138,6 +139,8 @@ export function ritaHandledning(A, dt) {
     else { const m = varde(s.mal); if (!m || !U.mark[m]) s = SIDO_KONTOR; }
   }
   let malNamn = varde(s.mal), mal = U.mark[malNamn], stegText = varde(s.texter?.[A.scenNamn] || s.text);
+  // 0.9.0: fliken ligger i en hopfälld grupp (DESIGN under TELEFONER …): tryck på gruppen först
+  if (mal && dolda[malNamn]) stegText = $t`TRYCK PÅ ${dolda[malNamn]} FÖRST. ${stegText}`;
   // flikraden syns inte i designern: peka på KONTORET-knappen först
   if (!mal && malNamn?.startsWith('flik-') && U.mark['design-kontoret']) { malNamn = 'design-kontoret'; mal = U.mark[malNamn]; stegText = $t`TRYCK PÅ KONTORET FÖRST. ${varde(s.text)}`; }
   // konsolspelet: målet finns bara i kontoret – från en annan scen pekar Mio på vägen dit

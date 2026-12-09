@@ -14,6 +14,7 @@
 //   node app/tools/asc-app.mjs nyversion --version 1.1   ny version när den förra är ute (sedan version, bilder, bygge)
 //   node app/tools/asc-app.mjs slapp       släpp en godkänd version (Pending Developer Release) – BARA när Carl sagt till
 //   node app/tools/asc-app.mjs autoslapp   versionen släpps själv när Apple godkänt den – BARA när Carl sagt till
+//   node app/tools/asc-app.mjs push        slå på Push Notifications på App ID:t
 //   --bundle <id>   annan app (t.ex. io.eightbitcat.pixelcity) – bara för koll
 // App Privacy ("No, we do not collect data") går inte att sätta via API:t – ett klick för Carl.
 import fs from 'fs';
@@ -321,7 +322,17 @@ async function autoslapp() {
   await call('PATCH', `/v1/appStoreVersions/${v.id}`, { data: { type: 'appStoreVersions', id: v.id, attributes: { releaseType: 'AFTER_APPROVAL' } } });
   console.log(`✓ ${app.attributes.name} ${v.attributes.versionString} släpps automatiskt när den är godkänd`);
 }
+// pushnotiser (Push Notifications) på App ID:t – behövs för pushkoden (js/core/pushnotis.js, server/empire).
+// Signeringsprofilerna blir ogiltiga när en förmåga läggs till; Codemagic (fetch-signing-files --create) gör nya.
+async function push() {
+  const bid = (await call('GET', `/v1/bundleIds?filter[identifier]=${BUNDLE}`)).data.find((d) => d.attributes.identifier === BUNDLE);
+  if (!bid) throw new Error(`App ID ${BUNDLE} saknas`);
+  const caps = await alla(`/v1/bundleIds/${bid.id}/bundleIdCapabilities`);
+  if (caps.some((c) => c.attributes.capabilityType === 'PUSH_NOTIFICATIONS')) { console.log(`- ${BUNDLE}: pushnotiser redan på`); return; }
+  await call('POST', '/v1/bundleIdCapabilities', { data: { type: 'bundleIdCapabilities', attributes: { capabilityType: 'PUSH_NOTIFICATIONS' }, relationships: { bundleId: rel('bundleIds', bid.id) } } });
+  console.log(`✓ ${BUNDLE}: pushnotiser påslagna`);
+}
 
-const K = { koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Kvar för Carl i ASC: App Privacy → "No, we do not collect data" → Publish. Sedan: node app/tools/asc-app.mjs skicka'); } };
+const K = { push, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Kvar för Carl i ASC: App Privacy → "No, we do not collect data" → Publish. Sedan: node app/tools/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();

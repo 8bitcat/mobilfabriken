@@ -6,7 +6,7 @@
 // 0.4.0: sista fasen BUGGJAKT (röd mätare: lagade buggar, LANSERA ÄNDÅ), och forskarnas poäng flyger som +1 till FP i hörnet.
 import { U, F, W, rect, ram, text, textB, knapp, panel, ikon, hit, inne, tw, kapa, matare, stjarnor, ljusa, mixa } from '../core/ui.js';
 import { ritaKontor } from '../art/kontor-vy.js';
-import { hud, flikrad, flikarFor } from './ram.js';
+import { hud, flikrad, flikLayout } from './ram.js';
 import { kr, dec, datumText } from '../sim/bas.js';
 import { byggkostnadPerDag, kopPrick, lagaBugg, avbryt, direktbygg, lanseringsKalkyl, slutaBuggjakt, PRICK_FP } from '../sim/projekt.js';
 import { nastaMal, malLista } from '../sim/mal.js';
@@ -111,8 +111,8 @@ function prickMal(G, farg) {
   if (farg === 'bla') return [u.bla + 2, 178];
   if (farg === 'gron' && arKonsolSpel(G)) {
     if (u.gron && pr.fas === 'mjukvara' && pr.status === 'bygger') return [u.gron - 2, 178];
-    const lista = flikarFor(G), i = lista.findIndex((f) => f.id === 'studios'), w = Math.floor(W / lista.length);
-    if (i >= 0) return [Math.floor((W - w * lista.length) / 2) + i * w + Math.floor(w / 2), 208];
+    const c = flikLayout(G, 'kontor').celler.find((f) => f.id === 'studios');
+    if (c) return [c.x + Math.floor(c.w / 2), 208];
   }
   return [u.rod - 2, 178];
 }

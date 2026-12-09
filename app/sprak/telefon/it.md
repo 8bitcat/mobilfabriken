@@ -48,9 +48,5 @@ simulatore,gestionale,telefono,business,magnate,impresa,pixel,retro,strategia,in
 
 **What's New** (max 500)
 ```
-Altri giochi di 8bitcat: un nuovo pulsante nella schermata iniziale mostra i nostri altri giochi (Pixelcity, Imperium e Momiji), a un tocco nell'App Store.
-
-Dopo un grande lancio ora puoi valutare Smartphone Empire. Aiuta molto un piccolo studio.
-
-Corsa ai regali di Natale: i link degli eventi dell'App Store aprono il gioco direttamente nel designer di cellulari.
+Serie: gioca più giorni di fila e i regali giornalieri crescono, fino al doppio. Amici: invita un amico con il tuo codice, sfidatevi azienda contro azienda e vedete i rispettivi lanci. Notifiche: un promemoria quando ti aspetta un regalo, un avviso quando un amico lancia qualcosa e quando il gioco riceve nuovi contenuti. Menu più chiari e un nuovo negozio che mostra cosa aiuta la tua azienda adesso.
 ```

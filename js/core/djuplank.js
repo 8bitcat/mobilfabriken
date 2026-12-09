@@ -6,13 +6,15 @@
 //   smartphoneempire://forskning   forskningen i det senaste bolaget
 //   smartphoneempire://kontor      kontoret i det senaste bolaget (FORTSÄTT)
 //   smartphoneempire://flerspel    «Fler spel från 8bitcat» (js/scener/flerspel.js)
+//   smartphoneempire://kompis/<kod> kompisfliken, kopplar ihop med kompisens kod (0.10.0, empire.8bitcat.io/k/<kod>)
+//   smartphoneempire://gavor       dagens gåva (streakpåminnelsen)
 // Finns inget bolag än stannar spelet på startskärmen. Capacitors App-tillägg (@capacitor/app): 'appUrlOpen' när
 // appen redan kör, getLaunchUrl() när länken startade den. Utan tillägget (webben, appen 1.1) händer ingenting –
 // på webben gör ?lank=design samma sak (och testerna anropar djuplankOppna direkt).
 import * as Spara from './spara.js';
 import { sattLjud } from './ljud.js';
 
-const MAL = { julhandel: 'design', design: 'design', forskning: 'forskning', kontor: 'kontor', flerspel: 'flerspel' };
+const MAL = { julhandel: 'design', design: 'design', forskning: 'forskning', kontor: 'kontor', flerspel: 'flerspel', kompis: 'kompis', gavor: 'gavor' };
 const plugin = () => { try { const C = window.Capacitor; return C?.isNativePlatform?.() ? C.Plugins?.App || null : null; } catch { return null; } };
 
 // svarar scenen som öppnades, eller null
@@ -28,7 +30,9 @@ export function djuplankOppna(A, url) {
     A.G = G; sattLjud(G.installningar?.ljud !== false);
   }
   A.dolj?.();
-  A.go(mal);
+  // kompis/<kod> (0.10.0, empire.8bitcat.io/k/<kod>): kompisfliken kopplar ihop med koden direkt
+  const kod = mal === 'kompis' ? /kompis\/([A-Z0-9]{6})/i.exec(String(url))?.[1] : null;
+  A.go(mal, kod ? { kod: kod.toUpperCase() } : {});
   return mal;
 }
 export function djuplankInit(A) {

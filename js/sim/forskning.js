@@ -97,7 +97,7 @@ export function vadLasesUpp(n) {
     case 'mobil': return $t('NU KAN NI GÖRA TELEFONER!');
     case 'kspel': return $t('NYTT SPEL ATT GÖRA');
     case 'tverktyg': return { forsk: $t('FORSKARNA GER 15 % FLER FP'), fabrik: $t('TELEFONERNA BLIR 6 % BILLIGARE ATT TILLVERKA'), bygg: $t('TEAMET BYGGER 15 % FORTARE'), salj: $t('TELEFONERNA SÄLJER 4 % MER'), pass: $t('INTÄKT VARJE MÅNAD FRÅN DINA KUNDER') }[u.effekt] || '';
-    case 'kverktyg': return { spel: $t('SPELUTVECKLARNA JOBBAR 15 % FORTARE'), test: $t('FÄRRE BUGGAR, LAGAS 25 % FORTARE'), forsk: $t('FORSKARNA GER 15 % FLER FP'), fabrik: $t('KONSOLERNA BLIR 6 % BILLIGARE'), salj: $t('KONSOLERNA SÄLJER 4 % MER'), hype: $t('MER HYPE NÄR KONSOLEN LANSERAS'), pass: $t('INTÄKT VARJE MÅNAD FRÅN SPELARNA') }[u.effekt] || '';
+    case 'kverktyg': return { spel: $t('SPELUTVECKLARNA JOBBAR 15 % FORTARE'), test: $t('FÄRRE BUGGAR, LAGAS 25 % FORTARE'), forsk: $t('FORSKARNA GER 15 % FLER FP'), fabrik: $t('KONSOLERNA BLIR 6 % BILLIGARE'), salj: $t('KONSOLERNA SÄLJER 4 % MER'), hype: $t('MER HYPE NÄR KONSOLEN LANSERAS'), pass: $t('INTÄKT VARJE MÅNAD FRÅN SPELARNA'), tillbehor: $t('INTÄKT VARJE MÅNAD FRÅN TILLBEHÖREN') }[u.effekt] || '';
     default: return '';
   }
 }

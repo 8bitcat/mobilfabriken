@@ -13,7 +13,12 @@ import { $t } from './core/i18n.js';
 import { startaAppuppdatering } from './core/appuppdatering.js';
 import { startKop, kopIBolaget } from './core/kop.js';
 import { uppdateraMusik } from './core/musik.js';
-import { djuplankInit } from './core/djuplank.js';   // 🔗 smartphoneempire://julhandel … (App Store-händelserna, appen 1.2)
+import { djuplankInit, djuplankOppna } from './core/djuplank.js';
+import { raknaDag } from './core/streak.js';   // 🔥 streak, notiser, kompisar och «Nytt i spelet» (0.10.0)
+import { pushInit } from './core/pushnotis.js';
+import { rapporteraStatus } from './core/kompis.js';
+import { nyttSedan } from './data/nytt.js';
+import { VERSION } from './version.js';   // 🔗 smartphoneempire://julhandel … (App Store-händelserna, appen 1.2)
 
 export const DAG_SEK = 2;
 const $ = (s) => document.querySelector(s);
@@ -178,13 +183,33 @@ addEventListener('pagehide', () => A.spara());
 document.addEventListener('visibilitychange', () => { if (document.hidden) A.spara(); });
 addEventListener('pointerdown', () => Ljud.lasUpp(), { once: true, capture: true });
 
+// ---------- varje dag och varje ny version (0.10.0) ----------
+// Streaken räknas när man spelar ett bolag (en gång per kalenderdag, ruta från dag 2). En ny version visar rutan
+// «Nytt i spelet» en gång. Läget skickas till kompisservern (högst var 5:e minut). Testerna (?test) får inga rutor.
+let dagligtT = 0;
+function dagligt(A) {
+  const G = A.G; if (!G) return;
+  const r = raknaDag();
+  if (!A.test && r.ny && r.dagar >= 2) G.ko.push({ typ: 'toast', text: $t`${r.dagar} DAGAR I RAD! GÅVAN ÄR STÖRRE I DAG`, farg: 'orange' });
+  try {
+    const sett = localStorage.getItem('mobilfabriken.settVersion');
+    if (sett !== VERSION) {
+      const nytt = sett ? nyttSedan(sett) : [];
+      if (!A.test && nytt.length) G.ko.push({ typ: 'nytt', versioner: nytt });
+      localStorage.setItem('mobilfabriken.settVersion', VERSION);
+    }
+  } catch { /* ok */ }
+  rapporteraStatus(G);
+}
+
 // ---------- loopen ----------
 function loop(nu) {
   const dt = Math.min(0.1, (nu - senast) / 1000); senast = nu; A.t += dt;
   const G = A.G;
   // autospar var 7:e dag räknas per bolag (byter man till ett bolag med lägre dag börjar räkningen om)
   // (förra bolagets toasts, kort och mål-lappar följer inte med till nästa bolag)
-  if (G !== sparatG) { sparatG = G; sparadDag = G ? G.dag : -1; A.autopausad = false; Notiser.rensa(); }
+  if (G !== sparatG) { sparatG = G; sparadDag = G ? G.dag : -1; A.autopausad = false; Notiser.rensa(); if (G) dagligt(A); }
+  if (G && A.t - dagligtT > 60) { dagligtT = A.t; dagligt(A); }
   // autopausen gäller det som hände under en speldag. En signal från ett klick (flytt, direktbygge) har redan
   // sitt kort som stoppar tiden medan det visas – låg flaggan kvar pausade spelet tyst en dag senare.
   if (G?.flaggor.autopaus) G.flaggor.autopaus = false;
@@ -224,6 +249,7 @@ function loop(nu) {
 A.go('start');
 requestAnimationFrame(loop);
 startaAppuppdatering(A);
+pushInit(A, djuplankOppna);   // notiser: påminnelser, push om nya släpp och kompisarnas lanseringar (appen 1.3)
 djuplankInit(A);   // länkar från App Store-händelserna (appen) och ?lank=design (webben)
 startKop(A);   // bara i appen: köp som godkänns senare och engångsköpen från Apple-kontot   // bara i App Store-appen: nya spelversioner hämtas tyst och gäller vid nästa start
 window.__A = A;   // testrobotarna (tools/*.mjs) styr spelet härifrån

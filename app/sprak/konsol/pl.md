@@ -51,5 +51,7 @@ symulator,biznes,firma,gry wideo,piksele,strategia,studio,8-bit,arcade,ekonomia,
 
 **What's New** (max 500)
 ```
-Nowość: pięć nowych gatunków oraz marka, wydarzenia i usługi studia. Console Empire jest teraz dostępne w 15 językach, z walutą twojego kraju. Gry trzeba teraz opracować w badaniach: 78 pomysłów na gry w dwunastu gatunkach, a niektóre wymagają odpowiedniej konsoli. Każda nowa konsola przechodzi przed premierą bugobranie, a w tym czasie możesz robić gry, które ukażą się tego samego dnia. Badacze zbierają własne punkty, a wszystko idzie wolniej i jest trudniejsze niż wcześniej.
+Serie: graj kilka dni z rzędu, a codzienne prezenty rosną, nawet dwukrotnie. Znajomi: zaproś znajomego swoim kodem, rywalizujcie firma na firmę i oglądajcie swoje premiery. Powiadomienia: przypomnienie, gdy czeka prezent, informacja, gdy znajomy coś wypuszcza i gdy gra dostaje nową zawartość. Czytelniejsze menu i nowy sklep, który pokazuje, co teraz pomoże twojej firmie.
+
+Nowa gałąź badań: akcesoria – pistolet świetlny, karta pamięci, mata taneczna i więcej, z przychodem co miesiąc.
 ```

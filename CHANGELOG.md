@@ -1,5 +1,36 @@
 # Nyheter i Mobilfabriken
 
+## 0.10.0 – Streaks och kompisar (2026-12-09)
+
+Carl: «notiser om att spela och få streaks … bjuda in en kompis att spela med så man kan ha två företag och tävla … när
+vi släpper nya saker ska man få en notis om att det finns nya saker».
+
+- **Streaks:** spelar man flera dagar i rad blir gåvorna 10 % större per dag, högst dubbelt så stora. Gåvorna visar
+  elden och antalet dagar, och spelet säger till från dag två. Korten i gåvoserien nollställs fortfarande aldrig.
+- **Kompisar (BOLAGET · KOMPISAR):** varje bolag får en kod med sex tecken. BJUD IN EN KOMPIS delar en länk
+  (empire.8bitcat.io/k/KOD) som öppnar appen och lägger till kompisen. Listan visar kompisarnas bolag, kassa, år och
+  senaste lansering, och en kompis lansering ger en pushnotis.
+- **Notiser (bara i appen):** spelet frågar om lov efter första lanseringen. Påminnelser kommer när streaken eller en
+  gåva väntar (kl. 18), efter tre och efter sju dagar. När vi släpper något nytt går en notis ut på spelarens språk.
+- **NYTT I SPELET:** första gången spelet startar i en ny version visas en ruta med det nya.
+- **Servern:** en liten Cloudflare-worker (server/empire) håller koderna, kompislistorna och pushkoderna. Den sparar
+  bara bolagsnamn, siffror ur spelet och pushkoden – inga namn, mejl eller konton.
+
+## 0.9.0 – Tydligare menyer (2026-12-09)
+
+Carl: «gör ett förslag på nya menyer som är mer intuitiva … tydligare vägar till köpet … lägg till fler forskningssaker».
+
+- **Grupperade flikar:** KONTOR (med BYGG och PERSONAL), TELEFONER/KONSOLER (med DESIGN), STUDIOS, FORSKNING och BOLAGET
+  (med NYHETER). Gruppen man står i fälls ut och visar sina delar, så raden är luftigare. Mio säger vilken grupp man ska
+  trycka på först.
+- **BUTIK som egen flik (bara i appen)** och ett guldplus vid KASSA och FP i toppraden.
+- **Ny butik:** fem kort med bild. Överst står det som hjälper bolaget just nu (det man kom för, annars det som fattas),
+  Stor investerare har märket BÄST VÄRDE, guldpaketet visar de sex ytorna och Supporter 16×.
+- **Länkar där behovet uppstår:** +FP bredvid STARTA när forskningspoängen inte räcker, INVESTERARE bredvid lånet vid
+  lanseringen och +KASSA när reklamen är för dyr.
+- **TILLBEHÖR, ny gren i konsolspelets forskning:** extra handkontroller, ljuspistolen, minneskortet, ratten, dansmattan,
+  gitarrkontrollen, prokontrollen och VR-glasögonen. Varje tillbehör ger en intäkt varje månad från alla som har en konsol.
+
 ## 0.8.0 – Tuffare marknad (2026-12-09)
 
 Carl: «gör spelet svårare så man tvingas tänka till lite … fixa alla länkar till att handla i spelet … lägg till ännu fler saker».

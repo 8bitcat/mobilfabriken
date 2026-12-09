@@ -48,9 +48,5 @@ simulador,telefone,negócios,gestão,magnata,pixel,retro,estratégia,inventor,st
 
 **What's New** (max 500)
 ```
-Mais jogos da 8bitcat: um novo botão no ecrã inicial mostra os nossos outros jogos (Pixelcity, Imperium e Momiji), a um toque na App Store.
-
-Depois de um grande lançamento, já podes avaliar o Smartphone Empire. Ajuda muito um pequeno estúdio.
-
-Compras de Natal: as ligações dos eventos da App Store abrem o jogo diretamente no designer de telemóveis.
+Sequências: joga vários dias seguidos e os teus presentes diários crescem, até ao dobro. Amigos: convida um amigo com o teu código, competem empresa contra empresa e veem os lançamentos um do outro. Notificações: um lembrete quando um presente te espera, um aviso quando um amigo lança algo e quando o jogo recebe conteúdo novo. Menus mais claros e uma nova loja que mostra o que ajuda a tua empresa agora.
 ```

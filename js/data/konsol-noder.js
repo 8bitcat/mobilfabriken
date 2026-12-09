@@ -19,6 +19,7 @@ export const K_KATEGORIER = [
   { id: 'kenheter', namn: $t('ENHETER'), farg: 0xe8e8f0 },
   { id: 'kspel', namn: $t('SPELIDÉER'), farg: 0x7ee07e },
   { id: 'kverktyg', namn: $t('STUDIO'), farg: 0xe0a0d0 },
+  { id: 'ktillbehor', namn: $t('TILLBEHÖR'), farg: 0xf0a040 },
   { id: 'kmobil', namn: $t('MOBIL'), farg: 0xf060b0 },
 ];
 
@@ -63,7 +64,7 @@ function bygg() {
   }
   // STUDIO: verktygen, en rad per sort (spelmotor, testlabb, forskarlabb, fabrik)
   for (const [eff, radnamn] of Object.entries(VERKTYG_RAD)) {
-    rad('kverktyg', radnamn, VERKTYG.filter((v) => v.effekt === eff), (v) => ({ typ: 'kverktyg', linje: 'konsol', id: v.id, effekt: v.effekt, nyckel: `kverk-${v.id}` }), true, (v) => v.kraver || null);
+    rad(eff === 'tillbehor' ? 'ktillbehor' : 'kverktyg', radnamn, VERKTYG.filter((v) => v.effekt === eff), (v) => ({ typ: 'kverktyg', linje: 'konsol', id: v.id, effekt: v.effekt, nyckel: `kverk-${v.id}` }), true, (v) => v.kraver || null);
   }
   // telefonavdelningen: kräver fickkonsol, pekskärm och trådlöst nät. Finns inte i appen Console Empire (bara konsoler,
   // Carl 2026-11-25: två appar med ren delning) – utan noden öppnas telefonerna aldrig.

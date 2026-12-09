@@ -1,12 +1,12 @@
 // Ramen runt spelet: HUD:en överst (bolag, kassa, FP, team, rykte, hastighet) och flikraden nederst.
-import { U, F, W, rect, ram, text, textB, knapp, ikon, hit, inne, tw, kapa, ljusa, morka, mixa, BIG } from '../core/ui.js';
+import { U, F, W, rect, ram, text, textB, knapp, ikon, hit, markera, inne, tw, kapa, ljusa, morka, mixa, BIG } from '../core/ui.js';
 import { kr, dec, datumText, arsdel, arAv } from '../sim/bas.js';
 import { ljudPa, sattLjud } from '../core/ljud.js';
 import { kontorsVarden } from '../sim/kontor.js';
 import { gavaKlar } from './gavor.js';
 import { $t, LANG_INFO } from '../core/i18n.js';
 import { arSupporter } from '../core/kop.js';
-import { butikSyns } from '../core/butikslank.js';
+import { butikSyns, tillButiken } from '../core/butikslank.js';
 
 export const INNEHALL = { y: 14, h: 188 };   // ytan mellan HUD och flikrad
 export const FLIKAR = [
@@ -18,6 +18,7 @@ export const FLIKAR = [
   { id: 'design', namn: $t('DESIGN'), ikon: 'penna', farg: F.gron },
   { id: 'forskning', namn: $t('FORSKNING'), ikon: 'kolv' },
   { id: 'nyheter', namn: $t('NYHETER'), ikon: 'tidning' },
+  { id: 'kompis', namn: $t('KOMPISAR'), ikon: 'team' },
 ];
 
 export function hud(A) {
@@ -37,14 +38,24 @@ export function hud(A) {
   const del = arsdel(G.dag) - arAv(G.dag);
   if (!LANG_INFO?.rtl) { rect(61, 9, 31, 3, F.lo); rect(61, 9, Math.round(31 * del), 3, F.bla); }   // det arabiska datumet är bredare
   hit(13, 0, 81, 13, { klick: () => A.go('bolaget'), namn: 'hud-bolag' });
-  const cell = (x, ik, ikc, etikett, varde, vc, namn, klick) => {
+  // plus: guldplus efter värdet som öppnar butiken (0.9.0, bara där butiken finns), aldrig förbi slut (nästa cell)
+  const cell = (x, ik, ikc, etikett, varde, vc, namn, klick, plus = null) => {
     // arabiskan är för hög för två rader i den 14 px höga raden: ikonen räcker som etikett och värdet centreras
     if (LANG_INFO?.rtl) { ikon(ik, x, 3, ikc); text(varde, x + 9, 5, vc); }
     else { ikon(ik, x, 3, ikc); text(etikett, x + 9, 2, F.dim2); text(varde, x + 9, 8, vc); }
     if (klick) hit(x - 1, 0, 50, 13, { klick, namn });
+    if (plus) {
+      const px = Math.min(x + 9 + Math.max(LANG_INFO?.rtl ? 0 : tw(etikett), tw(varde)) + 2, plus.slut - 8), hov = inne(px - 1, 0, 9, 13);
+      const c = hov ? ljusa(F.guld, 0.2) : F.guld;
+      rect(px, 3, 7, 7, c); rect(px, 3, 7, 1, ljusa(c, 0.35)); rect(px, 9, 7, 1, morka(c, 0.35));
+      rect(px + 3, 4, 1, 5, 0x1a1300); rect(px + 1, 6, 5, 1, 0x1a1300);
+      hit(px - 1, 0, 9, 13, { klick: () => tillButiken(A, plus.vad), namn: namn + '-plus' });
+    }
   };
-  cell(96, 'pengar', F.gron, $t('KASSA'), kr(b.kassa, b.kassa >= 1e7), b.kassa < 0 ? F.rod2 : F.text, 'hud-kassa', () => A.go('bolaget'));
-  cell(158, 'fp', F.bla2, $t('FP'), String(Math.floor(b.fp)), F.text, 'hud-fp', () => A.go('forskning'));
+  const butik = butikSyns();
+  // med guldplus skrivs kassan kort från en miljon (2,4 MKR), så att plusset får plats före FP
+  cell(96, 'pengar', F.gron, $t('KASSA'), kr(b.kassa, b.kassa >= (butik ? 1e6 : 1e7)), b.kassa < 0 ? F.rod2 : F.text, 'hud-kassa', () => A.go('bolaget'), butik ? { vad: 'pengar', slut: 157 } : null);
+  cell(158, 'fp', F.bla2, $t('FP'), String(Math.floor(b.fp)), F.text, 'hud-fp', () => A.go('forskning'), butik ? { vad: 'fp', slut: 195 } : null);
   const v = kontorsVarden(G);
   cell(196, 'team', F.lila2, $t('TEAM'), `${G.personal.length}/${v.bord}`, F.text, 'hud-team', () => A.go('personal'));
   cell(232, 'stjarna', F.guld, $t('RYKTE'), dec(b.rykte, 2), F.text, 'hud-rykte', () => A.go('bolaget'));
@@ -82,30 +93,65 @@ export const K_FLIKAR = [
   { id: 'design', namn: $t('DESIGN'), ikon: 'penna', farg: F.gron },
   { id: 'forskning', namn: $t('FORSKNING'), ikon: 'kolv' },
   { id: 'nyheter', namn: $t('NYHETER'), ikon: 'tidning' },
+  { id: 'kompis', namn: $t('KOMPISAR'), ikon: 'team' },
 ];
 export const flikarFor = (G) => (G?.lage === 'konsol' ? K_FLIKAR : FLIKAR);
+
+// 0.9.0 (Carl 2026-12-09: "menyer som är mer intuitiva", "tydligare vägar till köpet"): flikarna är grupperade.
+// Raden visar grupperna; den grupp man står i fälls ut och visar sina delar (KONTOR → KONTOR · BYGG · PERSONAL,
+// TELEFONER → TELEFONER · DESIGN, BOLAGET → BOLAGET · NYHETER). BUTIK är en egen flik där butiken finns.
+// En dold del har ändå sin markering (flik-<id>) på gruppen, så att Mio och testerna hittar vägen dit, och
+// dolda['flik-<id>'] säger vilken grupp man ska trycka på först (handledning.js).
+const GRUPPER = [
+  { id: 'kontor', del: ['kontor', 'bygg', 'personal'] },
+  { id: 'telefoner', del: ['telefoner', 'design'], mal: (G) => (G.produkter.length || G.projekt.length ? 'telefoner' : 'design') },
+  { id: 'studios', del: ['studios'], konsol: true },
+  { id: 'forskning', del: ['forskning'] },
+  { id: 'bolaget', del: ['bolaget', 'nyheter', 'kompis'] },
+  { id: 'butik', del: ['butik'], butik: true },
+];
+const BUTIKSFLIK = { id: 'butik', namn: $t('BUTIK'), ikon: 'pengar', farg: F.guld };
+export const dolda = {};
+export function flikLayout(G, aktiv) {
+  const lista = flikarFor(G), flik = (id) => (id === 'butik' ? BUTIKSFLIK : lista.find((f) => f.id === id));
+  const grupper = GRUPPER.filter((g) => (!g.konsol || G?.lage === 'konsol') && (!g.butik || butikSyns()));
+  const celler = [], skuggor = [];
+  for (const g of grupper) {
+    const oppen = g.del.includes(aktiv) && g.del.length > 1, f0 = flik(g.del[0]);
+    if (oppen) g.del.forEach((id, j) => { const f = flik(id); celler.push({ ...f, grupp: g, sub: true, forsta: j === 0, sista: j === g.del.length - 1 }); });
+    else { const c = { ...f0, grupp: g, mal: g.mal ? g.mal(G) : g.del[0] }; celler.push(c); g.del.slice(1).forEach((id) => skuggor.push({ id, c, gnamn: f0.namn })); }
+  }
+  // bredd efter namnet (ikon + text), resten delas lika; ryms det inte tappar flikarna ikonen och kapas
+  let nat = celler.map((c) => tw(c.namn) + 18), sum = nat.reduce((a, b) => a + b, 0);
+  const ikoner = sum <= W;
+  if (!ikoner) { nat = celler.map((c) => tw(c.namn) + 6); sum = nat.reduce((a, b) => a + b, 0); }
+  const extra = W - sum, bredder = extra >= 0 ? nat.map((n) => n + Math.floor(extra / celler.length)) : nat.map((n) => Math.floor(n * W / sum));
+  let x = Math.max(0, Math.floor((W - bredder.reduce((a, b) => a + b, 0)) / 2));
+  celler.forEach((c, i) => { c.x = x; c.w = bredder[i]; c.ikoner = ikoner; x += c.w; });
+  return { celler, skuggor };
+}
 export function flikrad(A, aktiv) {
-  const y = 202, lista = flikarFor(A.G), lika = Math.floor(W / lista.length);
-  // Lika breda flikar så länge namnen ryms. Annars (långa namn på andra språk, 2026-12-02) får varje flik bredd
-  // efter sitt namn och resten delas lika, så att en lång etikett lånar plats av sina korta grannar.
-  const nat = lista.map((f) => tw(f.namn) + 6), ryms = nat.every((n) => n - 4 <= lika);   // texten + 1 px marginal
-  const bredder = ryms ? lista.map(() => lika) : (() => { const extra = Math.max(0, W - nat.reduce((a, b) => a + b, 0)); return nat.map((n) => n + Math.floor(extra / lista.length)); })();
-  const start = Math.max(0, Math.floor((W - bredder.reduce((a, b) => a + b, 0)) / 2));
+  const y = 202, { celler, skuggor } = flikLayout(A.G, aktiv);
   rect(0, y, W, 14, 0x0a0d1a); rect(0, y, W, 1, F.hi);
-  lista.forEach((f, i) => {
-    // smala flikar (nio i konsolspelet): ikonen bara på den valda, annars namnet centrerat
-    const w = bredder[i], smal = w < 48;
-    const x = start + bredder.slice(0, i).reduce((a, b) => a + b, 0), valt = f.id === aktiv, hov = inne(x, y, w, 14);
-    const bas = valt ? (f.farg ? mixa(f.farg, F.panel, 0.55) : F.panel3) : hov ? F.panel2 : 0x0a0d1a;
+  for (const k of Object.keys(dolda)) delete dolda[k];
+  // den öppna gruppen: ett gemensamt fält bakom delarna
+  const sub = celler.filter((c) => c.sub);
+  if (sub.length) { const gx = sub[0].x, gw = sub[sub.length - 1].x + sub[sub.length - 1].w - gx; rect(gx + 1, y + 1, gw - 2, 13, F.panel); rect(gx + 1, y + 1, gw - 2, 1, F.bla2); }
+  for (const c of celler) {
+    const valt = c.id === aktiv, hov = inne(c.x, y, c.w, 14), w = c.w, x = c.x;
+    const bas = valt ? (c.farg ? mixa(c.farg, F.panel, 0.55) : F.panel3) : hov ? F.panel2 : c.sub ? F.panel : 0x0a0d1a;
     rect(x + 1, y + 2, w - 2, 12, bas);
-    if (f.farg) { rect(x + 1, y + 2, w - 2, 1, f.farg); }
-    if (valt) rect(x + 1, y + 13, w - 2, 1, f.farg || F.bla2);
-    const tc = valt ? F.text : F.dim;
-    if (!smal && tw(f.namn) + 14 <= w) { ikon(f.ikon, x + 3, y + 5, valt ? (f.farg || F.bla2) : F.dim2); text(f.namn, x + 12, y + 6, tc); }
-    else if (tw(f.namn) + 12 <= w) { ikon(f.ikon, x + 3, y + 5, valt ? (f.farg || F.bla2) : F.dim2); text(f.namn, x + 11, y + 6, tc); }
-    else text(f.namn, x + Math.floor(w / 2), y + 6, tc, { just: 'c' });
-    hit(x, y, w, 14, { klick: () => A.go(f.id), namn: 'flik-' + f.id });
-  });
+    if (c.farg) rect(x + 1, y + 2, w - 2, 1, c.farg);
+    if (valt) rect(x + 1, y + 13, w - 2, 1, c.farg || F.bla2);
+    if (c.sub && !c.sista) rect(x + w - 1, y + 4, 1, 8, F.hi);
+    const tc = valt ? F.text : c.id === 'butik' ? F.guld : F.dim, ic = valt ? (c.farg || F.bla2) : c.id === 'butik' ? F.guld : F.dim2;
+    const namn = kapa(c.namn, w - (c.ikoner ? 14 : 4));
+    if (c.ikoner) { const bw = tw(namn) + 11, bx = x + Math.max(2, Math.floor((w - bw) / 2)); ikon(c.ikon, bx, y + 5, ic); text(namn, bx + 11, y + 6, tc); }
+    else text(namn, x + Math.floor(w / 2), y + 6, tc, { just: 'c' });
+    const mal = c.mal || c.id;
+    hit(x, y, w, 14, { klick: () => (mal === 'butik' ? tillButiken(A) : A.go(mal)), namn: 'flik-' + c.id });
+  }
+  for (const s of skuggor) { markera('flik-' + s.id, s.c.x, y, s.c.w, 14); dolda['flik-' + s.id] = s.gnamn; }
 }
 // rubrikrad överst i innehållet: rubrik + underrad (+ "tiden står still")
 export function rubrik(text1, rad2, o = {}) {

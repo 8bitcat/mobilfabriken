@@ -1,7 +1,9 @@
-// GÅVOR – sju kort, ett per riktig kalenderdag du spelar. Ingen streak som nollställs (familjespel):
+// GÅVOR – sju kort, ett per riktig kalenderdag du spelar. Kortserien nollställs aldrig (familjespel):
 // missar du en dag fortsätter du där du var. Pengagåvorna växer med bolaget.
+// Streaken (0.10.0, core/streak.js) är en bonus ovanpå: dagar i rad ger +10 % per dag på gåvorna, högst +100 %.
+// Missar man en dag börjar bonusen om, men korten och det man fått finns kvar.
 // Serien räknas per bolag (G.gavor, SPELDESIGN §4) – samma bolag som får gåvorna och dag 5-bonusen.
-import { F, W, rect, ram, text, textB, knapp, panel, kort, ikon, hit, stycke, mixa, ljusa, BIG } from '../core/ui.js';
+import { F, W, rect, ram, text, textB, knapp, panel, kort, ikon, hit, stycke, mixa, ljusa, tw, kapa, BIG } from '../core/ui.js';
 import { hud, flikrad } from './ram.js';
 import { konfetti } from '../core/notiser.js';
 import { intakt, nyhet } from '../sim/spel.js';
@@ -9,6 +11,7 @@ import { LEGENDARISKA } from '../data/delar.js';
 import { kr } from '../sim/bas.js';
 import * as Spara from '../core/spara.js';
 import { $t } from '../core/i18n.js';
+import { streak, streakBonus } from '../core/streak.js';
 
 const idag = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 export const KORT = [
@@ -38,13 +41,15 @@ export function gavor(A) {
   const G = A.G;
   let lage = gavoLaget(G), oppnat = null;
   const nastaKort = () => lage.senast === idag() ? null : (lage.kort % 7);
-  const belopp = (k) => k.typ === 'pengar' ? Math.max(k.bas, Math.round(0.1 * veckoOmsattning(G) / 1000) * 1000) : k.bas;
+  // streaken (0.10.0): +10 % per dag i rad på pengar och FP, högst +100 %
+  const bonus = 1 + streakBonus();
+  const belopp = (k) => k.typ === 'pengar' ? Math.round(bonus * Math.max(k.bas, Math.round(0.1 * veckoOmsattning(G) / 1000) * 1000) / 1000) * 1000 : Math.round(k.bas * bonus);
   function oppna() {
     const nasta = nastaKort();
     if (nasta == null) return;
     const k = KORT[nasta];
     if (k.typ === 'pengar') intakt(G, belopp(k), 'gavor');
-    else if (k.typ === 'fp') G.bolag.fp += k.bas;
+    else if (k.typ === 'fp') G.bolag.fp += belopp(k);
     else if (k.typ === 'lada') { const ny = LEGENDARISKA.filter((l) => !G.legendariska.includes(l.id) && l.id !== 'guld'); const l = ny[Math.floor(Math.random() * ny.length)] || LEGENDARISKA[0]; if (!G.legendariska.includes(l.id)) G.legendariska.push(l.id); oppnat = l.namn; }
     else if (k.typ === 'influencer') G.inventarie.influencer++;
     else if (k.typ === 'guld') { G.inventarie.direktbygge++; if (!G.legendariska.includes('guld')) G.legendariska.push('guld'); }
@@ -57,7 +62,11 @@ export function gavor(A) {
     tid: false,
     rita() {
       rect(0, 14, W, 188, 0x0b0e1c);
-      textB($t('GÅVOR'), 4, 16, F.guld); text($t('EN GÅVA VARJE DAG DU SPELAR – MISSAR DU EN DAG FORTSÄTTER DU DÄR DU VAR'), 44, 18, F.dim);
+      textB($t('GÅVOR'), 4, 16, F.guld);
+      // streaken uppe till höger: dagar i rad och bonusen på gåvorna
+      const st = streak(), stText = $t`${st} DAGAR I RAD`, bt = st > 1 ? $t`GÅVORNA +${Math.round(streakBonus(st) * 100)} %` : $t('SPELA I MORGON FÖR BONUS'), sx = W - 6 - Math.max(tw(stText, BIG), tw(bt)) - 12;
+      ikon('eld', sx, 17, F.orange2, 1); textB(stText, sx + 10, 15, F.orange2); text(bt, sx + 10, 24, F.dim);
+      text(kapa($t('EN GÅVA VARJE DAG DU SPELAR – MISSAR DU EN DAG FORTSÄTTER DU DÄR DU VAR'), sx - 50), 44, 18, F.dim);
       const nasta = nastaKort();
       KORT.forEach((k, i) => {
         const x = 4 + i * 54, y = 30, klar = i < (lage.kort % 7) || (lage.senast === idag() && i === (lage.kort - 1) % 7), nu = i === nasta;
@@ -65,7 +74,7 @@ export function gavor(A) {
         rect(x + 3, y + 3, 22, 8, mixa(k.farg, F.panel, 0.4)); text($t`DAG ${k.dag}`, x + 5, y + 5, F.text);
         rect(x + 8, y + 15, 35, 30, mixa(k.farg, F.panel2, 0.7)); ikon(k.ikon, x + 19, y + 24, k.farg, 2);
         text(k.namn, x + 26, y + 50, F.text, { just: 'c' });
-        text(k.typ === 'pengar' ? kr(belopp(k), true) : k.typ === 'fp' ? $t`+${k.bas} FP` : '', x + 26, y + 58, k.farg, { just: 'c' });
+        text(k.typ === 'pengar' ? kr(belopp(k), true) : k.typ === 'fp' ? $t`+${belopp(k)} FP` : '', x + 26, y + 58, k.farg, { just: 'c' });
         if (k.info) stycke(k.info, x + 26, y + 56, 45, F.dim, { rad: 6, just: 'c' });   // högst två rader (y + 56–66) – ÖPPNA!/låsraden börjar på y + 67
         if (klar) { rect(x + 3, y + 68, 45, 9, F.panel3); ikon('bock', x + 22, y + 69, F.gron2); }
         else if (nu) knapp(x + 3, y + 67, 45, 11, $t('ÖPPNA!'), { stil: 'gron', klick: oppna, namn: 'gava-oppna' });

@@ -51,5 +51,7 @@ simulasi,retro,pixel,strategi,perusahaan,usaha,pengusaha,manajemen,studio,8-bit,
 
 **What's New** (max 500)
 ```
-Baru: lima genre lagi dan alat studio untuk merek, acara, dan layanan. Console Empire kini tersedia dalam 15 bahasa, dengan mata uang negaramu sendiri. Game sekarang harus diriset dulu: 78 ide game dalam dua belas genre, dan sebagian butuh konsol yang tepat. Setiap konsol baru menjalani perburuan bug sebelum peluncuran, dan sementara itu kamu bisa membuat game yang rilis di hari yang sama. Peneliti mengumpulkan poin sendiri, dan semuanya lebih lambat dan lebih sulit dari sebelumnya.
+Beruntun: main beberapa hari berturut-turut dan hadiah harianmu bertambah, hingga dua kali lipat. Teman: undang teman dengan kodemu, bersaing perusahaan lawan perusahaan dan lihat peluncuran masing-masing. Notifikasi: pengingat saat ada hadiah, kabar saat teman meluncurkan produk dan saat game mendapat konten baru.
+
+Cabang riset baru: aksesori – pistol cahaya, kartu memori, matras dansa dan lainnya, yang menghasilkan uang setiap bulan.
 ```

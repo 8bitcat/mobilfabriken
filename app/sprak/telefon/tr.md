@@ -48,9 +48,5 @@ simülasyon,simülatör,işletme,iş,akıllı,cep,patron,piksel,retro,strateji,m
 
 **What's New** (max 500)
 ```
-8bitcat'ten daha fazla oyun: başlangıç ekranındaki yeni düğme diğer oyunlarımızı – Pixelcity, Imperium ve Momiji – App Store'da tek dokunuş uzağında gösteriyor.
-
-Harika bir lansman şovundan sonra artık Smartphone Empire'ı puanlayabilirsin. Bu küçük bir stüdyoya çok yardımcı olur.
-
-Yılbaşı alışverişi: App Store etkinliklerindeki bağlantılar oyunu doğrudan telefon tasarımcısında açıyor.
+Seriler: art arda birkaç gün oyna, günlük hediyelerin büyüsün, iki katına kadar. Arkadaşlar: kodunla bir arkadaşını davet et, şirket şirkete yarışın ve birbirinizin lansmanlarını görün. Bildirimler: bir hediye beklediğinde hatırlatma, bir arkadaşın lansman yaptığında ve oyuna yeni içerik geldiğinde haber. Daha net menüler ve şirketine şu an neyin yardım ettiğini gösteren yeni bir mağaza.
 ```

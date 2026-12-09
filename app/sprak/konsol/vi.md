@@ -51,5 +51,7 @@ tycoon,mô phỏng,kinh doanh,công ty,pixel,chiến thuật,studio,8-bit,điệ
 
 **What's New** (max 500)
 ```
-Mới: nhập vai, chiến thuật, nhịp điệu, vận động, sáng tạo, cùng công cụ thương hiệu, sự kiện và dịch vụ. Console Empire nay có 15 ngôn ngữ, dùng tiền tệ của nước bạn. Game giờ phải được nghiên cứu: 78 ý tưởng game thuộc mười hai thể loại, và một số cần đúng loại máy. Mỗi máy mới đều qua một đợt săn bug trước khi ra mắt, và trong lúc đó bạn có thể làm game phát hành cùng ngày. Nhà nghiên cứu tự tích điểm riêng, và mọi thứ chậm hơn, khó hơn trước.
+Chuỗi ngày: chơi nhiều ngày liên tiếp để quà mỗi ngày lớn dần, tới gấp đôi. Bạn bè: mời bạn bằng mã của bạn, thi đấu công ty với công ty và xem các lần ra mắt của nhau. Thông báo: nhắc khi có quà đang chờ, báo khi bạn bè ra mắt sản phẩm và khi game có nội dung mới. Menu rõ ràng hơn và cửa hàng mới cho thấy điều gì đang giúp công ty bạn lúc này.
+
+Nhánh nghiên cứu mới: phụ kiện – súng ánh sáng, thẻ nhớ, thảm nhảy và hơn nữa, mang lại thu nhập mỗi tháng.
 ```

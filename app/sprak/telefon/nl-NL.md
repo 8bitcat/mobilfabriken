@@ -48,9 +48,5 @@ simulator,simulatie,telefoon,mobiel,bedrijf,ondernemer,business,pixel,retro,stra
 
 **What's New** (max 500)
 ```
-Meer games van 8bitcat: een nieuwe knop op het startscherm toont onze andere games (Pixelcity, Imperium en Momiji), één tik verwijderd in de App Store.
-
-Na een geweldige lanceringsshow kun je Smartphone Empire nu beoordelen. Dat helpt een kleine studio enorm.
-
-Kerstdrukte: links uit App Store-evenementen openen de game meteen in de telefoonontwerper.
+Reeksen: speel meerdere dagen achter elkaar en je dagelijkse cadeaus groeien, tot het dubbele. Vrienden: nodig een vriend uit met je code, strijd bedrijf tegen bedrijf en zie elkaars lanceringen. Meldingen: een herinnering als er een cadeau klaarligt, een seintje als een vriend lanceert en als het spel nieuwe inhoud krijgt. Duidelijkere menu's en een nieuwe winkel die laat zien wat je bedrijf nu helpt.
 ```
