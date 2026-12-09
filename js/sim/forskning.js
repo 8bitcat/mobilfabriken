@@ -10,16 +10,19 @@ import { K_DELAR, K_ENHETER, K_FUNKTIONER } from '../data/konsol.js';
 import { kontorAv } from '../data/varld.js';
 import { arAv, arsdel, klamp, kr } from './bas.js';
 import { $t } from '../core/i18n.js';
-import { signal, nyhet, betala, arKonsolSpel, prisniva, K_TEMPO } from './spel.js';
+import { signal, nyhet, betala, arKonsolSpel, prisniva, K_TEMPO, brist } from './spel.js';
 import { kontorsVarden } from './kontor.js';
 import { oppnaMobil } from './konsol.js';
 import { APPLAGE } from '../core/applage.js';
 
+export const T_FP = 2;
 export function fpPris(G, nod) {
   const ar = arsdel(G.dag);
   const f = ar <= nod.ar ? 1 : Math.max(0.3, Math.pow(0.88, ar - nod.ar));
   // konsolteknikerna kostar 2,5 gånger mer: FP samlades annars på hög i konsolspelet (484 kvar efter tre år)
-  return Math.max(1, Math.round(nod.fp * f * (nod.linje === 'konsol' && nod.ar > 1982 ? 2.5 : 1)));   // 1982 (handledningen) som förut
+  // telefonteknikerna 1,5 gånger (0.8.0, svårare); GPS är handledningens första och kostar som förut
+  const linjeF = nod.linje === 'konsol' ? (nod.ar > 1982 ? 2.5 : 1) : (nod.id === 'funk-gps' ? 1 : T_FP);
+  return Math.max(1, Math.round(nod.fp * f * linjeF));   // 1982 (handledningen) som förut
 }
 // noder som också kostar pengar (TELEFONAVDELNINGEN): en ny avdelning är ett bygge, inte bara forskning
 export const krPris = (G, nod) => (nod.kostnadKr ? Math.round(nod.kostnadKr * prisniva(G) / 10_000) * 10_000 : 0);
@@ -31,7 +34,8 @@ export function dagar(G, nod) {
 export const labbspar = (G) => kontorAv(G.kontor.niva).labb;
 
 // noderna spelaren ser: telefonspelet bara telefonernas, konsolspelet båda (telefonernas låsta tills avdelningen finns)
-export const synligaNoder = (G) => (arKonsolSpel(G) ? (APPLAGE === 'konsol' ? K_NODER : [...K_NODER, ...NODER]) : NODER);
+// FÖRETAGET (telefonens verktyg, 0.8.0) syns inte i konsolspelet – där har studion egna verktyg
+export const synligaNoder = (G) => (arKonsolSpel(G) ? (APPLAGE === 'konsol' ? K_NODER : [...K_NODER, ...NODER.filter((n) => n.kat !== 'foretaget')]) : NODER);
 // spärren: en nod som inte hör till spelläget går inte att forska
 const sparrad = (G, nod) => (arKonsolSpel(G) ? (nod.linje !== 'konsol' && !G.flaggor.mobil) : nod.linje === 'konsol');
 
@@ -51,7 +55,7 @@ export function starta(G, nodId) {
   if (st !== 'redo') return { ok: false, fel: { klar: $t('REDAN FORSKAD'), pagar: $t('PÅGÅR REDAN'), last: sparrad(G, n) ? $t('KRÄVER TELEFONAVDELNINGEN') : $t('FORSKA FÖREGÅNGAREN FÖRST'), uppfinns: $t`UPPFINNS ${n.ar}` }[st] };
   if (G.forskning.pagar.length >= labbspar(G)) return { ok: false, fel: labbspar(G) > 1 ? $t('ALLA LABBSPÅR ÄR UPPTAGNA') : $t('LABBET FORSKAR REDAN PÅ NÅGOT') };
   const pris = fpPris(G, n), kronor = krPris(G, n);
-  if (G.bolag.fp < pris) return { ok: false, fel: $t('FÖR LITE FORSKNINGSPOÄNG') };
+  if (G.bolag.fp < pris) return brist(G, 'fp');
   if (kronor && G.bolag.kassa < kronor) return { ok: false, fel: $t`KOSTAR ${kr(kronor)}` };
   G.bolag.fp -= pris;
   if (kronor) betala(G, kronor, 'forskning');
@@ -92,6 +96,7 @@ export function vadLasesUpp(n) {
     case 'kenhet': return $t`NY SORTS KONSOL: ${K_ENHETER.find((e) => e.id === u.id).namn}!`;
     case 'mobil': return $t('NU KAN NI GÖRA TELEFONER!');
     case 'kspel': return $t('NYTT SPEL ATT GÖRA');
+    case 'tverktyg': return { forsk: $t('FORSKARNA GER 15 % FLER FP'), fabrik: $t('TELEFONERNA BLIR 6 % BILLIGARE ATT TILLVERKA'), bygg: $t('TEAMET BYGGER 15 % FORTARE'), salj: $t('TELEFONERNA SÄLJER 4 % MER'), pass: $t('INTÄKT VARJE MÅNAD FRÅN DINA KUNDER') }[u.effekt] || '';
     case 'kverktyg': return { spel: $t('SPELUTVECKLARNA JOBBAR 15 % FORTARE'), test: $t('FÄRRE BUGGAR, LAGAS 25 % FORTARE'), forsk: $t('FORSKARNA GER 15 % FLER FP'), fabrik: $t('KONSOLERNA BLIR 6 % BILLIGARE'), salj: $t('KONSOLERNA SÄLJER 4 % MER'), hype: $t('MER HYPE NÄR KONSOLEN LANSERAS'), pass: $t('INTÄKT VARJE MÅNAD FRÅN SPELARNA') }[u.effekt] || '';
     default: return '';
   }

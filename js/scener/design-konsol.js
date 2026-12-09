@@ -6,6 +6,7 @@
 import { U, F, rect, ram, text, textB, knapp, kort, reglage, ikon, hit, tw, kapa, radbryt, lista, ljusa, mixa } from '../core/ui.js';
 import { K_GRUPPER, K_DELAR, K_KAROSSER, K_ENHETER, K_FUNKTIONER, kDelAv, kNivaAv, kEnhetAv } from '../data/konsol.js';
 import { YTOR, LEGENDARISKA } from '../data/delar.js';
+import { lastaYtor, tillButiken } from '../core/butikslank.js';
 import { SPEL, egetSpelAv } from '../data/konsol-varld.js';
 import { NOD } from '../data/noder.js';
 import { GLIMT, glimtBild } from '../konsol/glimtar.js';
@@ -187,8 +188,9 @@ export function konsolSteg(api) {
         hit(x, yy, 14, 10, { klick: () => { d.farg = c; }, namn: 'kfarg-' + i });
       });
       y += 28; text($t('YTA'), RX, y, F.dim); y += 7;
-      const ytor = [...YTOR, ...LEGENDARISKA.filter((l) => G.legendariska.includes(l.id)).map((l) => ({ id: 'leg-' + l.id, namn: l.namn, kostnad: 0, farg: l.farg }))];
+      const ytor = [...YTOR, ...LEGENDARISKA.filter((l) => G.legendariska.includes(l.id)).map((l) => ({ id: 'leg-' + l.id, namn: l.namn, kostnad: 0, farg: l.farg })), ...lastaYtor(G)];
       radLista(y, ytor.map((yt) => ({ rita: (yy, kw) => {
+        if (yt.last) { kort(RX, yy, kw, 11, { namn: 'yta-' + yt.id, klick: () => tillButiken(api.A) }); ikon('las', RX + 3, yy + 2, F.dim2); text(kapa(yt.namn, kw - 70), RX + 13, yy + 3, F.dim); text($t('GULDPAKETET'), RX + kw - 6, yy + 3, F.guld, { just: 'h' }); return; }
         kort(RX, yy, kw, 11, { vald: d.yta === yt.id, namn: 'yta-' + yt.id, klick: () => { d.yta = yt.id; if (yt.farg) d.farg = yt.farg; } });
         const kost = Math.round(yt.kostnad * enhetF()), hw = kost ? hoger('+' + kr(kost), RX + kw - 6, yy + 3, F.guld) : 0;
         text(kapa(yt.namn, kw - 14 - hw), RX + 4, yy + 3, yt.farg ? F.guld : F.text);

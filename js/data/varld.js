@@ -77,3 +77,27 @@ export const TIDNINGAR = [
   { id: 'skarm', namn: $t('SIGNALEN'), lynne: 'design' },
   { id: 'bytesize', namn: $t('BYTESIZE'), lynne: 'elak' },
 ];
+
+// FÖRETAGET (0.8.0, Carl 2026-12-09: "gör spelet svårare så man tvingas tänka … lägg till ännu fler saker"): telefonspelets
+// verktyg i forskningen, samma mekanik som konsolspelets studio (sim/spel.js verktygF/verktygN). forsk = forskarna ger
+// fler FP, fabrik = telefonerna kostar mindre att tillverka, bygg = teamet bygger fortare, salj = fler köpare,
+// pass = intäkt varje månad från dina kunder (appbutiken).
+export const T_VERKTYG = [
+  { id: 'idetavla', namn: $t('IDÉTAVLAN'), ar: 2008, effekt: 'forsk', fp: 45 },
+  { id: 'prototyplabb', namn: $t('PROTOTYPLABBET'), ar: 2013, effekt: 'forsk', fp: 170 },
+  { id: 'ailabb', namn: $t('AI-LABBET'), ar: 2022, effekt: 'forsk', fp: 440 },
+  { id: 'leverantor', namn: $t('LEVERANTÖRSAVTAL'), ar: 2009, effekt: 'fabrik', fp: 70 },
+  { id: 'egenfabrik', namn: $t('EGEN FABRIK'), ar: 2014, effekt: 'fabrik', fp: 210 },
+  { id: 'tfabrik', namn: $t('ROBOTFABRIKEN'), ar: 2020, effekt: 'fabrik', fp: 390 },
+  { id: 'agilt', namn: $t('AGILA TEAM'), ar: 2010, effekt: 'bygg', fp: 90 },
+  { id: 'testrobotar', namn: $t('TESTROBOTAR'), ar: 2016, effekt: 'bygg', fp: 250 },
+  { id: 'aikod', namn: $t('AI-KODNING'), ar: 2023, effekt: 'bygg', fp: 500 },
+  { id: 'flaggbutik', namn: $t('FLAGGSKEPPSBUTIKEN'), ar: 2011, effekt: 'salj', fp: 120 },
+  { id: 'influencers', namn: $t('INFLUENCERS'), ar: 2015, effekt: 'salj', fp: 230 },
+  { id: 'livepremiar', namn: $t('LIVEPREMIÄREN'), ar: 2019, effekt: 'salj', fp: 350 },
+  { id: 'appbutik', namn: $t('APPBUTIKEN'), ar: 2008, effekt: 'pass', fp: 80 },
+  { id: 'molnlagring', namn: $t('MOLNLAGRINGEN'), ar: 2013, effekt: 'pass', fp: 190 },
+  { id: 'tjanstepaket', namn: $t('TJÄNSTEPAKETET'), ar: 2019, effekt: 'pass', fp: 370 },
+];
+export const T_VERKTYG_RAD = { forsk: $t('FORSKARLABB'), fabrik: $t('FABRIK'), bygg: $t('UTVECKLING'), salj: $t('VARUMÄRKE'), pass: $t('TJÄNSTER') };
+export const T_PASS_KR_PER_KUND = 0.4;   // per såld telefon av de som säljs nu, per månad och tjänst

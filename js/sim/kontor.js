@@ -4,7 +4,7 @@
 import { MOBEL } from '../data/katalog.js';
 import { KONTOR, kontorAv } from '../data/varld.js';
 import { K_KONTORSKRAV } from '../data/konsol-varld.js';
-import { betala, intakt, signal, nyhet, PLATSER, arKonsolSpel, prisniva } from './spel.js';
+import { betala, intakt, signal, nyhet, PLATSER, arKonsolSpel, prisniva, brist } from './spel.js';
 import { $t } from '../core/i18n.js';
 
 const ORDNING = KONTOR.map((k) => k.id);
@@ -35,7 +35,7 @@ export function placera(G, plats, mobelId) {
   // finns den i förrådet är den gratis
   const iForrad = k.forrad.indexOf(mobelId);
   const pris = iForrad >= 0 ? 0 : m.pris;
-  if (G.bolag.kassa < pris) return { ok: false, fel: $t('FÖR LITE PENGAR') };
+  if (G.bolag.kassa < pris) return brist(G, 'pengar');
   let gammal = null;
   if (plats.typ === 'bord') {
     if (m.plats === 'bord') { if (k.bord[plats.i]) gammal = k.bord[plats.i].bord; k.bord[plats.i] = { bord: mobelId, dator: k.bord[plats.i]?.dator || 'crt', stol: k.bord[plats.i]?.stol || 'pall' }; }
@@ -87,7 +87,7 @@ export function flytta(G, niva) {
   if (i !== ORDNING.indexOf(G.kontor.niva) + 1) return { ok: false, fel: $t('FLYTTA ETT STEG I TAGET') };
   if (!kravUppfyllt(G, niva)) return { ok: false, fel: $t`KRAV: ${kontorKrav(G, niva).kravText}` };
   const pris = flyttPris(G, niva);
-  if (G.bolag.kassa < pris) return { ok: false, fel: $t('FÖR LITE PENGAR') };
+  if (G.bolag.kassa < pris) return brist(G, 'pengar');
   betala(G, pris, 'kontor');
   const ko = G.kontor, p = PLATSER[niva];
   const fyll = (lista, n) => { const ut = lista.slice(0, n); while (ut.length < n) ut.push(null); for (const x of lista.slice(n)) if (x) ko.forrad.push(typeof x === 'string' ? x : x.bord); return ut; };

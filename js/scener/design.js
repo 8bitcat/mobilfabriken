@@ -9,6 +9,7 @@ import { visaKonsol } from '../konsol/konsol-vy.js';
 import { hud } from './ram.js';
 import { K_STEG, konsolSteg, forberedKonsol, konsolKontroll, fargNamnKonsol } from './design-konsol.js';
 import { GRUPPER, DELAR, KAROSSER, YTOR, FUNKTIONER, ENHETER, LEGENDARISKA, delAv } from '../data/delar.js';
+import { lastaYtor, tillButiken } from '../core/butikslank.js';
 import { K_KAROSSER, kEnhetAv } from '../data/konsol.js';
 import { linjeAv } from '../data/linjer.js';
 import { NOD } from '../data/noder.js';
@@ -209,9 +210,11 @@ export function design(A, o = {}) {
       text($t('FÄRG'), RX, y, F.dim); y += 7;
       FARGER.forEach((c, i) => { const x = RX + (i % 6) * 17, yy = y + Math.floor(i / 6) * 13, vald = d.farg.toLowerCase() === c, cc = parseInt(c.slice(1), 16); rect(x + 1, yy + 1, 14, 10, 0x05060f); rect(x, yy, 14, 10, cc); rect(x, yy, 14, 1, ljusa(cc, 0.3)); if (vald) ram(x - 1, yy - 1, 16, 12, F.guld); hit(x, yy, 14, 10, { klick: () => { d.farg = c; } }); });
       y += 28; text($t('YTA'), RX, y, F.dim); y += 7;
-      const ytor = [...YTOR, ...LEGENDARISKA.filter((l) => G.legendariska.includes(l.id)).map((l) => ({ id: 'leg-' + l.id, namn: l.namn, kostnad: 0, farg: l.farg }))];
+      const ytor = [...YTOR, ...LEGENDARISKA.filter((l) => G.legendariska.includes(l.id)).map((l) => ({ id: 'leg-' + l.id, namn: l.namn, kostnad: 0, farg: l.farg })), ...lastaYtor(G)];
       // de fyra vanliga ytorna ryms (y 106–154); de legendariska (gåvorna) hamnar sist och nås genom att rulla
       y = radLista(y, ytor.map((yt) => ({ rita: (yy, kw) => {
+        // låsta legendariska ytor (Guldpaketet, 0.8.0): ett tryck öppnar butiken
+        if (yt.last) { kort(RX, yy, kw, 11, { namn: 'yta-' + yt.id, klick: () => tillButiken(A) }); ikon('las', RX + 3, yy + 2, F.dim2); text(kapa(yt.namn, kw - 70), RX + 13, yy + 3, F.dim); text($t('GULDPAKETET'), RX + kw - 6, yy + 3, F.guld, { just: 'h' }); return; }
         kort(RX, yy, kw, 11, { vald: d.yta === yt.id, namn: 'yta-' + yt.id, klick: () => { d.yta = yt.id; if (yt.farg) d.farg = yt.farg; } });
         const hw = yt.kostnad ? hoger('+' + kr(yt.kostnad), RX + kw - 6, yy + 3, F.guld) : 0;
         text(kapa(yt.namn, kw - 14 - hw), RX + 4, yy + 3, yt.farg ? F.guld : F.text);

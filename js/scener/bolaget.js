@@ -3,6 +3,7 @@
 // (kontorKrav), billigare marknader och lokaler innan 2007 (regionPris/flyttPris) och visar den installerade
 // basen och spelbiblioteket i ekonomin.
 import { U, F, W, rect, ram, text, textB, knapp, panel, kort, ikon, hit, tw, kapa, matare, stycke, lista, stjarnor, ljusa, mixa, BIG } from '../core/ui.js';
+import { butikSyns, tillButiken } from '../core/butikslank.js';
 import { hud, flikrad } from './ram.js';
 import { REGIONER, KONTOR, kontorAv } from '../data/varld.js';
 import { malLista, nastaMal, marknadsandel, utmarkelseLista, senasteVeckor } from '../sim/mal.js';
@@ -45,6 +46,7 @@ export function bolaget(A, o = {}) {
     rita(ctx) {
       rect(0, 14, W, 11, 0x0a0d1a);
       textB($t('BOLAGET'), 4, 16, F.guld); text($t`${G.bolag.namn} · GRUNDAT ${datumText(startDag(G))}`, 50, 18, F.dim);
+      if (butikSyns()) knapp(300, 15, 76, 9, $t('BUTIK'), { stil: 'guld', klick: () => tillButiken(A), namn: 'bolag-butik' });   // 0.8.0
       let fx = 4;
       for (const [id, n] of FLIKAR) fx += knapp(fx, 27, tw(n) + 10, 10, n, { stil: 'dim', aktiv: flik === id, klick: () => { flik = id; bekr = false; fel = ''; }, namn: 'bolag-flik-' + id }) + 3;
       panel(2, 40, 378, 160);

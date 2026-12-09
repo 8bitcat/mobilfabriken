@@ -3,7 +3,8 @@
 //  10 rivaler · 11 moral · 12 den 1:a (månadsrapport, kandidater, låneränta) · 13 nyår · 14 mål · 15 nödlån
 //  Konsolspelet: efter försäljningen (9b) rivalkonsoler, spelen, egna spel och studiornas förfrågningar (sim/konsol.js).
 import { arAv, forstaIManaden, nyarsdag, kr, dec, manadText } from './bas.js';
-import { betala, signal, nyhet, lana, NODLAN, SALJ_AR, startDag, startAr, arKonsolSpel } from './spel.js';
+import { betala, intakt, signal, nyhet, lana, NODLAN, SALJ_AR, startDag, startAr, arKonsolSpel, verktygN } from './spel.js';
+import { T_PASS_KR_PER_KUND } from '../data/varld.js';
 import { konsolDag } from './konsol.js';
 import { egetSpelAv, titelNod } from '../data/konsol-varld.js';
 import { handelserDag, rivalerDag, snitt, rimligtPris } from './marknad.js';
@@ -87,6 +88,10 @@ export function lagaSpel(G) {
 
 function manad(G) {
   manadsKandidater(G);
+  // FÖRETAGET → TJÄNSTER (0.8.0): appbutiken m.fl. ger en intäkt varje månad från kunderna, alltså de telefoner som
+  // sålts av modellerna som säljs nu
+  const pass = arKonsolSpel(G) ? 0 : verktygN(G, 'pass');
+  if (pass) { const kunder = G.produkter.filter((p) => p.aktiv && p.design.linje !== 'konsol').reduce((s, p) => s + (p.salda || 0), 0), belopp = Math.round(kunder * T_PASS_KR_PER_KUND * pass); if (belopp > 0) intakt(G, belopp, 'forsaljning'); }
   if (G.lan > 0) betala(G, G.lan * 0.1 / 12, 'ranta');
   // månadsrapport (förra månaden)
   const a = arAv(G.dag - 1), s = G.stat.ar[a] || { intakt: 0, kostnad: 0 };

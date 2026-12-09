@@ -5,10 +5,12 @@
 //   (p (0,15 + 0,05 × delar över förväntan) / buggfix×), buggfixare lagar (p 0,10 × kraft × moral × buggfix×).
 //   +30 FP köper en prick (max halva målet), 30 FP lagar en bugg.
 import { KAMPANJER, kontorAv } from '../data/varld.js';
+// telefonbygget tar T_BYGG gånger längre (0.8.0, Carl: "gör spelet svårare så man tvingas tänka")
+export const T_BYGG = 1.4;
 import { K_KAMPANJER } from '../data/konsol-varld.js';
 import { linjeAv } from '../data/linjer.js';
 import { arAv, slump, slumpRund, klamp, kr, dec, datumText } from './bas.js';
-import { betala, intakt, signal, nyhet, NODLAN, arKonsolSpel, prisniva, K_TEMPO, verktygF, verktygN } from './spel.js';
+import { betala, intakt, signal, nyhet, NODLAN, arKonsolSpel, prisniva, K_TEMPO, verktygF, verktygN, brist } from './spel.js';
 import { HYPE_PER_EVENEMANG } from '../data/konsol-varld.js';
 import { styckkostnad, betyg as betygAv, kvalitetsMal, delarOver, minDjup } from './design.js';
 import { kontorsVarden } from './kontor.js';
@@ -35,7 +37,8 @@ export function byggdagar(G, d) {
     const fart = Math.min(2.5, Math.sqrt(kraft / 2) * (1 + v.arbetsfart));
     return Math.max(gammal, 10, Math.ceil((20 + 2 * delar + 0.8 * Math.max(0, arAv(G.dag) - 1982)) * K_TEMPO.bygge / fart));
   }
-  return gammal;
+  // telefonen: längre bygge från 2008 (handledningens första telefon som förut), FÖRETAGET → UTVECKLING kortar (0.8.0)
+  return Math.max(4, Math.ceil(gammal * (arAv(G.dag) >= 2008 ? T_BYGG : 1) / verktygF(G, 'bygg')));
 }
 // Byggets takt: det längre konsolbygget ger lika många buggar som förut, utspridda över fler dagar (röda prickar och
 // buggfixarna under bygget har chansen × takt – buggjakten tar resten). Blå prickar: forskarna jobbar längre och konsolen
@@ -192,12 +195,12 @@ function blirKlar(G, pr, tidigt = false) {
 export function kopPrick(G, prId) {
   const pr = G.projekt.find((p) => p.id === prId); if (!pr || pr.status !== 'bygger') return { ok: false };
   if (pr.koptaPrickar >= Math.floor(pr.kvalMal / 2) || pr.kvalitet >= pr.kvalMal) return { ok: false, fel: $t('MAX KÖPTA PRICKAR') };
-  if (G.bolag.fp < PRICK_FP) return { ok: false, fel: $t('FÖR LITE FORSKNINGSPOÄNG') };
+  if (G.bolag.fp < PRICK_FP) return brist(G, 'fp');
   G.bolag.fp -= PRICK_FP; pr.kvalitet++; pr.koptaPrickar++; return { ok: true };
 }
 export function lagaBugg(G, prId) {
   const pr = G.projekt.find((p) => p.id === prId); if (!pr || !pr.buggar) return { ok: false, fel: $t('INGA BUGGAR') };
-  if (G.bolag.fp < PRICK_FP) return { ok: false, fel: $t('FÖR LITE FORSKNINGSPOÄNG') };
+  if (G.bolag.fp < PRICK_FP) return brist(G, 'fp');
   G.bolag.fp -= PRICK_FP; pr.buggar--; return { ok: true };
 }
 export function avbryt(G, prId) {
@@ -273,7 +276,7 @@ export function lansera(G, prId, kampanjId) {
   const k = lanseringsKalkyl(G, prId, kampanjId), pr = k.pr;
   if (pr.status !== 'klar') return { ok: false, fel: $t('INTE KLAR ÄN') };
   if (k.kamp.tackningMin && G.marknad.regioner.length < 3) return { ok: false, fel: $t('GLOBAL LANSERING KRÄVER FLER MARKNADER') };
-  if (k.kvar < 0) return { ok: false, fel: $t('FÖR LITE PENGAR') };
+  if (k.kvar < 0) return brist(G, 'pengar');
   betala(G, k.fabrik, 'fabrik'); betala(G, k.parti, 'tillverkning'); if (k.kamp.pris) betala(G, k.kamp.pris, 'reklam');
   const d = pr.design;
   // ar = lanseringsåret (nyårsrapportens "Årets telefon"). styck = grundkostnaden UTAN tillfälliga händelser:
@@ -323,14 +326,14 @@ export const VIRAL_FP = 39;
 export const kanViral = (G, p) => p.aktiv && (p.viralDag == null || G.dag - p.viralDag >= 28);
 export function bliViral(G, prodId) {
   const p = G.produkter.find((x) => x.id === prodId); if (!p || !kanViral(G, p)) return { ok: false, fel: $t('VÄNTA NÅGRA VECKOR') };
-  if (G.bolag.fp < VIRAL_FP) return { ok: false, fel: $t('FÖR LITE FORSKNINGSPOÄNG') };
+  if (G.bolag.fp < VIRAL_FP) return brist(G, 'fp');
   G.bolag.fp -= VIRAL_FP; p.viralDag = G.dag;
   nyhet(G, 'DU', $t`${p.namn} GÅR VIRALT! ALLA PRATAR OM DEN.`);
   return { ok: true };
 }
 export function uppdatering(G, prodId) {
   const p = G.produkter.find((x) => x.id === prodId); if (!p || !p.buggar) return { ok: false };
-  const pris = p.buggar * PRICK_FP; if (G.bolag.fp < pris) return { ok: false, fel: $t('FÖR LITE FORSKNINGSPOÄNG') };
+  const pris = p.buggar * PRICK_FP; if (G.bolag.fp < pris) return brist(G, 'fp');
   G.bolag.fp -= pris; p.buggar = 0; p.uppdaterad = true;
   nyhet(G, 'DU', $t`UPPDATERING 1.1 TILL ${p.namn} LAGAR ALLA BUGGAR.`);
   return { ok: true };

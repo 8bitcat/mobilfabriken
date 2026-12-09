@@ -77,7 +77,9 @@ function ge(G, p) {
 
 // ---------- Apple ----------
 const plugin = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.NativePurchases || null : null; } catch { return null; } };
-export const butikFinns = () => !!plugin();
+// ?test&butiktest visar butikens länkar på webben (testerna och skärmbilderna); köpen går ändå bara i appen
+const butikTest = (() => { try { return /[?&]butiktest/.test(location.search) && /[?&]test/.test(location.search); } catch { return false; } })();
+export const butikFinns = () => !!plugin() || butikTest;
 let priser = null;   // sku → prissträng från Apple ("29,00 kr", "$2.99")
 export const prisFor = (p) => priser?.[p.sku] || '';
 export async function hamtaPriser() {

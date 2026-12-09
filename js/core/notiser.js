@@ -7,8 +7,9 @@ import * as Vy3d from '../telefon/vy3d.js';
 import { tvTyp, tvKant, tvSkarm, tvMedGlimt } from '../scener/reklam.js';
 import { spelAv, studioAv } from '../data/konsol-varld.js';
 import { $t } from './i18n.js';
+import { butikSyns, tillButiken } from './butikslank.js';
 
-const N = { toasts: [], banner: null, stora: [], konfetti: [], mal: [] };
+const N = { toasts: [], banner: null, stora: [], konfetti: [], mal: [], brist: null };
 const FARG = { gron: F.gron, rod: F.rod, bla: F.bla, lila: F.lila, guld: F.guld2, orange: F.orange };
 const TOAST_W = 200;
 
@@ -21,6 +22,8 @@ export function ta(h, A) {
     case 'nyar': N.stora.push({ typ: 'nyar', ar: h.ar }); break;
     // konsolspelet: studions förfrågan och ett spelsläpp (ett ★★★★–★★★★★-spel får konfetti)
     case 'studio': N.stora.push({ ...h }); break;
+    // pengar eller FP fattas, nödlån, 16× (0.8.0): en ruta med vägen till butiken – bara där butiken finns
+    case 'brist': if (butikSyns()) N.brist = { vad: h.vad, t: 0 }; break;
     case 'spelslapp': N.stora.push({ ...h }); if ((A?.G?.k?.spel.find((s) => s.id === h.spel)?.stj || 0) >= 4) konfetti(); break;
     default: return false;
   }
@@ -85,6 +88,18 @@ export function rita(A, dt) {
     text($t`MÅL ${m.nr} AV 28 KLART!`, x + 9, y + 4, 0x9e1b22); text('+' + kr(m.belopp), x + w - 6, y + 4, 0x2f8f46, { just: 'h' });
     textB(m.text, x + 9, y + 13, F.blak);
     if (m.t > 3.5) N.mal.shift();
+  }
+  // bristrutan nere till höger (räknar bara när inget stort kort står uppe)
+  const b = N.brist;
+  if (b) {
+    if (!N.stora.length) b.t += dt;
+    const w = 168, x = W - w - 4, y = 184;
+    const rubrik = { pengar: $t('BEHÖVER BOLAGET PENGAR?'), lan: $t('HELLRE EN INVESTERARE ÄN LÅN?'), fp: $t('BEHÖVER LABBET FORSKNINGSPOÄNG?'), fart: $t('16× FART MED SUPPORTER') }[b.vad] || $t('BUTIKEN');
+    panel(x, y, w, 16, { fyll: F.panel2, block: false }); rect(x, y, 2, 16, F.guld);
+    Vy3d.skymma({ x, y, w: w + 2, h: 18 });
+    text(kapa(rubrik, w - 66), x + 6, y + 6, F.text);
+    knapp(x + w - 56, y + 3, 52, 10, $t('BUTIKEN'), { stil: 'guld', klick: () => { N.brist = null; tillButiken(A); }, namn: 'brist-butik' });
+    if (b.t > 7) N.brist = null;
   }
   // stora kort (ett i taget, tiden står still medan de visas)
   const s = N.stora[0]; if (!s || vilar()) return;

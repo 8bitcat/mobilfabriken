@@ -286,7 +286,7 @@ export const VERKTYG = [
 export const VERKTYG_RAD = { spel: $t('SPELMOTOR'), test: $t('TESTLABB'), forsk: $t('FORSKARLABB'), fabrik: $t('FABRIK'), salj: $t('VARUMÄRKE'), hype: $t('EVENEMANG'), pass: $t('TJÄNSTER') };
 // hur mycket varje forskat verktyg ger: spel och forsk +15 %, test +25 %, fabrik −6 % på styckkostnaden,
 // salj +4 % köpare (0.6.0, balansroboten: 8 % gav HK två år för tidigt). hype (+0,12 hype vid lanseringen) och pass (intäkt varje månad) räknas per nod (verktygN).
-export const VERKTYG_STEG = { spel: 1.15, test: 1.25, forsk: 1.15, fabrik: 0.94, salj: 1.04 };
+export const VERKTYG_STEG = { spel: 1.15, test: 1.25, forsk: 1.15, fabrik: 0.94, salj: 1.04, bygg: 1.15 };   // bygg: telefonens FÖRETAGET
 export const HYPE_PER_EVENEMANG = 0.12;
 export const PASS_KR_PER_KONSOL = 1.5;   // per installerad konsol och månad och tjänst, gånger prisnivån
 

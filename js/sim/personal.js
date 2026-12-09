@@ -6,7 +6,7 @@
 import { makeLook } from '../core/people.js';
 import { LON, KRAFT, ROLLER, FORNAMN, kontorAv } from '../data/varld.js';
 import { slump, slumpInt, valj, klamp } from './bas.js';
-import { betala, signal, nyhet, arKonsolSpel, verktygF } from './spel.js';
+import { betala, signal, nyhet, arKonsolSpel, verktygF, brist } from './spel.js';
 import { kontorsVarden } from './kontor.js';
 import { $t } from '../core/i18n.js';
 
@@ -42,7 +42,7 @@ export function manadsKandidater(G) {
 }
 export const omrullPris = (G) => (G.dag - G.omrullDag >= 30 ? 0 : 10_000);
 export function omrull(G) {
-  const pris = omrullPris(G); if (G.bolag.kassa < pris) return { ok: false, fel: $t('FÖR LITE PENGAR') };
+  const pris = omrullPris(G); if (G.bolag.kassa < pris) return brist(G, 'pengar');
   if (pris) betala(G, pris, 'personal'); else G.omrullDag = G.dag;
   G.kandidater = []; for (let i = 0; i < 6; i++) G.kandidater.push(nyKandidat(G));
   return { ok: true };
@@ -66,7 +66,7 @@ export function sparka(G, id) {
 export const festPris = (G) => 5_000 * G.personal.length;
 export function teamfest(G) {
   const pris = festPris(G); if (!G.personal.length) return { ok: false, fel: $t('INGEN ATT FIRA MED') };
-  if (G.bolag.kassa < pris) return { ok: false, fel: $t('FÖR LITE PENGAR') };
+  if (G.bolag.kassa < pris) return brist(G, 'pengar');
   betala(G, pris, 'personal'); G.fest = 25; G.flaggor.fest = G.dag;
   signal(G, 'toast', { text: $t('TEAMFEST! MORALEN STIGER.'), farg: 'lila' });
   return { ok: true };
@@ -75,7 +75,7 @@ export function teamfest(G) {
 export function kanTrana(G, p) { return p.stjarnor < kontorAv(G.kontor.niva).tak && G.dag - (p.tranadDag ?? p.anstalldDag) >= 365; }
 export function trana(G, id) {
   const p = G.personal.find((x) => x.id === id); if (!p || !kanTrana(G, p)) return { ok: false, fel: $t('INTE ÄN') };
-  if (G.bolag.kassa < p.lon) return { ok: false, fel: $t('FÖR LITE PENGAR') };
+  if (G.bolag.kassa < p.lon) return brist(G, 'pengar');
   betala(G, p.lon, 'personal'); p.stjarnor++; p.kraft = KRAFT[p.stjarnor]; p.lon = Math.round(LON[p.stjarnor][0] / 50) * 50; p.tranadDag = G.dag;
   signal(G, 'toast', { text: $t`${p.namn} ÄR NU ${'★'.repeat(p.stjarnor)}!`, farg: 'guld' });
   return { ok: true };

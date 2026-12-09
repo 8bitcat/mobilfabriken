@@ -91,7 +91,7 @@ ok(res.every((r) => Number.isFinite(r.p.salda) && Number.isFinite(r.G.bolag.kass
 {
   const G = nyttSpel({ seed: 3, lage: 'konsol' });
   ok(status(G, NOD['funk-gps']) === 'last' && !starta(G, 'funk-gps').ok, 'telefonnoderna är låsta 1982');
-  ok(synligaNoder(G).length === K_NODER.length + NODER.length && K_NODER.length >= 190, `konsolspelet visar ${K_NODER.length} konsolnoder (speltitlar, genrer och studioverktyg 0.6.0) + ${NODER.length} telefonnoder`);
+  ok(synligaNoder(G).length === K_NODER.length + NODER.filter((n) => n.kat !== 'foretaget').length && K_NODER.length >= 190, `konsolspelet visar ${K_NODER.length} konsolnoder + telefonnoderna utom FÖRETAGET (0.8.0)`);
   ok(!startaUtveckling(G, nyDesign(G)).ok, 'ingen telefon utan telefonavdelningen');
   G.dag = dagForAr(2007) + 10; G.bolag.fp = 5000; G.bolag.kassa = 50_000_000;
   G.forskning.klara.push('kenhet-ficka', 'kfunk-pekskarm', 'kfunk-wifi', 'kfunk-bakat', 'kfunk-tradlos');

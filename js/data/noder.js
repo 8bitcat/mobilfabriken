@@ -3,6 +3,7 @@
 // En nod går att forska när dess år har kommit OCH föregångaren i samma rad är forskad.
 import { $t } from '../core/i18n.js';
 import { GRUPPER, DELAR, KAROSSER, RAMAR, LINSER, FUNKTIONER, ENHETER } from './delar.js';
+import { T_VERKTYG, T_VERKTYG_RAD } from './varld.js';
 import { K_NODER, K_KATEGORIER } from './konsol-noder.js';
 
 // Kategorierna i trädets vänsterspalt (färg = förlagans färgkod)
@@ -22,6 +23,7 @@ export const KATEGORIER = [
   { id: 'wearables', namn: $t('KLOCKOR'), farg: 0xf05050 },
   { id: 'ljud', namn: $t('LJUD'), farg: 0x8878f0 },
   { id: 'laptops', namn: $t('LAPTOPS'), farg: 0x60a0e0 },
+  { id: 'foretaget', namn: $t('FÖRETAGET'), farg: 0xe0a0d0 },   // 0.8.0: verktygen (varld.js T_VERKTYG)
 ];
 
 // Enheternas egna tekniker (räknas som funktioner för den enhetstypen när de är forskade)
@@ -59,6 +61,8 @@ function bygg() {
   rad('funktioner', $t('FUNKTIONER'), [...FUNKTIONER].sort((a, b) => a.ar - b.ar).slice(0, 8), (d) => ({ typ: 'funktion', id: d.id, nyckel: `funk-${d.id}` }), false);
   rad('funktioner', $t('FLER FUNKTIONER'), [...FUNKTIONER].sort((a, b) => a.ar - b.ar).slice(8), (d) => ({ typ: 'funktion', id: d.id, nyckel: `funk-${d.id}` }), false);
   rad('enheter', $t('NYA ENHETER'), ENHETER, (d) => ({ typ: 'enhet', id: d.id, nyckel: `enhet-${d.id}` }), false);
+  // FÖRETAGET (0.8.0): en rad per sort verktyg, i ordning
+  for (const [eff, radnamn] of Object.entries(T_VERKTYG_RAD)) rad('foretaget', radnamn, T_VERKTYG.filter((v) => v.effekt === eff), (d) => ({ typ: 'tverktyg', id: d.id, effekt: d.effekt, nyckel: `tverk-${d.id}` }));
   // enhetsteknikerna kräver att enheten är forskad, och föregående teknik i samma rad
   const perRad = new Map();
   for (const t of ENHETSTEKNIK) {

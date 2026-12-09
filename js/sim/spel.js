@@ -1,7 +1,7 @@
 // Spelets tillstånd G: ett vanligt JSON-objekt som sparas rakt av. Här skapas det och här finns
 // pengaflödet (alla in- och utbetalningar går genom betala/intakt så att årsstatistiken stämmer),
 // händelsekön till gränssnittet (toast, banner, autopaus) och nyheterna.
-import { RIVALER, KONTOR } from '../data/varld.js';
+import { RIVALER, KONTOR, T_VERKTYG } from '../data/varld.js';
 import { K_RIVALER, VERKTYG, VERKTYG_STEG } from '../data/konsol-varld.js';
 import { arAv, dagForAr, datumText, slump, klamp, kr } from './bas.js';
 import { $t } from '../core/i18n.js';
@@ -76,13 +76,16 @@ export const arKonsolSpel = (G) => G?.lage === 'konsol';
 // många gånger längre tid än i telefonspelet. Telefonspelet (snabbstarten) är oförändrat.
 export const K_TEMPO = { forskning: 1.5, bygge: 1.4, spel: 1.4 };
 // Studions verktyg (data/konsol-varld.js VERKTYG): faktorn för en effekt, ett steg per forskat verktyg.
+// verktygen: konsolspelets studio (kverk-) eller telefonspelets FÖRETAGET (tverk-, 0.8.0)
+const verktygsLista = (G) => (arKonsolSpel(G) ? [VERKTYG, 'kverk-'] : [T_VERKTYG, 'tverk-']);
 export const verktygF = (G, eff) => {
-  if (!arKonsolSpel(G) || !G.forskning) return 1;
-  let f = 1; for (const v of VERKTYG) if (v.effekt === eff && G.forskning.klara.includes('kverk-' + v.id)) f *= VERKTYG_STEG[eff];
+  if (!G?.forskning) return 1;
+  const [L, pre] = verktygsLista(G);
+  let f = 1; for (const v of L) if (v.effekt === eff && G.forskning.klara.includes(pre + v.id)) f *= VERKTYG_STEG[eff] ?? 1;
   return f;
 };
 // antal forskade verktyg av en sort (0.6.0: evenemang ger hype, tjänster intäkt per nod)
-export const verktygN = (G, eff) => (!arKonsolSpel(G) || !G.forskning ? 0 : VERKTYG.filter((v) => v.effekt === eff && G.forskning.klara.includes('kverk-' + v.id)).length);
+export const verktygN = (G, eff) => { if (!G?.forskning) return 0; const [L, pre] = verktygsLista(G); return L.filter((v) => v.effekt === eff && G.forskning.klara.includes(pre + v.id)).length; };
 export const startDag = (G) => G?.startDag ?? 0;
 export const startAr = (G) => arAv(startDag(G));
 // Prisnivån i konsolspelet: marknader, kontor och reklam kostar 40 % år 1982 och når 2007 års priser 2007.
@@ -116,7 +119,15 @@ export function lana(G, belopp = NODLAN, text = null) {
   belopp = Math.round(belopp); if (!(belopp > 0)) return { ok: false };
   G.lan += belopp; G.bolag.kassa += belopp;
   nyhet(G, 'DU', text || $t`BANKEN LÅNAR ${G.bolag.namn} ${kr(belopp)}. RÄNTAN ÄR 10 % OM ÅRET.`);
+  signal(G, 'brist', { vad: 'lan' });
   return { ok: true, belopp };
+}
+
+// brist på pengar eller forskningspoäng när spelaren försöker göra något (0.8.0, Carl: "fixa alla länkar till att
+// handla i spelet"): gränssnittet visar en ruta med vägen till butiken (bara i appen, js/core/notiser.js)
+export function brist(G, vad) {
+  signal(G, 'brist', { vad });
+  return { ok: false, fel: vad === 'fp' ? $t('FÖR LITE FORSKNINGSPOÄNG') : $t('FÖR LITE PENGAR') };
 }
 
 // ---------- gränssnittets händelsekö ----------

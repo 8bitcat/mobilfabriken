@@ -1,5 +1,19 @@
 # Nyheter i Mobilfabriken
 
+## 0.8.0 – Tuffare marknad (2026-12-09)
+
+Carl: «gör spelet svårare så man tvingas tänka till lite … fixa alla länkar till att handla i spelet … lägg till ännu fler saker».
+
+- **Telefonspelet är svårare från 2009:** marknaden ger gradvis färre köpare (60 % av förut från 2011), forskningen
+  kostar dubbelt så mycket och bygget tar 40 % längre. Starten och handledningen är som förut. Balansroboten, som spelar
+  nästan perfekt, når huvudkontoret först 2024–25 i stället för 2020–21.
+- **FÖRETAGET, ny kategori i telefonspelets forskning:** femton verktyg i fem rader – forskarlabb (fler FP), fabrik
+  (billigare telefoner), utveckling (teamet bygger fortare), varumärke (fler köpare) och tjänster, där appbutiken (2008),
+  molnlagringen och tjänstepaketet ger en intäkt varje månad från kunderna.
+- **Vägar till butiken (bara i appen):** när pengar eller forskningspoäng fattas, och vid nödlån, visas en ruta med knappen
+  BUTIKEN. De legendariska ytorna syns låsta i designern med märket GULDPAKETET. 8× en gång till visar 16× med Supporter.
+  BOLAGET har en BUTIK-knapp, och butikens TILLBAKA går dit man kom ifrån.
+
 ## 0.7.0 – Spelserier (2026-12-08)
 
 - **Spelserier i konsolspelet:** Pang!, Pixelhopparen, Kublandet, Racerkungen, Drakgrottan, Kristallsagan med flera hänger

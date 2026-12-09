@@ -6,6 +6,7 @@ import { kontorsVarden } from '../sim/kontor.js';
 import { gavaKlar } from './gavor.js';
 import { $t, LANG_INFO } from '../core/i18n.js';
 import { arSupporter } from '../core/kop.js';
+import { butikSyns } from '../core/butikslank.js';
 
 export const INNEHALL = { y: 14, h: 188 };   // ytan mellan HUD och flikrad
 export const FLIKAR = [
@@ -57,7 +58,8 @@ export function hud(A) {
     const c = aktiv ? F.bla : inne(x, 1, w, 11) ? F.panel3 : F.panel2;
     rect(x, 1, w, 11, c); rect(x, 1, w, 1, ljusa(c, 0.25));
     if (t === 'paus') ikon('paus', x + 3, 3, aktiv ? F.text : F.dim); else text(t, x + 7, 4, aktiv ? F.text : F.dim, { just: 'c' });
-    hit(x, 1, w, 11, { klick: () => A.sattFart(sup && f >= 8 && G.fart === f ? (f === 8 ? 16 : 8) : f), namn: 'fart-' + (f === 16 ? 8 : f) });
+    // 8× en gång till utan Supporter: rutan om 16× och vägen till butiken (0.8.0, bara i appen)
+    hit(x, 1, w, 11, { klick: () => { if (!sup && f === 8 && G.fart === 8 && butikSyns()) G.ko.push({ typ: 'brist', vad: 'fart', dag: G.dag }); A.sattFart(sup && f >= 8 && G.fart === f ? (f === 8 ? 16 : 8) : f); }, namn: 'fart-' + (f === 16 ? 8 : f) });
     x += w + 1;
   }
   // gåva, ljud, meny

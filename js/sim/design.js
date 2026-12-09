@@ -104,7 +104,7 @@ export function styckkostnad(G, d, effekter = {}) {
   }
   // andra enheter än telefonen/hemkonsolen: samma delar men mer eller mindre av dem (ENHETER.kostnad)
   sum *= L.enhetAv(d.enhet).kostnad;
-  if (konsol) sum *= verktygF(G, 'fabrik');   // studions fabriksverktyg (0.4.0)
+  sum *= verktygF(G, 'fabrik');   // studions fabriksverktyg (0.4.0), telefonens FÖRETAGET (0.8.0)
   return Math.round(sum * (effekter.styck || 1));
 }
 // minsta tjocklek som batteriet kräver: 1,1 cm för 1 000 mAh, +0,1 cm per 500 mAh (bara telefonlinjen har en form)

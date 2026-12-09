@@ -6,7 +6,8 @@ import { kr } from '../sim/bas.js';
 import { $t } from '../core/i18n.js';
 import { PRODUKTER, ager, prisFor, hamtaPriser, kopa, aterstall, pengarFor, fpFor, senasteTack, arSupporter } from '../core/kop.js';
 
-export function butik(A) {
+export function butik(A, o = {}) {
+  const tillbaka = o.tillbaka && o.tillbaka !== 'butik' ? o.tillbaka : 'meny';   // butiken kan öppnas från designern, bristrutan, BOLAGET …
   const G = A.G;
   let upptagen = null, besked = '', beskedFarg = F.gron2, prisFel = false;
   const visa = (t, ok = true) => { besked = t || ''; beskedFarg = ok ? F.gron2 : F.rod2; };
@@ -38,9 +39,9 @@ export function butik(A) {
       else stycke($t('ENGÅNGSKÖPEN FÖLJER DITT APPLE-KONTO. PENGAR OCH FORSKNING GÄLLER BOLAGET SOM ÄR ÖPPET.'), 12, 172, 360, F.dim2);
       if (arSupporter()) text($t('TACK FÖR ATT DU STÖDJER SPELET!'), 380, 196, F.guld, { just: 'h' });
       knapp(8, 186, 90, 12, $t('ÅTERSTÄLL KÖP'), { stil: 'morkt', av: !!upptagen, namn: 'butik-aterstall', klick: async () => { upptagen = 'aterstall'; const r = await aterstall(A); upptagen = null; visa(r.text, r.n > 0); } });
-      knapp(104, 186, 90, 12, $t('TILLBAKA'), { stil: 'gron', namn: 'butik-tillbaka', klick: () => A.go('meny') });
+      knapp(104, 186, 90, 12, $t('TILLBAKA'), { stil: 'gron', namn: 'butik-tillbaka', klick: () => A.go(tillbaka) });
       hud(A);
     },
-    tangent(e) { if (e.key === 'Escape') { A.go('meny'); return true; } return false; },
+    tangent(e) { if (e.key === 'Escape') { A.go(tillbaka); return true; } return false; },
   };
 }

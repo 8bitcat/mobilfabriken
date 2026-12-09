@@ -15,7 +15,7 @@
 import { SPEL, STUDIOS, K_RIVALER, EGNA_SPEL, SERIER, studioAv, spelAv, egetSpelAv, titelNod, PASS_KR_PER_KONSOL } from '../data/konsol-varld.js';
 import { kNivaAv, kEnhetAv } from '../data/konsol.js';
 import { arAv, dagForAr, slump, slumpInt, slumpRund, klamp, kr, dec } from './bas.js';
-import { betala, intakt, signal, nyhet, telefonRivaler, KONSOL_START, K_TEMPO, verktygF, verktygN, prisniva } from './spel.js';
+import { betala, intakt, signal, nyhet, telefonRivaler, KONSOL_START, K_TEMPO, verktygF, verktygN, prisniva, brist } from './spel.js';
 import { kSnitt, kMarknadspris, aktivaEffekter } from './marknad.js';
 import { kontorsVarden } from './kontor.js';
 import { moralFaktor } from './personal.js';
@@ -139,7 +139,7 @@ export function svara(G, fId, svar, { licens = LICENS } = {}) {
   } else licens = LICENS;
   if (svar === 'exklusivt') {
     const pris = exklusivPris(G, s.stj);
-    if (G.bolag.kassa < pris) return { ok: false, fel: $t('FÖR LITE PENGAR') };
+    if (G.bolag.kassa < pris) return brist(G, 'pengar');
     betala(G, pris, 'spel'); exklusiv = true; andraRelation(G, f.studio, 1);
   }
   kvar();
@@ -348,7 +348,7 @@ export function lanaUtvecklare(G, prId, studio) {
   if (!pr) return { ok: false, fel: $t('INGET KONSOLBYGGE') };
   if (pr.lanad) return { ok: false, fel: $t('BYGGET HAR REDAN EN LÅNAD') };
   if (!kanLana(G, studio)) return { ok: false, fel: $t('STUDION KÄNNER INTE ER ÄN') };
-  const pris = lanePris(G); if (G.bolag.kassa < pris) return { ok: false, fel: $t('FÖR LITE PENGAR') };
+  const pris = lanePris(G); if (G.bolag.kassa < pris) return brist(G, 'pengar');
   betala(G, pris, 'personal');
   pr.lanad = { studio, kraft: 2.4, namn: studioAv(studio).namn };
   if (pr.fas !== 'mjukvara') pr.dagar = pr.dagNu + Math.ceil((pr.dagar - pr.dagNu) * 0.75);
