@@ -2,7 +2,7 @@
 // Ljuden går genom en egen volym (sfx) och musiken (js/core/musik.js) genom en annan, båda till högtalarna.
 let ac = null, pa = true, sfx = null, brus = null;
 export const ljudPa = () => pa;
-export const sattLjud = (v) => { pa = !!v; };
+export const sattLjud = (v) => { pa = !!v; ljudlage(); };
 export const hamtaAc = () => ac;
 export function lasUpp() {
   if (!ac) {
@@ -10,6 +10,15 @@ export function lasUpp() {
     if (ac) { sfx = ac.createGain(); sfx.gain.value = 1; sfx.connect(ac.destination); }
   }
   if (ac && ac.state === 'suspended') ac.resume();
+  ljudlage();
+}
+// iPhone på ljudlöst (0.11.0, Carl 2026-12-11: «ja» till att spelet ska höras även då). Med musiken på spelar spelet
+// som en musikapp ('playback': hörs i ljudlöst läge, pausar annan musik). Med musiken av blandas ljuden med det man
+// själv lyssnar på ('ambient', tyst i ljudlöst läge). Safari/iOS 16.4+ (navigator.audioSession); annars händer inget.
+let musikFn = () => true;
+export const kopplaMusik = (fn) => { musikFn = fn; ljudlage(); };
+export function ljudlage() {
+  try { const s = navigator.audioSession; if (s) { const typ = pa && musikFn() ? 'playback' : 'ambient'; if (s.type !== typ) s.type = typ; } } catch { /* ok */ }
 }
 function ton(f, t0, dur, typ = 'square', vol = 0.05, glid = 0) {
   const o = ac.createOscillator(), g = ac.createGain();
@@ -47,6 +56,11 @@ const LJUD = {
   jingel: () => { [659, 784, 880, 1047, 880, 1047, 1319].forEach((f, i) => ton(f, i * 0.09, 0.12, 'triangle', 0.05)); ton(262, 0, 0.6, 'square', 0.025); },     // spelsläpp / reklamfilm
   nyar: () => { for (let i = 0; i < 5; i++) { const t = i * 0.35; ton(400, t, 0.3, 'sine', 0.03, 900); brusbit(t + 0.3, 0.5, 0.08, 3000, 'highpass', 0.5, 0.005); } },   // fyrverkerier vid nyår
   banner: () => { ton(587, 0, 0.12, 'triangle', 0.05); ton(880, 0.12, 0.2, 'triangle', 0.05); },     // världshändelse
+  // 0.11.0 (Carl 2026-12-11: ljud till det nya): streaken, en rival som lanserar, NYTT I SPELET och butiken
+  eld: () => { for (let i = 0; i < 6; i++) brusbit(i * 0.06, 0.08, 0.05, 900 + Math.random() * 1500, 'bandpass', 2, 0.003); [523, 659, 784, 1047].forEach((f, i) => ton(f, 0.18 + i * 0.07, 0.16, 'triangle', 0.05)); },   // elden sprakar, serien växer
+  rival: () => { [[392, 0], [370, 0.16], [349, 0.32]].forEach(([f, t]) => { ton(f, t, 0.15, 'sawtooth', 0.03); ton(f / 2, t, 0.15, 'square', 0.025); }); ton(523, 0.5, 0.4, 'square', 0.04); ton(262, 0.5, 0.4, 'triangle', 0.04); },   // en kompis lanserade
+  nytt: () => { [784, 988, 1175, 1568, 1976].forEach((f, i) => ton(f, i * 0.06, 0.22, 'sine', 0.045)); brusbit(0.25, 0.35, 0.02, 7000, 'highpass', 0.5, 0.05); },   // glitter: nytt i spelet
+  butik: () => { ton(1047, 0, 0.07, 'square', 0.03); ton(1568, 0.06, 0.1, 'triangle', 0.05); ton(2093, 0.13, 0.2, 'sine', 0.04); },   // butiksklockan
   flytt: () => { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => ton(f, i * 0.07, 0.25, 'square', 0.04)); brusbit(0.4, 1.2, 0.04, 1500, 'bandpass', 0.7, 0.2); },     // nytt kontor
 };
 export function spela(namn) { if (!pa || !ac || !LJUD[namn]) return; try { LJUD[namn](); } catch { /* ok */ } }

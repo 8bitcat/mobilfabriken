@@ -9,7 +9,7 @@ import { LEGENDARISKA } from '../data/delar.js';
 
 export const butikSyns = () => butikFinns();
 // vad: 'pengar' | 'lan' | 'fp' | 'fart' | 'guld' – det köp butiken lyfter fram
-export const tillButiken = (A, vad = null) => A.go('butik', { tillbaka: A.scenNamn && A.scenNamn !== 'butik' ? A.scenNamn : 'kontor', vad });
+export const tillButiken = (A, vad = null) => (A.ljud?.('butik'), A.go('butik', { tillbaka: A.scenNamn && A.scenNamn !== 'butik' ? A.scenNamn : 'kontor', vad }));
 // de legendariska ytorna man inte äger, som låsta rader sist i YTA-listan
 export const lastaYtor = (G) => (butikFinns() && !agerGuld() ? LEGENDARISKA.filter((l) => !G.legendariska.includes(l.id)).map((l) => ({ id: 'last-' + l.id, namn: l.namn, kostnad: 0, farg: l.farg, last: true })) : []);
 

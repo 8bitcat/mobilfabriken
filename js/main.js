@@ -16,7 +16,7 @@ import { uppdateraMusik } from './core/musik.js';
 import { djuplankInit, djuplankOppna } from './core/djuplank.js';
 import { raknaDag } from './core/streak.js';   // 🔥 streak, notiser, kompisar och «Nytt i spelet» (0.10.0)
 import { pushInit } from './core/pushnotis.js';
-import { rapporteraStatus } from './core/kompis.js';
+import { rapporteraStatus, kollaRivaler } from './core/kompis.js';
 import { nyttSedan } from './data/nytt.js';
 import { VERSION } from './version.js';   // 🔗 smartphoneempire://julhandel … (App Store-händelserna, appen 1.2)
 
@@ -190,16 +190,17 @@ let dagligtT = 0;
 function dagligt(A) {
   const G = A.G; if (!G) return;
   const r = raknaDag();
-  if (!A.test && r.ny && r.dagar >= 2) G.ko.push({ typ: 'toast', text: $t`${r.dagar} DAGAR I RAD! GÅVAN ÄR STÖRRE I DAG`, farg: 'orange' });
+  if (!A.test && r.ny && r.dagar >= 2) G.ko.push({ typ: 'toast', text: $t`${r.dagar} DAGAR I RAD! GÅVAN ÄR STÖRRE I DAG`, farg: 'orange', ljud: 'eld' });
   try {
     const sett = localStorage.getItem('mobilfabriken.settVersion');
     if (sett !== VERSION) {
       const nytt = sett ? nyttSedan(sett) : [];
-      if (!A.test && nytt.length) G.ko.push({ typ: 'nytt', versioner: nytt });
+      if (!A.test && nytt.length) G.ko.push({ typ: 'nytt', versioner: nytt, ljud: 'nytt' });
       localStorage.setItem('mobilfabriken.settVersion', VERSION);
     }
   } catch { /* ok */ }
   rapporteraStatus(G);
+  kollaRivaler(G);   // 0.11.0: en kompis lansering syns i spelet med ljud
 }
 
 // ---------- loopen ----------

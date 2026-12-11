@@ -6,7 +6,8 @@
 // Utan nät fungerar spelet som vanligt – kompisfliken säger bara att servern inte svarar.
 import { SERVER, pushkod, appId } from './pushnotis.js';
 import { LANG } from './i18n.js';
-import { arAv } from '../sim/bas.js';
+import { arAv, dec } from '../sim/bas.js';
+import { $t } from './i18n.js';
 
 const NYCKEL = 'mobilfabriken.kompis';
 function las() { try { return JSON.parse(localStorage.getItem(NYCKEL) || 'null'); } catch { return null; } }
@@ -52,6 +53,25 @@ export function rapporteraLansering(G, p) {
   jag(G).then((id) => post('/handelse', { bid: id.bid, hemlig: id.hemlig, typ: 'lansering', namn: p.namn || p.design?.namn, betyg: p.betyg, pris: p.pris, ar: arAv(G.dag) })).catch(() => {});
 }
 let statusT = 0;
+// 0.11.0 (Carl 2026-12-11, ljud till det nya): en kompis nya lansering syns i spelet som en ruta med ljudet «rival».
+// Högst var femte minut och bara för den som har kompisar. Första gången sparas bara läget, så gamla lanseringar
+// inte kommer som nyheter.
+const SETT = 'mobilfabriken.kompis.sett';
+let rivalT = 0;
+export async function kollaRivaler(G) {
+  if (avTest() || !G?.ko || !las()?.bid || Date.now() - rivalT < 5 * 60_000) return;
+  rivalT = Date.now();
+  let lista; try { lista = await kompisar(G); } catch { return; }
+  let sett = null; try { sett = JSON.parse(localStorage.getItem(SETT) || 'null'); } catch { /* ok */ }
+  const forsta = !sett; sett = sett || {};
+  for (const k of lista) {
+    const h = k.handelser?.[0]; if (!h?.t || !k.bid) continue;
+    if (!forsta && sett[k.bid] && sett[k.bid] !== h.t && h.typ === 'lansering') G.ko.push({ typ: 'toast', text: $t`${k.namn} LANSERADE ${h.namn} · BETYG ${dec(h.betyg || 0, 1)}`, farg: 'orange', ljud: 'rival' });
+    sett[k.bid] = h.t;
+  }
+  try { localStorage.setItem(SETT, JSON.stringify(sett)); } catch { /* ok */ }
+}
+
 export function rapporteraStatus(G, tvinga = false) {
   if (avTest() || !G?.bolag || (!tvinga && Date.now() - statusT < 5 * 60_000)) return;
   if (!las()?.bid && !tvinga) return;   // bara den som har öppnat kompisfliken (eller blivit inbjuden) syns hos andra

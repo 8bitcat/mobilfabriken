@@ -1,5 +1,17 @@
 # Nyheter i Mobilfabriken
 
+## 0.11.0 – Mer ljud (2026-12-11)
+
+Carl: «har vi gjort smartphone empire svårare och lagt till mer ljud och musik?» – och «ja» till nya ljud för det nya
+och till att spelet ska höras när telefonen är på ljudlöst.
+
+- **Fyra nya ljud:** elden som sprakar när streaken växer, en kort fanfar när en rival lanserar, glitter när NYTT I
+  SPELET visas och en butiksklocka när man går till butiken.
+- **Rivalerna i spelet:** när en kompis har lanserat något nytt kommer en ruta («MOBILAB LANSERADE NOVA X · BETYG 8,4»)
+  med rivalljudet, även utan notiser. Spelet frågar servern högst var femte minut, och bara om man har kompisar.
+- **Ljudlöst läge på iPhone:** med musiken på hörs spelet nu även när telefonen är på ljudlöst, som en musikapp. Med
+  musiken av blandas ljuden med det man själv lyssnar på och följer ljudlöst läge som förut. Kräver iOS 16.4 eller senare.
+
 ## 0.10.0 – Streaks och kompisar (2026-12-09)
 
 Carl: «notiser om att spela och få streaks … bjuda in en kompis att spela med så man kan ha två företag och tävla … när

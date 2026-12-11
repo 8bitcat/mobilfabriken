@@ -7,13 +7,14 @@
 // Varje låt är 8 takter: ett motiv på fyra steg följer ackorden (AABA-form), basen och trummorna efter epoken, och en
 // seedad slump gör att samma epok och stämning alltid låter likadant. Byte sker mjukt (uttoning).
 // Av/på: MENY → MUSIK (localStorage mobilfabriken.musik, gäller alla bolag). LJUD av stänger också musiken.
-import { hamtaAc, ljudPa } from './ljud.js';
+import { hamtaAc, ljudPa, ljudlage, kopplaMusik } from './ljud.js';
 import { APPLAGE } from './applage.js';
 
 const KEY = 'mobilfabriken.musik';
 let pa = (() => { try { return localStorage.getItem(KEY) !== '0'; } catch { return true; } })();
 export const musikPa = () => pa;
-export function sattMusik(v) { pa = !!v; try { localStorage.setItem(KEY, pa ? '1' : '0'); } catch { /* ok */ } if (!pa) tona(0); }
+kopplaMusik(() => pa);   // ljudlöst läge: med musiken på hörs spelet ändå (ljud.js ljudlage)
+export function sattMusik(v) { pa = !!v; try { localStorage.setItem(KEY, pa ? '1' : '0'); } catch { /* ok */ } if (!pa) tona(0); ljudlage(); }
 
 const SKALA = [0, 2, 4, 5, 7, 9, 11];
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
