@@ -81,7 +81,7 @@ async function sida(q, fore) {
 }
 
 // ---- 3: FLER SPEL ----
-for (const [lang, app, vantade] of [['sv', 'telefon', ['6818844405', '6840295031', '6841989640', '6821125548']], ['en', 'telefon', ['6818844405', '6840295031', '6841989640']], ['de', 'konsol', ['6818844405', '6839119728', '6840295031', '6841989640']]]) {
+for (const [lang, app, vantade] of [['sv', 'telefon', ['6818844405', '6840295031', '6845627013', '6843512242', '6843474604', '6844266864', '6845551031', '6843678986', '6841989640', '6840662887', '6821125548', '6842198520']], ['en', 'telefon', ['6818844405', '6840295031', '6845627013', '6843512242', '6843474604', '6844266864', '6845551031', '6843678986', '6841989640', '6840662887']], ['de', 'konsol', ['6818844405', '6839119728', '6840295031', '6845627013', '6843512242', '6843474604', '6844266864', '6845551031', '6843678986', '6841989640', '6840662887']]]) {
   const { p, ctx, sidfel } = await sida(`?test&lang=${lang}&applage=${app}`, () => { window.__oppnat = []; window.__flerspelTest = (u) => window.__oppnat.push(u); });
   const r = await p.evaluate(async () => {
     const bild = async (n = 3) => { for (let q = 0; q < n; q++) await new Promise((r) => requestAnimationFrame(r)); };
@@ -92,13 +92,26 @@ for (const [lang, app, vantade] of [['sv', 'telefon', ['6818844405', '6840295031
     UI.pekareNer(knapp.x + 3, knapp.y + 3); UI.pekareUpp(knapp.x + 3, knapp.y + 3); await bild();
     const scen = A.scenNamn;
     await new Promise((r) => setTimeout(r, 400)); await bild();
-    const spel = Object.keys(window.__U.mark).filter((n) => /^flerspel-\d+$/.test(n)).map((n) => n.slice(9));
+    // alla sidor: korten på varje sida, sedan > tills vi är tillbaka på första sidan (fyra kort per sida)
+    const sidan = () => Object.keys(window.__U.mark).filter((n) => /^flerspel-\d+$/.test(n)).map((n) => n.slice(9));
+    const spel = [], ryms = [];
+    for (let s = 0; s < 10; s++) {
+      for (const k in window.__U.mark) if (/^flerspel-\d+$/.test(k)) delete window.__U.mark[k];
+      await bild();
+      const ids = sidan(); if (spel.includes(ids[0])) break;
+      spel.push(...ids); ryms.push(...ids.map((id) => window.__U.mark['flerspel-' + id]));
+      const nasta = window.__U.mark['flerspel-nasta']; if (!nasta) break;
+      UI.pekareNer(nasta.x + 3, nasta.y + 3); UI.pekareUpp(nasta.x + 3, nasta.y + 3); await bild();
+    }
+    for (const k in window.__U.mark) if (/^flerspel-/.test(k)) delete window.__U.mark[k];
+    await bild();
+    const B = await import('/js/core/betyg.js');
     const ikoner = await Promise.all(spel.map((id) => new Promise((res) => { const i = new Image(); i.onload = () => res(i.naturalWidth === 40); i.onerror = () => res(false); i.src = `icons/flerspel/${id}.png`; })));
-    const kort = spel.map((id) => window.__U.mark['flerspel-' + id]);   // korten ryms i bredd
+    const kort = ryms;   // korten ryms i bredd
     const m = window.__U.mark['flerspel-oppna-' + spel[0]];
     UI.pekareNer(m.x + 3, m.y + 3); UI.pekareUpp(m.x + 3, m.y + 3); await bild();
     const t = window.__U.mark['flerspel-tillbaka']; UI.pekareNer(t.x + 3, t.y + 3); UI.pekareUpp(t.x + 3, t.y + 3); await bild();
-    return { scen, spel, ikoner, oppnat: window.__oppnat, tillbaka: A.scenNamn, ryms: kort.every((k) => k.x >= 0 && k.x + k.w <= 384), miss: [...(window.__i18nMiss || [])].filter((k) => /SPEL|TILLBAKA/.test(k)) };
+    return { scen, spel, ikoner, oppnat: window.__oppnat, tillbaka: A.scenNamn, ryms: kort.every((k) => k && k.x >= 0 && k.x + k.w <= 384), betygLank: B.betygsattLank(), miss: [...(window.__i18nMiss || [])].filter((k) => /SPEL|TILLBAKA/.test(k)) };
   });
   const n = `${lang}/${app}`;
   if (r.fel) { koll(`flerspel ${n}`, false, r.fel); await ctx.close(); continue; }
@@ -107,6 +120,7 @@ for (const [lang, app, vantade] of [['sv', 'telefon', ['6818844405', '6840295031
   koll(`flerspel ${n}: ikonerna finns lokalt (40×40)`, r.ikoner.every(Boolean));
   koll(`flerspel ${n}: trycket öppnar App Store med kampanjkod`, r.oppnat.length === 1 && new RegExp(`^https://apps\\.apple\\.com/app/id${vantade[0]}\\?pt=129555837&ct=${app === 'konsol' ? 'consoleempire' : 'smartphoneempire'}-flerspel&mt=8$`).test(r.oppnat[0]), r.oppnat[0]);
   koll(`flerspel ${n}: TILLBAKA till startskärmen, korten ryms`, r.tillbaka === 'start' && r.ryms);
+  koll(`flerspel ${n}: BETYGSÄTT öppnar appens egen sida (write-review)`, r.betygLank === `https://apps.apple.com/app/id${app === 'konsol' ? '6839358453' : '6839119728'}?action=write-review`, r.betygLank);
   koll(`flerspel ${n}: inga sidfel`, !sidfel.length, sidfel[0] || '');
   if (lang === 'de') { await p.evaluate(async () => { window.__A.go('flerspel'); await new Promise((r) => setTimeout(r, 500)); }); fs.mkdirSync(path.join(root, 'tools', 'out'), { recursive: true }); await p.screenshot({ path: path.join(root, 'tools', 'out', 'flerspel-de.png') }); }
   await ctx.close();

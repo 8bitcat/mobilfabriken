@@ -238,6 +238,7 @@ export default {
   "BETONG": "خرسانة",
   "BETONG & LED": "جدار LED",
   "BETYG": "تقييم",
+  "BETYGSÄTT": "قيّم",
   "BIBLIOTEK": "المكتبة",
   "BIBLIOTEKARIEN": "أمين المكتبة",
   "BIBLIOTEKET VÄXER.": "كلما كبرت المكتبة.",

@@ -11,6 +11,7 @@ import { arKonsolSpel } from '../sim/spel.js';
 import { $n, $t, LANG, LANGS, setLang } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
 import { butikFinns } from '../core/kop.js';
+import { betygsatt } from '../core/betyg.js';
 
 const OM = {
   telefon: $t('STARTA ETT MOBILBOLAG I ETT GARAGE 2007. DESIGNA TELEFONER, LÅT TEAMET BYGGA DEM, LANSERA OCH SÄLJ, FORSKA FRAM NY TEKNIK ÅR FÖR ÅR OCH VÄX TILL ETT HUVUDKONTOR.'),
@@ -27,6 +28,8 @@ export function meny(A) {
       rect(0, 14, W, 188, 0x0b0e1c);
       textB($t('MENY'), 4, 16, F.guld);
       if (butikFinns()) knapp(300, 15, 76, 11, $t('BUTIK'), { stil: 'guld', klick: () => A.go('butik'), namn: 'meny-butik' });
+      // BETYGSÄTT (appen): appens sida i App Store, «Skriv ett omdöme» (js/core/betyg.js)
+      if (APPLAGE) knapp(218, 15, 76, 11, $t('BETYGSÄTT'), { stil: 'dim', klick: betygsatt, namn: 'meny-betygsatt' });
       panel(8, 28, 180, 168);
       text($t('INSTÄLLNINGAR'), 14, 33, F.text);
       // etiketten slutar före knappen (x 130), förklaringen ligger under knappen

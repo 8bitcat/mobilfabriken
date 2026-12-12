@@ -238,6 +238,7 @@ export default {
   "BETONG": "BÊ TÔNG",
   "BETONG & LED": "TƯỜNG LED",
   "BETYG": "ĐIỂM",
+  "BETYGSÄTT": "ĐÁNH GIÁ",
   "BIBLIOTEK": "KHO GAME",
   "BIBLIOTEKARIEN": "THỦ THƯ",
   "BIBLIOTEKET VÄXER.": "KHO GAME LỚN DẦN.",

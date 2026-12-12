@@ -238,6 +238,7 @@ export default {
   "BETONG": "BETON",
   "BETONG & LED": "BETON & LED",
   "BETYG": "PUAN",
+  "BETYGSÄTT": "PUAN VER",
   "BIBLIOTEK": "KÜTÜPHANE",
   "BIBLIOTEKARIEN": "KÜTÜPHANECİ",
   "BIBLIOTEKET VÄXER.": "KONSOL ÇOK SATAR.",

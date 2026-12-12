@@ -4,12 +4,20 @@
 // inte). Aldrig för en helt ny spelare (minst två lanserade produkter eller tre glada ögonblick), högst var 120:e dag,
 // och Apple själv visar rutan högst tre gånger om året. På webben och i äldre appar (utan tillägget) händer ingenting.
 // Samma mönster som Pixelcity (snabbfilen/js/core/betyg.js).
+import { APPLAGE } from './applage.js';
 const NYCKEL = 'mobilfabriken.betyg';   // { senast: ms, n: antal frågor, glada: antal glada ögonblick, orsak }
 export const DAGAR = 120;
 const las = () => { try { const v = JSON.parse(localStorage.getItem(NYCKEL) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
 const spara = (v) => { try { localStorage.setItem(NYCKEL, JSON.stringify(v)); } catch { /* ok */ } };
 const plugin = () => { try { const C = window.Capacitor; return C?.isNativePlatform?.() ? C.Plugins?.InAppReview || null : null; } catch { return null; } };
 export const betygLage = () => las();   // (testerna)
+
+// BETYGSÄTT-knappen i menyn (2026-12-12, TRE-REGLER-BRIEF): öppnar appens sida i App Store direkt på «Skriv ett omdöme».
+// Knappen visar aldrig Apples ruta (den får bara komma i ett glatt ögonblick, se betygOgonblick nedan).
+export const betygsattLank = () => `https://apps.apple.com/app/id${APPLAGE === 'konsol' ? '6839358453' : '6839119728'}?action=write-review`;
+export function betygsatt() {
+  try { (window.__flerspelTest || ((u) => window.open(u, '_blank', 'noopener')))(betygsattLank()); } catch { /* ok */ }
+}
 
 // Ett glatt ögonblick: räknas alltid och frågar Apple om rutan när villkoren är uppfyllda. Svarar true om frågan ställdes.
 //   ny: true när spelaren är helt ny (t.ex. första lanseringen) – då frågas aldrig, hur glad stunden än är
