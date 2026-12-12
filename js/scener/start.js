@@ -21,7 +21,7 @@ const FORSLAG = [$t('MIKROVÅG MOBIL'), $t('PIXELFON AB'), $t('LUREN & CO'), $t(
 const K_FORSLAG = [$t('PIXELBOX AB'), $t('BLIPP & BLOPP'), $t('TV-SPEL AB'), $t('JOYSTICKEN'), $t('KASSETTKUNGEN'), $t('GARAGEGENIET'), $t('SPELMASKINEN'), $t('KONTROLLKUNGEN')];
 const forslagFor = (l) => (l === 'konsol' ? K_FORSLAG : FORSLAG);
 const ALLA_FORSLAG = [...FORSLAG, ...K_FORSLAG];
-// den första konsolen i designern har TRÄPANELEN – samma 3D-form snurrar på startskärmen
+// den första konsolen i designern har OLIVLÅDAN – samma 3D-form snurrar på startskärmen
 const KONSOL_3D = 'konsol-ataro';
 // startvalets två kort. ar = tidslinjen i kortet (1982 → 2026, i proportion), hoppar = sträckan snabbstarten hoppar över
 const SPELVAL = [
