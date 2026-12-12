@@ -1,4 +1,4 @@
-// Spelglimtar, grupp E: TJUVARNAS HAV (Sea of Thieves), TAKTSABEL (Beat Saber), FORSA HORISONT 5 (Forza Horizon 5).
+// Spelglimtar, grupp E: PIRATHAVET, LASERTAKT och TURBO TOUR 5.
 // Samma format som BAS i ../glimtar.js. Verktygen finns i ../pix.js. Alla slingar räknar med f = 0..1 genom slingan,
 // och allt som rör sig går ett helt antal varv per slinga så att den börjar om sömlöst.
 import { SMALL, BIG, R, P, T, TW, TK, spr, tri, mod, disc, hash, toning, fast } from '../pix.js';
@@ -7,7 +7,7 @@ import { $t } from '../../core/i18n.js';
 // rak linje pixel för pixel
 const linje = (x, x0, y0, x1, y1, f) => { const n = Math.max(1, Math.round(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)))); for (let i = 0; i <= n; i++) P(x, x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, f); };
 
-// ---------- 2018 TJUVARNAS HAV (Sea of Thieves) ----------
+// ---------- 2018 PIRATHAVET ----------
 const TH_SKALLE = [   // dödskallemolnet över fortet, ritas i dubbel storlek
   '....######....',
   '..##########..',
@@ -153,7 +153,7 @@ function tjuvarnasHav(x, t) {
   }
 }
 
-// ---------- 2019 TAKTSABEL (Beat Saber) ----------
+// ---------- 2019 LASERTAKT ----------
 const TS_FARG = [
   { bas: '#e01c3c', ljus: '#ff7a90', mork: '#6a0818', glod: '#ff3050' },
   { bas: '#1a6aff', ljus: '#8ab8ff', mork: '#0a2468', glod: '#3c8cff' },
@@ -267,7 +267,7 @@ function taktsabel(x, t) {
   R(x, 72, 103, 48, 3, '#1c1c30'); R(x, 73, 104, 34, 1, '#e8ecff');
 }
 
-// ---------- 2021 FORSA HORISONT 5 (Forza Horizon 5) ----------
+// ---------- 2021 TURBO TOUR 5 ----------
 const FH_SAKER = [   // vägkantens saker: [plats längs vägen 0..40, sida i halva vägbredder från mitten, typ]
   [2, -1.7, 'kaktus'], [5, 1.45, 'flagga'], [8, -1.45, 'flagga'], [11, 1.9, 'kaktus'], [14, -2.3, 'kaktus'], [17, 1.45, 'flagga'],
   [20, 0, 'bage'], [23, -1.6, 'kaktus'], [26, 1.7, 'kaktus'], [29, -1.45, 'flagga'], [32, 2.2, 'kaktus'], [35, -1.9, 'kaktus'], [38, 1.45, 'flagga'],
@@ -374,7 +374,7 @@ function forsa(x, t) {
 }
 
 export const GLIMTAR = [
-  { id: 'tjuvarnashav', titel: $t('PIRATHAVET'), forebild: 'Sea of Thieves', ar: 2018, studio: $t('ULTRA'), w: 192, h: 108, rita: tjuvarnasHav },
-  { id: 'taktsabel', titel: $t('LASERTAKT'), forebild: 'Beat Saber', ar: 2019, studio: $t('RHYTHM BOX'), w: 192, h: 108, rita: taktsabel },
-  { id: 'forsa', titel: $t('TURBO TOUR 5'), forebild: 'Forza Horizon 5', ar: 2021, studio: $t('OPEN ROAD'), w: 192, h: 108, rita: forsa },
+  { id: 'tjuvarnashav', titel: $t('PIRATHAVET'), ar: 2018, studio: $t('ULTRA'), w: 192, h: 108, rita: tjuvarnasHav },
+  { id: 'taktsabel', titel: $t('LASERTAKT'), ar: 2019, studio: $t('RHYTHM BOX'), w: 192, h: 108, rita: taktsabel },
+  { id: 'forsa', titel: $t('TURBO TOUR 5'), ar: 2021, studio: $t('OPEN ROAD'), w: 192, h: 108, rita: forsa },
 ];

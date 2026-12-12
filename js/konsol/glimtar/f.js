@@ -17,7 +17,7 @@ const bandText = (x, s, X, Y, farger, F, k) => {
   farger.forEach((f, i) => { x.save(); x.beginPath(); x.rect(X - 2, Y + Math.floor((i * h) / n), 400, Math.ceil(h / n) + (i === n - 1 ? 4 : 0)); x.clip(); T(x, s, X, Y, f, F, k); x.restore(); });
 };
 
-// ---------- 2018 BLAND OSS (Among Us) ----------
+// ---------- 2018 RYMDSABOTAGE ----------
 // besättningen: bönformad kropp med visir och ryggsäck, vänd åt höger (speglas åt vänster)
 // K kontur, B kropp, S skugga, V visir, W visirets glans, D visirets skugga
 const BONA = [
@@ -134,17 +134,19 @@ function blandOss(x, t) {
   TK(x, $t('ANVÄND'), ux + 9 - Math.round(TW($t('ANVÄND')) / 2), uy + 22, '#ffffff', '#101018', SMALL);
 }
 
-// ---------- 2025 MARCO KART VÄRLD (Mario Kart World) ----------
+// ---------- 2025 PIPO KART JORDEN RUNT ----------
+// Kustväg i solnedgång: havet och en fyr glider förbi i kurvorna, palmer längs sandkanten, blå ädelstenar på vägen
+// och svävande ringar som ger föremål. Pipo (blå fågel med ett skott på huvudet) i teal kart; räven, haren och björnen kör ifatt.
 const MK_W = 192, MK_H = 108, MK_HOR = 46, MK_VARV = 24;
-// föremålen i rutan: svamp, banan, stjärna, mynt
+// föremålen i rutan: raket, magnet, ädelsten, bubbla
 const MK_SAKER = {
-  svamp: [['....KKKKKK....', '..KKWWRRRRKK..', '.KWWWWRRRRRRK.', '.KWWWRRRRWWWK.', 'KRRRRRRRWWWWRK', 'KRRRRRRRRWWRRK', 'KRWWRRRRRRRRRK', 'KWWWWKKKKKKWWK', '.KKKCCCCCCKKK.', '..KCCKCCKCCK..', '..KCCKCCKCCK..', '..KCCCCCCCCK..', '...KKKKKKKK...'], { K: '#101018', R: '#e02020', W: '#ffffff', C: '#f8e0b0' }],
-  banan: [['..........KK..', '.........KYK..', '........KYYK..', '.......KYYYK..', '......KYYYK...', '....KKYYYYK...', '.KKKYYYYYK....', 'KYYYYYYYK.....', '.KKYYYYK......', '...KKKK.......'], { K: '#5a3a08', Y: '#ffe030' }],
-  stjarna: [['......K.......', '.....KYK......', '.....KYK......', 'KKKKKYYYKKKKK.', '.KYYYYYYYYYK..', '..KYYKYKYYK...', '...KYKYKYK....', '...KYYYYYK....', '..KYYK.KYYK...', '..KKK...KKK...'], { K: '#a06000', Y: '#ffe040' }],
-  mynt: [['....KKKK....', '..KKYYYYKK..', '.KYYWYYYYYK.', '.KYWYYKYYYK.', 'KYYWYYKYYYYK', 'KYYYYYKYYYYK', 'KYYYYYKYYYYK', '.KYYYYKYYYK.', '.KYYYYYYYYK.', '..KKYYYYKK..', '....KKKK....'], { K: '#8a5a00', Y: '#ffd030', W: '#fff8c0' }],
+  raket: [['....KKK....', '...KWWWK...', '..KWTTTWK..', '..KTTTTTK..', '..KTBBBTK..', '..KTBWBTK..', '..KTBBBTK..', '..KTTTTTK..', '.KKTTTTTKK.', 'KTKTTTTTKTK', 'KTKKKKKKKTK', 'KK.KYOYK.KK', '....KYK....', '.....K.....'], { K: '#101018', W: '#ffffff', T: '#30c0b0', B: '#2a4a90', Y: '#ffe040', O: '#ff8020' }],
+  magnet: [['..KKKKKKK..', '.KRRRRRRRK.', 'KRRRKKKRRRK', 'KRRK...KRRK', 'KRRK...KRRK', 'KRRK...KRRK', 'KWWK...KWWK', 'KWWK...KWWK', 'KKKK...KKKK'], { K: '#101018', R: '#e02838', W: '#e8e8f0' }],
+  adel: [['..KKKKKKK..', '.KWLLCLLCK.', 'KWLLCCCLLCK', 'KKKKKKKKKKK', '.KCLLCLLCK.', '..KCLCLCK..', '...KCLCK...', '....KCK....', '.....K.....'], { K: '#1c4a90', C: '#38d8f0', L: '#a8f0ff', W: '#ffffff' }],
+  bubbla: [['...KKKKK...', '.KKLLLLLKK.', '.KLWWLLLLK.', 'KLWLLLLLLLK', 'KLWLLLLLLLK', 'KLLLLLLLLLK', 'KLLLLLLLLLK', '.KLLLLLLLK.', '.KKLLLLLKK.', '...KKKKK...'], { K: '#40a0e0', L: '#c8ecff', W: '#ffffff' }],
 };
-// en kart bakifrån, botten mitt på (cx, by), k = skala. c = { keps, skjorta, overall, kropp, ljus, mork, har, krona }
-function mkKart(x, cx, by, k, c, drift = 0, spelare = false) {
+// en kart bakifrån, botten mitt på (cx, by), k = skala. c = { kropp, ljus, mork, jacka, huvud, huvudMork, halsduk, ora }
+function mkKart(x, cx, by, k, c, drift = 0, spelare = false, t = 0) {
   const r = (dx, dy, w, h, f) => R(x, cx + dx * k, by + dy * k, Math.max(1, w * k), Math.max(1, h * k), f);
   const lut = Math.round(drift * 2);
   ellips(x, Math.round(cx), Math.round(by - k), Math.max(2, Math.round(24 * k)), Math.max(1, Math.round(3 * k)), 'rgba(20,20,40,0.35)');
@@ -154,137 +156,132 @@ function mkKart(x, cx, by, k, c, drift = 0, spelare = false) {
     r(dx, -13 + ner, 10, 13, '#18181c'); for (let j = 0; j < 4; j++) r(dx, -11 + j * 3 + ner, 10, 1, '#34343c'); r(dx + (s < 0 ? 1 : 7), -13 + ner, 2, 12, '#44444e');
   }
   r(-12, -11, 24, 6, '#2a2a32');
-  // karossen med sidolådor, stötfångare och avgasrör
-  r(-16, -19, 32, 10, c.kropp); r(-16, -19, 32, 1, c.ljus || '#ffffff'); r(-16, -10, 32, 1, c.mork || '#000000');
-  r(-18, -16, 3, 7, c.kropp); r(15, -16, 3, 7, c.kropp);
+  // karossen: rundad bakdel med en spoiler och ett avgasrör i mitten
+  r(-16, -19, 32, 10, c.kropp); r(-16, -19, 32, 1, c.ljus); r(-16, -10, 32, 1, c.mork);
+  r(-18, -15, 3, 6, c.kropp); r(15, -15, 3, 6, c.kropp);
+  r(-14, -24, 28, 3, c.mork); r(-14, -24, 28, 1, c.ljus); r(-12, -21, 2, 2, c.mork); r(10, -21, 2, 2, c.mork);
   r(-11, -9, 22, 4, '#3a3a44'); r(-11, -9, 22, 1, '#60606c');
-  for (const ex of [-8, 4]) { r(ex, -13, 4, 4, '#c8ccd6'); r(ex + 1, -12, 2, 2, '#202024'); }
-  // föraren: tröja, hängslen, handskar, nacke och keps (eller krona)
+  r(-3, -13, 6, 4, '#c8ccd6'); r(-2, -12, 4, 2, '#202024');
+  // föraren: jacka, halsduk som fladdrar, runt huvud och djurets öron
   const o = spelare ? lut : 0;
-  r(-9 + o, -32, 18, 12, c.skjorta); r(-6 + o, -32, 3, 10, c.overall); r(3 + o, -32, 3, 10, c.overall);
-  r(-13 + o, -29, 4, 6, c.skjorta); r(9 + o, -29, 4, 6, c.skjorta); r(-14 + o, -24, 5, 3, '#ffffff'); r(9 + o, -24, 5, 3, '#ffffff');
-  r(-8, -26, 16, 8, '#22222a'); r(-8, -26, 16, 1, '#3a3a46');
-  r(-6 + o, -37, 12, 6, c.har); r(-7 + o, -36, 1, 3, '#f8c890'); r(6 + o, -36, 1, 3, '#f8c890');
-  if (c.krona) { r(-7 + o, -44, 14, 8, c.har); r(-3 + o, -48, 6, 4, '#ffd020'); r(-3 + o, -50, 1, 2, '#ffd020'); r(2 + o, -50, 1, 2, '#ffd020'); r(-1 + o, -47, 2, 1, '#40a0ff'); }
-  else { r(-7 + o, -44, 14, 7, c.keps); r(-6 + o, -46, 12, 2, c.keps); r(-4 + o, -47, 8, 1, c.keps); r(-4 + o, -45, 5, 1, 'rgba(255,255,255,0.45)'); r(-7 + o, -38, 14, 1, 'rgba(0,0,0,0.35)'); }
+  r(-9 + o, -33, 18, 9, c.jacka); r(-13 + o, -30, 4, 6, c.jacka); r(9 + o, -30, 4, 6, c.jacka); r(-14 + o, -25, 5, 2, c.huvudMork); r(9 + o, -25, 5, 2, c.huvudMork);
+  r(-7 + o, -48, 14, 11, c.huvud); r(-8 + o, -46, 16, 7, c.huvud); r(-5 + o, -49, 10, 1, c.huvud); r(-7 + o, -38, 14, 1, c.huvudMork); r(-5 + o, -47, 4, 2, 'rgba(255,255,255,0.35)');
+  r(-7 + o, -37, 14, 3, c.halsduk); const fl = Math.floor(t * 10) % 2;
+  r(6 + o, -36, 5 + fl, 2, c.halsduk); r(9 + o + fl, -34, 3, 2, c.halsduk);
+  if (c.ora === 'fagel') { r(-1 + o, -53, 2, 5, '#58c848'); r(1 + o, -54, 3, 2, '#58c848'); r(-3 + o, -55, 2, 2, '#7ae068'); }
+  else if (c.ora === 'rav') { r(-8 + o, -53, 4, 5, c.huvud); r(4 + o, -53, 4, 5, c.huvud); r(-7 + o, -52, 2, 3, '#fff0e0'); r(5 + o, -52, 2, 3, '#fff0e0'); r(-8 + o, -54, 1, 1, '#302018'); r(7 + o, -54, 1, 1, '#302018'); }
+  else if (c.ora === 'hare') { r(-6 + o, -60, 3, 12, c.huvud); r(3 + o, -60, 3, 12, c.huvud); r(-5 + o, -58, 1, 8, '#ffb8c8'); r(4 + o, -58, 1, 8, '#ffb8c8'); }
+  else if (c.ora === 'bjorn') { r(-9 + o, -51, 5, 4, c.huvud); r(4 + o, -51, 5, 4, c.huvud); r(-8 + o, -50, 3, 2, c.huvudMork); r(5 + o, -50, 3, 2, c.huvudMork); }
 }
-function marcoKart(x, t) {
+// palm vid vägkanten (skalad)
+function mkPalm(x, X, Y, k, lut) {
+  const h = 26 * k, b = Math.max(1, Math.round(2.4 * k));
+  for (let i = 0; i < h; i++) { const v = i / h; R(x, X + lut * v * v * 6 * k - b / 2, Y - i, b, 1, i % 3 === 0 ? '#8a5a2a' : '#a87040'); }
+  const tx = X + lut * 6 * k, ty = Y - h;
+  for (const [a, l] of [[-2.7, 11], [-2.2, 9], [-1.57, 6], [-0.9, 9], [-0.4, 11]]) for (let i = 0; i <= l * k; i++) { const u = i / (l * k); R(x, tx + Math.cos(a) * i, ty + Math.sin(a) * i * 0.7 + u * u * 5 * k, Math.max(1, Math.round(2 * k * (1 - u * 0.5))), Math.max(1, Math.round(1.5 * k)), u > 0.6 ? '#4ac060' : '#2a9a48'); }
+  if (k > 0.5) { disc(x, Math.round(tx - k), Math.round(ty + 2 * k), Math.max(1, Math.round(k)), '#6a4020'); disc(x, Math.round(tx + 2 * k), Math.round(ty + 2 * k), Math.max(1, Math.round(k)), '#6a4020'); }
+}
+function pipoKartVarld(x, t) {
   const W = MK_W, H = MK_H, HOR = MK_HOR, PER = 6, f = mod(t, PER) / PER, pos = f * MK_VARV;
   const kurva = Math.sin(f * Math.PI * 2), bgX = Math.cos(f * Math.PI * 2) * 60;
-  // himlen och panoramat (berg, kullar och slottet) som glider i kurvorna
-  x.drawImage(fast('f-mk-himmel', W, HOR + 2, (y) => toning(y, 0, 0, W, HOR + 2, ['#2a78e8', '#4a96f4', '#72b6fa', '#a8d8ff', '#d4f0ff'])), 0, 0);
+  // solnedgångshimlen och panoramat (havet, öar och fyren) som glider i kurvorna
+  x.drawImage(fast('f-mk-himmel', W, HOR + 2, (y) => toning(y, 0, 0, W, HOR + 2, ['#3a2a78', '#6a3a94', '#c04a84', '#f07a6a', '#ffb070', '#ffd890'])), 0, 0);
   const pano = fast('f-mk-pano', 384, HOR + 2, (y) => {
-    // moln
-    for (const [mx, my, s] of [[30, 10, 1], [150, 6, 1.3], [260, 14, 0.9], [330, 4, 1.1]]) {
-      for (const [dx, dy, rr] of [[0, 4, 6], [9, 0, 8], [19, 3, 7], [27, 6, 5]]) disc(y, mx + dx * s, my + dy * s, Math.round(rr * s), '#ffffff');
-      R(y, mx - 5 * s, my + 8 * s, 36 * s, 3, '#ffffff'); R(y, mx - 4 * s, my + 10 * s, 34 * s, 1, '#cfe4f8');
-    }
-    // berg långt bort med snö på topparna
-    for (let i = 0; i < 384; i++) {
-      const h = 12 + Math.round(7 * Math.sin((i / 384) * Math.PI * 6) + 5 * Math.sin((i / 384) * Math.PI * 14 + 1) + 3 * Math.sin((i / 384) * Math.PI * 26));
-      R(y, i, HOR + 2 - h, 1, h, '#7aa2d8'); R(y, i, HOR + 2 - h, 1, 1, '#a8c4ec');
-      if (h > 20) R(y, i, HOR + 2 - h, 1, h - 19, '#f4f8ff');
-    }
-    // gröna kullar närmare
-    for (let i = 0; i < 384; i++) {
-      const h = 6 + Math.round(3 * Math.sin((i / 384) * Math.PI * 8 + 2) + 2 * Math.sin((i / 384) * Math.PI * 18));
-      R(y, i, HOR + 2 - h, 1, h, '#3ea84a'); R(y, i, HOR + 2 - h, 1, 1, '#72d064');
-    }
-    for (let i = 0; i < 40; i++) { const tx = Math.floor(hash(i, 7) * 384), th = 3 + Math.floor(hash(i, 8) * 3); disc(y, tx, HOR - 4 - th, 2, '#2a8a3a'); }
-    // slottet på kullen: vita murar, röda tak och en flagga
-    const sx = 236, sy = HOR - 6;
-    R(y, sx - 12, sy - 10, 24, 12, '#f2eee6'); R(y, sx - 12, sy - 10, 24, 1, '#ffffff'); R(y, sx - 2, sy - 4, 4, 6, '#8a5a3a');
-    for (const [tx, th] of [[-14, 18], [12, 18], [-3, 26]]) {
-      R(y, sx + tx, sy - th, 6, th, '#f2eee6'); R(y, sx + tx + 4, sy - th, 2, th, '#d8d2c8');
-      for (let j = 0; j < 6; j++) R(y, sx + tx + 3 - j / 2 - 0.5, sy - th - 6 + j, j + 1, 1, '#d82828');
-      P(y, sx + tx + 2, sy - th + 4, '#5a7ad8');
-    }
-    R(y, sx, sy - 40, 1, 8, '#404040'); R(y, sx + 1, sy - 40, 4, 3, '#ffd020');
+    // solen som sjunker i havet, randiga moln framför
+    disc(y, 120, HOR - 6, 13, '#ffe08a'); disc(y, 120, HOR - 6, 10, '#fff0b8');
+    for (const [mx, my, w] of [[90, HOR - 10, 60], [104, HOR - 15, 34], [250, 14, 50], [300, 22, 36], [20, 18, 40]]) { R(y, mx, my, w, 2, '#e8607a'); R(y, mx + 4, my + 2, w - 8, 1, '#b84a7a'); }
+    // havet längst bort med solens spegling
+    for (let j = HOR - 4; j < HOR + 2; j++) R(y, 0, j, 384, 1, j < HOR - 2 ? '#3a4a9a' : '#2a3a80');
+    for (let j = HOR - 4; j < HOR + 2; j++) for (let i = 0; i < 12; i++) if (hash(i, j) > 0.35) R(y, 110 + Math.round((hash(i, j + 9) - 0.5) * 30), j, 3 + Math.round(hash(j, i) * 4), 1, '#ffc880');
+    // öar med klippor
+    for (const [ix, iw, ih] of [[20, 40, 6], [180, 60, 9], [330, 34, 5]]) for (let i = 0; i < iw; i++) { const hh = Math.round(ih * Math.sin((i / iw) * Math.PI) + (hash(i, ix) > 0.7 ? 1 : 0)); R(y, ix + i, HOR - 4 - hh, 1, hh, '#4a3a6a'); P(y, ix + i, HOR - 4 - hh, '#7a5a8a'); }
+    // fyren på den stora ön: vit med teal ränder, ljuset överst
+    const fx = 214, fy = HOR - 13;
+    for (let j = 0; j < 20; j++) { const w = 4 + Math.floor(j / 6); R(y, fx - w / 2, fy - j, w, 1, Math.floor(j / 4) % 2 ? '#20a8a0' : '#f4f0ea'); }
+    R(y, fx - 3, fy - 23, 6, 3, '#202028'); R(y, fx - 2, fy - 22, 4, 2, '#ffe880'); R(y, fx - 3, fy - 24, 6, 1, '#20a8a0'); P(y, fx, fy - 25, '#20a8a0');
   });
   const ox = Math.round(mod(bgX, 384));
   x.drawImage(pano, -ox, 0); x.drawImage(pano, 384 - ox, 0);
-  // vägen i perspektiv: gräs, kantsten, asfalt, filstreck
+  // fyrens lampa blinkar
+  const fyrX = mod(214 - ox, 384);
+  if (Math.floor(t * 2) % 2 && fyrX > 2 && fyrX < W - 2) { R(x, fyrX - 4, HOR - 35, 8, 1, 'rgba(255,240,170,0.6)'); R(x, fyrX - 1, HOR - 37, 2, 5, 'rgba(255,240,170,0.6)'); P(x, fyrX, HOR - 35, '#ffffff'); }
+  // vägen i perspektiv: sand, kantsten i teal och vitt, asfalt, filstreck
   const rad = [];
   for (let y = HOR + 1; y < H; y++) {
     const s = (y - HOR) / (H - HOR), d = 1 / s, mitt = W / 2 + kurva * 70 * (1 - s) * (1 - s), hw = 6 + s * 92;
     rad[y] = { s, d, mitt, hw };
     const z = d + pos, langt = d > 9;
-    R(x, 0, y, W, 1, langt ? '#52bc3a' : Math.floor(z / 0.8) % 2 ? '#5cc83e' : '#48b032');
+    R(x, 0, y, W, 1, langt ? '#e2c286' : Math.floor(z / 0.8) % 2 ? '#ecd096' : '#dcbc80');
     const kant = Math.max(1, hw * 0.07);
-    R(x, mitt - hw - kant, y, hw * 2 + kant * 2, 1, langt ? '#e89a9a' : Math.floor(z / 0.4) % 2 ? '#e02828' : '#f4f4f4');
-    R(x, mitt - hw, y, hw * 2, 1, langt ? '#686e7a' : Math.floor(z / 0.8) % 2 ? '#6c727e' : '#646a76');
+    R(x, mitt - hw - kant, y, hw * 2 + kant * 2, 1, langt ? '#8ad0c8' : Math.floor(z / 0.4) % 2 ? '#20b0a8' : '#f4f4f4');
+    R(x, mitt - hw, y, hw * 2, 1, langt ? '#5e5a72' : Math.floor(z / 0.8) % 2 ? '#625e76' : '#5a566e');
     const lw = Math.max(1, Math.round(s * 2.5));
-    R(x, mitt - hw * 0.9, y, lw, 1, '#e8e8e8'); R(x, mitt + hw * 0.9 - lw, y, lw, 1, '#e8e8e8');
-    if (!langt && Math.floor(z / 0.6) % 2 === 0) for (const l of [-0.3, 0.3]) R(x, mitt + l * hw - lw / 2, y, lw, 1, '#ffffff');
+    if (!langt && Math.floor(z / 0.6) % 2 === 0) R(x, mitt - lw / 2, y, lw, 1, '#ffd860');
   }
-  // saker längs banan (träd, mynt, frågelådor) och motståndarna, ritade längst bort först
+  // saker längs banan (palmer, ädelstenar, föremålsringar) och motståndarna, ritade längst bort först
   const proj = (dz, fil) => { const s = 1 / dz, y = HOR + s * (H - HOR), q = rad[Math.min(H - 1, Math.max(HOR + 1, Math.round(y)))]; return { y, x: q.mitt + fil * q.hw, s }; };
   const saker = [];
-  for (let i = 0; i < 16; i++) { const zw = i * 1.5, sida = i % 2 ? 1 : -1; saker.push({ zw, fil: sida * (1.35 + (i % 3) * 0.12), typ: 'trad' }); }
-  for (let i = 0; i < 5; i++) saker.push({ zw: 3 + i * 0.6, fil: 0.45, typ: 'mynt', i });
-  for (let i = 0; i < 5; i++) saker.push({ zw: 17 + i * 0.5, fil: 0, typ: 'mynt', i: i + 5 });
-  for (const fil of [-0.66, -0.22, 0.22, 0.66]) saker.push({ zw: 9, fil, typ: 'lada' });
+  for (let i = 0; i < 16; i++) { const zw = i * 1.5, sida = i % 2 ? 1 : -1; saker.push({ zw, fil: sida * (1.35 + (i % 3) * 0.12), typ: 'palm', sida }); }
+  for (let i = 0; i < 5; i++) saker.push({ zw: 3 + i * 0.6, fil: -0.45, typ: 'adel', i });
+  for (let i = 0; i < 5; i++) saker.push({ zw: 17 + i * 0.5, fil: 0, typ: 'adel', i: i + 5 });
+  for (const fil of [-0.5, 0, 0.5]) saker.push({ zw: 9, fil, typ: 'ring' });
   const lista = [];
   for (const o of saker) { const dz = mod(o.zw - pos, MK_VARV); if (dz > 0.95 && dz < 18) lista.push({ ...o, dz }); }
   const FORARE = [
-    { dz: 2.7 + 0.7 * Math.sin(f * Math.PI * 2 + 1), fil: 0.42 * Math.sin(f * Math.PI * 4 + 0.5), c: { keps: '#18a830', skjorta: '#18a830', overall: '#2040b0', kropp: '#18a830', ljus: '#70e070', mork: '#0a6a1a', har: '#5a3010' } },
-    { dz: 5.2 + 1.2 * Math.sin(f * Math.PI * 2 + 2.5), fil: -0.42 + 0.18 * Math.sin(f * Math.PI * 4), c: { krona: true, skjorta: '#f070b0', overall: '#f070b0', kropp: '#ff8ac8', ljus: '#ffd0e8', mork: '#c04080', har: '#ffd84a' } },
-    { dz: 9 + 2 * Math.sin(f * Math.PI * 2 + 4), fil: 0.3 * Math.cos(f * Math.PI * 2), c: { keps: '#f0d020', skjorta: '#f0d020', overall: '#7030a0', kropp: '#7030a0', ljus: '#b070e0', mork: '#401860', har: '#5a3010' } },
+    { dz: 2.7 + 0.7 * Math.sin(f * Math.PI * 2 + 1), fil: 0.42 * Math.sin(f * Math.PI * 4 + 0.5), c: { kropp: '#f08a28', ljus: '#ffc070', mork: '#a05010', jacka: '#ffffff', huvud: '#e8782a', huvudMork: '#a04a14', halsduk: '#3a3a4a', ora: 'rav' } },
+    { dz: 5.2 + 1.2 * Math.sin(f * Math.PI * 2 + 2.5), fil: -0.42 + 0.18 * Math.sin(f * Math.PI * 4), c: { kropp: '#a060e0', ljus: '#d0a8ff', mork: '#603090', jacka: '#ffd040', huvud: '#f4f0ea', huvudMork: '#c8c0b8', halsduk: '#ff6a9a', ora: 'hare' } },
+    { dz: 9 + 2 * Math.sin(f * Math.PI * 2 + 4), fil: 0.3 * Math.cos(f * Math.PI * 2), c: { kropp: '#e03848', ljus: '#ff8a90', mork: '#901828', jacka: '#3a6ad0', huvud: '#8a5a34', huvudMork: '#5a3a1c', halsduk: '#f4f0ea', ora: 'bjorn' } },
   ];
   for (const fo of FORARE) lista.push({ typ: 'forare', ...fo });
   lista.sort((a, b) => b.dz - a.dz);
   const kP = 0.82;
   for (const o of lista) {
     const p = proj(o.dz, o.fil), k = p.s;
-    if (o.typ === 'trad') {
-      const h = 22 * k, rr = Math.max(1, Math.round(9 * k));
-      R(x, p.x - Math.max(1, 2 * k) / 2, p.y - h, Math.max(1, 3 * k), h, '#8a5a2a');
-      disc(x, Math.round(p.x), Math.round(p.y - h - rr * 0.6), rr, '#2a9a3a'); if (rr > 2) disc(x, Math.round(p.x - rr * 0.3), Math.round(p.y - h - rr), Math.round(rr * 0.5), '#5cc85a');
-    } else if (o.typ === 'mynt') {
-      const hy = Math.max(2, Math.round(9 * k)), bw = Math.max(1, Math.round(Math.abs(Math.cos(f * Math.PI * 12 + o.i)) * 7 * k)), Y = Math.round(p.y - hy - 5 * k);
-      R(x, p.x - bw / 2, Y, bw, hy, '#c88a00'); if (bw > 2) R(x, p.x - bw / 2 + 1, Y + 1, bw - 2, hy - 2, '#ffd030'); if (bw > 3) R(x, p.x - bw / 2 + 1, Y + 1, 1, hy - 3, '#fff4b0');
-    } else if (o.typ === 'lada') {
-      if (Math.abs(o.fil) < 0.3 && o.dz < 1.3) continue;   // spelaren kör igenom de två i mitten
-      const s = Math.max(2, Math.round(15 * k)), w = Math.max(2, Math.round(s * (0.72 + 0.28 * Math.abs(Math.cos(f * Math.PI * 6))))), Y = Math.round(p.y - s - 6 * k + Math.sin(f * Math.PI * 8 + o.fil * 5) * 2 * k), X = Math.round(p.x - w / 2);
-      const RB = ['#ff4040', '#ffa020', '#ffe030', '#40d040', '#40a0ff', '#b060ff'], b = Math.floor(t * 8);
-      x.fillStyle = 'rgba(255,255,255,0.35)'; x.fillRect(X, Y, w, s);
-      R(x, X, Y, w, 1, RB[b % 6]); R(x, X + w - 1, Y, 1, s, RB[(b + 1) % 6]); R(x, X, Y + s - 1, w, 1, RB[(b + 2) % 6]); R(x, X, Y, 1, s, RB[(b + 3) % 6]);
-      if (s >= 9) { const q = s >= 13 ? BIG : SMALL; T(x, '?', X + Math.round(w / 2 - TW('?', q) / 2) + 1, Y + Math.round(s / 2 - q.h / 2) + 1, '#a06000', q); T(x, '?', X + Math.round(w / 2 - TW('?', q) / 2), Y + Math.round(s / 2 - q.h / 2), '#ffffff', q); }
-    } else mkKart(x, p.x, p.y, k * kP * 1.15, o.c, 0, false);
+    if (o.typ === 'palm') mkPalm(x, p.x, p.y, k, o.sida);
+    else if (o.typ === 'adel') {
+      // blå ädelsten som snurrar: rutern smalnar och breddas
+      const hy = Math.max(2, Math.round(10 * k)), bw = Math.max(1, Math.round((0.35 + 0.65 * Math.abs(Math.cos(f * Math.PI * 12 + o.i))) * 8 * k)), Y = Math.round(p.y - hy - 5 * k);
+      for (let j = 0; j < hy; j++) { const v = j < hy * 0.35 ? j / (hy * 0.35) : 1 - (j - hy * 0.35) / (hy * 0.65), w = Math.max(1, Math.round(bw * Math.min(1, 0.4 + v * 0.6) * (j < hy * 0.35 ? 1 : v + 0.05))); R(x, Math.round(p.x - w / 2), Y + j, w, 1, j < hy * 0.35 ? '#a8f0ff' : '#38c8ec'); if (w > 2) P(x, Math.round(p.x - w / 2), Y + j, '#1c6ab0'); }
+    } else if (o.typ === 'ring') {
+      if (Math.abs(o.fil) < 0.3 && o.dz < 1.3) continue;   // spelaren kör igenom ringen i mitten
+      const rx = Math.max(2, 8 * k), ry = Math.max(3, 10 * k), cy = p.y - ry - 6 * k + Math.sin(f * Math.PI * 8 + o.fil * 5) * 2 * k, n = Math.max(12, Math.round(40 * k)), b = Math.max(1, Math.round(2 * k));
+      for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2 + t * 3; R(x, Math.round(p.x + Math.cos(a) * rx), Math.round(cy + Math.sin(a) * ry), b, b, i % 4 < 2 ? '#ff7ad0' : '#ffe040'); }
+      if (k > 0.6) { const ty = Math.round(cy - 3 * k); R(x, Math.round(p.x) - 1, ty, 2, Math.round(4 * k), '#ffffff'); R(x, Math.round(p.x) - 1, ty + Math.round(5 * k), 2, 2, '#ffffff'); }
+    } else mkKart(x, p.x, p.y, k * kP * 1.15, o.c, 0, false, t);
   }
-  // frågelådorna som spelaren kör igenom splittras i regnbågsbitar
+  // ringen som spelaren kör igenom blir till gnistor i rosa och guld
   const lf = mod(pos - 8.0, MK_VARV);
-  if (lf < 1.6) for (let i = 0; i < 14; i++) { const a = hash(i, 3) * Math.PI * 2, rr = lf * 30 * (0.5 + hash(i, 4)); R(x, W / 2 + Math.cos(a) * rr, 70 - lf * 10 + Math.sin(a) * rr * 0.6, 2, 2, ['#ff4040', '#ffa020', '#ffe030', '#40d040', '#40a0ff', '#b060ff'][i % 6]); }
-  // spelaren: Marco i röd kart; driftar i kurvorna med gnistor från bakdäcken
+  if (lf < 1.6) for (let i = 0; i < 14; i++) { const a = hash(i, 3) * Math.PI * 2, rr = lf * 30 * (0.5 + hash(i, 4)); R(x, W / 2 + Math.cos(a) * rr, 70 - lf * 10 + Math.sin(a) * rr * 0.6, 2, 2, i % 2 ? '#ff7ad0' : '#ffe040'); }
+  // spelaren: Pipo i teal kart; driftar i kurvorna med gnistor från bakdäcken
   const drift = Math.abs(kurva) > 0.45 ? Math.sign(kurva) : 0, px = W / 2 - kurva * 8, py = H - 3;
-  const boost = f > 0.05 && f < 0.17;   // svampen används: lågor ur avgasrören och fartstreck
+  const boost = f > 0.05 && f < 0.17;   // raketen används: lågor ur avgasröret och fartstreck
   if (boost) for (let i = 0; i < 10; i++) { const a = hash(i, Math.floor(mod(t, PER) * 20)) * Math.PI * 2, rr = 70 + hash(i, 9) * 30; R(x, W / 2 + Math.cos(a) * rr, 54 + Math.sin(a) * rr * 0.55, 6, 1, 'rgba(255,255,255,0.7)'); }
-  mkKart(x, px, py, kP, { keps: '#e02020', skjorta: '#e02020', overall: '#2848c8', kropp: '#e02020', ljus: '#ff7a6a', mork: '#901010', har: '#5a3010' }, drift, true);
-  if (boost) for (const ex of [-6, 6]) { const fl = 3 + (Math.floor(t * 30) % 3) * 2; R(x, px + ex * kP - 1, py - 9 * kP, 3, fl, '#ffd040'); R(x, px + ex * kP, py - 9 * kP + fl, 1, 2, '#ff6020'); }
+  mkKart(x, px, py, kP, { kropp: '#20a8a0', ljus: '#70e0d0', mork: '#107068', jacka: '#f8c820', huvud: '#40a8f0', huvudMork: '#2070c8', halsduk: '#f8f4e4', ora: 'fagel' }, drift, true, t);
+  if (boost) { const fl = 4 + (Math.floor(t * 30) % 3) * 2; R(x, px - 2, py - 9 * kP, 4, fl, '#ffd040'); R(x, px - 1, py - 9 * kP + fl, 2, 3, '#ff6020'); }
   if (drift) {
-    const niva = Math.abs(kurva) > 0.8 ? '#ffa020' : '#4ac8ff', ram = Math.floor(mod(t, PER) * 24);
+    const niva = Math.abs(kurva) > 0.8 ? '#ff7ad0' : '#4ac8ff', ram = Math.floor(mod(t, PER) * 24);
     for (const s of [-1, 1]) for (let i = 0; i < 6; i++) {
       const sx = px + s * 18 * kP + (hash(ram, i + s * 10) - 0.5 + s * 0.6) * 12, sy = py - hash(ram + 1, i + s * 10) * 9;
       R(x, sx, sy, i % 3 ? 1 : 2, i % 3 ? 1 : 2, i % 2 ? niva : '#ffffff');
     }
   }
-  // HUD: föremålsrutan, mynten, varvet och placeringen
-  R(x, 4, 4, 26, 26, '#101830'); R(x, 5, 5, 24, 24, '#ffffff'); R(x, 7, 7, 20, 20, '#1a2a58'); R(x, 7, 7, 20, 2, '#2a3c78');
-  // svampen ligger i rutan, används, rutan står tom tills frågelådorna snurrar fram en ny
-  let sak = f >= 0.46 || f <= 0.05 ? 'svamp' : null;
-  if (f > 0.34 && f < 0.46) sak = ['svamp', 'banan', 'stjarna', 'mynt'][Math.floor(t * 12) % 4];
+  // HUD: föremålsrutan (rund), ädelstenarna, varvet och placeringen
+  disc(x, 17, 17, 13, '#101830'); disc(x, 17, 17, 12, '#ffffff'); disc(x, 17, 17, 10, '#2a1a58'); R(x, 9, 9, 16, 1, '#4a2a88');
+  // raketen ligger i rutan, används, rutan står tom tills en ring snurrar fram ett nytt föremål
+  let sak = f >= 0.46 || f <= 0.05 ? 'raket' : null;
+  if (f > 0.34 && f < 0.46) sak = ['raket', 'magnet', 'adel', 'bubbla'][Math.floor(t * 12) % 4];
   if (sak) { const [rader, pal] = MK_SAKER[sak]; spr(x, rader, 17 - Math.ceil(rader[0].length / 2), 17 - Math.ceil(rader.length / 2), pal); }
-  spr(x, MK_SAKER.mynt[0], 5, 86, MK_SAKER.mynt[1]);
+  spr(x, MK_SAKER.adel[0], 5, 87, MK_SAKER.adel[1]);
   kontur(x, '×10', 19, 88, '#ffffff', '#101830', BIG);
   kontur(x, $t('VARV 2/3'), 5, 78, '#ffffff', '#101830', SMALL);
-  const PX = 146, PY = 72;
-  kontur(x, '1', PX, PY, '#7a3a00', '#101010', BIG, 4, 2);
-  bandText(x, '1', PX, PY, ['#fff6a0', '#ffe040', '#ffc020', '#ff9a10'], BIG, 4);
-  kontur(x, ':A', PX + 22, PY + 14, '#7a3a00', '#101010', BIG, 2, 1);
-  bandText(x, ':A', PX + 22, PY + 14, ['#fff6a0', '#ffd030', '#ff9a10'], BIG, 2);
+  const PX = 140, PY = 72;
+  kontur(x, '1', PX, PY, '#0a4a48', '#101010', BIG, 4, 2);
+  bandText(x, '1', PX, PY, ['#e8fff8', '#a8f0e0', '#40d0c0', '#20a8a0'], BIG, 4);
+  kontur(x, '/8', PX + 21, PY + 14, '#0a4a48', '#101010', BIG, 2, 1);
+  bandText(x, '/8', PX + 21, PY + 14, ['#e8fff8', '#70e0d0', '#20a8a0'], BIG, 2);
 }
 
-// ---------- 2024 ASTROBOTTEN (Astro Bot) ----------
+// ---------- 2024 RYMDROBOTEN ----------
 // lilla roboten åt höger: vitt huvud med svart visir och blå lysande ögon. K kontur, W vitt, G grå, N visir, C ögon, B blått
 const ASTRO_HUVUD = [
   '....KKKKKKK....',
@@ -410,7 +407,7 @@ function astroBotten(x, t) {
 }
 
 export const GLIMTAR = [
-  { id: 'blandoss', titel: $t('RYMDSABOTAGE'), forebild: 'Among Us', ar: 2018, studio: $t('LITTLE SHIP'), w: 192, h: 108, rita: blandOss },
-  { id: 'astrobotten', titel: $t('RYMDROBOTEN'), forebild: 'Astro Bot', ar: 2024, studio: $t('TOYBOX'), w: 192, h: 108, rita: astroBotten },
-  { id: 'marcokartvarld', titel: $t('PIPO KART JORDEN RUNT'), forebild: 'Mario Kart World', ar: 2025, studio: $t('SVAMPSTUDION'), w: 192, h: 108, rita: marcoKart },
+  { id: 'blandoss', titel: $t('RYMDSABOTAGE'), ar: 2018, studio: $t('LITTLE SHIP'), w: 192, h: 108, rita: blandOss },
+  { id: 'astrobotten', titel: $t('RYMDROBOTEN'), ar: 2024, studio: $t('TOYBOX'), w: 192, h: 108, rita: astroBotten },
+  { id: 'marcokartvarld', titel: $t('PIPO KART JORDEN RUNT'), ar: 2025, studio: $t('SVAMPSTUDION'), w: 192, h: 108, rita: pipoKartVarld },
 ];

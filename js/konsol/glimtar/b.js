@@ -1,5 +1,5 @@
 // Spelglimtar, grupp B. Samma format som BAS i ../glimtar.js. Verktygen finns i ../pix.js.
-// SUPER MARCO KART (1992), SEGO RALLY (1995), CRASH BANDIKUT (1996), SUPER MARCO 64 (1996), FICKMONSTER GUL (1998).
+// PIPO KART (1992), TORA RALLY (1995), KRASCH KOALA (1996), PIPO 64 (1996), MONSTERKOMPIS GUL (1998).
 import { SMALL, BIG, R, P, T, TW, TK, spr, tri, mod, disc, hash, toning, fast } from '../pix.js';
 import { $t } from '../../core/i18n.js';
 
@@ -31,96 +31,79 @@ const spegla = (halvor) => halvor.map((r) => r + [...r].reverse().join(''));
 const rgb = (f) => [parseInt(f.slice(1, 3), 16), parseInt(f.slice(3, 5), 16), parseInt(f.slice(5, 7), 16)];
 // text med skugga ett steg ner till höger
 const TS = (x, s, X, Y, f, sk = '#000000', F = SMALL) => { T(x, s, X + 1, Y + 1, sk, F); T(x, s, X, Y, f, F); };
-// snurrande mynt: bredden följer cos
-function mynt(x, cx, cy, r, v, ljus = '#fce890', mitt = '#f8c018', mork = '#c88800') {
-  const b = Math.abs(Math.cos(v));
-  for (let j = -r; j <= r; j++) {
-    const hw = Math.sqrt(Math.max(0, r * r - j * j)) * Math.max(0.15, b), X = Math.round(cx - hw), w = Math.max(1, Math.round(hw * 2));
-    R(x, X, cy + j, w, 1, mitt); P(x, X, cy + j, j < 0 ? ljus : mitt); P(x, X + w - 1, cy + j, mork);
-  }
-  if (b > 0.5 && r > 2) R(x, Math.round(cx), cy - r + 2, 1, r * 2 - 3, mork);
-}
 
 // ======================================================================
-// ---------- 1992 SUPER MARCO KART (Super Mario Kart) ----------
-// Mode 7: golvet räknas fram pixel för pixel med perspektiv och vridning; karten bakifrån.
+// ---------- 1992 PIPO KART ----------
+// Mode 7: golvet räknas fram pixel för pixel med perspektiv och vridning; karten bakifrån. Ökenbana i solnedgång:
+// grusväg mellan jordvallar, kaktusar vid sidan, blå ädelstenar på vägen och fartplattor med pilar.
 const MK = { W: 160, H: 120, HOR: 38, F: 110, CH: 6, L: 640, PER: 8, RW: 9 };
 const mkMitt = (v) => 26 * Math.sin((v / MK.L) * Math.PI * 4);                    // banans mittlinje: två kurvor per varv
 const mkRikt = (v) => Math.atan(26 * ((Math.PI * 4) / MK.L) * Math.cos((v / MK.L) * Math.PI * 4));
-const mkVav = (v) => 3 * Math.sin((v / MK.L) * Math.PI * 10);                      // karten slingrar och tar mynten
-const MK_MYNT = [92, 98, 104, 110, 266, 272, 278, 520, 526, 532, 538];
+const mkVav = (v) => 3 * Math.sin((v / MK.L) * Math.PI * 10);                      // karten slingrar och tar stenarna
+const MK_ADEL = [92, 98, 104, 110, 266, 272, 278, 520, 526, 532, 538];
 const MK_PANEL = [200, 460];
-const MK_FRAGA = ['.###.', '#...#', '..##.', '.....', '..#..'];
 // färgerna i golvet (index i MK_PAL)
-const MK_PAL = ['#8c8c98', '#84848f', '#888893', '#f8f8f8', '#101010', '#e82818', '#f0f0f0', '#70c048', '#62b23c', '#69b942', '#383838', '#f8f8f8',
-  '#f8d020', '#f87818', '#e83088', '#30a0f8', '#30c050'].map(rgb);
-function mkGolv(u, v, langt, panelFarg) {
+const MK_PAL = ['#b8784a', '#b0714a', '#b4754a', '#f8f8f8', '#101010', '#5a3418', '#8a5a30', '#e8c478', '#dcb46a', '#e2bc70', '#1c2a58', '#38d8f0', '#a8f0ff'].map(rgb);
+function mkGolv(u, v, langt, pil) {
   const vv = mod(v, MK.L), d = u - mkMitt(v), ad = Math.abs(d);
   if (ad < MK.RW) {
     if (vv < 4) return (Math.floor(u) + Math.floor(vv)) & 1 ? 3 : 4;                 // mållinjen rutig
-    for (const pv of MK_PANEL) {
-      if (vv < pv || vv >= pv + 5 || ad < 0.6 || ad > 5.6) continue;                 // ?-plattorna på golvet
-      const pu = d > 0 ? (d - 0.6) / 5 : (d + 5.6) / 5, pw = (vv - pv) / 5;
-      if (pu < 0.1 || pu > 0.9 || pw < 0.1 || pw > 0.9) return 10;
-      const gi = Math.floor(((pu - 0.1) / 0.8) * 5), gj = 4 - Math.floor(((pw - 0.1) / 0.8) * 5);
-      return MK_FRAGA[gj] && MK_FRAGA[gj][gi] === '#' ? 11 : panelFarg;
-    }
+    for (const pv of MK_PANEL) if (vv >= pv && vv < pv + 8 && ad < 4) return mod(((vv - pv) / 8) * 3 + ad / 4, 1) < 0.45 ? pil : 10;   // fartplattan: pilar framåt
     if (langt) return 2;
     return (Math.floor(u * 0.5) + Math.floor(v * 0.5)) & 1 ? 0 : 1;
   }
-  if (ad < MK.RW + 1.6) return Math.floor(v / 3) & 1 ? 6 : 5;                       // rödvita kanter
+  if (ad < MK.RW + 1.4) return Math.floor(v / 2) & 1 ? 6 : 5;                       // vall av packad jord
   if (langt) return 9;
   return (Math.floor(u / 4) + Math.floor(v / 4)) & 1 ? 7 : 8;
 }
-// karten bakifrån (vänsterhalvor som speglas), hjulens mönster rullar
+// karten bakifrån (vänsterhalvor som speglas): föraren är ett runt huvud med ett skott, halsduk, kartens bakdel
 function mkKart(lut, hjul) {
-  const topp = ['..........RRRR', '........RRRRRR', '.......RRRRRRR', '.......rrrrrrr', '........HHHHHH', '.......SHHHHHH', '......RRRRBRRR', '.....RRRRRBRRR', '.....RRRRRBBBB'];
+  const topp = ['.............G', '............GG', '..........bbbb', '.........bBBBB', '........bBBBBB', '........bBBBBB', '........bbBBBB', '.......WWWWWWW', '......YYYTTTTT'];
   const a = hjul ? 'KKkKKK' : 'KkKKKK', b = hjul ? 'KkKKKK' : 'KKkKKK';
-  const botten = ['.KKKK.wwwwwwww', a + 'RRRRRRRR', b + 'RrrRRRRR', a + 'RRGGGGGG', b + 'RREEgGGG', a + 'RREEgGGG', b + 'rrrrrrrr', a + '.ggggggg', '.KKKK.........'];
+  const botten = ['.KKKK.TTTTTTTT', a + 'TTTTYYYY', b + 'TtttTTTT', a + 'TTEEtTTT', b + 'TTEEtTTT', a + 'tttttttt', b + '.ttttttt', '.KKKK.YYYYYYYY', '..............'];
   const skift = (s) => (lut > 0 ? '.' + s.slice(0, -1) : lut < 0 ? s.slice(1) + '.' : s);
   return [...spegla(topp).map(skift), ...spegla(botten)];
 }
-const MK_MARCO = { R: '#e02818', r: '#981008', H: '#5a2810', S: '#f8b070', B: '#2848c8', K: '#181818', k: '#686868', w: '#f0f0f0', G: '#a8a8b0', g: '#585860', E: '#e8e8f0' };
-const MK_LUIGI = { ...MK_MARCO, R: '#20b030', r: '#107018' };
-const MK_ROR = ['KKKKKKKKKKKKKK', 'KLLGGGGGGGGDDK', 'KLLGGGGGGGGDDK', 'KLLGGGGGGGGDDK', 'KLLGGGGGGGGDDK', 'KKKKKKKKKKKKKK', ...Array(12).fill('.KLLGGGGGGDDK.')];
-const MK_ROR_PAL = { K: '#003800', L: '#98e878', G: '#20a830', D: '#087010' };
-// föremålen i rutan uppe i mitten
-const MK_SAKER = {
-  svamp: [['....RRRR....', '..RRWWRRRR..', '.RRWWWWRRRR.', '.RRWWWWRRWR.', 'RRRRWWRRWWWR', 'RWWRRRRRWWWR', 'RWWWRRRRRWRR', '.RRRRRRRRRR.', '..CCKCCKCC..', '..CCKCCKCC..', '..CCCCCCCC..', '...CCCCCC...'], { R: '#e82818', W: '#f8f8f8', C: '#f8d8a0', K: '#202020' }],
-  stjarna: [['.....YY.....', '.....YY.....', '....YYYY....', 'YYYYYYYYYYYY', '.YYYKYYKYYY.', '..YYKYYKYY..', '...YYYYYY...', '...YYYYYY...', '..YYYYYYYY..', '..YYY..YYY..', '.YY......YY.', '.Y........Y.'], { Y: '#f8d818', K: '#202020' }],
-  banan: [['.......BB...', '........Y...', '........YY..', '........YY..', '.......YYY..', '......YYYY..', '.....YYYY...', '...YYYYY....', '.YYYYYY.....', 'YYYYY.......', '.Y..........', '............'], { B: '#6a4010', Y: '#f8e030' }],
-  skal: [['............', '...GGGGGG...', '..GgGGGGgG..', '.GGGgGGgGGG.', '.GGGGggGGGG.', 'GgGGGggGGGgG', 'GGgGgGGgGgGG', 'WWWWWWWWWWWW', '.WWWWWWWWWW.', '..wwwwwwww..', '............', '............'], { G: '#20b030', g: '#f0f0f0', W: '#f8f8f8', w: '#c8c8c8' }],
-};
+const MK_PIPO = { B: '#40a8f0', b: '#2070c8', G: '#58c848', W: '#f8f4e4', T: '#20a8a0', t: '#107068', Y: '#f8c820', E: '#606068', K: '#181818', k: '#686868' };
+const MK_RIVAL = { ...MK_PIPO, B: '#d08838', b: '#8a5020', G: '#8a5020', T: '#9048c0', t: '#602888' };
+const MK_KAKTUS = ['......GG......', '.....GGGG.....', '.....GgGG.....', '.GG..GgGG.....', 'GGGG.GgGG..GG.', 'GgGG.GgGG.GGGG', 'GgGG.GgGG.GgGG', 'GgGGGGgGG.GgGG',
+  '.GGGGGgGGGGgGG', '.....GgGGGGGG.', '.....GgGG.....', ...Array(7).fill('.....GgGD.....')];
+const MK_KAKTUS_PAL = { G: '#3a9a48', g: '#7ad070', D: '#246a30' };
+// ädelsten som snurrar: bredden följer cos
+function mkAdel(x, cx, cy, r, v) {
+  const b = Math.max(0.25, Math.abs(Math.cos(v)));
+  for (let j = -r; j <= r; j++) { const w = Math.round((r - Math.abs(j)) * b); R(x, cx - w, cy + j, w * 2 + 1, 1, j < 0 ? '#80e0ff' : '#30a0e0'); }
+  P(x, cx, cy - r, '#e8fcff'); if (b > 0.5 && r > 2) P(x, cx - 1, cy - 1, '#e8fcff');
+}
 let mkBild = null;
-function marcoKart(x, t) {
+function pipoKart(x, t) {
   const { W, H, HOR, F, CH, L, PER, RW } = MK, fas = mod(t, PER), s = (fas / PER) * L;
   // karten och kameran (kameran följer vägen och halva slingrandet)
   const th = mkRikt(s), sn = Math.sin(th), cs = Math.cos(th);
   const uk = mkMitt(s) + mkVav(s), ucb = mkMitt(s) + mkVav(s) * 0.5;
   const uc = ucb - 12 * sn, vc = s - 12 * cs;
-  // himlen och kullarna (vrids med kameran)
+  // himlen i solnedgång och platåberg (vrids med kameran)
   const bak = fast('b-mk-bak', 320, HOR, (y) => {
-    toning(y, 0, 0, 320, HOR, ['#4878f8', '#6890f8', '#88b0f8', '#b0d0f8']);
-    for (const [cx, cy, w] of [[30, 8, 26], [120, 5, 34], [210, 10, 22], [280, 6, 30]]) { R(y, cx, cy, w, 4, '#ffffff'); R(y, cx + 4, cy - 3, w - 10, 3, '#ffffff'); R(y, cx + 2, cy + 4, w - 4, 1, '#d8e8f8'); }
-    // runda gröna kullar med mörk kant
-    for (let k = 0; k < 8; k++) {
-      const hx = k * 40 + Math.floor(hash(k, 7) * 14), hr = 14 + Math.floor(hash(k, 8) * 10);
-      for (let j = 0; j < hr; j++) { const hw = Math.round(Math.sqrt(hr * hr - (hr - j) * (hr - j)) * 1.3); R(y, hx - hw, HOR - hr + j, hw * 2, 1, j < 2 ? '#106010' : '#38a830'); P(y, hx - hw, HOR - hr + j, '#106010'); P(y, hx + hw - 1, HOR - hr + j, '#106010'); }
-      R(y, hx - 6, HOR - hr + 5, 3, 2, '#68d050');
+    toning(y, 0, 0, 320, HOR, ['#3a2a6a', '#7a3a7a', '#d0607a', '#f8a060', '#f8d080']);
+    disc(y, 150, HOR - 8, 9, '#fff0b0');
+    for (let i = 0; i < 320; i++) { const h = 5 + Math.round(Math.sin(i / 17) * 2 + Math.sin(i / 5) * 1); R(y, i, HOR - h, 1, h, '#a05868'); }
+    for (let k = 0; k < 7; k++) {
+      const x0 = k * 46 + Math.floor(hash(k, 7) * 18), w = 22 + Math.floor(hash(k, 8) * 20), h = 10 + Math.floor(hash(k, 9) * 12);
+      poly(y, [[x0, HOR], [x0 + 4, HOR - h], [x0 + w - 4, HOR - h], [x0 + w, HOR]], '#8a4a50');
+      poly(y, [[x0 + w * 0.6, HOR - h], [x0 + w - 4, HOR - h], [x0 + w, HOR], [x0 + w * 0.6 + 3, HOR]], '#6a3448');
+      R(y, x0 + 4, HOR - h, w - 8, 1, '#c87a68'); for (let j = HOR - h + 4; j < HOR; j += 4) R(y, x0 + 3, j, w * 0.55, 1, '#7a4048');
     }
-    // buskraden längst bak
-    for (let i = 0; i < 320; i += 6) { disc(y, i + 3, HOR - 3, 3, '#1c7a24'); P(y, i + 2, HOR - 5, '#40a848'); }
-    R(y, 0, HOR - 1, 320, 1, '#105818');
+    R(y, 0, HOR - 1, 320, 1, '#6a3448');
   });
   const ox = Math.round(mod(th * F + 40, 320));
   x.drawImage(bak, -ox, 0); x.drawImage(bak, 320 - ox, 0);
   // golvet (Mode 7)
   if (!mkBild || mkBild.width !== W) mkBild = x.createImageData(W, H - HOR);
-  const d = mkBild.data, regn = [12, 13, 14, 15, 16][Math.floor(t * 8) % 5];
+  const d = mkBild.data, pil = Math.floor(t * 8) % 2 ? 11 : 12;
   for (let y = HOR; y < H; y++) {
     const f = (CH * F) / (y - HOR + 0.5), langt = f > 140;
     for (let px = 0; px < W; px++) {
-      const r = ((px + 0.5 - W / 2) * f) / F, c = MK_PAL[mkGolv(uc + r * cs + f * sn, vc - r * sn + f * cs, langt, regn)], i = ((y - HOR) * W + px) * 4;
+      const r = ((px + 0.5 - W / 2) * f) / F, c = MK_PAL[mkGolv(uc + r * cs + f * sn, vc - r * sn + f * cs, langt, pil)], i = ((y - HOR) * W + px) * 4;
       d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
     }
   }
@@ -128,52 +111,45 @@ function marcoKart(x, t) {
   // projektion världen → skärmen
   const proj = (u, v) => { const du = u - uc, dv = v - vc, f = du * sn + dv * cs, r = du * cs - dv * sn; return f > 1 ? { x: W / 2 + (r * F) / f, y: HOR + (CH * F) / f, s: F / f, f } : null; };
   const ritas = [];
-  // rör vid sidan, mynt på vägen, rivalen
+  // kaktusar vid sidan, ädelstenar på vägen, rivalen
   for (const v0 of [60, 150, 330, 420, 590]) for (const sida of [-1, 1]) {
     const v = s - 14 + mod(v0 - (s - 14), L);
-    const p = proj(mkMitt(v) + sida * (RW + 5 + (v0 % 3)), v); if (p) ritas.push({ f: p.f, rita: () => skala(x, sprDuk('mk-ror', MK_ROR, MK_ROR_PAL), p.x, p.y, (p.s * 2) / 14) });
+    const p = proj(mkMitt(v) + sida * (RW + 5 + (v0 % 3)), v); if (p) ritas.push({ f: p.f, rita: () => skala(x, sprDuk('mk-kaktus', MK_KAKTUS, MK_KAKTUS_PAL), p.x, p.y, (p.s * 2) / 14) });
   }
   const sv = mod(s, L);
   let tagna = 0;
-  for (const mv of MK_MYNT) {
+  for (const mv of MK_ADEL) {
     if (mv <= sv) { tagna++; continue; }
     const p = proj(mkMitt(mv) + mkVav(mv), mv);
-    if (p && p.f > 12.5) ritas.push({ f: p.f, rita: () => { const r = Math.max(1, Math.round(p.s * 0.55)); mynt(x, p.x, Math.round(p.y - r - p.s * 0.3), r, t * 6 + mv); } });
+    if (p && p.f > 12.5) ritas.push({ f: p.f, rita: () => { const r = Math.max(1, Math.round(p.s * 0.6)); mkAdel(x, Math.round(p.x), Math.round(p.y - r - p.s * 0.3), r, t * 5 + mv); } });
   }
   const vr = s + 26 + 12 * Math.sin((fas / PER) * Math.PI * 2), ur = mkMitt(vr) + 3.5 * Math.sin((fas / PER) * Math.PI * 4 + 1);
   const pr = proj(ur, vr);
-  if (pr) ritas.push({ f: pr.f, rita: () => { R(x, pr.x - pr.s * 1.4, pr.y - 1, pr.s * 2.8, Math.max(1, pr.s * 0.25), 'rgba(0,0,0,0.3)'); skala(x, sprDuk('mk-luigi' + (Math.floor(t * 10) % 2), mkKart(0, Math.floor(t * 10) % 2), MK_LUIGI), pr.x, pr.y, (pr.s * 3.05) / 28); } });
+  if (pr) ritas.push({ f: pr.f, rita: () => { R(x, pr.x - pr.s * 1.4, pr.y - 1, pr.s * 2.8, Math.max(1, pr.s * 0.25), 'rgba(0,0,0,0.3)'); skala(x, sprDuk('mk-rival' + (Math.floor(t * 10) % 2), mkKart(0, Math.floor(t * 10) % 2), MK_RIVAL), pr.x, pr.y, (pr.s * 3.05) / 28); } });
   ritas.sort((a, b) => b.f - a.f).forEach((o) => o.rita());
-  // svamp-turbo och stjärna enligt var på varvet vi är
-  const turbo = sv > 330 && sv < 400, stjarna = sv > 560 && sv < 630;
-  if (turbo) for (let i = 0; i < 10; i++) { const fy = mod(i * 23 + t * 260, H - HOR) + HOR, fx = i % 2 ? 4 + (i * 7) % 18 : W - 6 - (i * 5) % 18; R(x, fx, fy, 1, 6, '#ffffff'); }
+  // fart efter fartplattorna
+  const turbo = (sv > 204 && sv < 270) || (sv > 464 && sv < 530);
+  if (turbo) for (let i = 0; i < 10; i++) { const fy = mod(i * 23 + t * 260, H - HOR) + HOR, fx = i % 2 ? 4 + (i * 7) % 18 : W - 6 - (i * 5) % 18; R(x, fx, fy, 1, 6, '#a8f0ff'); }
   // spelarens kart
   const pk = proj(uk, s), kurva = mkRikt(s + 30) - th, lut = kurva > 0.05 ? 1 : kurva < -0.05 ? -1 : 0, hjul = Math.floor(t * 12) % 2;
   const kx = Math.round(pk.x), ky = Math.round(pk.y) + (Math.floor(t * 9) % 4 === 0 ? -1 : 0);
   R(x, kx - 12, Math.round(pk.y) - 1, 24, 2, 'rgba(0,0,0,0.35)');
-  let pal = MK_MARCO;
-  if (stjarna) { const c = ['#f8d818', '#f87818', '#e83088', '#30a0f8', '#30c050'][Math.floor(t * 14) % 5]; pal = { ...MK_MARCO, R: c, r: c, B: c }; }
-  spr(x, mkKart(lut, hjul), kx - 14, ky - 18, pal);
-  if (turbo) for (const s2 of [-1, 1]) { const fl = 3 + Math.floor(hash(Math.floor(t * 20), s2 + 2) * 4); R(x, kx + s2 * 5 - 1, ky - 3, 3, fl, '#f8d020'); R(x, kx + s2 * 5, ky - 3, 1, fl + 2, '#f87818'); }
-  // HUD: varv och tid, föremålsrutan, mynt och placering
+  spr(x, mkKart(lut, hjul), kx - 14, ky - 18, MK_PIPO);
+  if (turbo) for (const s2 of [-1, 1]) { const fl = 3 + Math.floor(hash(Math.floor(t * 20), s2 + 2) * 4); R(x, kx + s2 * 5 - 1, ky - 3, 3, fl, '#38d8f0'); R(x, kx + s2 * 5, ky - 3, 1, fl + 2, '#e8fcff'); }
+  // HUD: varv och tid, fartmätaren, ädelstenarna och placeringen
   const tid = fas * 3.4, sek = Math.floor(tid), hund = Math.floor((tid - sek) * 100);
   const tidS = `0'${String(sek).padStart(2, '0')}"${String(hund).padStart(2, '0')}`;
   TK(x, tidS, W - 4 - TW(tidS, SMALL), 3, '#f8f8f8', '#101010', SMALL);
   TK(x, $t('VARV 3/5'), 4, 3, '#f8f8f8', '#101010', SMALL);
-  const BX = W / 2 - 11, BY = 2;
-  R(x, BX, BY, 22, 18, '#f8f8f8'); R(x, BX + 1, BY + 1, 20, 16, '#3048a8'); R(x, BX + 2, BY + 2, 18, 14, '#101018');
-  let sak = null;
-  const rull = (a) => ['svamp', 'banan', 'skal', 'stjarna'][Math.floor(t * 14) % 4];
-  if (sv > 202 && sv < 282) sak = rull(); else if (sv >= 282 && sv < 330) sak = 'svamp';
-  else if (sv > 462 && sv < 542) sak = rull(); else if (sv >= 542 && sv < 560) sak = 'stjarna';
-  if (sak) { const [rader, p] = MK_SAKER[sak]; spr(x, rader, BX + 5, BY + 3, p); }
-  mynt(x, 8, H - 9, 4, 0.2);
+  const fart = turbo ? 1 : 0.62 + 0.08 * Math.sin(t * 3);
+  R(x, W / 2 - 17, 4, 34, 6, '#101018'); R(x, W / 2 - 16, 5, Math.round(32 * fart), 4, turbo ? '#38d8f0' : '#f8c820');
+  for (let i = 1; i < 4; i++) P(x, W / 2 - 16 + i * 8, 9, '#101018');
+  mkAdel(x, 8, H - 9, 4, 0);
   TK(x, '×' + String(2 + tagna).padStart(2, '0'), 15, H - 12, '#f8f8f8', '#101010', SMALL);
   TK(x, '2', W - 16, H - 19, '#f8d020', '#101010', BIG, 2);
 }
 
-// ======================================================================
-// ---------- 1995 SEGO RALLY (Sega Rally Championship) ----------
+// ---------- 1995 TORA RALLY ----------
 // klassisk pseudo-3D-väg: rader i perspektiv, kurvan skjuter vägen i sidled; bilen sladdar på grus.
 const SR = { W: 160, H: 120, HOR: 46, PER: 8, FART: 70, LOOP: 560 };
 function srTall(y) {
@@ -281,8 +257,8 @@ function segoRally(x, t) {
 }
 
 // ======================================================================
-// ---------- 1996 CRASH BANDIKUT (Crash Bandicoot) ----------
-// djungelstigen i pseudo-3D: Crash springer mot kameran, lådor och frukt kommer underifrån och glider bort mot honom.
+// ---------- 1996 KRASCH KOALA ----------
+// djungelstigen i pseudo-3D: Koalan springer mot kameran, lådor och frukt kommer underifrån och glider bort mot honom.
 const CB = { W: 160, H: 120, HOR: 40, PER: 6, VZ: 2.1, ZC: 1 / 0.6 };
 const CB_SAKER = [
   { typ: 'fraga', tid: 1.4, lat: -0.42 }, { typ: 'frukt', tid: 2.25, lat: 0 }, { typ: 'frukt', tid: 2.45, lat: 0.04 }, { typ: 'frukt', tid: 2.65, lat: 0.08 },
@@ -298,8 +274,8 @@ function cbLada(y, fraga) {
   for (const [a, b] of [[2, 2], [13, 2], [2, 13], [13, 13]]) P(y, a, b, '#3a1a08');
   if (fraga) { T(y, '?', 6, 4, '#3a1a08', BIG); T(y, '?', 5, 4, '#f8e8a0', BIG); }
 }
-// Crash framifrån: springer mot kameran (steg 0–1), eller snurrar
-function crash(x, cx, fy, t, snurr) {
+// Koalan framifrån: springer mot kameran (steg 0–1), eller snurrar
+function koala(x, cx, fy, t, snurr) {
   const OR = '#f07a18', ORM = '#c05410', TAN = '#f8cc88', JE = '#3458c0', JEM = '#22388a', SKO = '#d82828', HAND = '#8a4a20';
   const steg = (t * 3.4) % 1, sv = Math.sin(steg * Math.PI * 2), studs = Math.round(Math.abs(Math.cos(steg * Math.PI * 2)) * 2);
   const hy = fy - 34 - studs;
@@ -355,7 +331,7 @@ function cbVaxt(y, typ) {
     R(y, 6, 10, 20, 4, '#3a8a2a'); R(y, 10, 8, 12, 2, '#4aa83a');
   }
 }
-function crashBandikut(x, t) {
+function kraschKoala(x, t) {
   const { W, H, HOR, PER, VZ, ZC } = CB, fas = mod(t, PER);
   const sving = Math.sin((fas / PER) * Math.PI * 2);
   const cxs = (p) => W / 2 + sving * 22 * (1 - Math.min(1, p)) * (1 - Math.min(1, p)), hw = (p) => p * 54;
@@ -385,12 +361,12 @@ function crashBandikut(x, t) {
     ritas.push({ z, rita: () => skala(x, fast('b-cb-vaxt' + typ, 32, typ === 1 ? 60 : 40, (y) => cbVaxt(y, typ)), cxs(p) + lx * hw(p), HOR + p * (H - HOR), p * (typ === 1 ? 2.4 : 1.7)) });
   }
   let frukter = 0, snurr = false;
-  const crashLat = (() => { let l = 0; for (const o of CB_SAKER) if (o.typ !== 'frukt') { const dt = fas - o.tid; l += o.lat * Math.max(0, 1 - Math.abs(dt + 0.1) / 0.6); } return Math.max(-0.45, Math.min(0.45, l * 1.4)); })();
-  const pc = 1 / ZC, crashX = Math.round(cxs(pc) + crashLat * hw(pc)), crashY = Math.round(HOR + pc * (H - HOR));
+  const koalaLat = (() => { let l = 0; for (const o of CB_SAKER) if (o.typ !== 'frukt') { const dt = fas - o.tid; l += o.lat * Math.max(0, 1 - Math.abs(dt + 0.1) / 0.6); } return Math.max(-0.45, Math.min(0.45, l * 1.4)); })();
+  const pc = 1 / ZC, koalaX = Math.round(cxs(pc) + koalaLat * hw(pc)), koalaY = Math.round(HOR + pc * (H - HOR));
   for (const o of CB_SAKER) {
     const { dt, z } = djup(o.tid);
     if (o.typ === 'frukt') {
-      if (dt >= 0 && dt < PER / 2) { frukter++; if (dt < 0.35) { const k = dt / 0.35; ritas.push({ z: 0, rita: () => spr(x, CB_FRUKT, Math.round(crashX + (8 - crashX) * k), Math.round(crashY - 30 + (4 - crashY + 30) * k), CB_FRUKT_PAL) }); } continue; }
+      if (dt >= 0 && dt < PER / 2) { frukter++; if (dt < 0.35) { const k = dt / 0.35; ritas.push({ z: 0, rita: () => spr(x, CB_FRUKT, Math.round(koalaX + (8 - koalaX) * k), Math.round(koalaY - 30 + (4 - koalaY + 30) * k), CB_FRUKT_PAL) }); } continue; }
       if (z < 0.55) continue;
       const p = 1 / z;
       ritas.push({ z, rita: () => skala(x, sprDuk('cb-frukt', CB_FRUKT, CB_FRUKT_PAL), cxs(p) + o.lat * hw(p), HOR + p * (H - HOR) - p * 22 + Math.sin(t * 5 + o.tid) * 1.5 * p, p * 1.5) });
@@ -403,7 +379,7 @@ function crashBandikut(x, t) {
       ritas.push({ z, rita: () => skala(x, fast('b-cb-lada' + o.typ, 16, 16, (y) => cbLada(y, o.typ === 'fraga')), cxs(p) + o.lat * hw(p), HOR + p * (H - HOR), p * 1.7) });
     } else if (dt < 0.7) {
       // lådan går sönder: brädor flyger och en frukt studsar upp ur frågelådan
-      const lx = cxs(pc) + o.lat * hw(pc), ly = crashY - 8;
+      const lx = cxs(pc) + o.lat * hw(pc), ly = koalaY - 8;
       ritas.push({ z: ZC - 0.01, rita: () => {
         for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2 + 0.3, v = 30 + hash(i, 9) * 20, bx = lx + Math.cos(a) * v * dt, by = ly + Math.sin(a) * v * dt * 0.6 - 30 * dt + 90 * dt * dt; R(x, bx, by, i % 2 ? 4 : 2, i % 2 ? 2 : 4, i % 3 ? '#e8a858' : '#8a4c18'); }
         if (o.typ === 'fraga' && dt < 0.5) spr(x, CB_FRUKT, Math.round(lx - 4), Math.round(ly - 6 - dt * 40), CB_FRUKT_PAL);
@@ -411,7 +387,7 @@ function crashBandikut(x, t) {
       if (o.typ === 'fraga' && dt > 0.25) frukter++;
     } else if (o.typ === 'fraga') frukter++;
   }
-  ritas.push({ z: ZC, rita: () => { R(x, crashX - 8, crashY - 1, 16, 2, 'rgba(0,0,0,0.25)'); crash(x, crashX, crashY, t, snurr); } });
+  ritas.push({ z: ZC, rita: () => { R(x, koalaX - 8, koalaY - 1, 16, 2, 'rgba(0,0,0,0.25)'); koala(x, koalaX, koalaY, t, snurr); } });
   ritas.sort((a, b) => b.z - a.z).forEach((o) => o.rita());
   // HUD: frukter uppe till vänster, liv uppe till höger
   spr(x, CB_FRUKT, 4, 3, CB_FRUKT_PAL);
@@ -421,105 +397,92 @@ function crashBandikut(x, t) {
 }
 
 // ======================================================================
-// ---------- 1996 SUPER MARCO 64 (Super Mario 64) ----------
-// slottet med rött tak och glasmålningen, vallgraven och bron; rörmokaren trippelhoppar, stjärnan svävar.
-const M64_MARCO = {
-  spring: [
-    ['.....RRRRR......', '....RRRRRRRRR...', '....RRRRRWWRRR..', '...rrrrrrrrrrrr.', '...HHHSSSKS.....', '..HHSHSSSKSSS...', '..HHSSSSSSSNNN..', '...HSSSSSMMMMM..', '....SSSSSSSS....', '....RRRBRRR.....', '...RRRBBBRRRWW..', '..WWRBBYBBRRWW..', '..WWRBBBBBB.....', '....BBBBBBB.....', '....BBBbBBBB....', '...BBBb..bBBB...', '..BBBb....bBBO..', '.OOOO......OOOO.', '.OOOO......OOO..'],
-    ['.....RRRRR......', '....RRRRRRRRR...', '....RRRRRWWRRR..', '...rrrrrrrrrrrr.', '...HHHSSSKS.....', '..HHSHSSSKSSS...', '..HHSSSSSSSNNN..', '...HSSSSSMMMMM..', '....SSSSSSSS....', '....RRRBRRR.....', '...RRRBBBRRR....', '...RRBBYBBRWW...', '...WWBBBBBBWW...', '...WWBBBBBB.....', '....BBBBBBB.....', '....BBBbBBB.....', '.....BBBBBB.....', '.....OOOOOO.....', '....OOOO.OOO....'],
-  ],
-  hopp: ['.WW.............', '.WWRRRRR........', '..RRRRRRRRR.....', '..RRRRRRRWWRR...', '..rrrrrrrrrrrr..', '..RHHSSSKS......', '..RHSHSSKSSS....', '...HSSSSSSSNNN..', '...HSSSSSMMMMM..', '....SSSSSSSS....', '....RRBBRR......', '....RBBYBBRRWW..', '....BBBBBBRRWW..', '....BBBBBBB.....', '...BBBB.BBBB....', '..BBBb...bBBB...', '.OOOO.....OOOO..', '.OOO.......OOO..'],
-  pal: { R: '#e02020', r: '#a01010', W: '#f8f8f8', H: '#6a3010', S: '#f8b888', K: '#203090', N: '#e89070', M: '#202020', B: '#2850e0', b: '#1a38a8', Y: '#f8e040', O: '#7a3a10' },
+// ---------- 1996 PIPO 64 ----------
+// Lågpolygonvärld: ett jätteträd med runda fönster och dörr på en kulle, granar och ett vattenfall som faller i en
+// damm. Pipo springer in på stigen och tar tre hopp, det sista med flaxande vingar. Kristallen svävar och snurrar.
+const P64 = {
+  kropp: ['.......GG.......', '......GG........', '.....KKKKKK.....', '....KBBBBBBK....', '...KBBBBBEEBK...', '..KBBBBBBEkBOO..', '..KBBBBBBBBOOOO.',
+    '..KbBBBBBBBOOO..', '..KbBBWWWWBBK...', '..KbBWWWWWWBK...', '..KbbWWWWWWBK...', '...KbWWWWWBK....', '....KKKKKKK.....'],
+  ben: [['......O...O.....', '......O...O.....', '.....OO..OO.....'], ['.......O.O......', '.......O.O......', '......OO.OO.....'], ['......OOOO......', '................', '................']],
+  pal: { K: '#1a1838', B: '#40a8f0', b: '#2070c8', W: '#f8f4e4', E: '#ffffff', k: '#101018', O: '#f8a020', G: '#58c848' },
 };
-function m64Stjarna(x, cx, cy, r, v) {
-  const b = Math.cos(v), sk = Math.max(0.12, Math.abs(b)), pts = [];
-  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r; pts.push([cx + Math.cos(a) * rr * sk, cy + Math.sin(a) * rr]); }
-  poly(x, pts, '#f8c818');
-  poly(x, pts.map(([px, py]) => [cx + (px - cx) * 0.6, cy + (py - cy) * 0.6 - 1]), '#fce860');
-  if (b > 0.35) { R(x, cx - Math.round(2 * sk) - 1, cy - 2, 1, 3, '#101010'); R(x, cx + Math.round(2 * sk), cy - 2, 1, 3, '#101010'); }
+// kristallen: sexkantig, smalnar när den vrider sig
+function p64Kristall(x, cx, cy, r, v) {
+  const sk = Math.max(0.2, Math.abs(Math.cos(v))), w = r * 0.55 * sk;
+  poly(x, [[cx, cy - r], [cx + w, cy - r * 0.35], [cx + w, cy + r * 0.35], [cx, cy + r], [cx - w, cy + r * 0.35], [cx - w, cy - r * 0.35]], '#c048d8');
+  poly(x, [[cx, cy - r], [cx + w, cy - r * 0.35], [cx + w, cy + r * 0.35], [cx, cy + r]], '#8a28b0');
+  poly(x, [[cx - w * 0.6, cy - r * 0.3], [cx, cy - r * 0.8], [cx, cy], [cx - w * 0.6, cy + r * 0.2]], '#f0a8f8');
 }
-function m64Slott(y) {
+function p64Bar(x, cx, cy) { disc(x, cx - 2, cy, 2, '#c8286a'); disc(x, cx + 2, cy, 2, '#c8286a'); disc(x, cx, cy - 2, 2, '#e04080'); P(x, cx - 1, cy - 3, '#f8a8c8'); R(x, cx, cy - 6, 1, 2, '#3c8a2c'); R(x, cx + 1, cy - 6, 2, 1, '#62b840'); }
+function p64Varld(y) {
   const W = 160;
-  toning(y, 0, 0, W, 62, ['#3a78e8', '#5890f0', '#80b0f8', '#b0d4f8']);
-  // låga berg och kullar längst bak (platta ytor)
-  poly(y, [[0, 58], [18, 40], [40, 56]], '#6aa848'); poly(y, [[18, 40], [40, 56], [26, 58]], '#4e8a38');
-  poly(y, [[110, 58], [140, 36], [160, 50], [160, 60]], '#6aa848'); poly(y, [[140, 36], [160, 50], [160, 60], [146, 60]], '#4e8a38');
-  poly(y, [[34, 60], [60, 46], [100, 46], [126, 60]], '#5a9a40');
-  // slottets huvudbyggnad
-  const VAGG = '#f0e4c0', VSK = '#d0c098', VMK = '#b0a078', TAK = '#e02818', TSK = '#a81810';
-  R(y, 44, 34, 72, 32, VAGG); R(y, 98, 34, 18, 32, VSK); R(y, 44, 64, 72, 2, VMK);
-  for (let i = 44; i < 116; i += 6) R(y, i, 31, 4, 3, i >= 98 ? VSK : VAGG);
-  // sidotornen (tre fasetter) med koniska tak
-  const torn = (X, w, top, bot) => {
-    const f = w / 3; R(y, X, top, f, bot - top, VAGG); R(y, X + f, top, f, bot - top, VSK); R(y, X + 2 * f, top, w - 2 * f, bot - top, VMK);
-    poly(y, [[X - 2, top], [X + w / 2, top - w * 1.3], [X + w / 2, top]], TAK); poly(y, [[X + w / 2, top], [X + w / 2, top - w * 1.3], [X + w + 2, top]], TSK);
-    R(y, X + w / 2 - 1, top + 6, 2, 4, '#3a2a40');
-  };
-  torn(32, 12, 30, 66); torn(116, 12, 30, 66); torn(50, 10, 22, 34); torn(100, 10, 22, 34);
-  // mittornet med högt tak och flagga
-  R(y, 68, 14, 24, 20, VAGG); R(y, 84, 14, 8, 20, VSK); for (let i = 68; i < 92; i += 5) R(y, i, 12, 3, 2, VAGG);
-  poly(y, [[64, 12], [80, -2], [80, 12]], TAK); poly(y, [[80, -2], [96, 12], [80, 12]], TSK);
-  R(y, 79, 18, 3, 6, '#3a2a40'); R(y, 73, 20, 2, 4, '#3a2a40'); R(y, 86, 20, 2, 4, '#3a2a40');
-  // glasmålningen ovanför porten: rund, färgglad (prinsessan i rosa och gult)
-  for (let j = -7; j <= 7; j++) for (let i = -7; i <= 7; i++) {
-    const d2 = i * i + j * j; if (d2 > 52) continue;
-    let f = d2 > 38 ? '#f8f0d0' : '#4a3a9a';
-    if (d2 <= 38) { const a = Math.atan2(j, i); f = ['#f070b0', '#f8d040', '#60b0f0', '#f070b0', '#78d060', '#f8d040'][Math.floor((a + Math.PI) / (Math.PI / 3)) % 6]; }
-    if (d2 <= 10) f = j < 0 ? '#f8d040' : '#f8c0a0';
-    if (d2 <= 38 && (i === 0 || j === 0)) f = '#3a2a5a';
-    P(y, 80 + i, 44 + j, f);
+  toning(y, 0, 0, W, 62, ['#58a8e8', '#88c4f0', '#b8dcf0', '#e8ecd8']);
+  // blålila berg långt bort (platta ytor)
+  poly(y, [[0, 52], [22, 30], [46, 52]], '#8a90c8'); poly(y, [[22, 30], [46, 52], [30, 52]], '#6a70a8');
+  poly(y, [[100, 52], [134, 24], [160, 44], [160, 54]], '#8a90c8'); poly(y, [[134, 24], [160, 44], [160, 54], [140, 54]], '#6a70a8');
+  poly(y, [[128, 30], [134, 24], [140, 29], [134, 31]], '#f0f4f8');
+  // kullen
+  poly(y, [[0, 62], [30, 48], [80, 42], [130, 50], [160, 60], [160, 120], [0, 120]], '#5aa848');
+  for (const [a, b, c, f] of [[[0, 62], [30, 48], [50, 70], '#6ab850'], [[80, 42], [130, 50], [100, 70], '#4e9a3e'], [[30, 48], [80, 42], [60, 66], '#62b04a'], [[0, 90], [40, 76], [10, 120], '#4a9238'], [[120, 80], [160, 72], [160, 112], '#52a040']]) poly(y, [a, b, c], f);
+  // vattenfallet till höger och dammen
+  poly(y, [[132, 46], [160, 38], [160, 92], [138, 92]], '#8a7a6a'); poly(y, [[132, 46], [140, 46], [146, 92], [138, 92]], '#6a5a4e');
+  R(y, 146, 40, 8, 52, '#7ac0f0'); for (let i = 146; i < 154; i += 2) R(y, i, 40, 1, 52, '#b8e4ff');
+  for (let j = 88; j < 104; j++) { const w = Math.round(22 * Math.sqrt(Math.max(0, 1 - ((j - 96) / 8.5) ** 2))); R(y, 150 - w, j, w * 2, 1, j < 92 ? '#5aa0e0' : '#3a80d0'); }
+  // stigen som slingrar upp till dörren
+  poly(y, [[70, 70], [86, 70], [96, 92], [80, 120], [44, 120], [66, 92]], '#e8cc8a'); poly(y, [[86, 70], [96, 92], [80, 120], [74, 120], [88, 92]], '#d4b474');
+  // jätteträdet: stam med rötter, runda fönster, dörr och en balkong
+  poly(y, [[66, 72], [70, 26], [90, 26], [94, 72]], '#8a5a34'); poly(y, [[82, 26], [90, 26], [94, 72], [86, 72]], '#6a4224');
+  poly(y, [[58, 74], [68, 62], [72, 74]], '#7a4c2a'); poly(y, [[88, 74], [92, 62], [102, 74]], '#6a4224');
+  for (let j = 30; j < 70; j += 5) R(y, 72 + (j % 3), j, 1, 3, '#6a4224');
+  for (const [fx, fy] of [[75, 36], [84, 48]]) { disc(y, fx, fy, 3, '#3a2414'); disc(y, fx, fy, 2, '#f8d878'); P(y, fx - 1, fy - 1, '#fff4c0'); }
+  R(y, 76, 62, 8, 10, '#3a2414'); disc(y, 80, 62, 4, '#3a2414'); R(y, 77, 63, 6, 9, '#c87a3a'); disc(y, 80, 62, 3, '#c87a3a'); P(y, 82, 67, '#f8d878');
+  R(y, 62, 52, 36, 2, '#c8945a'); R(y, 62, 54, 36, 1, '#6a4224'); for (let i = 63; i < 98; i += 4) R(y, i, 49, 1, 3, '#c8945a'); R(y, 62, 49, 36, 1, '#c8945a');
+  // trädkronan: lager av lågpolygonblad
+  for (const [cx, cy, r, f] of [[56, 22, 16, '#2e7a3a'], [104, 22, 16, '#2a7034'], [80, 12, 22, '#3a8a44'], [66, 6, 12, '#4a9e52'], [96, 8, 12, '#3e9048'], [80, 0, 14, '#58b060']]) {
+    const pts = []; for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2 + cx; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.7]); }
+    poly(y, pts, f);
   }
-  // porten
-  R(y, 74, 54, 12, 12, '#5a3418'); disc(y, 80, 55, 6, '#5a3418'); R(y, 75, 56, 10, 10, '#7a4a20'); R(y, 79, 52, 2, 14, '#5a3418');
-  for (const wx of [56, 102]) { R(y, wx, 46, 4, 6, '#3a2a40'); disc(y, wx + 2, 46, 2, '#3a2a40'); }
-  // vallgraven och gräset
-  R(y, 0, 66, W, 10, '#2858d0'); R(y, 0, 66, W, 1, '#1838a0');
-  R(y, 0, 76, W, 44, '#48b030');
-  for (const [a, b, c, f] of [[[0, 76], [40, 76], [0, 100], '#58c038'], [[40, 76], [70, 120], [0, 120], '#40a028'], [[120, 76], [160, 76], [160, 110], '#58c038'], [[90, 120], [160, 110], [160, 120], '#3c9a26'], [[60, 90], [110, 96], [80, 120], '#50b834']]) poly(y, [a, b, c], f);
-  // bron: plankor i perspektiv med räcken
-  poly(y, [[73, 66], [87, 66], [96, 84], [64, 84]], '#c88848');
-  for (let j = 66; j < 84; j += 3) { const p = (j - 66) / 18, l = 73 - p * 9, r = 87 + p * 9; R(y, l, j, r - l, 1, '#9a6030'); }
-  poly(y, [[72, 66], [74, 66], [65, 84], [62, 84]], '#7a4a20'); poly(y, [[86, 66], [88, 66], [98, 84], [95, 84]], '#7a4a20');
-  // runda träd (ljus sida mot vänster)
-  for (const [tx, ty, r] of [[14, 92, 9], [146, 88, 8]]) {
-    R(y, tx - 1, ty, 3, 14, '#6a4020'); disc(y, tx, ty - 4, r, '#2a8a2a'); disc(y, tx - 2, ty - 6, r - 3, '#3aa83a'); disc(y, tx - 3, ty - 8, r - 6, '#58c848');
+  // granar
+  for (const [tx, ty, h] of [[16, 88, 26], [36, 78, 18], [118, 78, 20]]) {
+    R(y, tx - 1, ty - 2, 3, 6, '#5a3a20');
+    for (let k = 0; k < 3; k++) { const top = ty - h + k * (h / 3.4), bas = top + h / 2.2, b = 5 + k * 2.5; poly(y, [[tx, top], [tx + b, bas], [tx - b, bas]], k % 2 ? '#2a7a3a' : '#349046'); poly(y, [[tx, top], [tx + b, bas], [tx, bas]], '#226a30'); }
   }
 }
-function marco64(x, t) {
+function pipo64(x, t) {
   const W = 160, H = 120, PER = 6, fas = mod(t, PER);
-  x.drawImage(fast('b-m64', W, H, m64Slott), 0, 0);
-  // moln som driver och vattnet som glittrar
-  for (const [cx, cy, w] of [[20, 10, 26], [96, 18, 30], [150, 6, 22]]) { const X = mod(cx + t * 3, W + 40) - 30; poly(x, [[X, cy + 4], [X + 6, cy - 2], [X + w - 6, cy - 3], [X + w, cy + 4]], '#ffffff'); R(x, X + 2, cy + 4, w - 4, 1, '#d8e8f8'); }
-  for (let i = 0; i < 12; i++) { const X = mod(i * 29 + t * 8, W), Y = 68 + (i * 3) % 7; if (X > 70 && X < 90) continue; R(x, X, Y, 4 + (i % 3), 1, Math.floor(t * 3 + i) % 2 ? '#80b0f8' : '#4878e0'); }
-  // mynt i en båge vid vänstra tornet
-  for (let i = 0; i < 4; i++) mynt(x, 30 + i * 8, 80 - Math.round(Math.sin(i * 0.9) * 3), 3, t * 5 + i * 0.6, '#fff8a0', '#f8d020', '#c89810');
-  // stjärnan svävar och snurrar med gnistor
-  const sx = 128, sy = 62 + Math.round(Math.sin(t * 2.2) * 2);
-  m64Stjarna(x, sx, sy, 9, t * 2.4);
-  for (let i = 0; i < 4; i++) { const a = t * 2 + (i * Math.PI) / 2, rr = 12 + Math.sin(t * 5 + i) * 2; if (Math.floor(t * 6 + i) % 3) P(x, sx + Math.cos(a) * rr, sy + Math.sin(a) * rr * 0.7, '#fffff0'); }
-  // rörmokaren springer in från vänster och trippelhoppar
-  const mx = -20 + (fas / PER) * 200, mark = 106;
-  let hojd = 0, flip = 0, iLuften = false;
-  for (const [a, b, h] of [[0.2, 0.33, 10], [0.36, 0.52, 18], [0.55, 0.8, 34]]) { const f = fas / PER; if (f > a && f < b) { const k = (f - a) / (b - a); hojd = Math.sin(k * Math.PI) * h; iLuften = true; if (h > 30) flip = k; } }
-  const my = Math.round(mark - hojd);
+  x.drawImage(fast('b-p64', W, H, p64Varld), 0, 0);
+  // moln som driver, skum vid vattenfallets fot
+  for (const [cx, cy, w] of [[20, 10, 26], [96, 30, 30], [150, 6, 22]]) { const X = mod(cx + t * 3, W + 40) - 30; poly(x, [[X, cy + 4], [X + 6, cy - 2], [X + w - 6, cy - 3], [X + w, cy + 4]], '#ffffff'); R(x, X + 2, cy + 4, w - 4, 1, '#d8e8f8'); }
+  for (let i = 0; i < 8; i++) { const a = mod(t * 1.5 + i / 8, 1); P(x, 146 + (i % 4) * 2 + Math.round(a * (i % 2 ? 4 : -4)), 90 - Math.round(a * 4), '#ffffff'); }
+  for (let i = 0; i < 6; i++) { const X = mod(i * 7 + t * 5, 36) + 132; R(x, X, 97 + (i % 3) * 2, 3, 1, Math.floor(t * 3 + i) % 2 ? '#9ad0ff' : '#5aa0e0'); }
+  // bär i en båge vid granarna
+  for (let i = 0; i < 4; i++) p64Bar(x, 30 + i * 9, 96 - Math.round(Math.sin(i * 0.9) * 3) + Math.round(Math.sin(t * 3 + i)));
+  // kristallen svävar ovanför balkongen med gnistor
+  const kx = 112, ky = 64 + Math.round(Math.sin(t * 2.2) * 2);
+  p64Kristall(x, kx, ky, 8, t * 2.4);
+  for (let i = 0; i < 4; i++) { const a = t * 2 + (i * Math.PI) / 2, rr = 11 + Math.sin(t * 5 + i) * 2; if (Math.floor(t * 6 + i) % 3) P(x, kx + Math.cos(a) * rr, ky + Math.sin(a) * rr * 0.7, '#fff0ff'); }
+  // Pipo springer uppför stigen och tar tre hopp, det sista med flaxande vingar
+  const mx = -20 + (fas / PER) * 200, mark = 108;
+  let hojd = 0, flax = false;
+  for (const [a, b, h] of [[0.2, 0.33, 10], [0.36, 0.52, 18], [0.55, 0.8, 34]]) { const f = fas / PER; if (f > a && f < b) { hojd = Math.sin(((f - a) / (b - a)) * Math.PI) * h; flax = h > 30; } }
+  const my = Math.round(mark - hojd), X = Math.round(mx) - 8, luft = hojd > 0.5;
   R(x, Math.round(mx) - 5, mark - 1, 10, 2, 'rgba(0,40,0,0.35)');
-  const rader = iLuften ? M64_MARCO.hopp : M64_MARCO.spring[Math.floor(t * 10) % 2];
-  if (flip > 0.1 && flip < 0.9) {
-    const duk = sprDuk('m64-hopp', M64_MARCO.hopp, M64_MARCO.pal);
-    x.save(); x.translate(Math.round(mx), my - 9); x.rotate(flip * Math.PI * 2); x.drawImage(duk, -8, -9); x.restore();
-  } else spr(x, rader, Math.round(mx) - 8, my - rader.length, M64_MARCO.pal);
-  if (flip > 0.25 && flip < 0.75) { TK(x, $t('YAHOO!'), Math.round(mx) - 14, my - 34, '#f8f8f8', '#c01818', SMALL); }
-  // HUD: liv, mynt och stjärnor
-  disc(x, 9, 8, 4, '#f8b888'); R(x, 5, 3, 9, 3, '#e02020'); R(x, 7, 9, 5, 1, '#202020');
+  spr(x, P64.kropp, X, my - 16, P64.pal);
+  spr(x, P64.ben[luft ? 2 : Math.floor(t * 10) % 2], X, my - 3, P64.pal);
+  if (luft) {
+    const v = flax ? Math.floor(t * 14) % 2 : 0;
+    for (const [dx, dy] of v ? [[-1, -1], [-2, -2], [-3, -3]] : [[-1, 0], [-2, 1], [-3, 1]]) R(x, X + 1 + dx, my - 8 + dy, 2, 2, '#2070c8');
+  }
+  // HUD: liv, bär och kristaller
+  disc(x, 9, 8, 4, '#40a8f0'); R(x, 12, 8, 3, 2, '#f8a020'); P(x, 10, 6, '#ffffff'); R(x, 8, 2, 2, 2, '#58c848');
   TK(x, '×4', 16, 4, '#f8f8f8', '#202020', BIG);
-  mynt(x, 64, 8, 4, 0.3, '#fff8a0', '#f8d020', '#c89810'); TK(x, '×12', 71, 4, '#f8f8f8', '#202020', BIG);
-  T(x, '★', 116, 4, '#202020', BIG); T(x, '★', 117, 5, '#202020', BIG); T(x, '★', 116, 4, '#f8d020', BIG);
-  TK(x, '×7', 124, 4, '#f8f8f8', '#202020', BIG);
+  p64Bar(x, 64, 10); TK(x, '×12', 71, 4, '#f8f8f8', '#202020', BIG);
+  p64Kristall(x, 118, 8, 5, 0.3); TK(x, '×7', 124, 4, '#f8f8f8', '#202020', BIG);
 }
 
-// ======================================================================
-// ---------- 1998 FICKMONSTER GUL (Pokémon Yellow på Game Boy Color) ----------
-// övervärlden uppifrån: tränaren går med PIKATJU efter sig, in i högt gräs → strid med HP-staplar → smiter iväg.
+// ---------- 1998 MONSTERKOMPIS GUL ----------
+// Byn uppifrån: barnet i grön toppluva går med VOLTIS (en rund gul fluffboll med en lockig antenn) efter sig in i
+// högt gräs → mötet på ängen med hjärtan i namnskyltarna → smiter iväg.
 const FM = { W: 160, H: 144, PER: 10.6, STEG: 0.27 };
 const FM_KARTA = [
   'TTTTTTTTTTTTTTTTTTTT',
@@ -540,73 +503,78 @@ const FM_KARTA = [
   'TTTTTTTTTTTTTTTTTTTT',
 ];
 const FM_START = [9, 13], FM_VAG = ['U', 'U', 'U', 'U', 'U', 'U', 'U', 'U', 'L', 'U', 'U', 'U'];
-const FMF = { mark: '#f0f0d0', mork: '#202018', gras: '#68c048', grasM: '#2a7a2a', trad: '#3a9a3a', tradM: '#1a5a1a', stam: '#8a5a2a', vag: '#e8d8a0', vagM: '#c8b070', tak: '#e04838', takM: '#901820', vagg: '#f8f8f8', vaggM: '#b8c0c8', fonster: '#68a8e8', staket: '#f8f8f8', blom: '#e84060' };
+const FMF = { mark: '#e6efc4', prick: '#cddca0', mork: '#202018', gras: '#4aa848', grasM: '#1e6a3a', grasL: '#7acc6a', gran: '#2e8a4a', granM: '#1a5a32', granL: '#5ab46a', stam: '#7a4e2a',
+  vag: '#ecd8a8', vagM: '#c8ac78', tak: '#2a8a96', takM: '#1a5a66', takL: '#4ab0b8', vagg: '#f4ecdc', vaggM: '#c8b8a0', fonster: '#f8d878', staket: '#a8744a', staketM: '#6a4428', blom: '#f080c0' };
 function fmKarta(y) {
   const B = 16;
   FM_KARTA.forEach((rad, j) => [...rad].forEach((c, i) => {
     const X = i * B, Y = j * B;
     R(y, X, Y, B, B, FMF.mark);
-    for (let k = 0; k < 3; k++) P(y, X + 3 + k * 5, Y + 4 + ((k * 7) % 9), '#c8d8a0');
-    if (c === 'T') {   // träd: rund krona med ränder, stam
-      R(y, X + 6, Y + 11, 4, 5, FMF.stam); disc(y, X + 8, Y + 7, 6, FMF.tradM); disc(y, X + 8, Y + 6, 5, FMF.trad); R(y, X + 4, Y + 4, 3, 1, '#78d070'); R(y, X + 5, Y + 7, 6, 1, FMF.tradM);
-    } else if (c === 'G') {   // högt gräs: täta tofsar
-      R(y, X, Y, B, B, '#88d060');
-      for (let r = 0; r < 2; r++) for (let k = 0; k < 2; k++) { const gx = X + k * 8, gy = Y + r * 8; R(y, gx + 1, gy + 3, 6, 4, FMF.gras); P(y, gx + 1, gy + 2, FMF.grasM); P(y, gx + 3, gy + 1, FMF.grasM); P(y, gx + 5, gy + 2, FMF.grasM); R(y, gx + 2, gy + 3, 1, 3, FMF.grasM); R(y, gx + 4, gy + 2, 1, 4, FMF.grasM); R(y, gx + 6, gy + 3, 1, 3, FMF.grasM); R(y, gx + 1, gy + 7, 6, 1, FMF.grasM); }
-    } else if (c === '-') { R(y, X, Y, B, B, FMF.vag); for (let k = 0; k < 4; k++) P(y, X + 2 + k * 4, Y + ((k * 5 + j * 3) % 14) + 1, FMF.vagM); }
-    else if (c === 'x') { R(y, X, Y + 6, B, 2, FMF.staket); R(y, X, Y + 10, B, 1, FMF.vaggM); R(y, X + 2, Y + 3, 3, 10, FMF.staket); R(y, X + 10, Y + 3, 3, 10, FMF.staket); R(y, X + 2, Y + 12, 3, 1, FMF.vaggM); R(y, X + 10, Y + 12, 3, 1, FMF.vaggM); }
-    else if (c === 's') { R(y, X + 7, Y + 9, 2, 6, FMF.stam); R(y, X + 2, Y + 3, 12, 7, FMF.stam); R(y, X + 3, Y + 4, 10, 5, '#f8e8b0'); R(y, X + 4, Y + 5, 8, 1, FMF.stam); R(y, X + 4, Y + 7, 6, 1, FMF.stam); }
+    for (let k = 0; k < 3; k++) P(y, X + 3 + k * 5, Y + 4 + ((k * 7) % 9), FMF.prick);
+    if (c === 'T') {   // gran: tre lager som smalnar uppåt
+      R(y, X + 7, Y + 12, 2, 4, FMF.stam);
+      for (let k = 0; k < 3; k++) { const top = Y + 1 + k * 4, b = 3 + k * 2; for (let r = 0; r < 5; r++) { const w = Math.round((b * r) / 4); R(y, X + 8 - w, top + r, w * 2, 1, r === 4 ? FMF.granM : FMF.gran); } P(y, X + 7 - k, top + 2, FMF.granL); }
+    } else if (c === 'G') {   // högt gräs: spretiga strån
+      R(y, X, Y, B, B, '#8acb70');
+      for (let k = 0; k < 6; k++) { const gx = X + 1 + ((k * 5) % 14), gy = Y + 2 + ((k * 7) % 10); R(y, gx, gy, 1, 4, FMF.grasM); P(y, gx + 1, gy, FMF.grasM); P(y, gx - 1, gy + 1, FMF.gras); R(y, gx + 1, gy + 2, 1, 2, FMF.gras); }
+    } else if (c === '-') { R(y, X, Y, B, B, FMF.vag); for (let k = 0; k < 4; k++) R(y, X + 2 + k * 4, Y + ((k * 5 + j * 3) % 14) + 1, 2, 1, FMF.vagM); }
+    else if (c === 'x') { R(y, X, Y + 7, B, 2, FMF.staket); R(y, X, Y + 9, B, 1, FMF.staketM); for (const sx of [1, 9]) { R(y, X + sx, Y + 4, 3, 9, FMF.staket); R(y, X + sx, Y + 12, 3, 1, FMF.staketM); P(y, X + sx + 1, Y + 3, FMF.staket); } }
+    else if (c === 's') { R(y, X + 7, Y + 9, 2, 6, FMF.stam); disc(y, X + 8, Y + 6, 5, FMF.stam); disc(y, X + 8, Y + 6, 4, '#f4e2b8'); R(y, X + 6, Y + 5, 5, 1, FMF.stam); R(y, X + 6, Y + 7, 4, 1, FMF.stam); }
   }));
-  // husen (4×4 rutor): tak med ränder, vägg, fönster och dörr
+  // husen (4×4 rutor): rundat turkost tak med fjällmönster, vägg, runda fönster och dörr
   for (const [hx, hy] of [[4, 7], [13, 7]]) {
     const X = hx * B, Y = hy * B;
-    R(y, X, Y, 64, 30, FMF.tak); for (let k = 0; k < 30; k += 4) R(y, X, Y + k, 64, 1, FMF.takM); R(y, X - 2, Y + 28, 68, 3, FMF.takM);
-    R(y, X + 2, Y + 31, 60, 33, FMF.vagg); R(y, X + 2, Y + 60, 60, 4, FMF.vaggM);
-    for (const fx of [X + 8, X + 42]) { R(y, fx, Y + 38, 14, 10, FMF.mork); R(y, fx + 1, Y + 39, 12, 8, FMF.fonster); R(y, fx + 7, Y + 39, 1, 8, FMF.mork); }
-    R(y, X + 26, Y + 44, 12, 20, FMF.mork); R(y, X + 27, Y + 45, 10, 19, '#a86a3a'); P(y, X + 35, Y + 54, '#f8d060');
+    R(y, X + 2, Y, 60, 30, FMF.tak); R(y, X, Y + 2, 64, 26, FMF.tak);
+    for (let r = 0; r < 6; r++) for (let k = 0; k < 8; k++) { const fx = X + 2 + k * 8 + (r % 2) * 4, fy = Y + 3 + r * 4; R(y, fx, fy + 2, 6, 1, FMF.takM); P(y, fx + 1, fy, FMF.takL); }
+    R(y, X - 1, Y + 28, 66, 3, FMF.takM);
+    R(y, X + 4, Y + 31, 56, 33, FMF.vagg); R(y, X + 4, Y + 60, 56, 4, FMF.vaggM);
+    for (const fx of [X + 15, X + 49]) { disc(y, fx, Y + 42, 6, FMF.mork); disc(y, fx, Y + 42, 5, FMF.fonster); R(y, fx, Y + 37, 1, 10, FMF.mork); }
+    R(y, X + 26, Y + 46, 12, 18, FMF.mork); disc(y, X + 32, Y + 46, 6, FMF.mork); R(y, X + 27, Y + 47, 10, 17, '#5a8a3a'); disc(y, X + 32, Y + 47, 5, '#5a8a3a'); P(y, X + 35, Y + 55, '#f8d060');
   }
 }
-// spriterna 16×16: tränaren (röd keps) och PIKATJU, bakifrån och från sidan, två steg vardera
-const FM_TRANARE = {
+// spriterna 16×16: barnet (grön toppluva, orange jacka) och VOLTIS, bakifrån och från sidan, två steg vardera
+const FM_BARN = {
   upp: [
-    ['.....KKKKKK.....', '....KRRRRRRK....', '...KRRRRRRRRK...', '...KRRRRRRRRK...', '...KKRRRRRRKK...', '..KHHHHHHHHHHK..', '..KHHHHHHHHHHK..', '...KHHHHHHHHK...', '..KRRKHHHHKRRK..', '.KSKRRRRRRRRKSK.', '.KSKRRWWWWRRKSK.', '..KKRRRRRRRRKK..', '...KBBBBBBBBK...', '...KBBKK.KBBK...', '...KKK...KBBK...', '.........KKK....'],
-    ['.....KKKKKK.....', '....KRRRRRRK....', '...KRRRRRRRRK...', '...KRRRRRRRRK...', '...KKRRRRRRKK...', '..KHHHHHHHHHHK..', '..KHHHHHHHHHHK..', '...KHHHHHHHHK...', '..KRRKHHHHKRRK..', '.KSKRRRRRRRRKSK.', '.KSKRRWWWWRRKSK.', '..KKRRRRRRRRKK..', '...KBBBBBBBBK...', '...KBBK.KKBBK...', '...KBBK...KKK...', '....KKK.........'],
+    ['.......KK.......', '......KWWK......', '....KKGGGGKK....', '...KGGGGGGGGK...', '...KgGgGgGgGK...', '..KHHHHHHHHHHK..', '..KHHHHHHHHHHK..', '...KHHHHHHHHK...', '..KJJKJJJJKJJK..', '.KSKJJJJJJJJKSK.', '.KSKJJWWWWJJKSK.', '..KKJJJJJJJJKK..', '...KBBBBBBBBK...', '...KBBKK.KBBK...', '...KKK...KBBK...', '.........KKK....'],
+    ['.......KK.......', '......KWWK......', '....KKGGGGKK....', '...KGGGGGGGGK...', '...KgGgGgGgGK...', '..KHHHHHHHHHHK..', '..KHHHHHHHHHHK..', '...KHHHHHHHHK...', '..KJJKJJJJKJJK..', '.KSKJJJJJJJJKSK.', '.KSKJJWWWWJJKSK.', '..KKJJJJJJJJKK..', '...KBBBBBBBBK...', '...KBBK.KKBBK...', '...KBBK...KKK...', '....KKK.........'],
   ],
   vanster: [
-    ['.....KKKKKK.....', '....KRRRRRRK....', '...KRRRRRRRRK...', '..KKKKRRRRRRK...', '..KWWKKRRRRKK...', '...KSSSHHHHHK...', '...KSKSSHHHHK...', '...KSSSSSHHK....', '....KKSSSKK.....', '...KRRRRRRRK....', '...KRRSSKRRK....', '...KRRSSKRRK....', '....KBBBBBBK....', '....KBBKKBBK....', '...KKKK.KKKK....', '................'],
-    ['.....KKKKKK.....', '....KRRRRRRK....', '...KRRRRRRRRK...', '..KKKKRRRRRRK...', '..KWWKKRRRRKK...', '...KSSSHHHHHK...', '...KSKSSHHHHK...', '...KSSSSSHHK....', '....KKSSSKK.....', '...KRRRRRRRK....', '...KRRRRSSRK....', '...KRRRRSSRK....', '....KBBBBBBK....', '.....KBBBBK.....', '.....KKKKK......', '................'],
+    ['.......KK.......', '......KWWK......', '....KKGGGGKK....', '...KGGGGGGGGK...', '...KgGgGgGgGK...', '...KSSSHHHHHK...', '...KSKSSHHHHK...', '...KSSSSSHHK....', '....KKSSSKK.....', '...KJJJJJJJK....', '...KJJSSKJJK....', '...KJJSSKJJK....', '....KBBBBBBK....', '....KBBKKBBK....', '...KKKK.KKKK....', '................'],
+    ['.......KK.......', '......KWWK......', '....KKGGGGKK....', '...KGGGGGGGGK...', '...KgGgGgGgGK...', '...KSSSHHHHHK...', '...KSKSSHHHHK...', '...KSSSSSHHK....', '....KKSSSKK.....', '...KJJJJJJJK....', '...KJJJJSSJK....', '...KJJJJSSJK....', '....KBBBBBBK....', '.....KBBBBK.....', '.....KKKKK......', '................'],
   ],
 };
-const FM_PIKA = {
+const FM_VOLTIS = {
   upp: [
-    ['................', '..KK........KK..', '..KYK......KYK..', '...KYK....KYK...', '...KYYKKKKYYK...', '...KYYYYYYYYK...', '..KYYYYYYYYYYK..', '..KYYYYYYYYYYK..', '..KYYOYYYYOYYK..', '..KYYYOOOOYYYK..', '...KYYYYYYYYK.KK', '...KYYYYYYYYKKYK', '..KYYYYYYYYYYKYK', '..KYKYYYYYYKYKK.', '...KKKKKKKKKK...', '................'],
-    ['................', '..KK........KK..', '..KYK......KYK..', '...KYK....KYK...', '...KYYKKKKYYK...', '...KYYYYYYYYK...', '..KYYYYYYYYYYK..', '..KYYYYYYYYYYK..', '..KYYOYYYYOYYK..', '..KYYYOOOOYYYK..', '...KYYYYYYYYKKK.', '...KYYYYYYYYKYYK', '..KYYYYYYYYYYKYK', '...KYKYYYYKYKKK.', '...KKKKKKKKKK...', '................'],
+    ['................', '.......KK.......', '......KYK.......', '.......KYK......', '.....KKKKKK.....', '...KKYYYYYYKK...', '..KYYYYYYYYYYK..', '..KYYYYYYYYYYK..', '.KYYYYYYYYYYYYK.', '.KYYyYYYYYYyYYK.', '.KYYYYYYYYYYYYK.', '..KYYYYYYYYYYK..', '..KKYYYYYYYYKK..', '...KOKKKKKKOK...', '...KOK....KOK...', '................'],
+    ['................', '.......KK.......', '......KYK.......', '.......KYK......', '.....KKKKKK.....', '...KKYYYYYYKK...', '..KYYYYYYYYYYK..', '..KYYYYYYYYYYK..', '.KYYYYYYYYYYYYK.', '.KYYyYYYYYYyYYK.', '.KYYYYYYYYYYYYK.', '..KYYYYYYYYYYK..', '..KKYYYYYYYYKK..', '...KKKOKKOKKK...', '.....KOK.KOK....', '................'],
   ],
   vanster: [
-    ['................', '.KK.............', '.KYK......KKK...', '..KYK....KYYYK..', '..KYYKKKKYYYYK..', '..KYYYYYYYYYYK..', '.KYYKYYYYYYYK...', '.KYRYYYYYYYYK..K', '.KYYYYYYYYYYK.KY', '..KKYYYYYYYYKKYK', '...KYYYYYYYYYYK.', '...KYYYYYYYYYK..', '...KYKYYYYKYK...', '...KKK.KKK.KK...', '................', '................'],
-    ['................', '.KK.............', '.KYK......KKK...', '..KYK....KYYYK..', '..KYYKKKKYYYYK..', '..KYYYYYYYYYYK..', '.KYYKYYYYYYYK...', '.KYRYYYYYYYYK...', '.KYYYYYYYYYYKKKK', '..KKYYYYYYYYKYYK', '...KYYYYYYYYYKK.', '...KYYYYYYYYYK..', '....KYKYYKYK....', '....KKK.KKK.....', '................', '................'],
+    ['................', '........KK......', '.......KYK......', '........KYK.....', '.....KKKKKK.....', '...KKYYYYYYKK...', '..KYYYYYYYYYYK..', '.KYEkYYYYYYYYK..', 'KOOYYYYYYYYYYYK.', '.KYYYYYYYYyYYYK.', '.KYYYYYYYyyYYYK.', '..KYYYYYYYYYYK..', '...KKYYYYYYKK...', '....KOK..KOK....', '....KK....KK....', '................'],
+    ['................', '........KK......', '.......KYK......', '........KYK.....', '.....KKKKKK.....', '...KKYYYYYYKK...', '..KYYYYYYYYYYK..', '.KYEkYYYYYYYYK..', 'KOOYYYYYYYYYYYK.', '.KYYYYYYYYyYYYK.', '.KYYYYYYYyyYYYK.', '..KYYYYYYYYYYK..', '...KKYYYYYYKK...', '.....KOKKOK.....', '.....KK..KK.....', '................'],
   ],
 };
-const FM_PAL = { K: '#181818', R: '#e83030', H: '#383838', S: '#f8b888', W: '#f8f8f8', B: '#3858c8', Y: '#f8d830', O: '#a07818' };
-// stridsbilderna: RATTIS framifrån (lila råtta) och PIKATJU bakifrån
-const FM_RATTIS = ['...KK.......KK...', '..KLLK.....KLLK..', '..KLPLK...KLPLK..', '...KLLKKKKKLLK...', '...KLLLLLLLLLK...', '..KLLLLLLLLLLLK..', '..KLKWKLLLKWKLK..', '..KLKKKLLLKKKLK..', '.KKLLLLLKLLLLLKK.', 'KK.KLLLLLLLLLK.KK', '...KKLLWWWLLKK...', '....KLLWKWLLK....', '...KLLLKKKLLLK...', '..KLCCCLLLCCCLK..', '..KLCCCCCCCCCLK..', '...KLLCCCCCLLK..K', '...KLLLLLLLLLK.KL', '....KLKKKKKLK.KLK', '....KKK...KKKKLK.', '.............KK..'];
-const FM_PIKA_BAK = ['..K............K..', '.KK............KK.', '.KYK..........KYK.', '..KYK........KYK..', '..KYYK......KYYK..', '...KYYKKKKKKYYK...', '...KYYYYYYYYYYK...', '..KYYYYYYYYYYYYK..', '..KYYYYYYYYYYYYK..', '..KYYYYYYYYYYYYK..', '..KYYYOOOOOOYYYK..', '.KYYYYYYYYYYYYYYK.', '.KYYYYYOOOOYYYYYKKK', '.KYYYYYYYYYYYYYKYYK', '.KYYYYYYYYYYYYYKYK.', '..KYYYYYYYYYYYKYK..', '..KYYYYYYYYYYYKK...', '...KKYYYYYYYYKK....', '.....KKKKKKKK......'].map((r) => r.padEnd(19, '.'));
-const FM_STRID_PAL = { K: '#181818', L: '#9a5ac8', P: '#f0a0c0', W: '#f8f8f8', C: '#f0e0b0', Y: '#f8d830', O: '#a07818' };
-function fmRuta(x, X, Y, w, h) { R(x, X, Y, w, h, '#f8f8f8'); R(x, X + 1, Y + 1, w - 2, h - 2, '#181818'); R(x, X + 2, Y + 2, w - 4, h - 4, '#f8f8f8'); R(x, X + 3, Y + 3, w - 6, h - 6, '#181818'); R(x, X + 4, Y + 4, w - 8, h - 8, '#f8f8f8'); }
-function fmHP(x, X, Y, andel) {
-  T(x, $t('HP:'), X, Y, '#181818');
-  R(x, X + 13, Y, 50, 5, '#181818'); R(x, X + 14, Y + 1, 48, 3, '#f8f8f8');
-  R(x, X + 14, Y + 1, Math.round(48 * andel), 3, andel > 0.5 ? '#30b848' : andel > 0.2 ? '#f8c018' : '#e83030');
+const FM_PAL = { K: '#181818', G: '#3a9a4a', g: '#a8e080', W: '#f8f8f8', H: '#3a2418', S: '#f0b890', J: '#f08a28', B: '#2a6a8a', Y: '#f8d830', y: '#d8a818', O: '#f08020', E: '#ffffff', k: '#181818' };
+// mötet: MUSKEN framifrån (en grådaskig mus med runda öron) och VOLTIS bakifrån
+const FM_MUSKEN = ['...KKK.....KKK...', '..KLLLK...KLLLK..', '..KLPLK...KLPLK..', '...KLLKKKKKLLK...', '..KLLLLLLLLLLLK..', '.KLLLLLLLLLLLLLK.', '.KLLKEKLLLKEKLLK.', '.KLLKkKLLLKkKLLK.', '.KLLLLLLPLLLLLLK.', '.KLLLLLKKKLLLLLK.',
+  '..KLLLLLLLLLLLK..', '..KLLCCCCCCCLLK..', '...KLCCCCCCCLK...', '....KLLLLLLLK....', '....KLK...KLK....', '....KKK...KKK....'];
+const FM_MOTE_PAL = { K: '#181818', L: '#7aa0b0', P: '#f0a0b8', E: '#ffffff', k: '#181818', C: '#d8e8ec' };
+function fmRuta(x, X, Y, w, h, kant = '#2a8a96') { R(x, X + 2, Y, w - 4, h, kant); R(x, X, Y + 2, w, h - 4, kant); R(x, X + 1, Y + 1, w - 2, h - 2, kant); R(x, X + 3, Y + 2, w - 6, h - 4, '#fffaf0'); R(x, X + 2, Y + 3, w - 4, h - 6, '#fffaf0'); }
+function fmHjartan(x, X, Y, n, av) {
+  for (let i = 0; i < av; i++) { const f = i < n ? '#e83868' : '#d8d0c8', hx = X + i * 8; R(x, hx, Y + 1, 7, 2, f); R(x, hx + 1, Y, 2, 1, f); R(x, hx + 4, Y, 2, 1, f); R(x, hx + 1, Y + 3, 5, 1, f); R(x, hx + 2, Y + 4, 3, 1, f); P(x, hx + 3, Y + 5, f); }
+}
+function fmSkylt(x, X, Y, namn, n) {
+  fmRuta(x, X, Y, 70, 22, '#e0a040'); T(x, namn, X + 6, Y + 4, '#3a2418', BIG); fmHjartan(x, X + 6, Y + 13, n, 5);
 }
 function fmText(x, rader, n) {
-  fmRuta(x, 0, 96, 160, 48);
+  fmRuta(x, 0, 100, 160, 44);
   let kvar = n;
-  rader.forEach((r, i) => { const s = r.slice(0, Math.max(0, kvar)); kvar -= r.length; T(x, s, 10, 108 + i * 14, '#181818', BIG); });
-  if (n > rader.join('').length + 6 && Math.floor(n / 8) % 2) { R(x, 146, 132, 5, 1, '#181818'); R(x, 147, 133, 3, 1, '#181818'); P(x, 148, 134, '#181818'); }
+  rader.forEach((r, i) => { const s = r.slice(0, Math.max(0, kvar)); kvar -= r.length; T(x, s, 10, 110 + i * 14, '#203040', BIG); });
+  if (n > rader.join('').length + 6 && Math.floor(n / 8) % 2) disc(x, 148, 134, 2, '#2a8a96');
 }
 function fickmonster(x, t) {
   const { W, H, PER, STEG } = FM, fas = mod(t, PER), GA0 = 0.5, GA1 = GA0 + FM_VAG.length * STEG;
   if (fas < GA1 + 0.5) {
-    // ---- övervärlden ----
+    // ---- byn ----
     const n = Math.max(0, Math.min(FM_VAG.length, (fas - GA0) / STEG)), hel = Math.floor(n), del = n - hel;
     const pos = [[...FM_START]];
     for (const d of FM_VAG) { const [a, b] = pos[pos.length - 1]; pos.push(d === 'U' ? [a, b - 1] : d === 'L' ? [a - 1, b] : [a + 1, b]); }
@@ -614,62 +582,57 @@ function fickmonster(x, t) {
     const kx = Math.round(px - 64), ky = Math.round(py - 64);
     x.drawImage(fast('b-fm-karta', 320, 256, fmKarta), -kx, -ky);
     // blommor som vajar
-    FM_KARTA.forEach((rad, j) => [...rad].forEach((c, i) => { if (c !== 'f') return; const X = i * 16 - kx, Y = j * 16 - ky, v = Math.floor(t * 2.5) % 2; for (const [fx, fy] of [[3, 3], [10, 9]]) { R(x, X + fx + v, Y + fy, 3, 3, FMF.blom); P(x, X + fx + 1 + v, Y + fy + 1, '#f8f080'); R(x, X + fx + 1, Y + fy + 3, 1, 2, FMF.gras); } }));
-    // PIKATJU går en ruta efter tränaren
+    FM_KARTA.forEach((rad, j) => [...rad].forEach((c, i) => { if (c !== 'f') return; const X = i * 16 - kx, Y = j * 16 - ky, v = Math.floor(t * 2.5) % 2; for (const [fx, fy] of [[3, 3], [10, 9]]) { R(x, X + fx + v, Y + fy, 3, 3, FMF.blom); P(x, X + fx + 1 + v, Y + fy + 1, '#fff8c0'); R(x, X + fx + 1, Y + fy + 3, 1, 2, FMF.gras); } }));
+    // VOLTIS går en ruta efter barnet
     const n2 = Math.max(0, n - 1), h2 = Math.floor(n2), d2 = n2 - h2, qa = pos[h2], qb = pos[Math.min(pos.length - 1, h2 + 1)];
     const qx = (qa[0] + (qb[0] - qa[0]) * d2) * 16 - kx, qy = (qa[1] + (qb[1] - qa[1]) * d2) * 16 - ky;
     const riktT = FM_VAG[Math.min(FM_VAG.length - 1, hel)], riktP = n < 1 ? 'U' : FM_VAG[Math.min(FM_VAG.length - 1, h2)];
     const gar = n > 0 && n < FM_VAG.length, fotT = gar && del > 0.25 && del < 0.75 ? 1 : 0, fotP = gar && n > 1 && d2 > 0.25 && d2 < 0.75 ? 1 : 0;
-    const pika = riktP === 'L' ? FM_PIKA.vanster[fotP] : FM_PIKA.upp[fotP];
-    spr(x, pika, Math.round(qx), Math.round(qy) - 2, FM_PAL);
-    const tr = riktT === 'L' ? FM_TRANARE.vanster[fotT] : FM_TRANARE.upp[fotT];
-    spr(x, tr, 64, 60 - (fotT ? 1 : 0), FM_PAL);
+    spr(x, riktP === 'L' ? FM_VOLTIS.vanster[fotP] : FM_VOLTIS.upp[fotP], Math.round(qx), Math.round(qy) - 2, FM_PAL);
+    spr(x, riktT === 'L' ? FM_BARN.vanster[fotT] : FM_BARN.upp[fotT], 64, 60 - (fotT ? 1 : 0), FM_PAL);
     // i gräset: gräset täcker benen
     const iGras = FM_KARTA[Math.round(py / 16)] && FM_KARTA[Math.round(py / 16)][Math.round(px / 16)] === 'G';
-    if (iGras && n >= FM_VAG.length - 1) { R(x, 65, 70, 14, 6, '#88d060'); for (let k = 0; k < 3; k++) { P(x, 66 + k * 5, 70, FMF.grasM); R(x, 67 + k * 5, 70, 1, 4, FMF.grasM); } }
-    // in- och uttoning, och blinkningarna när ett vilt fickmonster dyker upp
-    if (fas < GA0) R(x, 0, 0, W, H, `rgba(248,248,248,${(1 - fas / GA0).toFixed(2)})`);
-    if (fas > GA1 + 0.05) { const k = fas - GA1 - 0.05; if (Math.floor(k * 12) % 2 === 0) R(x, 0, 0, W, H, 'rgba(24,24,24,0.75)'); for (let j = 0; j < 18; j++) if (j % 2) R(x, 0, j * 8, W * Math.min(1, k / 0.45), 8, '#181818'); else R(x, W - W * Math.min(1, k / 0.45), j * 8, W, 8, '#181818'); }
+    if (iGras && n >= FM_VAG.length - 1) { R(x, 65, 70, 14, 6, '#8acb70'); for (let k = 0; k < 3; k++) R(x, 67 + k * 5, 69, 1, 5, FMF.grasM); }
+    // in- och uttoning; när något dyker upp i gräset växer en ring ut från mitten
+    if (fas < GA0) R(x, 0, 0, W, H, `rgba(255,250,240,${(1 - fas / GA0).toFixed(2)})`);
+    if (fas > GA1 + 0.05) { const k = Math.min(1, (fas - GA1 - 0.05) / 0.45); for (let j = 0; j < H; j++) for (let i = 0; i < W; i += 4) if (Math.hypot(i - 72, j - 68) < k * 120) R(x, i, j, 4, 1, (Math.floor(j / 4) + i / 4) % 2 ? '#2a8a96' : '#fffaf0'); }
     return;
   }
-  // ---- striden ----
+  // ---- mötet på ängen ----
   const b0 = GA1 + 0.5, k = fas - b0;
-  R(x, 0, 0, W, H, '#f8f8f8');
-  // RATTIS glider in från vänster, tränaren (sedan PIKATJU) från höger
-  const in1 = Math.min(1, k / 0.6), rx = Math.round(-30 + in1 * 150);
-  disc(x, rx, 52, 3, '#d8d8c8'); R(x, rx - 22, 50, 44, 4, '#d8d8c8');
-  skala(x, sprDuk('fm-rattis', FM_RATTIS, FM_STRID_PAL), rx, 52 + (Math.floor(t * 3) % 2), 2);
+  toning(x, 0, 0, W, 60, ['#a8dcf8', '#c8ecf8', '#e8f8f0']);
+  R(x, 0, 60, W, H - 60, '#9ad068'); for (let i = 0; i < 40; i++) R(x, hash(i, 1) * W, 62 + hash(i, 2) * 36, 1, 2, '#6aa848');
+  // MUSKEN hoppar in från höger, barnet (sedan VOLTIS) från vänster
+  const in1 = Math.min(1, k / 0.6), mx = Math.round(170 - in1 * 54);
+  for (let j = -4; j <= 4; j++) { const w = Math.round(22 * Math.sqrt(1 - (j / 4.5) ** 2)); R(x, 116 - w, 58 + j, w * 2, 1, '#7ab858'); }
+  skala(x, sprDuk('fm-musken', FM_MUSKEN, FM_MOTE_PAL), mx, 58 + (Math.floor(t * 3) % 2), 2);
   const T1 = 0.7, T2 = 2.4, T3 = 3.3, T4 = 4.6, T5 = 5.4;
-  if (k > T1) { T(x, $t('MUSKEN'), 8, 4, '#181818', BIG); T(x, ':L3', 40, 13, '#181818'); fmHP(x, 16, 20, 1); R(x, 8, 27, 1, 6, '#181818'); R(x, 8, 32, 64, 1, '#181818'); P(x, 72, 31, '#181818'); }
-  R(x, 8, 90, 60, 4, '#d8d8c8');
-  if (k < T2) { const tx = Math.round(38 + (1 - in1) * 130 - Math.max(0, k - T2 + 0.4) * 120); skala(x, sprDuk('fm-tranare', FM_TRANARE.upp[0], FM_PAL), tx, 94, 2.5); }
+  if (k > T1) fmSkylt(x, 6, 6, $t('MUSKEN'), 5);
+  for (let j = -4; j <= 4; j++) { const w = Math.round(26 * Math.sqrt(1 - (j / 4.5) ** 2)); R(x, 40 - w, 94 + j, w * 2, 1, '#7ab858'); }
+  if (k < T2) { const tx = Math.round(40 - (1 - in1) * 80 - Math.max(0, k - T2 + 0.4) * 120); skala(x, sprDuk('fm-barn', FM_BARN.upp[0], FM_PAL), tx, 96, 2.5); }
   if (k >= T2) {
     const up = Math.min(1, (k - T2) / 0.3);
-    x.save(); x.beginPath(); x.rect(0, 0, W, 94); x.clip();
-    skala(x, sprDuk('fm-pikabak', FM_PIKA_BAK, FM_STRID_PAL), 38, Math.round(94 + (1 - up) * 40), 2.2); x.restore();
-    T(x, $t('VOLTIS'), 86, 52, '#181818', BIG); T(x, ':L6', 120, 61, '#181818'); fmHP(x, 88, 68, 1); T(x, '20/ 20', 112, 76, '#181818', BIG);
-    R(x, 151, 66, 1, 18, '#181818'); R(x, 82, 84, 70, 1, '#181818'); P(x, 82, 83, '#181818');
+    x.save(); x.beginPath(); x.rect(0, 0, W, 98); x.clip();
+    skala(x, sprDuk('fm-voltis', FM_VOLTIS.upp[0], FM_PAL), 40, Math.round(98 + (1 - up) * 40), 2.6); x.restore();
+    fmSkylt(x, 84, 70, $t('VOLTIS'), 5);
   }
-  // textrutan: vilt fickmonster, ut med PIKATJU, menyn, och sedan smiter vi
+  // textrutan: något dök upp, VOLTIS kliver fram, valen, och sedan smiter vi
   const skriv = (t0, rader) => fmText(x, rader, Math.floor((k - t0) * 28));
-  if (k < T1) fmRuta(x, 0, 96, 160, 48);
+  if (k < T1) fmRuta(x, 0, 100, 160, 44);
   else if (k < T2) skriv(T1, [$t('EN VILD MUSKEN'), $t('DÖK UPP!')]);
   else if (k < T3) skriv(T2, [$t('KÖR, VOLTIS!')]);
   else if (k < T4) {
-    fmRuta(x, 0, 96, 160, 48); fmRuta(x, 64, 96, 96, 48);
-    const val = [[$t('KAMP'), 80, 108], [$t('MONST'), 122, 108], [$t('VÄSKA'), 80, 124], [$t('FLY'), 122, 124]];
-    for (const [s, X, Y] of val) T(x, s, X, Y, '#181818', BIG);
-    const i = k - T3 < 0.45 ? 0 : k - T3 < 0.8 ? 1 : 3, [, cx, cy] = val[i];
-    for (let j = 0; j < 4; j++) R(x, cx - 7, cy + j, j < 2 ? j + 1 : 4 - j, 1, '#181818');
-    R(x, cx - 7, cy + 4, 1, 3, '#181818'); P(x, cx - 6, cy + 4, '#181818'); P(x, cx - 6, cy + 5, '#181818');
+    fmRuta(x, 0, 100, 160, 44);
+    const val = [[$t('KAMP'), 12], [$t('VÄSKA'), 58], [$t('FLY'), 112]], i = k - T3 < 0.6 ? 0 : 2;
+    val.forEach(([s, X], j) => { const w = TW(s, BIG) + 10; R(x, X - 3, 112, w, 16, j === i ? '#2a8a96' : '#e8e0d0'); T(x, s, X + 2, 117, j === i ? '#fffaf0' : '#203040', BIG); });
   } else skriv(T4, [$t('DU KOM UNDAN!')]);
-  if (k > T5) R(x, 0, 0, W, H, `rgba(248,248,248,${Math.min(1, (k - T5) / Math.max(0.1, PER - b0 - T5)).toFixed(2)})`);
+  if (k > T5) R(x, 0, 0, W, H, `rgba(255,250,240,${Math.min(1, (k - T5) / Math.max(0.1, PER - b0 - T5)).toFixed(2)})`);
 }
 
 export const GLIMTAR = [
-  { id: 'marcokart', titel: $t('PIPO KART'), forebild: 'Super Mario Kart', ar: 1992, studio: $t('SVAMPSTUDION'), w: MK.W, h: MK.H, rita: marcoKart },
-  { id: 'segorally', titel: $t('TORA RALLY'), forebild: 'Sega Rally Championship', ar: 1995, studio: $t('TORA RACING'), w: SR.W, h: SR.H, rita: segoRally },
-  { id: 'crash', titel: $t('KRASCH KOALA'), forebild: 'Crash Bandicoot', ar: 1996, studio: $t('GRAY WOLF'), w: CB.W, h: CB.H, rita: crashBandikut },
-  { id: 'marco64', titel: $t('PIPO 64'), forebild: 'Super Mario 64', ar: 1996, studio: $t('SVAMPSTUDION'), w: 160, h: 120, rita: marco64 },
-  { id: 'fickmonster', titel: $t('MONSTERKOMPIS GUL'), forebild: 'Pokémon Yellow', ar: 1998, studio: $t('CRITTER LAB'), w: FM.W, h: FM.H, rita: fickmonster },
+  { id: 'marcokart', titel: $t('PIPO KART'), ar: 1992, studio: $t('SVAMPSTUDION'), w: MK.W, h: MK.H, rita: pipoKart },
+  { id: 'segorally', titel: $t('TORA RALLY'), ar: 1995, studio: $t('TORA RACING'), w: SR.W, h: SR.H, rita: segoRally },
+  { id: 'crash', titel: $t('KRASCH KOALA'), ar: 1996, studio: $t('GRAY WOLF'), w: CB.W, h: CB.H, rita: kraschKoala },
+  { id: 'marco64', titel: $t('PIPO 64'), ar: 1996, studio: $t('SVAMPSTUDION'), w: 160, h: 120, rita: pipo64 },
+  { id: 'fickmonster', titel: $t('MONSTERKOMPIS GUL'), ar: 1998, studio: $t('CRITTER LAB'), w: FM.W, h: FM.H, rita: fickmonster },
 ];

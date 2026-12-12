@@ -6,7 +6,7 @@ import { arAv, forstaIManaden, nyarsdag, kr, dec, manadText } from './bas.js';
 import { betala, intakt, signal, nyhet, lana, NODLAN, SALJ_AR, startDag, startAr, arKonsolSpel, verktygN } from './spel.js';
 import { T_PASS_KR_PER_KUND } from '../data/varld.js';
 import { konsolDag } from './konsol.js';
-import { egetSpelAv, titelNod } from '../data/konsol-varld.js';
+import { egetSpelAv, titelNod, nyttRivalId } from '../data/konsol-varld.js';
 import { handelserDag, rivalerDag, snitt, rimligtPris } from './marknad.js';
 import { dagligForskning } from './forskning.js';
 import { dagligaFP, lonPerManad, dagligMoral, manadsKandidater } from './personal.js';
@@ -83,6 +83,8 @@ export function lagaSpel(G) {
     const gjorda = [...(G.k.spel || []).filter((s) => s.egen).map((s) => s.egetId), ...(G.projekt || []).map((p) => p.design?.packin?.id), ...(G.produkter || []).map((p) => p.design?.packin?.id)];
     for (const id of gjorda) { const e = id && egetSpelAv(id); if (e?.fp && !G.forskning.klara.includes(titelNod(id))) G.forskning.klara.push(titelNod(id)); }
   }
+  // 2026-12-12: rivalkonsolerna fick egna namn och nya id (App Review 2.3.10)
+  for (const r of G.k?.rivaler || []) { const ny = nyttRivalId(r.id); if (ny) r.id = ny; }
   return G;
 }
 

@@ -169,7 +169,7 @@ function galleri(el) {
     const c = document.createElement('canvas'), k = Math.max(1, Math.floor(384 / g.w));
     c.width = g.w * k; c.height = g.h * k;
     const cap = document.createElement('figcaption');
-    cap.innerHTML = `<b>${g.titel}</b><span>${g.forebild} · ${g.ar} · ${g.studio}</span>`;
+    cap.innerHTML = `<b>${g.titel}</b><span>${g.ar} · ${g.studio}</span>`;
     fig.append(c, cap); el.append(fig);
     const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
     ut.push({ el: c, steg(t) { x.drawImage(glimtBild(g.id, t), 0, 0, c.width, c.height); } });
@@ -247,7 +247,7 @@ function appar(el) {
     const fig = document.createElement('figure'), stad = g.w < g.h;
     fig.className = 'app ' + (stad ? 'stad' : 'ligg');
     const c = document.createElement('canvas'), k = stad ? 2 : 2; c.width = g.w * k; c.height = g.h * k;
-    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${g.titel}</b><span>${g.forebild} · ${g.ar} · ${g.studio}</span>`;
+    const cap = document.createElement('figcaption'); cap.innerHTML = `<b>${g.titel}</b><span>${g.ar} · ${g.studio}</span>`;
     const telefon = document.createElement('div'); telefon.className = 'telram'; telefon.append(c);
     fig.append(telefon, cap); el.append(fig);
     const x = c.getContext('2d'); x.imageSmoothingEnabled = false;

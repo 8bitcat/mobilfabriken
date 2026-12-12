@@ -2,7 +2,7 @@
 import { SMALL, BIG, R, P, T, TW, TK, spr, tri, mod, disc, hash, toning, fast } from '../pix.js';
 import { $t } from '../../core/i18n.js';
 
-// ---------- 1980 SPACE INVADÖRS (Space Invaders) ----------
+// ---------- 1980 RYMDANFALL ----------
 // Arkadens färgfilm: röd remsa upptill (tefatet), vita invaderare i mitten, grönt nertill (bunkrar och kanonen).
 const INV_BLACK = '#000000', INV_VIT = '#f0f0f0', INV_GRON = '#20f040', INV_ROD = '#ff2828';
 // tre sorters invaderare, två bildrutor var (benen växlar för varje marschsteg)
@@ -89,7 +89,7 @@ function invaders(x, t) {
   if (ut > 0 && ut < 4.4) spr(x, TEFAT, Math.round(-16 + ut * 33), 18, { '#': INV_ROD });
 }
 
-// ---------- 1981 DONKEY KONGO (Donkey Kong) ----------
+// ---------- 1981 APTORNET ----------
 // Röda balkar som lutar åt varannat håll, ljusblå stegar, apan uppe till vänster som rullar tunnor,
 // damen överst som ropar på hjälp och snickaren i röd keps som hoppar över tunnorna och klättrar.
 const DK_BALK = '#f0285a', DK_STEGE = '#40d8f0';
@@ -218,16 +218,16 @@ function donkey(x, t) {
   } else spr(x, SNICK_KLATTER[Math.floor(my / 3) % 2], 75, Math.round(my), SNICK_PAL);
 }
 
-// ---------- 1986 ALEX KIDZ I MIRAKELVÄRLDEN (Alex Kidd in Miracle World) ----------
-// Master System-paletten (bara 00/55/AA/FF per kanal): ljusblå himmel, bruna klippblock med gräs,
-// gula stjärnblock som Alex slår sönder med sin stora knytnäve, pengapåsar och riskakan.
+// ---------- 1986 KID KOSMO I MIRAKELLANDET ----------
+// 8-bitarspaletten (bara 00/55/AA/FF per kanal): ljusblå himmel, bruna klippblock med gräs,
+// gula stjärnblock som Kosmo slår sönder med sin stora knytnäve, pengapåsar och riskakan.
 const AK = { S: '#ffaa55', s: '#aa5500', H: '#550000', K: '#000000', W: '#ffffff', R: '#ff0000', r: '#aa0000', B: '#550000', Y: '#ffff55' };
-// Alex (16×17 + ben) åt höger: stort runt huvud med mörkt hår, ett jättestort öra baktill, röd overall
-const ALEX = [
+// Kosmo (16×17 + ben) åt höger: stort runt huvud med mörkt hår, ett jättestort öra baktill, röd overall
+const KOSMO = [
   '......HHHHH.....', '....HHHHHHHHH...', '...HHHHHHHHHHH..', '..HHHHHHHHHHHHH.', '..HHHHHHHSSSSHH.', '.sHHHHHSSSSWWS..',
   'sSSsHHSSSSSWKS..', 'sSssSHSSSSSWKSS.', 'sSssSSSSSSSSSSSS', 'sSSsSSSSSSSSSSS.', '.sSSSSSSSSSSrrS.', '..ssSSSSSSSSSS..',
   '....SSSSSSSSS...', '.....RRRRRRR....', '....RRRRRRRRSS..', '....rRRRRRRRSS..', '.....RRRRRRR....'];
-const ALEX_BEN = [['.....RRR.RRR....', '.....RRR.RRR....', '....BBBB.BBBB...'], ['......RRRRR.....', '......RRRRR.....', '.....BBBBBB.....'],
+const KOSMO_BEN = [['.....RRR.RRR....', '.....RRR.RRR....', '....BBBB.BBBB...'], ['......RRRRR.....', '......RRRRR.....', '.....BBBBBB.....'],
   ['....RR....RR....', '...RR......RR...', '..BBB.......BBB.']];
 const PASE = ['..ss...', '.sYYs..', '.YYYY..', 'YYsYYY.', 'YsssYY.', 'YYYsYY.', 'YsssYY.', '.YYYY..'];   // pengapåsen med $
 const RISKAKA = ['...WW...', '..WWWW..', '.WWWWWW.', '.WWWWWW.', 'WWWWWWWW', 'WWKKKKWW', '.WKKKKW.'];
@@ -245,7 +245,7 @@ function akStjarnblock(x, X, Y) {
   R(x, X, Y, 12, 12, '#ffff55'); R(x, X, Y, 12, 1, '#ffffaa'); R(x, X, Y, 1, 12, '#ffffaa'); R(x, X + 11, Y, 1, 12, '#aa5500'); R(x, X, Y + 11, 12, 1, '#aa5500');
   spr(x, STJARNA, X + 2, Y + 2, { '#': '#ff5500' });
 }
-function alexKidz(x, t) {
+function kidKosmo(x, t) {
   const W = 128, H = 96, cam = t * 28, C = mod(cam, AK_V), AX = 34;
   const sx = (wx) => { let v = wx - C; if (v < -40) v += AK_V; if (v > W + 20) v -= AK_V; return Math.round(v); };
   // himmel, moln och gröna berg i parallax
@@ -279,7 +279,7 @@ function alexKidz(x, t) {
   // avsatsen av klippblock, och två svävande stjärnblock längre fram
   for (const wx of [108, 120]) { const X = sx(wx); if (X > -12 && X < W) akKlippa(x, X, AK_MARK - 12, true); }
   for (const wx of [204, 216]) { const X = sx(wx); if (X > -12 && X < W) akStjarnblock(x, X, AK_MARK - 40); }
-  // var Alex är i världen (fas) och hur högt han är
+  // var Kosmo är i världen (fas) och hur högt han är
   const fas = mod(C + AX, AK_V);
   let hojd = 0;
   if (fas > 90 && fas < 106) { const p = (fas - 90) / 16; hojd = 12 * p + Math.sin(p * Math.PI) * 12; }
@@ -287,7 +287,7 @@ function alexKidz(x, t) {
   else if (fas >= 124 && fas < 132) { const p = (fas - 124) / 8; hojd = 12 * (1 - p * p); }
   else if (fas > 146 && fas < 186) { const p = (fas - 146) / 40; hojd = Math.sin(p * Math.PI) * 26; }
   // stjärnblocket på marken: slås sönder när näven når det, en pengapåse dyker upp och tas.
-  // rel = var blocket ligger i förhållande till Alex (positivt = framför), så att nästa varvs block står helt.
+  // rel = var blocket ligger i förhållande till Kosmo (positivt = framför), så att nästa varvs block står helt.
   const relTill = (wx) => mod(wx - fas + 120, AK_V) - 120;
   const rel = relTill(60), BX = AX + rel, slag = rel > 8 && rel <= 19, krossad = rel <= 13 && rel > -100;
   if (!krossad && BX > -12 && BX < W) akStjarnblock(x, BX, AK_MARK - 12);
@@ -305,23 +305,23 @@ function alexKidz(x, t) {
   const rr = relTill(164), RX = AX + rr;
   if (rr > 4 || rr < -100) { if (RX > -10 && RX < W) spr(x, RISKAKA, RX, AK_MARK - 36 + Math.round(Math.sin(t * 4)), AK); }
   else if (rr > -12) { const p = (4 - rr) / 16; for (let i = 0; i < 6; i++) { const a = i * 1.05 + p * 2; P(x, RX + 4 + Math.cos(a) * (3 + p * 10), AK_MARK - 32 + Math.sin(a) * (3 + p * 10), i % 2 ? '#ffffff' : '#ffff55'); } }
-  // Alex själv – slaget skjuter ut armen med den jättestora näven
+  // Kosmo själv – slaget skjuter ut armen med den jättestora näven
   const AY = AK_MARK - 20 - Math.round(hojd), luft = (fas > 90 && fas < 106) || (fas > 124 && fas < 132) || (fas > 146 && fas < 186);
-  spr(x, ALEX, AX, AY, AK);
-  spr(x, ALEX_BEN[luft ? 2 : Math.floor(t * 7) % 2], AX, AY + 17, AK);
+  spr(x, KOSMO, AX, AY, AK);
+  spr(x, KOSMO_BEN[luft ? 2 : Math.floor(t * 7) % 2], AX, AY + 17, AK);
   if (slag) {
     const ut = Math.min(1, (19 - rel) / 3), nx = AX + 12 + Math.round(ut * 4);
     R(x, AX + 10, AY + 14, nx - AX - 10, 3, '#ff0000');
     spr(x, ['.sssss.', 'sSSSSSs', 'sSSSSSs', 'sSSsssS', 'sSSSSSs', 'sSSsssS', 'sSSSSSs', '.sssss.'], nx, AY + 11, AK);   // knytnäven med knogarna
   }
-  // poängrutan: pengapåsen och Alex-huvudet med liven
+  // poängrutan: pengapåsen och Kosmo-huvudet med liven
   spr(x, PASE, 4, 3, AK); TK(x, String(pengar), 12, 4, '#ffffff', '#000000', SMALL);
   spr(x, ['..HHHH..', '.HHHHHH.', 'sHHHSSS.', 'SsHSSWK.', 'SsSSSSSS', '.SSSSrr.', '..SSSS..'], W - 27, 3, AK);
   TK(x, '×3', W - 16, 4, '#ffffff', '#000000', SMALL);
 }
 
 export const GLIMTAR = [
-  { id: 'invaders', titel: $t('RYMDANFALL'), forebild: 'Space Invaders', ar: 1980, studio: $t('ARCADIA'), w: 128, h: 128, rita: invaders },
-  { id: 'donkey', titel: $t('APTORNET'), forebild: 'Donkey Kong', ar: 1981, studio: $t('SVAMPSTUDION'), w: 128, h: 124, rita: donkey },
-  { id: 'alexkidz', titel: $t('KID KOSMO I MIRAKELLANDET'), forebild: 'Alex Kidd in Miracle World', ar: 1986, studio: $t('TORA'), w: 128, h: 96, rita: alexKidz },
+  { id: 'invaders', titel: $t('RYMDANFALL'), ar: 1980, studio: $t('ARCADIA'), w: 128, h: 128, rita: invaders },
+  { id: 'donkey', titel: $t('APTORNET'), ar: 1981, studio: $t('SVAMPSTUDION'), w: 128, h: 124, rita: donkey },
+  { id: 'alexkidz', titel: $t('KID KOSMO I MIRAKELLANDET'), ar: 1986, studio: $t('TORA'), w: 128, h: 96, rita: kidKosmo },
 ];

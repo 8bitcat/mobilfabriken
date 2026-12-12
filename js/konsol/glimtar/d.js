@@ -13,7 +13,7 @@ const ellips = (x, cx, cy, rx, ry, f) => {
   for (let j = -n; j <= n; j++) { const w = rx * Math.sqrt(Math.max(0, 1 - (j * j) / (ry * ry + 0.25))); if (w >= 0.5) R(x, cx - w, cy + j, w * 2, 1, f); }
 };
 
-// ---------- 2008 LILLA STORA PLANETEN (LittleBigPlanet) ----------
+// ---------- 2008 TYGDOCKAN ----------
 // Världen är 352 px lång och upprepar sig var 8:e sekund. Säckpojken står still i bild på x 60, världen rullar.
 const LBP_W = 176, LBP_H = 99, LBP_L = 352, LBP_P = 8, LBP_SX = 60;
 // säckpojkens väg: [från x, till x, fot-y från, fot-y till, hopphöjd]
@@ -143,7 +143,7 @@ function lillaStora(x, t) {
   T(x, poang, 15, 5, '#ffffff', BIG);
 }
 
-// ---------- 2015 BLÄCKKLATT (Splatoon) ----------
+// ---------- 2015 KLADDKRIGET ----------
 // Sidovy snett ovanifrån: golvet går från y 60 (längst bort) till 108. Rullen målar ett orange stråk i djupled 87–101.
 const BK_W = 192, BK_H = 108, BK_P = 8, BK_L = 240, BK_V = 30, BK_X = 64, BK_RULLE = 98;
 const ORA = { b: '#ff7410', l: '#ffb24a', s: '#c44a00' }, LIL = { b: '#7a2ee6', l: '#b47aff', s: '#47169a' };
@@ -296,7 +296,7 @@ function blackklatt(x, t) {
   T(x, `${Math.round(andel * 100)}%`, 34, 14, ORA.l); T(x, `${100 - Math.round(andel * 100)}%`, 145, 14, LIL.l);
 }
 
-// ---------- 2018 SPINDELMANNEN (Marvel's Spider-Man) ----------
+// ---------- 2018 SPINDELKUNGEN ----------
 // Pendel: varje sving tar 1,6 s och flyttar 64 px; kameran följer med i snittfarten (fem svingar per varv).
 const SP_W = 192, SP_H = 108, SP_P = 8, SP_TS = 1.6, SP_D = 64, SP_LR = 60, SP_AY = -6, SP_X = 84;
 const SP_ROD = '#d4202c', SP_RODM = '#8a1018', SP_BLA = '#22357e', SP_VIT = '#f4f4f4';
@@ -396,7 +396,7 @@ function spindel(x, t) {
 }
 
 export const GLIMTAR = [
-  { id: 'lillastora', titel: $t('TYGDOCKAN'), forebild: 'LittleBigPlanet', ar: 2008, studio: $t('DOODLE'), w: LBP_W, h: LBP_H, rita: lillaStora },
-  { id: 'blackklatt', titel: $t('KLADDKRIGET'), forebild: 'Splatoon', ar: 2015, studio: $t('SVAMPSTUDION'), w: BK_W, h: BK_H, rita: blackklatt },
-  { id: 'spindel', titel: $t('SPINDELKUNGEN'), forebild: "Marvel's Spider-Man", ar: 2018, studio: $t('NIGHT OWL'), w: SP_W, h: SP_H, rita: spindel },
+  { id: 'lillastora', titel: $t('TYGDOCKAN'), ar: 2008, studio: $t('DOODLE'), w: LBP_W, h: LBP_H, rita: lillaStora },
+  { id: 'blackklatt', titel: $t('KLADDKRIGET'), ar: 2015, studio: $t('SVAMPSTUDION'), w: BK_W, h: BK_H, rita: blackklatt },
+  { id: 'spindel', titel: $t('SPINDELKUNGEN'), ar: 2018, studio: $t('NIGHT OWL'), w: SP_W, h: SP_H, rita: spindel },
 ];

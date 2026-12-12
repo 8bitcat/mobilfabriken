@@ -10,17 +10,17 @@ import { konsolTel } from '../sim/design.js';
 
 // 3D-formen → närmaste pixelbild (rivalkonsolernas modell-id i K_RIVALER använder samma tabell)
 export const SPRITE = {
-  'konsol-hemdator': 'kommodor', 'konsol-ataro': 'ataro', 'konsol-koleko': 'ataro', 'konsol-lada': 'nes', 'konsol-mastersystem': 'nes',
-  'konsol-megadrive': 'megadrive', 'konsol-ficka': 'gameboj', 'konsol-snes': 'snes', 'konsol-skiva': 'playstatio', 'konsol-saturnus': 'playstatio',
-  'konsol-n64': 'n64', 'konsol-gbc': 'gameboj', 'konsol-dromcast': 'dromcast', 'konsol-torn00': 'ps2', 'konsol-xlada': 'xlada',
-  'konsol-gamekub': 'n64', 'konsol-ds': 'gameboj', 'konsol-x360': 'xlada', 'konsol-smal': 'vi', 'konsol-ps3': 'ps3', 'konsol-viu': 'vi',
-  'konsol-ps4': 'ps4', 'konsol-xladaett': 'ps4', 'konsol-hybrid': 'svitsch', 'konsol-kvest': 'svitsch', 'konsol-torn20': 'ps5',
-  'konsol-seriex': 'ps5', 'konsol-angdack': 'svitsch', 'konsol-svitsch2': 'svitsch2', 'konsol-nasta': 'ps6',
+  'konsol-hemdator': 'tango', 'konsol-ataro': 'solar', 'konsol-koleko': 'solar', 'konsol-lada': 'arko', 'konsol-mastersystem': 'arko',
+  'konsol-megadrive': 'diskus', 'konsol-ficka': 'piko', 'konsol-snes': 'aria', 'konsol-skiva': 'mira', 'konsol-saturnus': 'mira',
+  'konsol-n64': 'kaskad', 'konsol-gbc': 'piko', 'konsol-dromcast': 'vortex', 'konsol-torn00': 'rigel', 'konsol-xlada': 'prima',
+  'konsol-gamekub': 'kaskad', 'konsol-ds': 'piko', 'konsol-x360': 'prima', 'konsol-smal': 'canto', 'konsol-ps3': 'spica', 'konsol-viu': 'canto',
+  'konsol-ps4': 'deneb', 'konsol-xladaett': 'deneb', 'konsol-hybrid': 'ambi', 'konsol-kvest': 'ambi', 'konsol-torn20': 'antares',
+  'konsol-seriex': 'antares', 'konsol-angdack': 'ambi', 'konsol-svitsch2': 'meridian', 'konsol-nasta': 'capella',
 };
 const cache = new Map();
 function bild(modell) {
   if (cache.has(modell)) return cache.get(modell);
-  const k = KONSOL[SPRITE[modell]] || KONSOL.ataro;
+  const k = KONSOL[SPRITE[modell]] || KONSOL.solar;
   const c = typeof document !== 'undefined' ? document.createElement('canvas') : null;
   if (!c) return null;
   c.width = 40; c.height = 28; k.rita(c.getContext('2d'), 0, 0);

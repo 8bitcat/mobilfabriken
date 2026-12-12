@@ -112,7 +112,7 @@ function start() {
     $('#iNamn').textContent = f.namn; $('#iRad').textContent = `${f.ar} · SOM ${f.forebild.toUpperCase()}`; $('#iOm').textContent = f.info;
     glimtId = f.glimt && GLIMT[f.glimt] ? f.glimt : null;
     $('#glimtRuta').hidden = !glimtId; $('#ingenGlimt').hidden = !!glimtId;
-    if (glimtId) { const g = GLIMT[glimtId]; $('#glimtText').textContent = `${g.titel} (${g.ar}) – ${g.forebild}`; }
+    if (glimtId) { const g = GLIMT[glimtId]; $('#glimtText').textContent = `${g.titel} (${g.ar})`; }
     spara();
   }
 

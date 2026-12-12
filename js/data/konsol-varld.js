@@ -1,60 +1,70 @@
 // Konsolvärlden: rivalkonsolerna på riktiga årtal, studiorna, spelen de kan göra till din konsol och
-// konsolmarknadens händelser. Namnen är parodier (docs/KONSOLPLAN.md).
+// konsolmarknadens händelser. Alla namn är påhittade (docs/KONSOLPLAN.md).
 import { $t } from '../core/i18n.js';
 
 // Rivalkonsoler. ar/dag = lansering i Europa (dag på året), offset = betyg mot årets snitt, prisF = pris mot
 // rimligt pris, liv = år den säljer, modell = 3D-modellen i js/konsol/ (för nyheter, museum och reklam).
+// HOSHI- och AXIOM-generationerna lanseras med flit ett år som ingen verklig förebild lanserades i, i någon del av
+// världen (App Review 2.3.10, 2026-12-12). Listan hålls i lanseringsordning (rivalNamn i sim/konsol.js läser den så).
 export const K_RIVALER = [
-  { id: 'ataro', namn: $t('ORBITEK 2800'), bolag: $t('ORBITEK'), ar: 1980, dag: 200, enhet: 'hem', offset: -0.4, prisF: 0.8, liv: 6, modell: 'konsol-ataro' },
-  { id: 'kommodor', namn: $t('DATATRON 64'), bolag: $t('DATATRON'), ar: 1982, dag: 240, enhet: 'hem', offset: 0.3, prisF: 1.3, liv: 10, modell: 'konsol-hemdator' },
-  { id: 'koleko', namn: $t('LUMA VISION'), bolag: $t('LUMA'), ar: 1982, dag: 280, enhet: 'hem', offset: 0.2, prisF: 1.0, liv: 3, modell: 'konsol-koleko' },
-  { id: 'nes', namn: $t('TENKO 8'), bolag: $t('TENKO'), ar: 1986, dag: 250, enhet: 'hem', offset: 0.8, prisF: 0.95, liv: 9, modell: 'konsol-lada' },
-  { id: 'mastersystem', namn: $t('TORA SYSTEM 8'), bolag: $t('TORA'), ar: 1987, dag: 150, enhet: 'hem', offset: 0.3, prisF: 0.9, liv: 6, modell: 'konsol-mastersystem' },
-  { id: 'gameboj', namn: $t('TENKO POCKET'), bolag: $t('TENKO'), ar: 1989, dag: 270, enhet: 'ficka', offset: 0.6, prisF: 0.85, liv: 10, modell: 'konsol-ficka' },
-  { id: 'megadrive', namn: $t('TORA MEGA 16'), bolag: $t('TORA'), ar: 1990, dag: 330, enhet: 'hem', offset: 0.5, prisF: 0.95, liv: 7, modell: 'konsol-megadrive' },
-  { id: 'snes', namn: $t('SUPER TENKO'), bolag: $t('TENKO'), ar: 1992, dag: 100, enhet: 'hem', offset: 0.8, prisF: 1.0, liv: 7, modell: 'konsol-snes' },
-  { id: 'playstatio', namn: $t('HOSHI NOVA'), bolag: $t('HOSHI'), ar: 1995, dag: 270, enhet: 'hem', offset: 0.9, prisF: 0.95, liv: 9, modell: 'konsol-skiva' },
-  { id: 'saturnus', namn: $t('TORA ORBIT'), bolag: $t('TORA'), ar: 1995, dag: 190, enhet: 'hem', offset: 0.1, prisF: 1.1, liv: 4, modell: 'konsol-saturnus' },
-  { id: 'n64', namn: $t('TENKO 64'), bolag: $t('TENKO'), ar: 1997, dag: 60, enhet: 'hem', offset: 0.7, prisF: 1.0, liv: 6, modell: 'konsol-n64' },
-  { id: 'gbc', namn: $t('TENKO POCKET COLOR'), bolag: $t('TENKO'), ar: 1998, dag: 320, enhet: 'ficka', offset: 0.5, prisF: 0.8, liv: 5, modell: 'konsol-gbc' },
-  { id: 'dromcast', namn: $t('TORA VORTEX'), bolag: $t('TORA'), ar: 1999, dag: 286, enhet: 'hem', offset: 0.6, prisF: 0.9, liv: 3, modell: 'konsol-dromcast' },
-  { id: 'ps2', namn: $t('HOSHI NOVA 2'), bolag: $t('HOSHI'), ar: 2000, dag: 328, enhet: 'hem', offset: 1.0, prisF: 1.0, liv: 12, modell: 'konsol-torn00' },
-  { id: 'xlada', namn: $t('AXIOM X'), bolag: $t('AXIOM'), ar: 2002, dag: 73, enhet: 'hem', offset: 0.7, prisF: 1.05, liv: 5, modell: 'konsol-xlada' },
-  { id: 'gamekub', namn: $t('TENKO KUB'), bolag: $t('TENKO'), ar: 2002, dag: 123, enhet: 'hem', offset: 0.5, prisF: 0.85, liv: 5, modell: 'konsol-gamekub' },
-  { id: 'ds', namn: $t('TENKO DUO'), bolag: $t('TENKO'), ar: 2005, dag: 70, enhet: 'ficka', offset: 0.8, prisF: 0.8, liv: 8, modell: 'konsol-ds' },
-  { id: 'x360', namn: $t('AXIOM X2'), bolag: $t('AXIOM'), ar: 2005, dag: 335, enhet: 'hem', offset: 0.9, prisF: 1.05, liv: 9, modell: 'konsol-x360' },
-  { id: 'vi', namn: $t('TENKO VIVA'), bolag: $t('TENKO'), ar: 2006, dag: 342, enhet: 'hem', offset: 0.6, prisF: 0.75, liv: 7, modell: 'konsol-smal' },
-  { id: 'ps3', namn: $t('HOSHI NOVA 3'), bolag: $t('HOSHI'), ar: 2007, dag: 82, enhet: 'hem', offset: 0.7, prisF: 1.35, liv: 9, modell: 'konsol-ps3' },
-  { id: 'viu', namn: $t('TENKO VIVA U'), bolag: $t('TENKO'), ar: 2012, dag: 334, enhet: 'hem', offset: 0.1, prisF: 0.9, liv: 5, modell: 'konsol-viu' },
-  { id: 'ps4', namn: $t('HOSHI NOVA 4'), bolag: $t('HOSHI'), ar: 2013, dag: 332, enhet: 'hem', offset: 1.0, prisF: 1.0, liv: 8, modell: 'konsol-ps4' },
-  { id: 'xladaett', namn: $t('AXIOM X3'), bolag: $t('AXIOM'), ar: 2013, dag: 325, enhet: 'hem', offset: 0.5, prisF: 1.1, liv: 7, modell: 'konsol-xladaett' },
-  { id: 'svitsch', namn: $t('TENKO SNAP'), bolag: $t('TENKO'), ar: 2017, dag: 61, enhet: 'hybrid', offset: 1.0, prisF: 0.95, liv: 8, modell: 'konsol-hybrid' },
-  { id: 'kvest', namn: $t('PANORAMA VR'), bolag: $t('PANORAMA'), ar: 2019, dag: 140, enhet: 'vr', offset: 0.4, prisF: 0.9, liv: 5, modell: 'konsol-kvest' },
-  { id: 'ps5', namn: $t('HOSHI NOVA 5'), bolag: $t('HOSHI'), ar: 2020, dag: 323, enhet: 'hem', offset: 1.0, prisF: 1.0, liv: 7, modell: 'konsol-torn20' },
-  { id: 'seriex', namn: $t('AXIOM X4'), bolag: $t('AXIOM'), ar: 2020, dag: 314, enhet: 'hem', offset: 0.8, prisF: 1.0, liv: 7, modell: 'konsol-seriex' },
-  { id: 'angdack', namn: $t('FORGE GO'), bolag: $t('FORGE'), ar: 2022, dag: 55, enhet: 'ficka', offset: 0.6, prisF: 1.0, liv: 5, modell: 'konsol-angdack' },
-  { id: 'svitsch2', namn: $t('TENKO SNAP 2'), bolag: $t('TENKO'), ar: 2025, dag: 155, enhet: 'hybrid', offset: 1.0, prisF: 1.0, liv: 6, modell: 'konsol-svitsch2' },
+  { id: 'solar', namn: $t('ORBITEK SOLAR'), bolag: $t('ORBITEK'), ar: 1980, dag: 200, enhet: 'hem', offset: -0.4, prisF: 0.8, liv: 6, modell: 'konsol-ataro' },
+  { id: 'tango', namn: $t('DATATRON TANGO'), bolag: $t('DATATRON'), ar: 1982, dag: 240, enhet: 'hem', offset: 0.3, prisF: 1.3, liv: 10, modell: 'konsol-hemdator' },
+  { id: 'onyx', namn: $t('LUMA ONYX'), bolag: $t('LUMA'), ar: 1982, dag: 280, enhet: 'hem', offset: 0.2, prisF: 1.0, liv: 3, modell: 'konsol-koleko' },
+  { id: 'arko', namn: $t('TENKO ARKO'), bolag: $t('TENKO'), ar: 1986, dag: 250, enhet: 'hem', offset: 0.8, prisF: 0.95, liv: 9, modell: 'konsol-lada' },
+  { id: 'vektor', namn: $t('TORA VEKTOR'), bolag: $t('TORA'), ar: 1987, dag: 150, enhet: 'hem', offset: 0.3, prisF: 0.9, liv: 6, modell: 'konsol-mastersystem' },
+  { id: 'piko', namn: $t('TENKO PIKO'), bolag: $t('TENKO'), ar: 1989, dag: 270, enhet: 'ficka', offset: 0.6, prisF: 0.85, liv: 10, modell: 'konsol-ficka' },
+  { id: 'diskus', namn: $t('TORA DISKUS'), bolag: $t('TORA'), ar: 1990, dag: 330, enhet: 'hem', offset: 0.5, prisF: 0.95, liv: 7, modell: 'konsol-megadrive' },
+  { id: 'aria', namn: $t('TENKO ARIA'), bolag: $t('TENKO'), ar: 1992, dag: 100, enhet: 'hem', offset: 0.8, prisF: 1.0, liv: 7, modell: 'konsol-snes' },
+  { id: 'elipso', namn: $t('TORA ELIPSO'), bolag: $t('TORA'), ar: 1995, dag: 190, enhet: 'hem', offset: 0.1, prisF: 1.1, liv: 4, modell: 'konsol-saturnus' },
+  { id: 'mira', namn: $t('HOSHI MIRA'), bolag: $t('HOSHI'), ar: 1996, dag: 20, enhet: 'hem', offset: 0.9, prisF: 0.95, liv: 9, modell: 'konsol-skiva' },
+  { id: 'kaskad', namn: $t('TENKO KASKAD'), bolag: $t('TENKO'), ar: 1997, dag: 60, enhet: 'hem', offset: 0.7, prisF: 1.0, liv: 6, modell: 'konsol-n64' },
+  { id: 'lux', namn: $t('TENKO LUX'), bolag: $t('TENKO'), ar: 1998, dag: 320, enhet: 'ficka', offset: 0.5, prisF: 0.8, liv: 5, modell: 'konsol-gbc' },
+  { id: 'vortex', namn: $t('TORA VORTEX'), bolag: $t('TORA'), ar: 1999, dag: 286, enhet: 'hem', offset: 0.6, prisF: 0.9, liv: 3, modell: 'konsol-dromcast' },
+  { id: 'rigel', namn: $t('HOSHI RIGEL'), bolag: $t('HOSHI'), ar: 2001, dag: 45, enhet: 'hem', offset: 1.0, prisF: 1.0, liv: 12, modell: 'konsol-torn00' },
+  { id: 'kvadra', namn: $t('TENKO KVADRA'), bolag: $t('TENKO'), ar: 2002, dag: 123, enhet: 'hem', offset: 0.5, prisF: 0.85, liv: 5, modell: 'konsol-gamekub' },
+  { id: 'prima', namn: $t('AXIOM PRIMA'), bolag: $t('AXIOM'), ar: 2003, dag: 40, enhet: 'hem', offset: 0.7, prisF: 1.05, liv: 5, modell: 'konsol-xlada' },
+  { id: 'folio', namn: $t('TENKO FOLIO'), bolag: $t('TENKO'), ar: 2005, dag: 70, enhet: 'ficka', offset: 0.8, prisF: 0.8, liv: 8, modell: 'konsol-ds' },
+  { id: 'parabol', namn: $t('AXIOM PARABOL'), bolag: $t('AXIOM'), ar: 2006, dag: 60, enhet: 'hem', offset: 0.9, prisF: 1.05, liv: 9, modell: 'konsol-x360' },
+  { id: 'canto', namn: $t('TENKO CANTO'), bolag: $t('TENKO'), ar: 2006, dag: 342, enhet: 'hem', offset: 0.6, prisF: 0.75, liv: 7, modell: 'konsol-smal' },
+  { id: 'spica', namn: $t('HOSHI SPICA'), bolag: $t('HOSHI'), ar: 2008, dag: 30, enhet: 'hem', offset: 0.7, prisF: 1.35, liv: 9, modell: 'konsol-ps3' },
+  { id: 'tablo', namn: $t('TENKO TABLO'), bolag: $t('TENKO'), ar: 2012, dag: 334, enhet: 'hem', offset: 0.1, prisF: 0.9, liv: 5, modell: 'konsol-viu' },
+  { id: 'deneb', namn: $t('HOSHI DENEB'), bolag: $t('HOSHI'), ar: 2014, dag: 50, enhet: 'hem', offset: 1.0, prisF: 1.0, liv: 8, modell: 'konsol-ps4' },
+  { id: 'linea', namn: $t('AXIOM LINEA'), bolag: $t('AXIOM'), ar: 2014, dag: 110, enhet: 'hem', offset: 0.5, prisF: 1.1, liv: 7, modell: 'konsol-xladaett' },
+  { id: 'ambi', namn: $t('TENKO AMBI'), bolag: $t('TENKO'), ar: 2017, dag: 61, enhet: 'hybrid', offset: 1.0, prisF: 0.95, liv: 8, modell: 'konsol-hybrid' },
+  { id: 'panorama', namn: $t('PANORAMA VR'), bolag: $t('PANORAMA'), ar: 2019, dag: 140, enhet: 'vr', offset: 0.4, prisF: 0.9, liv: 5, modell: 'konsol-kvest' },
+  { id: 'antares', namn: $t('HOSHI ANTARES'), bolag: $t('HOSHI'), ar: 2021, dag: 45, enhet: 'hem', offset: 1.0, prisF: 1.0, liv: 7, modell: 'konsol-torn20' },
+  { id: 'obelisk', namn: $t('AXIOM OBELISK'), bolag: $t('AXIOM'), ar: 2021, dag: 110, enhet: 'hem', offset: 0.8, prisF: 1.0, liv: 7, modell: 'konsol-seriex' },
+  { id: 'forge', namn: $t('FORGE GO'), bolag: $t('FORGE'), ar: 2022, dag: 55, enhet: 'ficka', offset: 0.6, prisF: 1.0, liv: 5, modell: 'konsol-angdack' },
+  { id: 'meridian', namn: $t('TENKO MERIDIAN'), bolag: $t('TENKO'), ar: 2025, dag: 155, enhet: 'hybrid', offset: 1.0, prisF: 1.0, liv: 6, modell: 'konsol-svitsch2' },
 ];
+// Sparningar från före 2026-12-12 har rivalernas gamla id i G.k.rivaler. De känns igen på en kort kontrollsumma
+// (de gamla id:na står inte i koden) och får det nya id:t: nyttRivalId(gammalt) → nytt id, eller null.
+const RIVAL_FLYTT = { 3633: 'mira', fbgc: 'solar', '5vfx': 'tango', qnd6: 'onyx', '7dqj': 'arko', b7sm: 'vektor', ariy: 'piko', f7mh: 'diskus',
+  vn9a: 'aria', nkqy: 'elipso', '7chp': 'kaskad', '77rl': 'lux', s45e: 'vortex', '7fq2': 'rigel', az8h: 'kvadra', hrov: 'prima', ho64: 'folio',
+  y32u: 'parabol', homc: 'canto', '7fq3': 'spica', '7kk9': 'tablo', '7fq4': 'deneb', '5kik': 'linea', zo95: 'ambi', j4xe: 'panorama',
+  '7fq5': 'antares', '7mtx': 'obelisk', i3pq: 'forge', p8ez: 'meridian', '7fq6': 'capella' };
+const idSumma = (s) => { let v = 5381; for (const c of String(s)) v = (v * 33 + c.charCodeAt(0)) % 1679616; return v.toString(36); };
+export const nyttRivalId = (id) => (K_RIVALER.some((r) => r.id === id) ? null : RIVAL_FLYTT[idSumma(id)] || null);
 
 // Studiorna. relation börjar på 0 (−3 … +3): bra avtal och hits höjer, avbrutna eller giriga avtal sänker.
 export const STUDIOS = [
-  { id: 'taitoo', namn: $t('ARCADIA'), forebild: 'Taito' }, { id: 'namko', namn: $t('MIRAI'), forebild: 'Namco' },
-  { id: 'activizion', namn: $t('ACTION LABS'), forebild: 'Activision' }, { id: 'elorga', namn: $t('SOYUZ SOFT'), forebild: 'Elorg' },
-  { id: 'svamp', namn: $t('SVAMPSTUDION'), forebild: 'Nintendos egna team' }, { id: 'sego', namn: $t('TORA GAMES'), forebild: 'Sega' },
-  { id: 'kapkom', namn: $t('KATANA WORKS'), forebild: 'Capcom' }, { id: 'sonnyteam', namn: $t('BLUE DASH'), forebild: 'Sonic Team' },
-  { id: 'idmjuk', namn: $t('DELTA LABS'), forebild: 'id Software' }, { id: 'stygga', namn: $t('GRAY WOLF'), forebild: 'Naughty Dog' },
-  { id: 'karn', namn: $t('KERNEL'), forebild: 'Core Design' }, { id: 'square', namn: $t('QUADRA'), forebild: 'Square Enix' },
-  { id: 'polyfoni', namn: $t('OCTAVE'), forebild: 'Polyphony Digital' }, { id: 'spelfreak', namn: $t('CRITTER LAB'), forebild: 'Game Freak' },
-  { id: 'konamo', namn: $t('KOMET'), forebild: 'Konami' }, { id: 'bungo', namn: $t('ORBITAL'), forebild: 'Bungie' },
-  { id: 'rockstjarna', namn: $t('ASFALT'), forebild: 'Rockstar' }, { id: 'ubisofft', namn: $t('ATLAS'), forebild: 'Ubisoft' },
-  { id: 'molekyl', namn: $t('DOODLE'), forebild: 'Media Molecule' }, { id: 'mojang', namn: $t('BLOCKSMITH'), forebild: 'Mojang' },
-  { id: 'bethesta', namn: $t('NORTHSTAR'), forebild: 'Bethesda' }, { id: 'konster', namn: $t('PRISMA'), forebild: 'Electronic Arts' },
-  { id: 'episka', namn: $t('TITAN'), forebild: 'Epic Games' }, { id: 'insomniak', namn: $t('NIGHT OWL'), forebild: 'Insomniac' },
-  { id: 'sallsynt', namn: $t('ULTRA'), forebild: 'Rare' }, { id: 'innerslott', namn: $t('LITTLE SHIP'), forebild: 'Innersloth' },
-  { id: 'takt', namn: $t('RHYTHM BOX'), forebild: 'Beat Games' }, { id: 'lekplatsen', namn: $t('OPEN ROAD'), forebild: 'Playground Games' },
-  { id: 'fromspel', namn: $t('ASHEN'), forebild: 'FromSoftware' }, { id: 'lekteamet', namn: $t('TOYBOX'), forebild: 'Team Asobi' },
+  { id: 'taitoo', namn: $t('ARCADIA') }, { id: 'namko', namn: $t('MIRAI') },
+  { id: 'activizion', namn: $t('ACTION LABS') }, { id: 'elorga', namn: $t('SOYUZ SOFT') },
+  { id: 'svamp', namn: $t('SVAMPSTUDION') }, { id: 'sego', namn: $t('TORA GAMES') },
+  { id: 'kapkom', namn: $t('KATANA WORKS') }, { id: 'sonnyteam', namn: $t('BLUE DASH') },
+  { id: 'idmjuk', namn: $t('DELTA LABS') }, { id: 'stygga', namn: $t('GRAY WOLF') },
+  { id: 'karn', namn: $t('KERNEL') }, { id: 'square', namn: $t('QUADRA') },
+  { id: 'polyfoni', namn: $t('OCTAVE') }, { id: 'spelfreak', namn: $t('CRITTER LAB') },
+  { id: 'konamo', namn: $t('KOMET') }, { id: 'bungo', namn: $t('ORBITAL') },
+  { id: 'rockstjarna', namn: $t('ASFALT') }, { id: 'ubisofft', namn: $t('ATLAS') },
+  { id: 'molekyl', namn: $t('DOODLE') }, { id: 'mojang', namn: $t('BLOCKSMITH') },
+  { id: 'bethesta', namn: $t('NORTHSTAR') }, { id: 'konster', namn: $t('PRISMA') },
+  { id: 'episka', namn: $t('TITAN') }, { id: 'insomniak', namn: $t('NIGHT OWL') },
+  { id: 'sallsynt', namn: $t('ULTRA') }, { id: 'innerslott', namn: $t('LITTLE SHIP') },
+  { id: 'takt', namn: $t('RHYTHM BOX') }, { id: 'lekplatsen', namn: $t('OPEN ROAD') },
+  { id: 'fromspel', namn: $t('ASHEN') }, { id: 'lekteamet', namn: $t('TOYBOX') },
 ];
-export const studioAv = (id) => STUDIOS.find((s) => s.id === id) || { id, namn: String(id).toUpperCase(), forebild: '' };
+export const studioAv = (id) => STUDIOS.find((s) => s.id === id) || { id, namn: String(id).toUpperCase() };
 
 // Spelen studiorna kan göra till din konsol. id = glimtens id om en glimt finns (js/konsol/glimtar.js), annars visas
 // ett titelkort. stj = 1–5, ss = systemsäljare (folk köper konsolen för spelets skull), kraver = minsta nivå per

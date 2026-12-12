@@ -12,7 +12,7 @@
     const f = document.createElement('figure'), c = document.createElement('canvas'), cap = document.createElement('figcaption');
     c.width = g.w * k; c.height = g.h * k; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
     x.drawImage(glimtBild(g.id, t), 0, 0, g.w * k, g.h * k);
-    cap.textContent = `${g.titel} (${g.forebild}) ${g.ar} · t=${t}`; f.append(c, cap); document.body.append(f);
+    cap.textContent = `${g.titel} ${g.ar} · t=${t}`; f.append(c, cap); document.body.append(f);
   }
   window.__klar = true;
 </script>

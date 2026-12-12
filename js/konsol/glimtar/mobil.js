@@ -1,9 +1,9 @@
-// Spelglimtar för telefonerna (app-butiken). Samma format som BAS i ../glimtar.js. Godiskross och
-// Tunnelbanesurfarna är stående, som på en telefon; Arga fåglar ligger.
+// Spelglimtar för telefonerna (app-butiken). Samma format som BAS i ../glimtar.js. SOCKERSTORMEN och
+// TUNNELRUSH är stående, som på en telefon; KATAPULTKRIGET ligger.
 import { SMALL, BIG, R, P, T, TW, TK, spr, tri, mod, disc, hash, toning, fast } from '../pix.js';
 import { $t } from '../../core/i18n.js';
 
-// ---------- 2009 ARGA FÅGLAR (Angry Birds) ----------
+// ---------- 2009 KATAPULTKRIGET ----------
 const FAGEL = [
   '....KK.......',
   '...KRRKK.....',
@@ -74,7 +74,7 @@ function argaFaglar(x, t) {
   if (fas > 3.6) for (let i = 0; i < 3; i++) if (fas > 3.6 + i * 0.35) { const X = 74 + i * 16, Y = 30 - (i === 1 ? 4 : 0); R(x, X + 4, Y, 3, 3, '#ffd800'); R(x, X, Y + 3, 11, 3, '#ffd800'); R(x, X + 2, Y + 6, 7, 3, '#ffd800'); R(x, X + 1, Y + 9, 3, 2, '#ffd800'); R(x, X + 7, Y + 9, 3, 2, '#ffd800'); R(x, X + 4, Y + 1, 1, 6, '#fff4a0'); }
 }
 
-// ---------- 2012 GODISKROSS (Candy Crush Saga) – stående ----------
+// ---------- 2012 SOCKERSTORMEN – stående ----------
 const GODIS = [
   (x, X, Y) => { R(x, X + 1, Y + 2, 6, 4, '#e02028'); R(x, X + 2, Y + 1, 4, 6, '#e02028'); P(x, X + 2, Y + 2, '#ff9a9a'); P(x, X + 3, Y + 2, '#ff9a9a'); },          // röd böna
   (x, X, Y) => { R(x, X, Y + 2, 8, 4, '#f08018'); R(x, X + 2, Y + 1, 4, 6, '#f08018'); R(x, X + 2, Y + 3, 4, 1, '#ffc070'); },                                       // orange pastill
@@ -121,7 +121,7 @@ function godiskross(x, t) {
   for (let i = 0; i < 4; i++) { const X = 10 + i * 19; R(x, X, 140, 15, 13, '#3a1a6a'); R(x, X + 1, 141, 13, 11, '#5a2a9a'); GODIS[(i + 2) % 6](x, X + 4, 143); }
 }
 
-// ---------- 2012 TUNNELBANESURFARNA (Subway Surfers) – stående ----------
+// ---------- 2012 TUNNELRUSH – stående ----------
 function tunnelbana(x, t) {
   const W = 90, H = 160, HOR = 52, s0 = t * 7, MAXS = 15;
   const skala = (s) => 1 / (1 + s * 0.45), yAv = (s) => HOR + (H - HOR) * skala(s), xAv = (bana, s) => W / 2 + bana * 30 * skala(s);
@@ -171,7 +171,7 @@ function tunnelbana(x, t) {
 }
 
 export const GLIMTAR = [
-  { id: 'argafaglar', titel: $t('KATAPULTKRIGET'), forebild: 'Angry Birds', ar: 2009, studio: $t('FEATHER'), w: 192, h: 108, rita: argaFaglar },
-  { id: 'godiskross', titel: $t('SOCKERSTORMEN'), forebild: 'Candy Crush Saga', ar: 2012, studio: $t('SUGARLAB'), w: 90, h: 160, rita: godiskross },
-  { id: 'tunnelbana', titel: $t('TUNNELRUSH'), forebild: 'Subway Surfers', ar: 2012, studio: $t('RAILHEAD'), w: 90, h: 160, rita: tunnelbana },
+  { id: 'argafaglar', titel: $t('KATAPULTKRIGET'), ar: 2009, studio: $t('FEATHER'), w: 192, h: 108, rita: argaFaglar },
+  { id: 'godiskross', titel: $t('SOCKERSTORMEN'), ar: 2012, studio: $t('SUGARLAB'), w: 90, h: 160, rita: godiskross },
+  { id: 'tunnelbana', titel: $t('TUNNELRUSH'), ar: 2012, studio: $t('RAILHEAD'), w: 90, h: 160, rita: tunnelbana },
 ];

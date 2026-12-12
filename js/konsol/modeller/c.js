@@ -1,9 +1,8 @@
 // Konsoler i 3D, grupp C. Samma format som KONSOLFORMER i ../konsol-gl.js. Verktygen finns i ../gl-verktyg.js.
-// SEGO DRÖMCAST (1999), MIKROMJUK X-LÅDA (2002), NINTENTO GAMEKUB (2002) och NINTENTO DS (2005). Modellenhet 1 = 10 cm.
+// Fyra egna konsoler: skivspelaren med runt fönster (1999), förstärkaren i brons (2003), kvadraten med diamantfönster (2002) och boken med två skärmar (2005). Modellenhet 1 = 10 cm.
 import { $t } from '../../core/i18n.js';
 import * as V from '../gl-verktyg.js';
 import { glimtBild } from '../glimtar.js';
-import { T as PT, SMALL } from '../pix.js';
 
 const { TH, mat, glans, lyser, skugg, platta, staende, kloss, rund, kabel, styrkors, glimtSkarm, kropp, klamp01 } = V;
 
@@ -78,342 +77,359 @@ function lada2(x, X, Y, w, topp, fram, cTopp, cFram, cKant = '#101018') {
   R2(x, X, Y + topp + fram - 1, w, 1, cKant); R2(x, X + 2, Y, w - 2, 1, 'rgba(255,255,255,0.35)');
 }
 
-// ---------- 1999 SEGO DRÖMCAST ----------
-// orange virvel på luckan
-const virvel = () => duk(256, 256, (x) => {
-  x.fillStyle = '#f2661a';
-  for (let i = 0; i <= 600; i++) { const s = i / 600, v = -0.4 - s * Math.PI * 2.55, r = 112 * (1 - s * 0.86), w = 24 * (1 - s * 0.78); x.beginPath(); x.arc(128 + Math.cos(v) * r, 128 + Math.sin(v) * r, w / 2, 0, Math.PI * 2); x.fill(); }
-});
-// minneskortets lilla skärm (48×32, svartvit LCD) – en taxi som studsar och en nedräkning
-function vmuSkarm() {
-  const T = TH(), tex = duk(48, 32, () => {}, true), x = tex.userData.x, LCD = '#9cb4a2', PX = '#1c2a36';
-  const rita = (t) => {
-    x.fillStyle = LCD; x.fillRect(0, 0, 48, 32);
-    const f = (X, Y, W, H) => { x.fillStyle = PX; x.fillRect(Math.round(X), Math.round(Y), W, H); };
-    PT(x, String(45 - Math.floor(t % 8)).padStart(2, '0'), 3, 3, PX, SMALL);
-    f(2, 24, 44, 1);
-    const tx = 6 + ((t * 10) % 40), ty = 16 - Math.round(Math.abs(Math.sin(t * 5)) * 2);
-    f(tx, ty, 12, 4); f(tx + 3, ty - 3, 6, 3); f(tx + 1, ty + 4, 3, 2); f(tx + 8, ty + 4, 3, 2); f(tx + 5, ty - 5, 2, 2);
-    for (const [i, r] of ['..#..', '.####', '#.#..', '.###.', '..#.#', '####.', '..#..'].entries()) for (let k = 0; k < 5; k++) if (r[k] === '#') f(34 + k, 3 + i, 1, 1);
-    tex.needsUpdate = true;
-  };
-  rita(0);
-  const me = new T.Mesh(new T.PlaneGeometry(0.24, 0.16), new T.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.35, roughness: 0.35 }));
-  return { me, tick: rita };
+// fröad slump, så att texturerna ser likadana ut varje gång
+const slump = (fro) => { let s = fro >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
+// svarvad form: profilpunkter [r, y] runt y-axeln
+function svarv(g, pts, m, seg = 72) {
+  const T = TH(), me = skugg(new T.Mesh(new T.LatheGeometry(pts.map(([r, y]) => new T.Vector2(r, y)), seg), m)); g.add(me); return me;
 }
-function dromcast(tel) {
-  const T = TH(), g = new T.Group(), m = kropp(tel, '#f2f1ec'), W = 1.9, D = 1.96, TOPP = 0.73;
-  const gra = mat(0xc4c4c0), mork = mat(0x2a2a2e, { roughness: 0.6 });
-  for (const [fx, fz] of [[-0.7, -0.75], [0.7, -0.75], [-0.7, 0.75], [0.7, 0.75]]) rund(g, 0.08, 0.04, mork, fx, 0.02, fz, 16);
-  // underdel och den rundade överdelen med en skarv emellan
-  platta(g, W, D, 0.36, m, 0, 0.04, 0, 0.16, 0.03);
-  platta(g, W - 0.05, D - 0.05, 0.03, gra, 0, 0.39, 0, 0.15, 0.008);
-  platta(g, W - 0.02, D - 0.02, 0.32, m, 0, 0.41, 0, 0.2, 0.1);
-  // skivfacket under luckan med GD-skivan och spindeln
-  rund(g, 0.7, 0.008, mat(0x3a3a3e, { roughness: 0.7 }), 0, TOPP + 0.004, 0.04, 64);
-  spelskiva(g, 0.6, 'galentaxi', $t('TURBOTAXI'), 0, TOPP + 0.008, 0.04, '#e8a010');
-  rund(g, 0.07, 0.03, mat(0x9a9aa0), 0, TOPP + 0.03, 0.04);
-  // luckan: gångjärn bak, lätt välvd, med virveln
-  const lucka = new T.Group(); lucka.position.set(0, TOPP + 0.012, 0.04 - 0.66); g.add(lucka);
-  rund(lucka, 0.66, 0.035, m, 0, 0.0175, 0.66, 64);
-  kupol(lucka, 0.62, 0.035, m, 0, 0.035, 0.66);
-  dekal(lucka, virvel(), 0.46, 0.46, 0, 0.073, 0.66, 'upp', { roughness: 0.3 });
-  // strömknapp (vänster) med orange lampa, öppningsknapp (höger)
-  for (const sx of [-1, 1]) { rund(g, 0.105, 0.012, gra, sx * 0.68, TOPP + 0.003, 0.72, 32); rund(g, 0.085, 0.04, mat(0xeeeeea, { clearcoat: 0.8 }), sx * 0.68, TOPP + 0.012, 0.72, 32); }
-  kloss(g, 0.05, 0.012, 0.03, lyser(0xff8a20, 2.4), -0.46, TOPP + 0.004, 0.84);
-  dekal(g, textTextur($t('POWER'), '#8a8a86', 256, 64, 'bold 40px system-ui, sans-serif'), 0.2, 0.05, -0.68, TOPP + 0.003, 0.86);
-  dekal(g, textTextur($t('OPEN'), '#8a8a86', 256, 64, 'bold 40px system-ui, sans-serif'), 0.2, 0.05, 0.68, TOPP + 0.003, 0.86);
-  // framsidan: fyra handkontrollsportar A–D
-  const fram = D / 2;
-  for (const [i, px] of [-0.6, -0.2, 0.2, 0.6].entries()) {
-    staende(g, 0.3, 0.14, 0.03, mat(0x2c2c30), px, 0.13, fram - 0.005, 0.04, 0.01);
-    kloss(g, 0.18, 0.04, 0.02, mat(0x8a8a8e), px, 0.2, fram + 0.004);
-    dekal(g, textTextur('ABCD'[i], '#a8a8a4', 64, 64, 'bold 48px system-ui, sans-serif'), 0.06, 0.06, px, 0.32, fram + 0.002, 'fram');
+// grupp vriden runt y-axeln till vinkeln a (0 = rakt fram, + = åt höger): det som läggs på z = r hamnar på en rund sida
+const runt = (g, a) => { const T = TH(), q = new T.Group(); q.rotation.y = a; g.add(q); return q; };
+// rökfärgat, genomskinligt plastglas som inte kastar skugga på det som ligger under
+const rokglas = (color = 0x8aa4b4, opacity = 0.42) => new (TH().MeshPhysicalMaterial)({ color, transparent: true, opacity, roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, depthWrite: false });
+const utanSkugga = (me) => { me.castShadow = false; return me; };
+// borstad aluminium (fina vågräta drag)
+const borstad = () => duk(256, 128, (x, w, h) => {
+  const r = slump(7); x.fillStyle = '#c4c7cc'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1400; i++) { const v = 160 + Math.floor(r() * 80); x.fillStyle = `rgba(${v},${v},${v + 5},0.55)`; x.fillRect(r() * w - 20, Math.floor(r() * h), 20 + r() * 140, 1); }
+});
+
+
+// form med rundade hörn ur en lista punkter [u, v]; rr = en radie eller en per hörn
+function rundForm(pts, rr) {
+  const T = TH(), s = new T.Shape(), n = pts.length;
+  for (let i = 0; i < n; i++) {
+    const [px, py] = pts[i], [ax, ay] = pts[(i + n - 1) % n], [bx, by] = pts[(i + 1) % n], r = Array.isArray(rr) ? rr[i] : rr;
+    const la = Math.hypot(ax - px, ay - py), lb = Math.hypot(bx - px, by - py), ka = Math.min(r, la / 2) / la, kb = Math.min(r, lb / 2) / lb;
+    const p1 = [px + (ax - px) * ka, py + (ay - py) * ka], p2 = [px + (bx - px) * kb, py + (by - py) * kb];
+    if (i) s.lineTo(p1[0], p1[1]); else s.moveTo(p1[0], p1[1]);
+    s.quadraticCurveTo(px, py, p2[0], p2[1]);
   }
-  // fläktgallret på vänstra sidan
-  kloss(g, 0.01, 0.22, 0.86, mork, -W / 2 - 0.002, 0.22, -0.32);
-  for (let i = 0; i < 7; i++) kloss(g, 0.016, 0.014, 0.82, m, -W / 2 - 0.004, 0.13 + i * 0.03, -0.32);
-  // baksidan: modemet (löstagbart) och uttagen
-  staende(g, 0.72, 0.26, 0.04, mat(0xdcdcd8), -0.45, 0.1, -fram, 0.03, 0.01);
-  for (let i = 0; i < 5; i++) kloss(g, 0.5, 0.012, 0.01, gra, -0.45, 0.15 + i * 0.035, -fram - 0.022);
-  kloss(g, 0.1, 0.07, 0.02, mork, -0.68, 0.2, -fram - 0.022);
-  kloss(g, 0.24, 0.08, 0.02, mork, 0.35, 0.22, -fram - 0.002); kloss(g, 0.12, 0.08, 0.02, mork, 0.7, 0.22, -fram - 0.002);
-  // handkontrollen: vit, två grepp, minneskortet med skärm överst, sladden ut nertill (mot spelaren)
-  const KX = 2.1, KZ = 0.75, KR = -0.42, k = new T.Group(); k.position.set(KX, 0, KZ); k.rotation.y = KR; g.add(k);
-  const s = 0.92, f = new T.Shape();
-  f.moveTo(-0.62 * s, 0.42 * s); f.quadraticCurveTo(0, 0.52 * s, 0.62 * s, 0.42 * s); f.quadraticCurveTo(0.8 * s, 0.38 * s, 0.8 * s, 0.12 * s);
-  f.bezierCurveTo(0.8 * s, -0.2 * s, 0.78 * s, -0.55 * s, 0.62 * s, -0.66 * s); f.quadraticCurveTo(0.48 * s, -0.75 * s, 0.36 * s, -0.6 * s);
-  f.quadraticCurveTo(0.2 * s, -0.36 * s, 0, -0.34 * s); f.quadraticCurveTo(-0.2 * s, -0.36 * s, -0.36 * s, -0.6 * s);
-  f.quadraticCurveTo(-0.48 * s, -0.75 * s, -0.62 * s, -0.66 * s); f.bezierCurveTo(-0.78 * s, -0.55 * s, -0.8 * s, -0.2 * s, -0.8 * s, 0.12 * s);
-  f.quadraticCurveTo(-0.8 * s, 0.38 * s, -0.62 * s, 0.42 * s);
-  ligg(k, f, 0.3, m, 0, 0, 0, 0.09);
-  const Y = 0.3;
-  // minneskortet i facket: grå ram, LCD-fönster
-  platta(k, 0.44, 0.32, 0.012, mat(0x3a3a3e), 0, Y - 0.004, -0.2, 0.04, 0.004);
-  platta(k, 0.38, 0.26, 0.012, mat(0xd8d8d6), 0, Y + 0.006, -0.2, 0.035, 0.004);
-  const vmu = vmuSkarm(); vmu.me.rotation.x = -Math.PI / 2; vmu.me.position.set(0, Y + 0.02, -0.2); k.add(vmu.me);
-  // analogspaken uppe till vänster, styrkorset nere till vänster
-  rund(k, 0.13, 0.02, mat(0xdcdcd8), -0.46, Y + 0.0, -0.04); rund(k, 0.03, 0.06, mat(0xb8b8b4), -0.46, Y + 0.04, -0.04);
-  rund(k, 0.095, 0.035, mat(0xeeeeea), -0.46, Y + 0.08, -0.04); rund(k, 0.07, 0.006, mat(0xd0d0cc), -0.46, Y + 0.1, -0.04);
-  rund(k, 0.13, 0.012, mat(0xd8d8d4), -0.46, Y, 0.27); styrkors(k, 0.21, mat(0x3a3a40), -0.46, Y + 0.025, 0.27);
-  // A röd, B blå, X gul, Y grön
-  for (const [bx, bz, c] of [[0.46, 0.25, 0xd83030], [0.6, 0.11, 0x2a5ad8], [0.32, 0.11, 0xf0c020], [0.46, -0.03, 0x30b050]]) { rund(k, 0.068, 0.012, mat(0xd8d8d4), bx, Y, bz); rund(k, 0.055, 0.045, glans(c), bx, Y + 0.02, bz); }
-  const start = rund(k, 0.055, 0.03, mat(0xb8b8b4), 0, Y + 0.005, 0.12, 3); start.rotation.y = Math.PI;
-  for (const sx of [-1, 1]) kloss(k, 0.3, 0.12, 0.1, mat(0xd8d8d4), sx * 0.45, 0.16, -0.44);
-  g.userData.tick = vmu.tick;
-  // sladden: ut mellan greppen mot spelaren, sedan runt till port A
-  const p1 = varld(KX, KZ, KR, 0, 0.12, 0.3), p2 = varld(KX, KZ, KR, 0, 0.03, 0.75), p3 = varld(KX, KZ, KR, -0.6, 0.03, 0.95);
-  kabel(g, [p1, p2, p3, [0.2, 0.03, 1.55], [-0.5, 0.03, 1.35], [-0.6, 0.2, fram + 0.02]], mat(0xe0e0dc), 0.022);
-  g.userData.satt = (o = 0) => { lucka.rotation.x = -klamp01(o) * 1.35; };
+  s.closePath(); return s;
+}
+// sidoprofil (formens u = z framåt, v = y uppåt) som dras ut i sidled till bredden bredd, mitt på x. Ytan ligger bev utanför formen.
+function sidprofil(g, form, bredd, m, x = 0, bev = 0.03) {
+  const T = TH(), d = Math.max(0.002, bredd - 2 * bev);
+  const geo = new T.ExtrudeGeometry(form, { depth: d, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 4, curveSegments: 24 });
+  geo.computeVertexNormals();
+  const me = skugg(new T.Mesh(geo, m)); me.rotation.y = -Math.PI / 2; me.position.set(x + d / 2, 0, 0); g.add(me); return me;
+}
+
+// ---------- 1999: skivspelaren med runt fönster ----------
+// en körsbärsröd låda med rundad framkant. Skivan står upprätt bakom ett runt glasfönster i kromring som öppnas åt sidan.
+function vortex(tel) {
+  const T = TH(), g = new T.Group(), m = kropp(tel, '#b8283a'), b = 0.04;
+  const krom = mat(0xe2e4ea, { metalness: 0.92, roughness: 0.16, clearcoat: 0 }), kol = mat(0x26282d, { roughness: 0.55 }), gummi = mat(0x18191c, { roughness: 0.85, clearcoat: 0 });
+  const W = 1.96, Z1 = 0.6, Z0 = -0.74, Y0 = 0.07, H = 1.04, F = Z1 + b, TOPP = Y0 + H + b;
+  for (const [fx, fz] of [[-0.78, -0.55], [0.78, -0.55], [-0.78, 0.45], [0.78, 0.45]]) rund(g, 0.09, 0.04, gummi, fx, 0.02, fz, 20);
+  sidprofil(g, rundForm([[Z1, Y0], [Z1, Y0 + H], [Z0, Y0 + H], [Z0, Y0]], [0.05, 0.36, 0.16, 0.05]), W, m, 0, b);
+  // kromlist längs sidorna
+  for (const sx of [-1, 1]) kloss(g, 0.012, 0.03, 1.2, krom, sx * (W / 2 + 0.004), 0.24, -0.07);
+  // fönstret: kromring och mörk botten i fronten, skivan står upprätt med etiketten framåt
+  const PX = -0.44, PY = 0.44, PR = 0.29;
+  const bez = skugg(new T.Mesh(new T.TorusGeometry(PR + 0.045, 0.028, 12, 72), krom)); bez.position.set(PX, PY, F + 0.01); g.add(bez);
+  framRund(g, PR + 0.03, 0.016, kol, PX, PY, F + 0.008, 64);
+  const sk = new T.Group(); sk.position.set(PX, PY, F + 0.016); sk.rotation.x = Math.PI / 2; g.add(sk);
+  spelskiva(sk, PR - 0.03, 'galentaxi', $t('TURBOTAXI'), 0, 0, 0, '#7a1420');
+  rund(sk, 0.04, 0.03, krom, 0, 0.015, 0, 20);
+  // luckan: rökglas i kromring med ett grepp till höger, gångjärn till vänster
+  const lucka = new T.Group(); lucka.position.set(PX - PR - 0.06, PY, F + 0.06); g.add(lucka);
+  utanSkugga(framRund(lucka, PR + 0.01, 0.018, rokglas(0x9a6a70, 0.34), PR + 0.06, 0, 0, 64));
+  const lr = skugg(new T.Mesh(new T.TorusGeometry(PR + 0.025, 0.036, 12, 72), krom)); lr.position.set(PR + 0.06, 0, 0); lucka.add(lr);
+  staende(lucka, 0.07, 0.16, 0.05, krom, 2 * PR + 0.14, -0.08, 0, 0.03, 0.01);
+  for (const sy of [-1, 1]) rund(g, 0.028, 0.1, krom, PX - PR - 0.06, PY + sy * 0.17, F + 0.045, 16);
+  // högra halvan av fronten: namnet, en nivåmätare med sex lampor, strömknappen och två portar
+  dekal(g, textTextur($t('TORA'), '#f6e8e2', 512, 128, 'bold 92px system-ui, sans-serif'), 0.4, 0.1, 0.3, 0.76, F + 0.002, 'fram');
+  staende(g, 0.5, 0.09, 0.012, kol, 0.29, 0.52, F - 0.004, 0.02, 0.004);
+  const leds = []; for (let i = 0; i < 6; i++) { const lm = lyser(i < 4 ? 0xffb02a : 0xff4a3a, 1.2); leds.push(lm); kloss(g, 0.05, 0.035, 0.012, lm, 0.105 + i * 0.074, 0.565, F + 0.006); }
+  framRund(g, 0.1, 0.02, kol, 0.72, 0.56, F + 0.006, 40);
+  const strom = skugg(new T.Mesh(new T.TorusGeometry(0.09, 0.008, 8, 40), lyser(0xffb02a, 1.6))); strom.position.set(0.72, 0.56, F + 0.018); g.add(strom);
+  framRund(g, 0.07, 0.05, krom, 0.72, 0.56, F + 0.03, 40);
+  for (const px of [0.14, 0.42]) { staende(g, 0.2, 0.12, 0.03, kol, px, 0.15, F + 0.004, 0.05, 0.008); kloss(g, 0.12, 0.03, 0.02, krom, px, 0.21, F + 0.018); }
+  staende(g, 0.16, 0.07, 0.03, krom, 0.72, 0.17, F + 0.008, 0.03, 0.008);
+  // ovansidan: kylspringor på den platta delen
+  for (let i = 0; i < 9; i++) kloss(g, 1.4, 0.006, 0.028, kol, 0, TOPP + 0.002, -0.54 + i * 0.075);
+  // baksidan: uttagspanel
+  staende(g, 0.9, 0.3, 0.02, kol, 0.2, 0.2, Z0 - b - 0.006, 0.04, 0.006);
+  for (const [px, w] of [[-0.05, 0.2], [0.22, 0.16], [0.45, 0.1]]) kloss(g, w, 0.09, 0.02, krom, px, 0.36, Z0 - b - 0.016);
+  // handkontrollen: rundad kolgrå bricka med körsbärsröd framplatta, rund styrskiva till vänster och fyra knappar i fyrkant till höger
+  const KX = 2.05, KZ = 0.85, KR = -0.38, k = new T.Group(); k.position.set(KX, 0, KZ); k.rotation.y = KR; g.add(k);
+  const f = new T.Shape(); rektVag(f, 0, 0, 1.3, 0.56, 0.24);
+  ligg(k, f, 0.22, kol, 0, 0, 0, 0.07);
+  const fp = new T.Shape(); rektVag(fp, 0, 0, 1.12, 0.4, 0.17); ligg(k, fp, 0.014, m, 0, 0.214, 0, 0.005);
+  const Y = 0.228;
+  rund(k, 0.145, 0.012, kol, -0.36, Y, 0, 40); rund(k, 0.115, 0.035, krom, -0.36, Y + 0.012, 0, 40); rund(k, 0.05, 0.012, kol, -0.36, Y + 0.036, 0, 24);
+  for (const [bx, bz, kr] of [[0.26, -0.07, true], [0.42, -0.07, false], [0.26, 0.09, false], [0.42, 0.09, true]]) { rund(k, 0.062, 0.01, kol, bx, Y, bz, 24); rund(k, 0.05, 0.04, kr ? krom : glans(0x3a3c42), bx, Y + 0.015, bz, 24); }
+  for (const bx of [-0.06, 0.06]) kloss(k, 0.08, 0.02, 0.03, kol, bx, Y + 0.005, 0.12);
+  for (const sx of [-1, 1]) kloss(k, 0.3, 0.08, 0.08, mat(0x3a3c42), sx * 0.4, 0.14, -0.29);
+  const p1 = varld(KX, KZ, KR, 0, 0.1, -0.28), p2 = varld(KX, KZ, KR, -0.1, 0.03, -0.62);
+  kabel(g, [p1, p2, [1.0, 0.03, 1.02], [0.3, 0.03, 0.98], [0.14, 0.12, F + 0.16], [0.14, 0.2, F + 0.03]], kol, 0.022);
+  g.userData.tick = (t) => { const niva = 2.5 + 2.5 * Math.abs(Math.sin(t * 2.3) * Math.cos(t * 0.9)); leds.forEach((lm, i) => { lm.emissiveIntensity = i < niva ? 1.8 : 0.12; }); };
+  g.userData.satt = (o = 0) => { lucka.rotation.y = -klamp01(o) * 1.75; };
   return g;
 }
 
-// ---------- 2002 MIKROMJUK X-LÅDA ----------
-// juvelens logga: grönt glas med ett svart X
-const xJuvel = () => duk(256, 256, (x) => {
-  const gr = x.createRadialGradient(96, 84, 6, 128, 128, 132); gr.addColorStop(0, '#d0ffb0'); gr.addColorStop(0.35, '#52e24a'); gr.addColorStop(0.8, '#1a8a1e'); gr.addColorStop(1, '#0a4a10');
-  x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
-  x.fillStyle = '#0c100c';
-  for (let k = 0; k < 4; k++) { x.save(); x.translate(128, 128); x.rotate(Math.PI / 4 + (k * Math.PI) / 2); x.beginPath(); x.moveTo(0, -12); x.quadraticCurveTo(64, -10, 132, -46); x.lineTo(132, 46); x.quadraticCurveTo(64, 10, 0, 12); x.closePath(); x.fill(); x.restore(); }
-});
-function xlada(tel) {
-  const T = TH(), g = new T.Group(), m = kropp(tel, '#1e1e22'), W = 3.2, D = 2.6, TOPP = 0.89;
-  const mork = mat(0x0c0c0e, { roughness: 0.6 }), blank = glans(0x141416), gron = (s = 1.8) => lyser(0x3cff3c, s);
-  for (const [fx, fz] of [[-1.3, -1.0], [1.3, -1.0], [-1.3, 1.0], [1.3, 1.0]]) rund(g, 0.14, 0.05, mork, fx, 0.025, fz, 16);
-  platta(g, W, D, 0.84, m, 0, 0.05, 0, 0.34, 0.07);
-  // det stora X:et ovanpå: två upphöjda ryggar från hörn till hörn
-  const vinkel = Math.atan2(D, W);
-  for (const sx of [-1, 1]) { const xg = new T.Group(); xg.rotation.y = sx * vinkel; g.add(xg); platta(xg, 3.55, 0.56, 0.05, m, 0, TOPP - 0.01, 0, 0.26, 0.025); }
-  // juvelen i mitten: svart sockel, grön kupol med X
-  rund(g, 0.56, 0.07, blank, 0, TOPP + 0.04 + 0.035, 0, 64);
-  rund(g, 0.44, 0.02, mat(0x0a0a0a), 0, TOPP + 0.11 + 0.01, 0, 64);
-  kupol(g, 0.42, 0.16, new T.MeshPhysicalMaterial({ map: xJuvel(), emissive: 0x2aa02a, emissiveIntensity: 0.35, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.04, metalness: 0.05 }), 0, TOPP + 0.12, 0);
-  // framsidan: skivlådan med grön ljuslist, strömknapp och utmatning med gröna ringar, fyra portar
+// ---------- 2003: förstärkaren i brons ----------
+function prima(tel) {
+  const T = TH(), g = new T.Group(), m = kropp(tel, '#5a4636'), W = 3.0, D = 2.4, H = 0.78, Y0 = 0.08, TOPP = Y0 + H;
+  const alu = new T.MeshPhysicalMaterial({ map: borstad(), color: 0xf0d29a, metalness: 0.55, roughness: 0.38, clearcoat: 0.2 }), aluMatt = new T.MeshPhysicalMaterial({ map: borstad(), color: 0xe8cc98, metalness: 0.2, roughness: 0.55 });
+  const mork = mat(0x1c1612, { roughness: 0.6 }), matt = mat(0x2a221c, { roughness: 1, metalness: 0, clearcoat: 0, specularIntensity: 0.1 }), springa = mat(0x060504, { roughness: 1, clearcoat: 0, specularIntensity: 0 }), amber = (s = 1.8) => lyser(0xffa62a, s);
+  // fötter: fyra låga metallkoner
+  for (const [fx, fz] of [[-1.25, -0.95], [1.25, -0.95], [-1.25, 0.95], [1.25, 0.95]]) { const fot = skugg(new T.Mesh(new T.CylinderGeometry(0.14, 0.1, Y0, 28), alu)); fot.position.set(fx, Y0 / 2, fz); g.add(fot); }
+  // lådan (brons) och den borstade champagnefärgade frontpanelen med mörka kinder i kanterna
   const fram = D / 2;
-  kloss(g, 1.62, 0.22, 0.02, mork, -0.3, 0.55, fram - 0.004);
-  const lada = new T.Group(); lada.position.set(-0.3, 0.46, 0); g.add(lada);
-  platta(lada, 1.42, 1.3, 0.04, mat(0x1a1a1c), 0, 0.02, fram - 0.67, 0.03, 0.01);
-  rund(lada, 0.63, 0.006, mat(0x0e0e10), 0, 0.06, fram - 0.68, 64);
-  spelskiva(lada, 0.6, 'haloo', $t('GLORIA'), 0, 0.064, fram - 0.68, '#3a5a1e');
-  staende(lada, 1.52, 0.17, 0.06, blank, 0, 0, fram + 0.01, 0.03, 0.012);
-  kloss(lada, 1.36, 0.014, 0.01, gron(2.2), 0, 0.015, fram + 0.042);
-  for (const [by, r, ljus] of [[0.62, 0.1, 2.4], [0.38, 0.075, 1.2]]) {
-    framRund(g, r + 0.03, 0.02, mork, 1.12, by, fram + 0.005, 32); framRund(g, r, 0.05, blank, 1.12, by, fram + 0.02, 32);
-    const ring = new T.Mesh(new T.TorusGeometry(r + 0.012, 0.011, 8, 40), gron(ljus)); ring.position.set(1.12, by, fram + 0.03); g.add(ring);
-  }
-  for (const px of [-1.2, -0.4, 0.4, 1.2]) { staende(g, 0.42, 0.15, 0.03, mat(0x080809), px, 0.12, fram, 0.04, 0.01); kloss(g, 0.3, 0.05, 0.02, mat(0x3a3a3e), px, 0.2, fram + 0.01); }
-  kloss(g, W - 0.7, 0.012, 0.01, mork, 0, 0.32, fram + 0.002);
-  dekal(g, textTextur($t('AXIOM X'), '#52e24a', 512, 128, 'bold 92px system-ui, sans-serif'), 0.46, 0.115, 0.72, 0.6, fram + 0.002, 'fram', { emissive: 0x2aa02a, emissiveIntensity: 0.5 });
-  // baksidan: fläktgaller och uttag
-  for (const fx of [-0.9, 0.55]) { framRund(g, 0.3, 0.02, mork, fx, 0.45, -fram - 0.005, 40); for (let i = -4; i <= 4; i++) kloss(g, Math.sqrt(Math.max(0, 0.26 * 0.26 - (i * 0.055) ** 2)) * 2, 0.018, 0.02, m, fx, 0.45 + i * 0.055, -fram - 0.018); }
-  kloss(g, 0.3, 0.1, 0.03, mork, 1.15, 0.45, -fram - 0.005); kloss(g, 0.14, 0.12, 0.03, mork, 1.15, 0.25, -fram - 0.005);
-  // handkontrollen (den stora): svart med juvel i mitten, två spakar, sex färgknappar, sladd bakåt
-  const KX = 2.75, KZ = 1.85, KR = -0.32, k = new T.Group(); k.position.set(KX, 0, KZ); k.rotation.y = KR; g.add(k);
-  const f = new T.Shape();
-  f.moveTo(-0.85, 0.55); f.quadraticCurveTo(0, 0.7, 0.85, 0.55); f.bezierCurveTo(1.15, 0.5, 1.22, 0.1, 1.14, -0.35);
-  f.bezierCurveTo(1.08, -0.72, 0.94, -0.98, 0.74, -0.94); f.quadraticCurveTo(0.56, -0.9, 0.48, -0.56); f.quadraticCurveTo(0, -0.3, -0.48, -0.56);
-  f.quadraticCurveTo(-0.56, -0.9, -0.74, -0.94); f.bezierCurveTo(-0.94, -0.98, -1.08, -0.72, -1.14, -0.35); f.bezierCurveTo(-1.22, 0.1, -1.15, 0.5, -0.85, 0.55);
-  ligg(k, f, 0.4, mat(0x1c1c20, { roughness: 0.55 }), 0, 0, 0, 0.12);
-  const Y = 0.4, svart = mat(0x121214), spakM = mat(0x2a2a2e, { roughness: 0.8 });
-  rund(k, 0.28, 0.04, blank, 0, Y, -0.12, 48);
-  kupol(k, 0.21, 0.08, new T.MeshPhysicalMaterial({ map: xJuvel(), emissive: 0x2aa02a, emissiveIntensity: 0.4, roughness: 0.12, clearcoat: 1 }), 0, Y + 0.02, -0.12);
-  for (const [sx, sz] of [[-0.66, -0.2], [0.42, 0.3]]) { rund(k, 0.16, 0.02, svart, sx, Y, sz); rund(k, 0.04, 0.08, svart, sx, Y + 0.04, sz); rund(k, 0.12, 0.045, spakM, sx, Y + 0.09, sz); rund(k, 0.085, 0.008, mat(0x3a3a40), sx, Y + 0.115, sz); }
-  rund(k, 0.16, 0.02, svart, -0.42, Y, 0.3); styrkors(k, 0.24, mat(0x3a3a40), -0.42, Y + 0.025, 0.3);
-  for (const [bx, bz, c] of [[0.56, -0.12, 0x20b040], [0.78, -0.2, 0xd82828], [0.5, -0.34, 0x2850d8], [0.72, -0.42, 0xf0c020], [0.62, 0.08, 0xf4f4f4], [0.84, 0.0, 0x1a1a1a]]) { rund(k, 0.085, 0.012, svart, bx, Y, bz); rund(k, 0.07, 0.05, glans(c, { emissive: c, emissiveIntensity: 0.12 }), bx, Y + 0.02, bz); }
-  for (const [bx, bz] of [[-0.68, 0.1], [-0.8, 0.22]]) rund(k, 0.035, 0.03, mat(0x3a3a40), bx, Y + 0.005, bz);
-  for (const sx of [-1, 1]) { kloss(k, 0.32, 0.012, 0.09, mat(0x050505), sx * 0.32, Y + 0.003, -0.5); kloss(k, 0.36, 0.14, 0.12, mat(0x26262a), sx * 0.62, 0.2, -0.56); }
-  // sladden med det grå lossnande mellanstycket
-  const p1 = varld(KX, KZ, KR, 0, 0.2, -0.62), p2 = varld(KX, KZ, KR, -0.1, 0.03, -1.0);
-  kabel(g, [p1, p2, [1.95, 0.03, 1.55], [1.4, 0.03, 1.55], [1.2, 0.2, fram + 0.02]], mat(0x111113), 0.026);
-  const mellan = rund(g, 0.05, 0.22, mat(0x8a8a90), (p2[0] + 1.95) / 2, 0.05, (p2[2] + 1.55) / 2, 16); mellan.rotation.z = Math.PI / 2; mellan.rotation.y = Math.atan2(p2[2] - 1.55, 1.95 - p2[0]);
-  g.userData.satt = (o = 0) => { lada.position.z = klamp01(o) * 1.25; };
+  platta(g, W, D - 0.1, H, m, 0, Y0, -0.05, 0.05, 0.03);
+  staende(g, W + 0.04, H + 0.02, 0.1, alu, 0, Y0 - 0.01, fram - 0.05, 0.035, 0.015);
+  for (const sx of [-1, 1]) staende(g, 0.09, H + 0.08, 0.18, mork, sx * (W / 2 + 0.06), Y0 - 0.04, fram - 0.08, 0.035, 0.02);
+  // ovansidan: två matta galler i kanterna och en upphöjd skiva i mörk valnöt i mitten
+  for (const fx of [-0.98, 0.98]) { platta(g, 0.8, D - 0.5, 0.012, matt, fx, TOPP - 0.002, -0.15, 0.03, 0.004); for (let i = 0; i < 12; i++) kloss(g, 0.7, 0.006, 0.03, springa, fx, TOPP + 0.012, -0.98 + i * 0.075); }
+  const tra = new T.MeshPhysicalMaterial({ map: duk(128, 256, (x, w, h) => { const r = slump(11); x.fillStyle = '#4a2c1a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const v = r(); x.fillStyle = v < 0.5 ? 'rgba(30,16,8,0.5)' : 'rgba(120,74,40,0.35)'; const xx = r() * w; x.fillRect(xx, 0, 1 + r() * 2.5, h); } }), roughness: 0.85, metalness: 0, clearcoat: 0, specularIntensity: 0.15 });
+  platta(g, 1.0, D - 0.5, 0.03, tra, 0, TOPP - 0.002, -0.15, 0.06, 0.012);
+  kloss(g, W - 0.2, 0.01, 0.05, alu, 0, TOPP + 0.004, fram - 0.18);
+  // skivlådan till vänster: en smal springa med en bärnstensgul linje; lådan glider ut
+  const LX = -0.62, LY = 0.5;
+  kloss(g, 1.34, 0.13, 0.02, mork, LX, LY + 0.065, fram + 0.002);
+  const lada = new T.Group(); lada.position.set(LX, LY, 0); g.add(lada);
+  platta(lada, 1.22, 1.2, 0.03, mat(0x2c241e), 0, 0.01, fram - 0.62, 0.03, 0.008);
+  rund(lada, 0.58, 0.006, mat(0x120e0c), 0, 0.042, fram - 0.62, 64);
+  spelskiva(lada, 0.55, 'haloo', $t('GLORIA'), 0, 0.045, fram - 0.62, '#5a3a14');
+  staende(lada, 1.28, 0.11, 0.05, alu, 0, 0.01, fram + 0.015, 0.02, 0.008);
+  kloss(lada, 1.1, 0.01, 0.01, amber(1.6), 0, 0.03, fram + 0.042);
+  // fyra portar i en mörk list under skivlådan
+  kloss(g, 1.6, 0.22, 0.02, mork, -0.52, 0.22, fram + 0.002);
+  for (const px of [-1.1, -0.72, -0.34, 0.04]) { staende(g, 0.26, 0.11, 0.03, mat(0x2e2620), px, 0.165, fram + 0.004, 0.025, 0.008); kloss(g, 0.18, 0.03, 0.02, alu, px, 0.22, fram + 0.016); }
+  // displayfönstret: rökglas med tillverkarens namn i bärnsten
+  staende(g, 0.82, 0.22, 0.02, mat(0x0c0a08, { roughness: 0.1, clearcoat: 1 }), 0.62, 0.48, fram + 0.004, 0.02, 0.005);
+  dekal(g, textTextur($t('AXIOM'), '#ffb43a', 512, 128, 'bold 84px system-ui, sans-serif'), 0.56, 0.14, 0.62, 0.59, fram + 0.016, 'fram', { emissive: 0xff9a20, emissiveIntensity: 0.7 });
+  // två små tryckknappar under displayen
+  for (const [bx, s] of [[0.42, 'POWER'], [0.82, 'OPEN']]) { staende(g, 0.16, 0.06, 0.04, alu, bx, 0.22, fram + 0.01, 0.02, 0.006); dekal(g, textTextur($t(s), '#3a2e24', 256, 64, 'bold 40px system-ui, sans-serif'), 0.16, 0.04, bx, 0.33, fram + 0.002, 'fram'); }
+  kloss(g, 0.03, 0.03, 0.01, amber(2.4), 0.26, 0.25, fram + 0.004);
+  // den stora ratten till höger: bärnstensring, räfflad knopp, prick
+  const RX = 1.18, RY = 0.47;
+  framRund(g, 0.28, 0.02, mork, RX, RY, fram + 0.006, 48);
+  const rring = new T.Mesh(new T.TorusGeometry(0.255, 0.012, 8, 56), amber(1.4)); rring.position.set(RX, RY, fram + 0.02); g.add(rring);
+  framRund(g, 0.21, 0.12, mat(0xd2c4a8, { metalness: 0.85, roughness: 0.42 }), RX, RY, fram + 0.07, 40);
+  framRund(g, 0.18, 0.012, alu, RX, RY, fram + 0.135, 48);
+  kloss(g, 0.025, 0.06, 0.01, amber(2.2), RX, RY + 0.12, fram + 0.142);
+  // baksidan: fyrkantiga ventilationsgaller och uttag
+  for (const fx of [-0.9, 0.5]) { kloss(g, 0.62, 0.42, 0.01, mork, fx, 0.48, -1.25 - 0.004); for (let i = 0; i < 7; i++) kloss(g, 0.58, 0.022, 0.02, m, fx, 0.31 + i * 0.056, -1.25 - 0.012); }
+  kloss(g, 0.3, 0.1, 0.03, mork, 1.15, 0.45, -1.25 - 0.005); kloss(g, 0.14, 0.12, 0.03, mork, 1.15, 0.25, -1.25 - 0.005);
+  // handkontrollen: smal champagnefärgad bro med bronsgrepp, styrkors och spak till vänster, fyra metallknappar i rak rad till höger
+  const KX = 2.6, KZ = 1.75, KR = -0.3, k = new T.Group(); k.position.set(KX, 0, KZ); k.rotation.y = KR; g.add(k);
+  ligg(k, rundForm([[-0.78, 0.2], [0.78, 0.2], [0.86, -0.3], [0.5, -0.3], [0.38, -0.12], [-0.38, -0.12], [-0.5, -0.3], [-0.86, -0.3]], [0.14, 0.14, 0.12, 0.1, 0.1, 0.1, 0.1, 0.12]), 0.2, m, 0, 0, 0, 0.06);
+  const Y = 0.2;
+  platta(k, 1.36, 0.28, 0.014, aluMatt, 0, Y - 0.004, -0.04, 0.1, 0.004);
+  kloss(k, 0.3, 0.01, 0.02, amber(2), 0, Y + 0.012, -0.15);
+  rund(k, 0.12, 0.012, mork, -0.52, Y + 0.008, -0.04, 32); styrkors(k, 0.17, mork, -0.52, Y + 0.032, -0.04);
+  rund(k, 0.09, 0.016, mork, -0.2, Y + 0.008, 0.0, 28); rund(k, 0.025, 0.05, mork, -0.2, Y + 0.035, 0.0); rund(k, 0.07, 0.03, mat(0xd2c4a8, { metalness: 0.8, roughness: 0.4 }), -0.2, Y + 0.065, 0.0, 28);
+  for (const [i, bx] of [0.16, 0.32, 0.48, 0.64].entries()) { rund(k, 0.058, 0.012, mork, bx, Y + 0.008, -0.04, 24); rund(k, 0.046, 0.035, i === 3 ? glans(0xffa62a, { emissive: 0xff8a10, emissiveIntensity: 0.15 }) : mat(0xd8cab0, { metalness: 0.8, roughness: 0.35 }), bx, Y + 0.025, -0.04, 24); }
+  for (const sx of [-1, 1]) kloss(k, 0.3, 0.08, 0.08, mork, sx * 0.55, 0.14, -0.22);
+  const p1 = varld(KX, KZ, KR, 0, 0.12, -0.22), p2 = varld(KX, KZ, KR, -0.1, 0.03, -0.7);
+  kabel(g, [p1, p2, [1.95, 0.03, 1.55], [0.5, 0.03, 1.6], [0.04, 0.2, fram + 0.03]], mat(0x1c1612), 0.024);
+  g.userData.satt = (o = 0) => { lada.position.z = klamp01(o) * 1.2; };
   return g;
 }
 
-// ---------- 2002 NINTENTO GAMEKUB ----------
-const kubLogga = () => duk(256, 256, (x) => {
-  // en kub i kuben: yttre kubens kontur och en mindre, fylld kub inuti
-  const kub = (cx, cy, r, fyll, kant, lw) => {
-    const p = [0, 1, 2, 3, 4, 5].map((i) => [cx + Math.cos(-Math.PI / 2 + (i * Math.PI) / 3) * r, cy + Math.sin(-Math.PI / 2 + (i * Math.PI) / 3) * r]);
-    x.beginPath(); p.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath();
-    if (fyll) { x.fillStyle = fyll; x.fill(); }
-    if (kant) { x.strokeStyle = kant; x.lineWidth = lw; x.lineJoin = 'round'; x.stroke(); x.beginPath(); x.moveTo(cx, cy); x.lineTo(p[1][0], p[1][1]); x.moveTo(cx, cy); x.lineTo(p[5][0], p[5][1]); x.moveTo(cx, cy); x.lineTo(p[3][0], p[3][1]); x.stroke(); }
-  };
-  kub(128, 128, 96, null, '#bfb6ee', 16);
-  kub(128, 138, 42, '#d8d2fa', '#d8d2fa', 4);
-});
-function gamekub(tel) {
-  const T = TH(), g = new T.Group(), m = kropp(tel, '#4a3f90'), W = 1.5, D = 1.61, TOPP = 1.09;
-  const mork = mat(0x1c1a30, { roughness: 0.6 }), ljus = mat(0x6a5cb4);
-  for (const [fx, fz] of [[-0.55, -0.6], [0.55, -0.6], [-0.55, 0.6], [0.55, 0.6]]) rund(g, 0.08, 0.04, mork, fx, 0.02, fz, 16);
-  platta(g, W, D, 1.05, m, 0, 0.04, 0, 0.13, 0.08);
-  // skivfacket med en liten skiva och luckan (gångjärn bak) med kubloggan
-  rund(g, 0.6, 0.008, mork, 0, TOPP + 0.004, -0.06, 64);
-  spelskiva(g, 0.4, 'marcosolsken', $t('PIPO SOLSKEN'), 0, TOPP + 0.008, -0.06, '#d83818');
-  rund(g, 0.05, 0.03, mat(0x9a9aa0), 0, TOPP + 0.03, -0.06);
-  const lucka = new T.Group(); lucka.position.set(0, TOPP + 0.012, -0.06 - 0.58); g.add(lucka);
-  rund(lucka, 0.58, 0.04, m, 0, 0.02, 0.58, 64);
-  kupol(lucka, 0.54, 0.03, m, 0, 0.04, 0.58);
-  dekal(lucka, kubLogga(), 0.3, 0.3, 0, 0.0715, 0.58, 'upp', { roughness: 0.35 });
-  // knapparna fram på ovansidan: ström (vänster), återställning (mitten), öppna (höger)
-  for (const [bx, r] of [[-0.5, 0.085], [0, 0.05], [0.5, 0.085]]) { rund(g, r + 0.02, 0.012, mork, bx, TOPP + 0.003, 0.6, 32); rund(g, r, 0.04, ljus, bx, TOPP + 0.012, 0.6, 32); }
-  kloss(g, 0.04, 0.01, 0.04, lyser(0x40ff60, 2.4), -0.33, TOPP + 0.004, 0.66);
-  // framsidan: luckan för minneskorten och fyra handkontrollsportar
-  const fram = D / 2;
-  staende(g, 1.18, 0.4, 0.03, mat(0x40367e), 0, 0.5, fram - 0.008, 0.04, 0.01);
-  kloss(g, 1.12, 0.012, 0.01, mork, 0, 0.84, fram + 0.008);
-  for (const px of [-0.3, 0.3]) kloss(g, 0.34, 0.03, 0.01, mork, px, 0.62, fram + 0.008);
-  for (const px of [-0.5, -0.17, 0.17, 0.5]) { staende(g, 0.24, 0.17, 0.03, mork, px, 0.12, fram - 0.004, 0.06, 0.01); kloss(g, 0.12, 0.05, 0.02, mat(0x8a88a0), px, 0.2, fram + 0.008); }
-  // fläktgallret på vänstra sidan
-  kloss(g, 0.01, 0.5, 0.7, mork, -W / 2 - 0.002, 0.55, -0.15);
-  for (let i = 0; i < 9; i++) kloss(g, 0.016, 0.022, 0.66, m, -W / 2 - 0.004, 0.36 + i * 0.048, -0.15);
-  // handtaget där bak: en platt ögla som sticker ut bakom kuben
-  const hf = new T.Shape(); rektVag(hf, 0, 0.18, 1.36, 0.76, 0.2);
-  const hal = new T.Path(); rektVag(hal, 0, 0.33, 1.0, 0.24, 0.1); hf.holes.push(hal);
-  const handtag = new T.Group(); handtag.position.set(0, 0.88, -0.56); handtag.rotation.x = -0.1; g.add(handtag);
-  ligg(handtag, hf, 0.18, m, 0, 0, 0, 0.05);
-  // baksidans uttag under handtaget
-  kloss(g, 0.3, 0.1, 0.02, mork, -0.35, 0.35, -fram - 0.002); kloss(g, 0.3, 0.1, 0.02, mork, 0.1, 0.35, -fram - 0.002); kloss(g, 0.16, 0.12, 0.02, mork, 0.45, 0.35, -fram - 0.002);
-  // handkontrollen: lila, stor grön A, liten röd B, gul C-spak, grå spak i åttkantig ram, sladd uppåt till port 1
-  const KX = 1.6, KZ = 0.95, KR = -0.45, k = new T.Group(); k.position.set(KX, 0, KZ); k.rotation.y = KR; g.add(k);
-  const f = new T.Shape();
-  f.moveTo(-0.55, 0.38); f.quadraticCurveTo(0, 0.46, 0.55, 0.38); f.bezierCurveTo(0.8, 0.34, 0.86, 0.1, 0.8, -0.15);
-  f.bezierCurveTo(0.76, -0.45, 0.62, -0.64, 0.46, -0.58); f.quadraticCurveTo(0.34, -0.52, 0.3, -0.3); f.quadraticCurveTo(0, -0.12, -0.3, -0.3);
-  f.quadraticCurveTo(-0.34, -0.52, -0.46, -0.58); f.bezierCurveTo(-0.62, -0.64, -0.76, -0.45, -0.8, -0.15); f.bezierCurveTo(-0.86, 0.1, -0.8, 0.34, -0.55, 0.38);
-  ligg(k, f, 0.3, m, 0, 0, 0, 0.1);
-  const Y = 0.3, gra = mat(0xb4b4c0), lila = mat(0x2e2660);
-  const gate = rund(k, 0.15, 0.02, lila, -0.45, Y - 0.002, -0.12, 8); gate.rotation.y = Math.PI / 8;
-  rund(k, 0.035, 0.07, mat(0x8a8a94), -0.45, Y + 0.04, -0.12); rund(k, 0.1, 0.035, gra, -0.45, Y + 0.085, -0.12); rund(k, 0.07, 0.006, mat(0xa0a0ac), -0.45, Y + 0.105, -0.12);
-  rund(k, 0.1, 0.012, lila, -0.3, Y, 0.2); styrkors(k, 0.15, gra, -0.3, Y + 0.02, 0.2);
-  rund(k, 0.12, 0.012, lila, 0.4, Y, -0.04); rund(k, 0.1, 0.05, glans(0x30b050), 0.4, Y + 0.02, -0.04);
-  rund(k, 0.06, 0.012, lila, 0.22, Y, 0.1); rund(k, 0.05, 0.045, glans(0xd83a3a), 0.22, Y + 0.02, 0.1);
-  const xk = rund(k, 0.045, 0.045, gra, 0.58, Y + 0.02, -0.1); xk.scale.set(1, 1, 1.9); xk.rotation.y = 0.35;
-  const yk = rund(k, 0.045, 0.045, gra, 0.38, Y + 0.02, -0.24); yk.scale.set(1.9, 1, 1); yk.rotation.y = -0.25;
-  const cgate = rund(k, 0.1, 0.02, lila, 0.26, Y - 0.002, 0.24, 8); cgate.rotation.y = Math.PI / 8;
-  rund(k, 0.025, 0.06, mat(0xb09010), 0.26, Y + 0.03, 0.24); rund(k, 0.065, 0.03, glans(0xf0c020), 0.26, Y + 0.07, 0.24);
-  rund(k, 0.04, 0.03, gra, 0, Y + 0.005, 0.02);
-  kloss(k, 0.22, 0.05, 0.08, glans(0x6a5ae0), 0.42, Y - 0.02, -0.43);
-  for (const sx of [-1, 1]) kloss(k, 0.3, 0.1, 0.1, gra, sx * 0.45, 0.17, -0.42);
-  const p1 = varld(KX, KZ, KR, 0, 0.15, -0.42), p2 = varld(KX, KZ, KR, 0.05, 0.03, -0.8);
-  kabel(g, [p1, p2, [1.0, 0.03, 0.95], [-0.2, 0.03, 1.15], [-0.5, 0.2, fram + 0.02]], mat(0x2a2450), 0.02);
-  g.userData.satt = (o = 0) => { lucka.rotation.x = -klamp01(o) * 1.5; };
+// ---------- 2002: kvadraten ----------
+// en låg, kvadratisk silverplatta på fyra mintgröna fötter. Ett diamantformat fönster (en kvadrat vriden ett åttondels varv) visar den lilla skivan.
+const diamant = (R, r = 0.06) => rundForm([[0, R], [R, 0], [0, -R], [-R, 0]], r);
+function kvadra(tel) {
+  const T = TH(), g = new T.Group(), m = kropp(tel, '#b4bac2'), S = 1.56, H = 0.4, Y0 = 0.07, TOPP = Y0 + H, fram = S / 2;
+  const mint = mat(0x7fd6b4, { roughness: 0.35 }), grafit = mat(0x2c3036, { roughness: 0.7, clearcoat: 0.1 }), mork = mat(0x1c1e22, { roughness: 0.6 }), krom = mat(0xd0d4da, { metalness: 0.85, roughness: 0.3 });
+  // fyra mintgröna fötter, kroppen och en grafitkjol längst ner
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) rund(g, 0.1, Y0 + 0.01, mint, sx * (S / 2 - 0.22), (Y0 + 0.01) / 2, sz * (S / 2 - 0.22), 24);
+  platta(g, S, S, H, m, 0, Y0, 0, 0.22, 0.07);
+  platta(g, S + 0.014, S + 0.014, 0.07, grafit, 0, Y0 - 0.005, 0, 0.225, 0.012);
+  // diamantfönstret: mörk botten, skivan och luckan (mintgrön ram med rökglas) med gångjärn i det bakre hörnet
+  ligg(g, diamant(0.6), 0.006, mork, 0, TOPP - 0.002, 0, 0.002);
+  spelskiva(g, 0.34, 'marcosolsken', $t('PIPO SOLSKEN'), 0, TOPP + 0.004, 0, '#2a6a5a');
+  rund(g, 0.045, 0.03, krom, 0, TOPP + 0.025, 0, 20);
+  const lucka = new T.Group(); lucka.position.set(0, TOPP + 0.004, -0.68); g.add(lucka);
+  const ram = diamant(0.68, 0.08); ram.holes.push(diamant(0.53, 0.05));
+  ligg(lucka, ram, 0.05, mint, 0, 0, 0.68, 0.015);
+  utanSkugga(ligg(lucka, diamant(0.55, 0.05), 0.02, rokglas(0x5a8a80, 0.38), 0, 0.02, 0.68, 0.005));
+  kloss(lucka, 0.16, 0.03, 0.06, mint, 0, 0.03, 1.36);
+  { const gj = rund(g, 0.03, 0.22, grafit, 0, TOPP + 0.03, -0.66, 16); gj.rotation.z = Math.PI / 2; }
+  // hörnen på locket: ström med lampa (fram vänster), öppna (fram höger), lufthål (bak)
+  rund(g, 0.09, 0.012, mork, -0.52, TOPP + 0.002, 0.52, 32); rund(g, 0.07, 0.035, krom, -0.52, TOPP + 0.01, 0.52, 32);
+  kloss(g, 0.04, 0.012, 0.04, lyser(0x7fffc8, 2.2), -0.34, TOPP + 0.002, 0.6);
+  rund(g, 0.08, 0.012, mork, 0.52, TOPP + 0.002, 0.52, 28); rund(g, 0.06, 0.03, grafit, 0.52, TOPP + 0.01, 0.52, 28);
+  for (const sx of [-1, 1]) for (const hx of [0.5, 0.58, 0.66]) for (const hz of [0.5, 0.58, 0.66]) if (hx + hz > 1.07) rund(g, 0.022, 0.01, mork, sx * hx, TOPP + 0.002, -hz, 12);
+  // framsidan: namnet, två portar och en lampa
+  dekal(g, textTextur($t('TENKO'), '#2c3036', 512, 128, 'bold 92px system-ui, sans-serif'), 0.32, 0.08, 0, Y0 + 0.28, fram + 0.004, 'fram');
+  for (const px of [-0.46, 0.46]) { staende(g, 0.24, 0.13, 0.03, mork, px, Y0 + 0.13, fram + 0.002, 0.05, 0.008); kloss(g, 0.14, 0.03, 0.02, krom, px, Y0 + 0.195, fram + 0.016); }
+  kloss(g, 0.2, 0.01, 0.01, lyser(0x7fffc8, 1.4), 0, Y0 + 0.18, fram + 0.004);
+  // baksidan: uttagspanel
+  staende(g, 0.8, 0.2, 0.02, mork, 0, Y0 + 0.11, -fram - 0.004, 0.04, 0.008);
+  for (const [px, w] of [[-0.22, 0.18], [0.04, 0.18], [0.26, 0.1]]) kloss(g, w, 0.07, 0.02, krom, px, Y0 + 0.21, -fram - 0.012);
+  // handkontrollen: grafit trapets med silverplatta, styrkors till vänster och tre mintgröna knappar på rad snett till höger
+  const KX = 1.85, KZ = 1.25, KR = -0.42, k = new T.Group(); k.position.set(KX, 0, KZ); k.rotation.y = KR; g.add(k);
+  ligg(k, rundForm([[-0.5, 0.24], [0.5, 0.24], [0.68, -0.26], [-0.68, -0.26]], 0.16), 0.22, grafit, 0, 0, 0, 0.07);
+  ligg(k, rundForm([[-0.42, 0.17], [0.42, 0.17], [0.56, -0.19], [-0.56, -0.19]], 0.12), 0.014, m, 0, 0.214, 0, 0.005);
+  const Y = 0.228;
+  rund(k, 0.13, 0.01, mork, -0.36, Y, 0.02, 32); styrkors(k, 0.18, grafit, -0.36, Y + 0.022, 0.02);
+  for (const [bx, bz] of [[0.2, 0.1], [0.36, 0.02], [0.52, -0.06]]) { rund(k, 0.066, 0.012, mork, bx, Y, bz, 28); rund(k, 0.054, 0.04, glans(0x7fd6b4), bx, Y + 0.018, bz, 28); }
+  kloss(k, 0.1, 0.02, 0.035, mork, -0.04, Y + 0.004, 0.1);
+  for (const sx of [-1, 1]) kloss(k, 0.3, 0.08, 0.08, mat(0x3a3e44), sx * 0.38, 0.14, -0.27);
+  const p1 = varld(KX, KZ, KR, 0, 0.1, -0.27), p2 = varld(KX, KZ, KR, -0.05, 0.03, -0.58);
+  kabel(g, [p1, p2, [1.15, 0.03, 1.15], [0.6, 0.03, 1.08], [0.46, 0.1, fram + 0.16], [0.46, Y0 + 0.195, fram + 0.03]], mat(0x2a2e34), 0.02);
+  g.userData.satt = (o = 0) => { lucka.rotation.x = -klamp01(o) * 1.3; };
   return g;
 }
 
-// ---------- 2005 NINTENTO DS ----------
-// undre skärmen: pekmeny för valpen (knappar, hjärtan och en penna som trycker)
-function dsPekskarm() {
+// ---------- 2005: boken med två skärmar sida vid sida ----------
+// pekskärmen: sex rutor med enkla symboler; ett finger trycker på dem i tur och ordning
+function folioPekskarm() {
   const T = TH(), tex = duk(128, 96, () => {}, true), x = tex.userData.x;
   const r = (X, Y, W, H, f) => { x.fillStyle = f; x.fillRect(Math.round(X), Math.round(Y), Math.round(W), Math.round(H)); };
   const cirkel = (cx, cy, rr, f) => { for (let j = -rr; j <= rr; j++) { const w = Math.round(Math.sqrt(rr * rr - j * j)); r(cx - w, cy + j, w * 2 + 1, 1, f); } };
+  const farger = [['#f2b630', '#c8861a'], ['#5ab0e8', '#2a78b8'], ['#e86a5a', '#b8402e'], ['#7ac85a', '#4a9a34'], ['#b08ae0', '#7a58b0'], ['#f0e6d0', '#c8b898']];
+  const symbol = (i, cx, cy, f) => {
+    if (i === 0) { r(cx - 1, cy - 7, 3, 14, f); r(cx - 7, cy - 1, 14, 3, f); r(cx - 4, cy - 4, 9, 9, f); }
+    if (i === 1) { r(cx - 2, cy - 7, 3, 12, f); r(cx + 1, cy - 7, 5, 3, f); cirkel(cx - 4, cy + 5, 3, f); }
+    if (i === 2) { cirkel(cx, cy, 7, f); cirkel(cx, cy, 4, '#ffffff'); cirkel(cx, cy, 2, f); }
+    if (i === 3) { r(cx - 6, cy - 1, 8, 3, f); for (let j = 0; j < 5; j++) r(cx + 1 + j, cy - 4 + j, 1, 9 - 2 * j, f); }
+    if (i === 4) { r(cx - 6, cy - 6, 12, 12, f); r(cx - 3, cy - 3, 6, 6, '#ffffff'); }
+    if (i === 5) { for (let j = 0; j < 7; j++) r(cx - j, cy - 6 + j * 2, j * 2 + 1, 2, f); }
+  };
   const rita = (t) => {
-    r(0, 0, 128, 96, '#fff3e2');
-    for (let i = -96; i < 128; i += 12) for (let j = 0; j < 96; j++) r(i + j, j, 5, 1, '#ffe7cc');
-    r(0, 0, 128, 15, '#ff8a9e'); r(0, 15, 128, 1, '#d8607a'); PT(x, $t('VALPARNA'), 64 - 15, 5, '#ffffff', SMALL);
-    const tryck = Math.floor(t / 1.5) % 3, puls = (t % 1.5) < 0.35;
-    [[$t('BOLL'), '#d8f040'], [$t('MAT'), '#e8783a'], [$t('GÅ UT'), '#5ab0f0']].forEach(([s, c], i) => {
-      const cx = 22 + i * 42, cy = 46, rr = tryck === i && puls ? 14 : 16;
-      cirkel(cx, cy + 2, rr, '#d8b49a'); cirkel(cx, cy, rr, tryck === i && puls ? '#ffe070' : '#ffffff'); cirkel(cx, cy, rr - 6, c);
-      if (i === 0) { r(cx - 4, cy - 1, 2, 2, '#ffffff'); r(cx + 2, cy, 2, 2, '#ffffff'); }
-      if (i === 1) r(cx - 6, cy + 2, 13, 3, '#a8502a');
-      if (i === 2) { r(cx - 1, cy - 6, 2, 12, '#2a5a9a'); r(cx - 4, cy - 6, 8, 2, '#2a5a9a'); }
-      PT(x, s, cx - Math.round((s.length * 4 - 1) / 2), cy + 20, '#8a5a4a', SMALL);
-    });
-    // hjärtmätaren nertill
-    r(0, 82, 128, 14, '#ffd8de');
-    for (let i = 0; i < 5; i++) { const hx = 30 + i * 14, f = i < 3 + Math.floor((t * 0.5) % 2) ? '#ff4070' : '#e8b4c0'; r(hx, 86, 2, 2, f); r(hx + 3, 86, 2, 2, f); r(hx, 88, 5, 2, f); r(hx + 1, 90, 3, 1, f); r(hx + 2, 91, 1, 1, f); }
-    // pennans spets
-    const px = 22 + tryck * 42 + Math.sin(t * 3) * 3, py = 40 + (puls ? 2 : -4);
-    r(px, py, 2, 2, '#3a3a40'); r(px + 2, py - 2, 2, 2, '#9a9aa0'); r(px + 4, py - 4, 2, 2, '#9a9aa0'); r(px + 6, py - 6, 2, 2, '#c8c8d0');
+    r(0, 0, 128, 96, '#e6ebef');
+    r(0, 0, 128, 12, '#2a2d30'); for (let i = 0; i < 3; i++) r(6 + i * 6, 4, 3, 3, ['#f2b630', '#5ab0e8', '#e86a5a'][i]); r(96, 4, 26, 3, '#5a5e64'); r(96, 4, 6 + Math.floor((t * 4) % 20), 3, '#7ac85a');
+    const aktiv = Math.floor(t / 0.9) % 6, fas = (t % 0.9) / 0.9;
+    for (let i = 0; i < 6; i++) {
+      const tx = 6 + (i % 3) * 40, ty = 18 + Math.floor(i / 3) * 38, [ljus, mork] = farger[i], ned = i === aktiv && fas < 0.4;
+      r(tx, ty + 2, 36, 32, '#b8c0c8'); r(tx, ty + (ned ? 2 : 0), 36, 32, ned ? mork : ljus); r(tx + 2, ty + (ned ? 4 : 2), 32, 2, 'rgba(255,255,255,0.45)');
+      symbol(i, tx + 18, ty + 16 + (ned ? 2 : 0), ned ? '#ffffff' : mork);
+    }
+    // fingertoppen och en ring som sprids där den trycker
+    const fx = 6 + (aktiv % 3) * 40 + 24, fy = 18 + Math.floor(aktiv / 3) * 38 + 22;
+    if (fas < 0.6) { const rr = 3 + Math.round(fas * 18); x.strokeStyle = 'rgba(255,255,255,0.8)'; x.lineWidth = 1; x.beginPath(); x.arc(fx, fy, rr, 0, Math.PI * 2); x.stroke(); }
+    cirkel(fx, fy, 4, 'rgba(240,200,170,0.85)'); r(fx - 2, fy - 3, 2, 2, 'rgba(255,240,230,0.9)');
     tex.needsUpdate = true;
   };
   rita(0);
-  const me = new T.Mesh(new T.PlaneGeometry(0.61, 0.46), new T.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.75, roughness: 0.3 }));
+  const me = new T.Mesh(new T.PlaneGeometry(0.58, 0.435), new T.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.75, roughness: 0.3 }));
   return { me, tick: rita };
 }
-function ds(tel) {
-  const T = TH(), g = new T.Group(), m = kropp(tel, '#f4f4f2'), W = 1.33, D = 0.739, HB = 0.11, HT = 0.1;
-  const mork = mat(0x16161a, { roughness: 0.3, clearcoat: 1 }), gra = mat(0xc8c8cc), knapp = mat(0x2a2a2e);
-  // undre halvan: pekskärm i mitten, styrkors till vänster, ABXY till höger
-  platta(g, W, D, HB, m, 0, 0, 0, 0.12, 0.03);
-  platta(g, 0.69, 0.54, 0.006, mork, 0, HB - 0.002, 0.0, 0.02, 0.002);
-  const pek = dsPekskarm(); pek.me.rotation.x = -Math.PI / 2; pek.me.position.set(0, HB + 0.0055, 0.0); g.add(pek.me);
-  rund(g, 0.1, 0.006, mat(0xe0e0e0), -0.5, HB, -0.03); styrkors(g, 0.15, knapp, -0.5, HB + 0.01, -0.03);
-  for (const [bx, bz] of [[0.5, -0.11], [0.58, -0.03], [0.5, 0.05], [0.42, -0.03]]) rund(g, 0.034, 0.025, mat(0x3a3a40, { clearcoat: 0.8 }), bx, HB + 0.008, bz);
-  for (const bz of [0.17, 0.25]) rund(g, 0.02, 0.012, gra, 0.48, HB + 0.004, bz);
-  kloss(g, 0.08, 0.025, 0.02, gra, 0.48, 0.055, D / 2 + 0.006);
-  for (const sx of [-1, 1]) kloss(g, 0.24, 0.05, 0.05, gra, sx * 0.53, 0.07, -D / 2 + 0.01);
-  // gångjärnet med lampor
-  const gang = rund(g, 0.055, 1.04, m, 0, HB + 0.01, -D / 2 + 0.05, 24); gang.rotation.z = Math.PI / 2;
-  kloss(g, 0.03, 0.02, 0.02, lyser(0x40ff60, 2.4), 0.44, HB + 0.04, -D / 2 + 0.005);
-  kloss(g, 0.03, 0.02, 0.02, lyser(0xff9a30, 1.2), 0.48, HB + 0.04, -D / 2 + 0.005);
-  // övre halvan: fälls upp kring gångjärnet. Insidan (skärm, högtalare) är vänd neråt när den är stängd
-  const vik = new T.Group(); vik.position.set(0, HB + 0.008, -D / 2 + 0.05); g.add(vik);
-  const zc = D / 2 - 0.05;
-  platta(vik, W, D, HT, m, 0, 0, zc, 0.12, 0.03);
-  platta(vik, 0.69, 0.54, 0.006, mork, 0, -0.004, zc, 0.02, 0.002);
-  const sk = glimtSkarm('valparna', 0.61, 0.46); sk.me.rotation.x = Math.PI / 2; sk.me.position.set(0, -0.0055, zc); vik.add(sk.me);
-  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) rund(vik, 0.009, 0.006, mork, sx * 0.53 + (i - 1) * 0.04, -0.002, zc - 0.05 + (j - 1) * 0.04, 8);
-  dekal(vik, textTextur($t('TENKO DUO'), '#b4b4bc', 512, 96, 'bold 58px system-ui, sans-serif'), 0.5, 0.094, 0, HT + 0.002, zc, 'upp', { metalness: 0.6, roughness: 0.3 });
-  // pennan ligger framför
-  const penna = new T.Group(); penna.position.set(0.12, 0.022, D / 2 + 0.2); penna.rotation.y = 0.12; g.add(penna);
-  const skaft = rund(penna, 0.02, 0.8, gra, 0, 0, 0, 16); skaft.rotation.z = Math.PI / 2;
-  const spets = skugg(new T.Mesh(new T.ConeGeometry(0.02, 0.07, 16), mat(0x8a8a90))); spets.rotation.z = Math.PI / 2; spets.position.set(-0.435, 0, 0); penna.add(spets);
-  const lock = rund(penna, 0.024, 0.08, mat(0xa8a8b0), 0.4, 0, 0, 16); lock.rotation.z = Math.PI / 2;
+function folio(tel) {
+  const T = TH(), g = new T.Group(), m = kropp(tel, '#86b84a'), HW = 1.0, D = 0.8, H = 0.1, RH = 0.07, SW = 0.58, SH = 0.435, SX = 0.43;
+  const grafit = glans(0x2a2d31), sida = mat(0xf0e8d6, { roughness: 0.55 }), mork = mat(0x14161a, { roughness: 0.3, clearcoat: 1 }), gradde = mat(0xf2eee4, { roughness: 0.5 }), filt = mat(0xd8c49a, { roughness: 0.95, clearcoat: 0 });
+  // vänstra halvan: spelskärmen och styrkorset
+  platta(g, HW, D, H, m, -HW / 2, 0, 0, RH, 0.03, [RH, 0, 0, RH]);
+  platta(g, HW - 0.08, D - 0.08, 0.006, sida, -HW / 2, H - 0.002, 0, RH - 0.04, 0.002, [RH - 0.04, 0, 0, RH - 0.04]);
+  platta(g, SW + 0.05, SH + 0.05, 0.006, mork, -SX, H + 0.002, 0, 0.02, 0.002);
+  const sk = glimtSkarm('valparna', SW, SH); sk.me.rotation.x = -Math.PI / 2; sk.me.position.set(-SX, H + 0.0095, 0); g.add(sk.me);
+  rund(g, 0.1, 0.008, mork, -0.86, H + 0.002, 0.08, 36); styrkors(g, 0.15, grafit, -0.86, H + 0.018, 0.08);
+  for (let i = 0; i < 3; i++) rund(g, 0.012, 0.006, mork, -0.86 + (i - 1) * 0.04, H + 0.002, -0.2, 10);
+  dekal(g, textTextur($t('TENKO'), '#4a6a2a', 512, 128, 'bold 92px system-ui, sans-serif'), 0.22, 0.055, -SX, H + 0.0062, -0.31, 'upp');
+  kloss(g, 0.04, 0.025, 0.012, lyser(0xffc23a, 2.2), -0.7, 0.05, D / 2 + 0.004);
+  // ryggen i mitten: gångjärnet som boken viks kring
+  const rygg = rund(g, 0.05, D - 0.02, mat(0x5e8a30, { roughness: 0.6 }), 0, H, 0, 24); rygg.rotation.x = Math.PI / 2;
+  for (const sz of [-1, 1]) { const ra = rund(g, 0.055, 0.03, mat(0xd8c49a, { metalness: 0.6, roughness: 0.35 }), 0, H, sz * (D / 2 - 0.06), 24); ra.rotation.x = Math.PI / 2; }
+  // högra halvan (locket): pekskärmen och två knappar. Viks över den vänstra när den stängs
+  const vik = new T.Group(); vik.position.set(0, H + 0.012, 0); g.add(vik);
+  platta(vik, HW, D, H, m, HW / 2, -H, 0, RH, 0.03, [0, RH, RH, 0]);
+  platta(vik, HW - 0.08, D - 0.08, 0.006, sida, HW / 2, -0.002, 0, RH - 0.04, 0.002, [0, RH - 0.04, RH - 0.04, 0]);
+  platta(vik, SW + 0.05, SH + 0.05, 0.006, mork, SX, 0.002, 0, 0.02, 0.002);
+  const pek = folioPekskarm(); pek.me.rotation.x = -Math.PI / 2; pek.me.position.set(SX, 0.0095, 0); vik.add(pek.me);
+  for (const [bx, bz, r] of [[0.86, -0.04, 0.06], [0.84, 0.16, 0.045]]) { rund(vik, r + 0.012, 0.008, mork, bx, 0.002, bz, 28); rund(vik, r, 0.018, glans(0x5e9a2a), bx, 0.008, bz, 28); }
+  // utsidan av locket: ett filtat fält med namnet, syns när boken är stängd
+  const utsida = new T.Group(); utsida.position.set(HW / 2, -H - 0.003, 0); utsida.rotation.x = Math.PI; vik.add(utsida);
+  platta(utsida, HW - 0.2, D - 0.2, 0.004, filt, 0, 0, 0, 0.06, 0.001);
+  dekal(utsida, textTextur($t('TENKO'), '#4a5a2a', 512, 128, 'bold 92px system-ui, sans-serif'), 0.36, 0.09, 0, 0.0055, 0, 'upp').rotation.z = Math.PI;
+  kloss(g, 0.24, 0.045, 0.05, mat(0x2a2d31), -0.7, 0.06, -D / 2 + 0.01); kloss(vik, 0.24, 0.045, 0.05, mat(0x2a2d31), 0.7, 0.06 - H - 0.012, -D / 2 + 0.01);
   g.userData.tick = (t) => { sk.tick(t); pek.tick(t); };
-  g.userData.satt = (o = 1) => { vik.rotation.x = -klamp01(o) * 2.05; };
+  g.userData.satt = (o = 1) => { vik.rotation.z = (1 - klamp01(o)) * Math.PI; };
   return g;
+}
+
+// liggande ellips i pixlar (mitt cx, cy), radierna rx och ry
+const ellips2 = (x, cx, cy, rx, ry, f) => { for (let j = -ry; j <= ry; j++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j / (ry + 0.5)) ** 2))); R2(x, cx - w, cy + j, w * 2, 1, f); } };
+// fylld cirkel i pixlar
+const cirkel2 = (x, cx, cy, r, f) => { for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(Math.max(0, r * r - j * j))); R2(x, cx - w, cy + j, w * 2 + 1, 1, f); } };
+
+// pixelbilderna för två av konsolerna (samma bilder finns i js/konsol/konsoller.js)
+function pixelVortex(x, X, Y) {
+  skugga2(x, X + 3, Y + 25, 34);
+  R2(x, X + 4, Y + 24, 3, 1, '#18191c'); R2(x, X + 33, Y + 24, 3, 1, '#18191c');
+  R2(x, X + 7, Y + 5, 28, 3, '#cc3a4a'); R2(x, X + 5, Y + 6, 2, 2, '#cc3a4a'); R2(x, X + 7, Y + 5, 26, 1, '#e86a78');
+  for (let i = 0; i < 5; i++) R2(x, X + 10, Y + 6 + (i % 2), 20, 1, i % 2 ? '#8a1c2a' : '#cc3a4a');
+  R2(x, X + 4, Y + 8, 32, 16, '#b8283a'); R2(x, X + 4, Y + 8, 32, 1, '#e05a68'); R2(x, X + 4, Y + 8, 1, 16, '#d04050'); R2(x, X + 35, Y + 8, 1, 16, '#8a1c2a'); R2(x, X + 4, Y + 23, 32, 1, '#6a1420');
+  // fönstret: kromring, rökglas och skivan bakom
+  cirkel2(x, X + 13, Y + 16, 6, '#e2e4ea'); cirkel2(x, X + 13, Y + 16, 4, '#5a3038'); cirkel2(x, X + 13, Y + 16, 3, '#a8b0c0');
+  R2(x, X + 10, Y + 13, 3, 3, '#f0d040'); R2(x, X + 13, Y + 15, 4, 3, '#58a0e0'); R2(x, X + 10, Y + 18, 7, 1, '#7a1420'); P2(x, X + 13, Y + 16, '#2a2a30');
+  P2(x, X + 10, Y + 12, '#ffffff'); P2(x, X + 11, Y + 12, '#ffffff'); R2(x, X + 19, Y + 15, 1, 3, '#e2e4ea');
+  // nivåmätaren, strömknappen och portarna
+  R2(x, X + 21, Y + 11, 9, 1, '#f6e8e2');
+  R2(x, X + 21, Y + 14, 9, 2, '#26282d'); for (let i = 0; i < 4; i++) P2(x, X + 22 + i * 2, Y + 14, i < 3 ? '#ffb02a' : '#ff4a3a');
+  ellips2(x, X + 32, Y + 15, 2, 1, '#ffb02a'); P2(x, X + 32, Y + 15, '#e2e4ea');
+  R2(x, X + 21, Y + 19, 3, 2, '#26282d'); R2(x, X + 26, Y + 19, 3, 2, '#26282d'); P2(x, X + 22, Y + 19, '#e2e4ea'); P2(x, X + 27, Y + 19, '#e2e4ea'); R2(x, X + 31, Y + 20, 3, 1, '#e2e4ea');
+}
+function pixelPrima(x, X, Y) {
+  skugga2(x, X, Y + 25, 40);
+  R2(x, X + 4, Y + 24, 3, 1, '#c8b898'); R2(x, X + 33, Y + 24, 3, 1, '#c8b898');
+  lada2(x, X, Y + 9, 40, 5, 15, '#4a3c30', '#d8c8a6', '#7a6a52');
+  for (const yy of [10, 12]) { R2(x, X + 4, Y + yy, 9, 1, '#1a1410'); R2(x, X + 27, Y + yy, 9, 1, '#1a1410'); }
+  R2(x, X + 14, Y + 9, 12, 5, '#5a3420'); R2(x, X + 14, Y + 9, 12, 1, '#7a4a2c'); for (const gx of [16, 19, 23]) R2(x, X + gx, Y + 10, 1, 4, '#3e2214');
+  R2(x, X, Y + 14, 1, 10, '#1c1612'); R2(x, X + 39, Y + 14, 1, 10, '#1c1612');
+  for (let j = 0; j < 4; j++) R2(x, X + 2, Y + 15 + j * 2, 36, 1, '#e6d8ba');
+  R2(x, X + 3, Y + 16, 16, 2, '#1c1612'); R2(x, X + 4, Y + 17, 14, 1, '#ffa62a');
+  R2(x, X + 3, Y + 20, 16, 3, '#2e2620'); for (let i = 0; i < 4; i++) R2(x, X + 4 + i * 4, Y + 21, 2, 1, '#a89878');
+  R2(x, X + 21, Y + 16, 8, 3, '#0c0a08'); R2(x, X + 22, Y + 17, 6, 1, '#ffb43a');
+  ellips2(x, X + 34, Y + 18, 4, 3, '#ffa62a'); ellips2(x, X + 34, Y + 18, 3, 2, '#b0a284'); R2(x, X + 33, Y + 17, 2, 1, '#eee2c8'); P2(x, X + 34, Y + 16, '#ffd070');
+  R2(x, X + 21, Y + 21, 3, 1, '#b8a888'); R2(x, X + 25, Y + 21, 3, 1, '#b8a888'); P2(x, X + 20, Y + 21, '#ffa62a');
 }
 
 export const KONSOLER = [
   {
-    id: 'konsol-dromcast', namn: $t('TORA VORTEX'), forebild: 'Sega Dreamcast', ar: 1999, glimt: 'galentaxi', oppna: [$t('SKIVLUCKAN'), 0], bygg: dromcast,
-    info: 'Vit och fyrkantig med en orange virvel på den runda luckan. Minneskortet med egen liten skärm sitter i handkontrollen.',
+    id: 'konsol-dromcast', namn: $t('TORA VORTEX'), forebild: 'Egen design: körsbärsröd låda med runt glasfönster för skivan', ar: 1999, glimt: 'galentaxi', oppna: [$t('SKIVLUCKAN'), 0], bygg: vortex,
+    info: 'En körsbärsröd låda med rundad framkant. Skivan står upprätt bakom ett runt fönster i kromring som öppnas åt sidan, och sex lampor visar ljudnivån.',
+    pixel: pixelVortex,
+  },
+  {
+    id: 'konsol-xlada', namn: $t('AXIOM PRIMA'), forebild: 'Egen design: bronsfärgad stereolåda med champagnefront, valnötslock och ratt', ar: 2003, glimt: 'haloo', oppna: [$t('SKIVLÅDAN'), 0], bygg: prima,
+    info: 'Stor bronsfärgad låda med borstad champagnefront som en stereo: en stor ratt med bärnstensring, ett displayfönster, valnöt på locket och skivlådan som glider ut.',
+    pixel: pixelPrima,
+  },
+  {
+    id: 'konsol-gamekub', namn: $t('TENKO KVADRA'), forebild: 'Egen design: låg kvadratisk silverplatta med diamantformat mintgrönt skivfönster', ar: 2002, glimt: 'marcosolsken', oppna: [$t('SKIVLUCKAN'), 0], bygg: kvadra,
+    info: 'En låg, kvadratisk silverplatta på mintgröna fötter. Den lilla skivan syns genom ett diamantformat fönster i locket, och två portar sitter fram.',
     pixel(x, X, Y) {
-      skugga2(x, X + 5, Y + 25, 30); lada2(x, X + 5, Y + 11, 30, 7, 7, '#f2f2ee', '#d8d8d2');
-      for (let j = -3; j <= 3; j++) { const w = Math.round(Math.sqrt(9 - j * j) * 3.4); R2(x, X + 20 - w, Y + 14 + j * 0.7, w * 2, 1, '#fafaf6'); }
-      for (let a = 0; a < 16; a++) { const v = -0.4 - (a / 16) * Math.PI * 2, r = 3.5 - a / 6; P2(x, X + 20 + Math.cos(v) * r, Y + 14 + Math.sin(v) * r * 0.6, '#f06a1a'); }
-      for (let i = 0; i < 4; i++) R2(x, X + 9 + i * 6, Y + 21, 4, 2, '#3a3a3e');
-      P2(x, X + 10, Y + 17, '#ff8a20'); R2(x, X + 30, Y + 16, 2, 1, '#c8c8c4');
+      skugga2(x, X + 3, Y + 25, 34);
+      R2(x, X + 8, Y + 24, 3, 1, '#7fd6b4'); R2(x, X + 29, Y + 24, 3, 1, '#7fd6b4');
+      lada2(x, X + 3, Y + 9, 34, 9, 6, '#c8ced6', '#a4aab2', '#1c1e22');
+      R2(x, X + 5, Y + 9, 32, 1, '#e4e8ec'); R2(x, X + 3, Y + 18, 34, 1, '#c4cad2'); R2(x, X + 3, Y + 22, 34, 1, '#2c3036');
+      // diamantfönstret på locket: mintgrön ram, rökglas och skivan
+      const cx = X + 21, cy = Y + 13;
+      for (let j = -4; j <= 4; j++) { const w = Math.round(11 * (1 - Math.abs(j) / 4.6)); R2(x, cx - w, cy + j, w * 2, 1, '#7fd6b4'); }
+      for (let j = -3; j <= 3; j++) { const w = Math.round(8 * (1 - Math.abs(j) / 3.6)); R2(x, cx - w, cy + j, w * 2, 1, '#4a6a66'); }
+      R2(x, cx - 4, cy - 1, 3, 2, '#e84a2a'); R2(x, cx + 1, cy, 3, 1, '#f0c040'); P2(x, cx, cy, '#d0d4da'); R2(x, cx - 6, cy - 1, 2, 1, '#a8e8d0');
+      // ström och lampa i hörnet, namnet, två portar
+      R2(x, X + 5, Y + 15, 2, 1, '#e8ecf0'); P2(x, X + 8, Y + 16, '#7fffc8'); R2(x, X + 33, Y + 15, 2, 1, '#2c3036');
+      R2(x, X + 17, Y + 19, 7, 1, '#2c3036'); R2(x, X + 18, Y + 21, 5, 1, '#7fffc8');
+      R2(x, X + 7, Y + 19, 4, 2, '#1c1e22'); R2(x, X + 29, Y + 19, 4, 2, '#1c1e22'); R2(x, X + 8, Y + 19, 2, 1, '#d0d4da'); R2(x, X + 30, Y + 19, 2, 1, '#d0d4da');
     },
   },
   {
-    id: 'konsol-xlada', namn: $t('AXIOM X'), forebild: 'Microsoft Xbox', ar: 2002, glimt: 'haloo', oppna: [$t('SKIVLÅDAN'), 0], bygg: xlada,
-    info: 'Stor och svart med en grön X-juvel ovanpå. Skivlådan glider ut framtill, och den första handkontrollen var jättestor.',
+    id: 'konsol-ds', namn: $t('TENKO FOLIO'), forebild: 'Egen design: äppelgrön fickdator som viks som en bok, två skärmar sida vid sida', ar: 2005, glimt: 'valparna', oppna: [$t('LOCKET'), 1], bygg: folio,
+    info: 'En äppelgrön fickdator som viks upp som en bok. Spelet syns på den vänstra skärmen och den högra är en pekskärm med sex rutor, utan penna.',
     pixel(x, X, Y) {
-      skugga2(x, X, Y + 25, 40); lada2(x, X, Y + 9, 40, 7, 10, '#2a2a2e', '#1a1a1c');
-      for (let i = 0; i < 16; i++) { P2(x, X + 4 + i * 2, Y + 9 + Math.round(i * 0.4), '#3c3c42'); P2(x, X + 36 - i * 2, Y + 9 + Math.round(i * 0.4), '#3c3c42'); }
-      R2(x, X + 16, Y + 10, 9, 4, '#101010'); R2(x, X + 17, Y + 10, 7, 3, '#3cd23c'); R2(x, X + 18, Y + 10, 2, 1, '#b0ffa0');
-      P2(x, X + 18, Y + 11, '#0a0a0a'); P2(x, X + 22, Y + 11, '#0a0a0a'); P2(x, X + 20, Y + 12, '#0a0a0a'); P2(x, X + 19, Y + 11, '#0a0a0a'); P2(x, X + 21, Y + 11, '#0a0a0a');
-      R2(x, X + 8, Y + 18, 16, 2, '#0a0a0a'); R2(x, X + 9, Y + 19, 14, 1, '#40ff40');
-      P2(x, X + 33, Y + 18, '#40ff40'); P2(x, X + 33, Y + 21, '#30c030');
-      for (let i = 0; i < 4; i++) R2(x, X + 5 + i * 8, Y + 23, 5, 1, '#3a3a3e');
-    },
-  },
-  {
-    id: 'konsol-gamekub', namn: $t('TENKO KUB'), forebild: 'Nintendo GameCube', ar: 2002, glimt: 'marcosolsken', oppna: [$t('SKIVLUCKAN'), 0], bygg: gamekub,
-    info: 'En lila kub med handtag där bak. Små skivor under den runda luckan och en handkontroll med en stor grön A-knapp.',
-    pixel(x, X, Y) {
-      skugga2(x, X + 8, Y + 26, 26);
-      R2(x, X + 12, Y + 3, 18, 1, '#4a3f8a'); R2(x, X + 11, Y + 4, 1, 3, '#4a3f8a'); R2(x, X + 30, Y + 4, 1, 3, '#4a3f8a');
-      lada2(x, X + 9, Y + 6, 24, 6, 15, '#6a5cb0', '#4a3f8a', '#1c1830');
-      for (let j = -2; j <= 2; j++) { const w = Math.round(Math.sqrt(5 - j * j) * 3.6); R2(x, X + 22 - w, Y + 9 + j * 0.8, w * 2, 1, '#5a4ea0'); }
-      R2(x, X + 21, Y + 8, 2, 2, '#c8c0f0');
-      R2(x, X + 12, Y + 14, 18, 4, '#40367e'); for (let i = 0; i < 4; i++) R2(x, X + 11 + i * 5, Y + 19, 3, 2, '#1c1a30');
-      P2(x, X + 12, Y + 11, '#40ff60');
-    },
-  },
-  {
-    id: 'konsol-ds', namn: $t('TENKO DUO'), forebild: 'Nintendo DS Lite', ar: 2005, glimt: 'valparna', oppna: [$t('LOCKET'), 1], bygg: ds,
-    info: 'Två skärmar i ett skal som fälls upp. Den undre är en pekskärm, och pennan ligger bredvid. Valpen syns live på den övre.',
-    pixel(x, X, Y) {
-      skugga2(x, X + 7, Y + 26, 26);
-      R2(x, X + 10, Y + 1, 20, 13, '#f0f0ee'); R2(x, X + 10, Y + 1, 20, 1, '#ffffff'); R2(x, X + 13, Y + 3, 14, 10, '#1a1a1e'); R2(x, X + 14, Y + 4, 12, 8, '#f4e0c2');
-      R2(x, X + 17, Y + 7, 6, 5, '#f2c88e'); P2(x, X + 18, Y + 8, '#2a1a14'); P2(x, X + 21, Y + 8, '#2a1a14'); R2(x, X + 19, Y + 10, 2, 1, '#2a1a14');
-      R2(x, X + 9, Y + 14, 22, 2, '#d8d8d4');
-      R2(x, X + 8, Y + 16, 24, 9, '#e8e8e4'); R2(x, X + 8, Y + 24, 24, 1, '#b8b8b4'); R2(x, X + 14, Y + 17, 12, 7, '#1a1a1e'); R2(x, X + 15, Y + 18, 10, 5, '#ffd0d8');
-      R2(x, X + 10, Y + 19, 3, 1, '#2a2a2e'); R2(x, X + 11, Y + 18, 1, 3, '#2a2a2e');
-      for (const [bx, by] of [[28, 18], [29, 19], [28, 20], [27, 19]]) P2(x, X + bx, Y + by, '#3a3a40');
+      skugga2(x, X + 1, Y + 24, 38);
+      // kroppen i tre-kvartsvy: ovansidan och framkanten, ryggen i mitten
+      R2(x, X + 2, Y + 9, 36, 12, '#86b84a'); R2(x, X + 1, Y + 10, 38, 10, '#86b84a'); R2(x, X + 2, Y + 9, 36, 1, '#a8d46a');
+      R2(x, X + 1, Y + 20, 38, 3, '#5e8a30'); R2(x, X + 2, Y + 23, 36, 1, '#3e5e1e');
+      R2(x, X + 3, Y + 10, 34, 9, '#2a2d31');
+      R2(x, X + 19, Y + 9, 2, 14, '#1c1e22'); P2(x, X + 19, Y + 9, '#5a5e64');
+      // vänster skärm: spelet
+      R2(x, X + 8, Y + 11, 10, 7, '#14161a'); R2(x, X + 9, Y + 12, 8, 3, '#9ad4f0'); R2(x, X + 9, Y + 15, 8, 2, '#6ac04a');
+      R2(x, X + 14, Y + 12, 3, 2, '#3a9a3a'); P2(x, X + 15, Y + 14, '#7a4a2a'); R2(x, X + 10, Y + 14, 2, 2, '#f0d0a0'); P2(x, X + 10, Y + 13, '#5a3a2a');
+      // höger skärm: pekrutorna
+      R2(x, X + 22, Y + 11, 10, 7, '#14161a'); R2(x, X + 23, Y + 12, 8, 5, '#e6ebef');
+      for (let i = 0; i < 3; i++) { R2(x, X + 23 + i * 3, Y + 12, 2, 2, ['#f2b630', '#5ab0e8', '#e86a5a'][i]); R2(x, X + 23 + i * 3, Y + 15, 2, 2, ['#7ac85a', '#b08ae0', '#f0e6d0'][i]); }
+      // styrkorset till vänster, två knappar till höger
+      R2(x, X + 4, Y + 14, 3, 1, '#f2eee4'); R2(x, X + 5, Y + 13, 1, 3, '#f2eee4');
+      P2(x, X + 34, Y + 13, '#f2eee4'); R2(x, X + 34, Y + 15, 2, 2, '#f2eee4');
+      P2(x, X + 4, Y + 21, '#ffc23a');
     },
   },
 ];
