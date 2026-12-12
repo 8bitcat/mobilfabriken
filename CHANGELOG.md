@@ -1,5 +1,17 @@
 # Nyheter i Mobilfabriken
 
+## 0.11.1 – Anonym statistik (2026-12-12)
+
+Carl: «gör hela fixen med stats» – så att vi ser hur många som kommer tillbaka dag 1, 7 och 30 och var nya spelare slutar.
+
+- **Apparna skickar anonym statistik** till vår egen server stats.8bitcat.io (js/stats8.js, samma fil i alla 8bitcat-appar):
+  ett slumpat id, vilka dagar appen används, version, språk och vilka steg i spelet som nås. Smartphone Empire räknas
+  som `smartphone-empire`, Console Empire som `console-empire`. Webben skickar ingenting, och inte heller testerna.
+- **Stegen:** `bolag_skapat`, `bygg_klar`, `team_klar`, `design_klar` (handledningens kapitel), `intro_klar` (hela
+  handledningen), `forsta_vinst` (bolagets första lansering), `notis_ja`/`notis_nej`, `notis_oppnad`, `kop`,
+  `betyg_fragad` och `gava_oppnad`. Den som redan hade bolag räknas inte som ny spelare.
+- Integritetssidan säger nu vad som skickas.
+
 ## 0.11.0 – Mer ljud (2026-12-11)
 
 Carl: «har vi gjort smartphone empire svårare och lagt till mer ljud och musik?» – och «ja» till nya ljud för det nya

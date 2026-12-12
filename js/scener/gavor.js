@@ -48,6 +48,7 @@ export function gavor(A) {
     const nasta = nastaKort();
     if (nasta == null) return;
     const k = KORT[nasta];
+    globalThis.stats8?.h('gava_oppnad');   // 📊 statistiken
     if (k.typ === 'pengar') intakt(G, belopp(k), 'gavor');
     else if (k.typ === 'fp') G.bolag.fp += belopp(k);
     else if (k.typ === 'lada') { const ny = LEGENDARISKA.filter((l) => !G.legendariska.includes(l.id) && l.id !== 'guld'); const l = ny[Math.floor(Math.random() * ny.length)] || LEGENDARISKA[0]; if (!G.legendariska.includes(l.id)) G.legendariska.push(l.id); oppnat = l.namn; }

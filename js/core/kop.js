@@ -126,6 +126,7 @@ export async function kopa(A, p) {
   try {
     const tx = await P.purchaseProduct({ productIdentifier: p.sku, productType: 'inapp', quantity: 1, isConsumable: arForbruk(p) });
     const r = bokfor(A, tx);
+    globalThis.stats8?.h('kop');   // 📊 statistiken (bara händelsen, inget om vad eller hur mycket)
     return { ok: true, text: r ? tackText(r) : $t('TACK!') };
   } catch (e) {
     const msg = String(e?.message || e || '');

@@ -19,6 +19,7 @@ import { pushInit } from './core/pushnotis.js';
 import { rapporteraStatus, kollaRivaler } from './core/kompis.js';
 import { nyttSedan } from './data/nytt.js';
 import { VERSION } from './version.js';   // 🔗 smartphoneempire://julhandel … (App Store-händelserna, appen 1.2)
+import { APPLAGE } from './core/applage.js';
 
 export const DAG_SEK = 2;
 const $ = (s) => document.querySelector(s);
@@ -247,6 +248,10 @@ function loop(nu) {
 }
 
 // ---------- start ----------
+// 📊 anonym statistik (js/stats8.js → stats.8bitcat.io, 0.11.1): ett slumpat id, dagarna appen används och stegen i
+// spelet. Bara i apparna (APPLAGE): Smartphone Empire = smartphone-empire, Console Empire = console-empire. Webben (båda
+// lägena i samma sida) räknas inte, så att apparnas retention inte blandas. befintlig = hade bolag innan statistiken fanns.
+if (APPLAGE) window.stats8?.start(APPLAGE === 'konsol' ? 'console-empire' : 'smartphone-empire', { version: VERSION, befintlig: Spara.bolagsLista().length > 0 });
 A.go('start');
 requestAnimationFrame(loop);
 startaAppuppdatering(A);

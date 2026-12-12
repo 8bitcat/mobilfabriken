@@ -46,13 +46,16 @@ async function registreraPush() {
   try { if ((await P.checkPermissions())?.receive === 'granted') await P.register(); } catch { /* ok */ }
 }
 // spelets ruta (notiser.js typ 'notislov') svarade ja: fråga iOS om lov för båda sorterna
+// 📊 statistiken: notis_ja om iOS gav lov till någon av sorterna, annars notis_nej (också nej i spelets egen ruta)
 export async function begarLov() {
   skriv({ fragat: true });
-  try { await LN()?.requestPermissions?.(); } catch { /* ok */ }
-  try { const r = await PN()?.requestPermissions?.(); if (r?.receive === 'granted') await PN().register(); } catch { /* ok */ }
+  let ja = false;
+  try { ja = (await LN()?.requestPermissions?.())?.display === 'granted'; } catch { /* ok */ }
+  try { const r = await PN()?.requestPermissions?.(); if (r?.receive === 'granted') { ja = true; await PN().register(); } } catch { /* ok */ }
+  globalThis.stats8?.h(ja ? 'notis_ja' : 'notis_nej');
   planeraPaminnelser();
 }
-export const avstaLov = () => skriv({ fragat: true });
+export const avstaLov = () => { skriv({ fragat: true }); globalThis.stats8?.h('notis_nej'); };
 // efter första lanseringen: visa spelets fråga en gång (bara i appen)
 export function fragaOmLov(G) { if (notiserFinns() && !fragatOmLov() && G?.ko) G.ko.push({ typ: 'notislov', dag: G.dag }); }
 
@@ -65,11 +68,11 @@ export function pushInit(A, oppna) {
         skriv({ token });
         fetch(SERVER + '/registrera', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token, app: appId(), sprak: LANG }) }).catch(() => {});
       });
-      P.addListener('pushNotificationActionPerformed', (e) => { const l = e?.notification?.data?.lank; if (l) setTimeout(() => oppna(A, l), 300); });
+      P.addListener('pushNotificationActionPerformed', (e) => { globalThis.stats8?.h('notis_oppnad'); const l = e?.notification?.data?.lank; if (l) setTimeout(() => oppna(A, l), 300); });
     } catch { /* ok */ }
     registreraPush();
   }
-  if (L) { try { L.addListener('localNotificationActionPerformed', (e) => { const l = e?.notification?.extra?.lank; if (l) setTimeout(() => oppna(A, l), 300); }); } catch { /* ok */ } }
+  if (L) { try { L.addListener('localNotificationActionPerformed', (e) => { globalThis.stats8?.h('notis_oppnad'); const l = e?.notification?.extra?.lank; if (l) setTimeout(() => oppna(A, l), 300); }); } catch { /* ok */ } }
   planeraPaminnelser();
   document.addEventListener('visibilitychange', () => { if (document.hidden) planeraPaminnelser(); });
 }

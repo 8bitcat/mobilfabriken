@@ -64,6 +64,7 @@ export function start(A, o = {}) {
     const G = nyttSpel({ namn: n, arv: Spara.arv(), lage: spelLage }); startKandidater(G);
     G.gavor = { senast: null, kort: 0 };   // gåvoserien är bolagets egen (gavor.js)
     A.G = G; A.spara(); A.go('kontor');
+    globalThis.stats8?.h('bolag_skapat');   // 📊 statistiken
   }
   // arvet från sålda bolag: +10 % startkassa per bolag, högst 5 (samma regel som nyttSpel)
   const arvAntal = () => Math.max(0, Math.min(5, Math.floor(+Spara.arv()?.saldaBolag || 0)));

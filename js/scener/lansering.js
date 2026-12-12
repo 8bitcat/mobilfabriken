@@ -109,6 +109,7 @@ export function lansering(A, o = {}) {
         const r = lansera(G, pr.id, kamp); if (!r.ok) { fel = r.fel; A.ljud('fel'); return; }
         if (influencer) G.inventarie.influencer--;
         rapporteraLansering(G, r.produkt);   // kompisarna får en notis (0.10.0)
+        if (G.produkter.length === 1) globalThis.stats8?.h('forsta_vinst');   // 📊 bolagets första lansering
         fragaOmLov(G);   // första lanseringen: frågan om notiser (en gång, bara i appen)
         A.go('show', { produkt: r.produkt.id });
       }, namn: 'lansera' });

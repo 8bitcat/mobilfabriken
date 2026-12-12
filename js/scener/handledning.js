@@ -89,6 +89,7 @@ const SIDO_JA = { kap: 'STUDIOS', rubrik: $n('EN STUDIO KNACKAR PÅ!'), text: ()
 const SIDO_KONTOR = { kap: 'STUDIOS', rubrik: $n('TILLBAKA TILL KONTORET'), text: (A) => (avtal(A.G) ? $t('BRA! STUDION GÖR NU SPELET TILL DIN KONSOL. GÅ TILLBAKA TILL KONTORET.') : $t('HÄR HAMNAR STUDIORNAS FÖRFRÅGNINGAR. GÅ TILLBAKA TILL KONTORET SÅ LÄNGE.')), mal: 'flik-kontor' };
 
 export const stegFor = (G) => (G?.lage === 'konsol' ? K_STEG : STEG);
+const STAT_KAP = { BYGG: 'bygg_klar', TEAM: 'team_klar', DESIGN: 'design_klar' };   // händelserna i statistiken
 export function handledningAktiv(A) { const h = A.G?.handledning; return !!(h && !h.klar && !h.av && h.steg === 0 && A.scenNamn !== 'start'); }
 
 // Var Mios ruta står i scenerna där det barnet ska titta på annars hamnar under den (spelpixlar).
@@ -126,7 +127,13 @@ export function ritaHandledning(A, dt) {
   if (kb && !G.projekt.length && !G.produkter.length && !(kb === 'design' && A.scenNamn === 'design')) h.steg = K_RITA;
   let s = lista[h.steg];
   if (!s) { h.klar = true; return; }
-  if (s.klar(A)) { h.steg++; A.ljud('klick'); if (h.steg >= lista.length) { h.klar = true; G.flaggor.handledningKlar = true; } return; }
+  if (s.klar(A)) {
+    h.steg++; A.ljud('klick');
+    // 📊 statistiken (js/stats8.js): kapitlen BYGG, TEAM och DESIGN klara, och hela handledningen = intro_klar
+    if (STAT_KAP[s.kap] && lista[h.steg]?.kap !== s.kap) globalThis.stats8?.h(STAT_KAP[s.kap]);
+    if (h.steg >= lista.length) { h.klar = true; G.flaggor.handledningKlar = true; globalThis.stats8?.h('intro_klar'); }
+    return;
+  }
   if (A.scenNamn === 'bygg' && U.mark['mobel-fallbord'] && U.mus.ned) G.flaggor.valtFallbord = true;
   // konsolspelet: också ett snabbt tryck på FÄLLBORD räknas (annars pekar pilen kvar på fällbordet)
   if (konsol && A.scenNamn === 'bygg' && tryckt) { const m = U.mark['mobel-fallbord']; if (m && inne(m.x, m.y, m.w, m.h)) G.flaggor.valtFallbord = true; }
