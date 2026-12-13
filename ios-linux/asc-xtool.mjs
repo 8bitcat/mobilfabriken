@@ -4,8 +4,10 @@
 //   node ios-linux/asc-xtool.mjs byggnummer             senaste byggnumren för appen
 //   node ios-linux/asc-xtool.mjs ladda-upp <ipa> <version> <bygge>   buildUploads-API:t (bara uppladdning, ingen granskning)
 //   node ios-linux/asc-xtool.mjs uppladdning <buildUploadId>         status för en uppladdning
-//   node ios-linux/asc-xtool.mjs bygge <version> <bygge>             bygget i ASC: processingState
-//   --bundle io.eightbitcat.consoleempire  --app 6839358453 (standard: Console Empire)
+//   node ios-linux/asc-xtool.mjs bygge <version> <bygge> [--vanta]   bygget i ASC: processingState (--vanta: tills VALID)
+//   node ios-linux/asc-xtool.mjs nasta                               nästa lediga byggnummer (bara siffran)
+//   --variant konsol|telefon (samma som ios-linux/variant.sh), eller --bundle … --app … (standard: konsol = Console Empire)
+// Körs med Windows-node (node.exe från WSL): nyckelsökvägarna nedan är Windows-sökvägar.
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -16,8 +18,12 @@ const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
 const DISTKEY = path.join(os.homedir(), '.secrets', 'apple-dist-8bitcat.key');
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args.splice(i, 2)[1] : d; };
-const BUNDLE = opt('bundle', 'io.eightbitcat.consoleempire');
-const APPID = opt('app', '6839358453');
+const VARIANTER = { konsol: ['io.eightbitcat.consoleempire', '6839358453'], telefon: ['io.eightbitcat.mobilfabriken', '6839119728'] };
+const VAR = opt('variant', 'konsol');
+if (!VARIANTER[VAR]) { console.error(`okänd variant ${VAR}`); process.exit(1); }
+const BUNDLE = opt('bundle', VARIANTER[VAR][0]);
+const APPID = opt('app', VARIANTER[VAR][1]);
+const VANTA = args.includes('--vanta') ? (args.splice(args.indexOf('--vanta'), 1), true) : false;
 const [cmd, ...rest] = args;
 
 const key = fs.readFileSync(KEYFILE, 'utf8');
@@ -102,17 +108,35 @@ async function uppladdning(id, vanta = false) {
     const a = (await call('GET', `/v1/buildUploads/${id}`)).data.attributes;
     const s = a.state || {};
     console.log(`${new Date().toISOString().slice(11, 19)} ${s.state} fel=${JSON.stringify(s.errors || [])} varningar=${JSON.stringify(s.warnings || [])}`);
-    if (!vanta || ['COMPLETE', 'FAILED'].includes(s.state)) return;
+    if (vanta && s.state === 'FAILED') throw new Error(`uppladdningen misslyckades: ${JSON.stringify(s.errors || [])}`);
+    if (!vanta || s.state === 'COMPLETE') return;
     await new Promise((r) => setTimeout(r, 20000));
   }
+  if (vanta) throw new Error('uppladdningen blev inte klar på 20 minuter');
 }
 
-async function bygge(version, nr) {
-  const b = await call('GET', `/v1/builds?filter[app]=${APPID}&filter[version]=${nr}&filter[preReleaseVersion.version]=${version}&limit=5`);
-  for (const x of b.data) console.log(`bygge ${x.id} (${x.attributes.version}) ${x.attributes.processingState} utgår ${x.attributes.expirationDate} ${x.attributes.uploadedDate}`);
-  if (!b.data.length) console.log('inget bygge än');
+async function bygge(version, nr, vanta = false) {
+  // Apple behöver ofta några minuter innan bygget ens syns; vänta upp till 45 min på VALID
+  for (let i = 0; i < (vanta ? 90 : 1); i++) {
+    const b = await call('GET', `/v1/builds?filter[app]=${APPID}&filter[version]=${nr}&filter[preReleaseVersion.version]=${version}&limit=5`);
+    for (const x of b.data) console.log(`${new Date().toISOString().slice(11, 19)} bygge ${x.id} (${x.attributes.version}) ${x.attributes.processingState} utgår ${x.attributes.expirationDate} ${x.attributes.uploadedDate}`);
+    if (!b.data.length) console.log(`${new Date().toISOString().slice(11, 19)} inget bygge än`);
+    const st = b.data[0]?.attributes.processingState;
+    if (!vanta) return;
+    if (st === 'VALID') return;
+    if (['INVALID', 'FAILED'].includes(st)) throw new Error(`bygget ${version} (${nr}) är ${st}`);
+    await new Promise((r) => setTimeout(r, 30000));
+  }
+  throw new Error(`bygget ${version} (${nr}) blev inte VALID på 45 minuter`);
 }
 
-const kor = { signering: () => signering(rest[0]), byggnummer, 'ladda-upp': () => laddaUpp(...rest), uppladdning: () => uppladdning(rest[0], rest[1] === 'vanta'), bygge: () => bygge(...rest) }[cmd];
-if (!kor) { console.log('kommandon: signering <utmapp> | byggnummer | ladda-upp <ipa> <version> <bygge> | uppladdning <id> [vanta] | bygge <version> <bygge>'); process.exit(1); }
+// nästa lediga byggnummer: högsta CFBundleVersion bland alla appens byggen + 1 (heltalsdelen före första punkten)
+async function nasta() {
+  const b = await alla(`/v1/builds?filter[app]=${APPID}&limit=200&fields[builds]=version`);
+  const max = Math.max(0, ...b.map((x) => parseInt(String(x.attributes.version).split('.')[0], 10)).filter((n) => Number.isFinite(n)));
+  console.log(String(max + 1));
+}
+
+const kor = { signering: () => signering(rest[0]), byggnummer, nasta, 'ladda-upp': () => laddaUpp(...rest), uppladdning: () => uppladdning(rest[0], rest[1] === 'vanta'), bygge: () => bygge(rest[0], rest[1], VANTA) }[cmd];
+if (!kor) { console.log('kommandon: signering <utmapp> | byggnummer | nasta | ladda-upp <ipa> <version> <bygge> | uppladdning <id> [vanta] | bygge <version> <bygge> [--vanta]'); process.exit(1); }
 kor().catch((e) => { console.error('FEL', e.message); process.exit(1); });

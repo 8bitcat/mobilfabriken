@@ -26,17 +26,17 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>io.eightbitcat.consoleempire</string>
+			<string>@BUNDLE@</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>consoleempire</string>
+				<string>@SCHEMA@</string>
 			</array>
 		</dict>
 	</array>
 	<key>CFBundleDisplayName</key>
-	<string>Console Empire</string>
+	<string>@NAMN@</string>
 	<key>CFBundleName</key>
-	<string>ConsoleEmpire</string>
+	<string>@APPNAMN@</string>
 	<key>CFBundleShortVersionString</key>
 	<string>@VERSION@</string>
 	<key>CFBundleVersion</key>
@@ -53,7 +53,7 @@
 					<key>UISceneConfigurationName</key>
 					<string>Default Configuration</string>
 					<key>UISceneDelegateClassName</key>
-					<string>ConsoleEmpire.SceneDelegate</string>
+					<string>@APPNAMN@.SceneDelegate</string>
 				</dict>
 			</array>
 		</dict>

@@ -1,34 +1,40 @@
 #!/usr/bin/env bash
-# Lägger upp Console Empire som SwiftPM-projekt för xtool i WSL (~/xt/ConsoleEmpire).
-# Före: på Windows i repot  cd app && npm ci && node tools/variant.mjs konsol && node build.mjs && npx cap sync ios
-#   bash ios-linux/forbered.sh <version> <byggnummer>      (t.ex. 1.1 4)
+# Lägger upp appen (variant konsol = Console Empire, telefon = Smartphone Empire) som SwiftPM-projekt för xtool i WSL
+# (~/xt/<APPNAMN>, se variant.sh). Mallen är ios-linux/mall/ (@BUNDLE@, @APPNAMN@ … byts här).
+# Före: på Windows i repot  cd app && npm ci && node tools/variant.mjs <variant> && node build.mjs && npx cap sync ios
+# (bygg.sh gör allt i ordning).
+#   bash ios-linux/forbered.sh <version> <byggnummer> [konsol|telefon]      (t.ex. 1.1 4; standard konsol)
 set -euo pipefail
 VERSION=${1:?version}
 BUILD=${2:?byggnummer}
 HAR=$(cd "$(dirname "$0")" && pwd)
+. "$HAR/variant.sh" "${3:-konsol}"
 REPO=$(cd "$HAR/.." && pwd)
 APP="$REPO/app"
-UT="${UT:-$HOME/xt/ConsoleEmpire}"
+UT="${UT:-$HOME/xt/$APPNAMN}"
 IOS="$APP/ios/App/App"
+MALL="$HAR/mall"
+fyll() { sed -e "s/@VERSION@/$VERSION/g" -e "s/@BUILD@/$BUILD/g" -e "s/@BUNDLE@/$BUNDLE/g" -e "s/@APPNAMN@/$APPNAMN/g" \
+             -e "s/@NAMN@/$NAMN/g" -e "s/@SCHEMA@/$SCHEMA/g" "$1" | tr -d '\r'; }
 
 [ -f "$IOS/public/index.html" ] || { echo "saknar $IOS/public – kör npx cap sync ios först"; exit 1; }
-grep -q consoleempire "$IOS/capacitor.config.json" || { echo "capacitor.config.json är inte konsol-varianten"; exit 1; }
+grep -q "\"$BUNDLE\"" "$IOS/capacitor.config.json" || { echo "capacitor.config.json är inte varianten $VARIANT ($BUNDLE) – kör node tools/variant.mjs $VARIANT + npx cap sync ios"; exit 1; }
 
 mkdir -p "$UT"
 # behåll .build (SwiftPM-cachen), byt allt annat
 find "$UT" -mindepth 1 -maxdepth 1 ! -name .build ! -name xtool -exec rm -rf {} +
-cp "$HAR/ConsoleEmpire/Package.swift" "$HAR/ConsoleEmpire/xtool.yml" "$UT/"
-sed -e "s/@VERSION@/$VERSION/" -e "s/@BUILD@/$BUILD/" "$HAR/ConsoleEmpire/Info.plist" | tr -d '\r' > "$UT/Info.plist"
+for f in Package.swift xtool.yml Info.plist; do fyll "$MALL/$f" > "$UT/$f"; done
+grep -q '@[A-Z]*@' "$UT/Package.swift" "$UT/xtool.yml" "$UT/Info.plist" && { echo "mallen har kvar @…@"; exit 1; }
 tr -d '\r' < "$IOS/App.entitlements" > "$UT/App.entitlements"
 
-mkdir -p "$UT/Sources/ConsoleEmpire"
+mkdir -p "$UT/Sources/$APPNAMN"
 # @UIApplicationMain fungerar inte i ett bibliotek (xtool länkar appen som SwiftPM-bibliotek) → @main.
 # Första raden i didFinishLaunching rör XtoolPluginer.klasser så att lld inte tar bort pluginerna.
 tr -d '\r' < "$IOS/AppDelegate.swift" | sed -e 's/^@UIApplicationMain/@main/' \
-  -e '/didFinishLaunchingWithOptions launchOptions/a\        _ = XtoolPluginer.klasser' > "$UT/Sources/ConsoleEmpire/AppDelegate.swift"
-grep -q 'XtoolPluginer.klasser' "$UT/Sources/ConsoleEmpire/AppDelegate.swift" || { echo "hittade inte didFinishLaunching i AppDelegate.swift"; exit 1; }
-cp "$HAR/ConsoleEmpire/XtoolPluginer.swift" "$UT/Sources/ConsoleEmpire/"
-tr -d '\r' < "$IOS/SceneDelegate.swift" > "$UT/Sources/ConsoleEmpire/SceneDelegate.swift"
+  -e '/didFinishLaunchingWithOptions launchOptions/a\        _ = XtoolPluginer.klasser' > "$UT/Sources/$APPNAMN/AppDelegate.swift"
+grep -q 'XtoolPluginer.klasser' "$UT/Sources/$APPNAMN/AppDelegate.swift" || { echo "hittade inte didFinishLaunching i AppDelegate.swift"; exit 1; }
+cp "$MALL/XtoolPluginer.swift" "$UT/Sources/$APPNAMN/"
+tr -d '\r' < "$IOS/SceneDelegate.swift" > "$UT/Sources/$APPNAMN/SceneDelegate.swift"
 
 mkdir -p "$UT/plugins"
 for p in @capacitor-community/in-app-review @capacitor/app @capacitor/local-notifications @capacitor/push-notifications \
@@ -44,4 +50,4 @@ done
 mkdir -p "$UT/res"
 rsync -a "$IOS/public" "$IOS/capacitor.config.json" "$IOS/config.xml" "$UT/res/"
 for l in en sv es de fr pl it pt nl nb da id tr vi ar; do rsync -a "$IOS/$l.lproj" "$UT/res/"; done
-echo "klart: $UT (version $VERSION, bygge $BUILD)"
+echo "klart: $UT ($NAMN, $BUNDLE, version $VERSION, bygge $BUILD)"

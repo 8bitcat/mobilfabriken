@@ -1,28 +1,30 @@
 #!/usr/bin/env bash
 # Gör xtools .app till en App Store-ipa: asset-katalog (accord i stället för actool), Info.plist-nycklar som Xcode
 # sätter (DT*), App Store-profil, entitlements och signering med distributionscertifikatet (rcodesign).
-#   bash ios-linux/paketera.sh <signmapp med cert.der + profil.mobileprovision> <privat nyckel (PEM)>
-# Skriver ~/xt/ut/ConsoleEmpire.ipa. Nyckeln läses bara av rcodesign, skrivs aldrig ut eller kopieras.
+#   bash ios-linux/paketera.sh <signmapp med cert.der + profil.mobileprovision> <privat nyckel (PEM)> [konsol|telefon]
+# Skriver ~/xt/ut/<APPNAMN>.ipa (variant.sh; standard konsol = ConsoleEmpire). Nyckeln läses bara av rcodesign,
+# skrivs aldrig ut eller kopieras. accord och rcodesign ligger i ~/bin (PATH via env.sh).
 set -euo pipefail
 SIGN=${1:?signmapp}
 NYCKEL=${2:?nyckel}
 HAR=$(cd "$(dirname "$0")" && pwd)
+. "$HAR/variant.sh" "${3:-konsol}"
 REPO=$(cd "$HAR/.." && pwd)
-PROJ="${PROJ:-$HOME/xt/ConsoleEmpire}"
+PROJ="${PROJ:-$HOME/xt/$APPNAMN}"
 UT="${UTMAPP:-$HOME/xt/ut}"
-APPNAMN=ConsoleEmpire
 SDKX="$HOME/.swiftpm/swift-sdks/darwin.artifactbundle/Xcode.app"
 
 rm -rf "$UT" && mkdir -p "$UT/Payload" "$UT/tmp"
 cp -a "$PROJ/xtool/$APPNAMN.app" "$UT/Payload/"
 APP="$UT/Payload/$APPNAMN.app"
 rm -rf "$APP/_CodeSignature" "$APP/embedded.mobileprovision"
+chmod 755 "$APP/$APPNAMN"   # xtool lämnar binären utan x-bit i WSL (bygge 6 gick ändå igenom); Xcode-ipa:er har 755
 find "$APP/Frameworks" -name _CodeSignature -type d -prune -exec rm -rf {} +
 
 # 1. asset-katalogen: appens Assets.xcassets (AppIcon 1024, Splash) + bakgrundsfärgen för startskärmen
 KAT="$UT/tmp/Assets.xcassets"
 cp -a "$REPO/app/ios/App/App/Assets.xcassets" "$KAT"
-cp -a "$HAR/ConsoleEmpire/LaunchBackground.colorset" "$KAT/"
+cp -a "$HAR/mall/LaunchBackground.colorset" "$KAT/"
 accord --compile "$APP" --platform iphoneos --minimum-deployment-target 15.0 \
   --app-icon AppIcon --target-device iphone --target-device ipad \
   --output-partial-info-plist "$UT/tmp/partial.plist" "$KAT" > "$UT/tmp/accord-resultat.plist"
