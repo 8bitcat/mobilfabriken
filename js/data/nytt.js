@@ -5,6 +5,11 @@
 import { $t } from '../core/i18n.js';
 
 export const NYTT = [
+  { v: '0.12.0', rubrik: $t('EGNA KONSOLER'), rader: [
+    $t('ALLA KONSOLER HAR FÅTT EN HELT EGEN DESIGN'),
+    $t('FLER SPEL: ALLA VÅRA APPAR, BLÄDDRA MED PILARNA'),
+    $t('BETYGSÄTT SPELET DIREKT FRÅN MENYN'),
+  ] },
   { v: '0.11.0', rubrik: $t('MER LJUD'), rader: [
     $t('NYA LJUD FÖR STREAKEN, RIVALERNA, NYHETERNA OCH BUTIKEN'),
     $t('NÄR EN KOMPIS LANSERAR SYNS DET OCH HÖRS DET I SPELET'),

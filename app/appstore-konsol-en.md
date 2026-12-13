@@ -70,6 +70,8 @@ https://8bitcat.github.io/mobilfabriken/
 
 **Notes** (App Review, English)
 ```
+About the rejection of 1.0 (Guideline 2.3.10, submission e50551c1-f96e-4b74-b677-a33c84c80ee9): thank you for the clear feedback. We agree that the consoles looked too much like real machines, and we have redesigned every one of them. All 30 console models, both the real-time 3D models and the pixel-art versions, are now our own original designs with new shapes, colors, controllers and names. None of them is meant to resemble any real console, handheld or other non-Apple device. We also replaced an on-screen phrase borrowed from another game. This is a new binary (version 1.1), and all screenshots have been retaken with the new designs.
+
 Console Empire (Konsolimperiet in Swedish) is a single-player pixel-art tycoon game in 15 languages. You start a game console company in a garage in 1982, design consoles (shown in real-time 3D), sign game studios, release games and grow from a garage to a headquarters until 2026.
 
 How to play: tap NEW COMPANY, type a company name and follow the in-game guide Mio. Landscape only. The language follows the device; MENU → LANGUAGE switches between the 15 languages.

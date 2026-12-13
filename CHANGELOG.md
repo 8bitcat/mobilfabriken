@@ -1,5 +1,16 @@
 # Nyheter i Mobilfabriken
 
+## 0.12.0 – Egna konsoler (2026-12-13)
+
+Console Empire 1.0 fick avslag 12 dec (App Review 2.3.10): konsolerna var igenkännbara kopior av riktiga maskiner.
+Carl: «alla konsoler ska bli egna design» och «ja gör det och förklara för Apple».
+
+- **Alla konsoler har egen design** i 3D och som pixlar, med nya namn och beskrivningar på 15 språk (grenen
+  konsol-egna). Ingen liknar längre Atari, NES, Game Boy, PlayStation, Switch eller Xbox.
+- Battle royale-spelet på konsolskärmen säger «#1 SISTA KVAR» i stället för en känd fras.
+- **Fler spel** visar alla våra 13 appar i App Store, fyra per sida med pilar.
+- **BETYGSÄTT** i menyn öppnar appens sida i App Store.
+
 ## 0.11.1 – Anonym statistik (2026-12-12)
 
 Carl: «gör hela fixen med stats» – så att vi ser hur många som kommer tillbaka dag 1, 7 och 30 och var nya spelare slutar.

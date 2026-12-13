@@ -401,7 +401,7 @@ function fortnajt(x, t) {
   P(x, fx - 2, fy - 23, '#202020'); P(x, fx + 2, fy - 23, '#202020'); R(x, fx - 1, fy - 20, 3, 1, '#a04030');
   const armar = [[[-9, -24], [9, -24]], [[-9, -10], [9, -10]], [[-2, -14], [2, -14]], [[-9, -24], [9, -12]]][f];
   for (const [ax, ay] of armar) { const sx = fx + Math.sign(ax) * 4, sy = fy - 16; for (let i = 0; i <= 6; i++) R(x, sx + (ax - Math.sign(ax) * 4) * i / 6, sy + (ay + 16) * i / 6, 2, 2, '#e8b088'); }
-  if (mod(t, 6) > 3.5) { const s = $t('#1 SEGER-ROYAL'), w = TW(s, BIG); TK(x, s, W / 2 - w / 2 + 6, 6, '#ffe040', '#6a1a90', BIG); }
+  if (mod(t, 6) > 3.5) { const s = $t('#1 SISTA KVAR'), w = TW(s, BIG); TK(x, s, W / 2 - w / 2 + 6, 6, '#ffe040', '#6a1a90', BIG); }
 }
 
 // ---------- 2026 BILTJUVEN VI ----------

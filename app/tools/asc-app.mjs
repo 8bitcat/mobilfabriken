@@ -12,7 +12,8 @@
 //   node app/tools/asc-app.mjs allt        info + version + bilder + granskning + pris (+ bygge om det finns)
 //   node app/tools/asc-app.mjs skicka      Add for Review – körs BARA när Carl sagt till
 //   node app/tools/asc-app.mjs nyversion --version 1.1   ny version när den förra är ute (sedan version, bilder, bygge)
-//   node app/tools/asc-app.mjs slapp       släpp en godkänd version (Pending Developer Release) – BARA när Carl sagt till
+//   node app/tools/asc-app.mjs bytversion --version 1.1   byt nummer på den ändringsbara versionen (avslagen 1.0 → 1.1)
+//   node app/tools/asc-app.mjs slapp      släpp en godkänd version (Pending Developer Release) – BARA när Carl sagt till
 //   node app/tools/asc-app.mjs autoslapp   versionen släpps själv när Apple godkänt den – BARA när Carl sagt till
 //   node app/tools/asc-app.mjs push        slå på Push Notifications på App ID:t
 //   --bundle <id>   annan app (t.ex. io.eightbitcat.pixelcity) – bara för koll
@@ -308,6 +309,15 @@ async function nyversion() {
   await call('POST', '/v1/appStoreVersions', { data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: vs, copyright: TEXT.copyright, releaseType: 'AFTER_APPROVAL' }, relationships: { app: rel('apps', app.id) } } });
   console.log(`✓ ${app.attributes.name} ${vs} skapad (PREPARE_FOR_SUBMISSION)`);
 }
+// byt versionsnummer på den version som går att ändra (t.ex. en avslagen 1.0 → 1.1, Console Empire 2026-12-13:
+// avslaget 1.0 skickas in igen med ett nytt bygge som 1.1). Bygget måste ha samma versionsnummer (CFBundleShortVersionString).
+async function bytversion() {
+  const app = await appen(), v = await versionAv(app), vs = opt('version', '');
+  if (!/^\d+\.\d+(\.\d+)?$/.test(vs)) throw new Error('ange --version 1.1');
+  if (v.attributes.versionString === vs) { console.log(`- versionen heter redan ${vs}`); return; }
+  await call('PATCH', `/v1/appStoreVersions/${v.id}`, { data: { type: 'appStoreVersions', id: v.id, attributes: { versionString: vs } } });
+  console.log(`✓ ${app.attributes.name}: ${v.attributes.versionString} heter nu ${vs}`);
+}
 // släpp en godkänd version (PENDING_DEVELOPER_RELEASE) till App Store – körs BARA när Carl sagt till
 async function slapp() {
   const app = await appen();
@@ -333,6 +343,6 @@ async function push() {
   console.log(`✓ ${BUNDLE}: pushnotiser påslagna`);
 }
 
-const K = { push, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Kvar för Carl i ASC: App Privacy → "No, we do not collect data" → Publish. Sedan: node app/tools/asc-app.mjs skicka'); } };
+const K = { push, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Kvar för Carl i ASC: App Privacy → "No, we do not collect data" → Publish. Sedan: node app/tools/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();
