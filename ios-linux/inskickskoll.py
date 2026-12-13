@@ -103,8 +103,9 @@ for d, pl in alla_plist.items():
     klocka = '/Watch/' in d.replace('\\', '/') or pl.get('WKApplication') or pl.get('WKWatchKitApp')
     for f in os.listdir(d):
         if re.match(r'(AppIcon|Icon).*\.png$', f) and har_alfa(os.path.join(d, f)):
-            # klockappen: Apple avvisar (Nap Maximizer b6). iPhone-appen: inget avslag hittills, men källbilden ska vara utan alfa.
-            (FEL if klocka else VARN).append(f'ITMS-90396: ikonen {namn}/{f} har alfakanal (ta bort genomskinligheten i källbilden AppIcon 1024)')
+            # Klockappen: Apple avvisar (Nap Maximizer b6). iPhone-appen: accord skriver alltid de härledda ikonerna som RGBA
+            # även från en RGB-källa, och Apple har godkänt det (Santa Surfer b2, Nap Maximizer b9) – ingen varning där.
+            if klocka: FEL.append(f'ITMS-90396: klockikonen {namn}/{f} har alfakanal (Apple avvisar)')
 if not any(x in f for f in FEL + VARN for x in ('90713', '90396')): OK.append('ikoner: CFBundleIconName finns, ingen alfakanal (ITMS-90713/90396)')
 
 # ---------- klockapp: Nap Maximizers klockkoll (ITMS-90391/90394/90719/90562)
@@ -134,7 +135,7 @@ else: OK.append('inga andras varumärken i appens egna filer (2.3.10)')
 
 # ---------- iPad-stöd kräver iPad 13"-skärmbilder (Strength Stretching 1.14, 409 SCREENSHOT_REQUIRED.IPAD_13_PROFILE)
 if 2 in (info.get('UIDeviceFamily') or []):
-    VARN.append('UIDeviceFamily innehåller 2 (iPad): App Store kräver iPad 13"-skärmbilder före inskick. Är appen bara för iPhone: '
+    VARN.append('UIDeviceFamily innehåller 2 (iPad): kontrollera att iPad 13"-skärmbilder finns i ASC före inskick (asc-app.mjs koll). Är appen bara för iPhone: '
                 'UIDeviceFamily = [1] och accord utan --target-device ipad (se StrengthStretching/ios-linux/paketera.sh).')
 
 # ---------- versionsnummer
