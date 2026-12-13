@@ -1,5 +1,5 @@
 // Bygger app/www/ – spelet som det ligger i appen (Capacitor, iOS):
-//   - index.html, manifest.webmanifest, css/, fonts/, icons/ och js/ (hela spelet, inga byggsteg)
+//   - index.html, manifest.webmanifest, css/, fonts/, icons/, js/ och audio/ (hela spelet, inga byggsteg)
 //   - three.js läggs lokalt (app/vendor/three.min.js = samma fil som cdnjs-adressen i index.html), så att
 //     appen startar utan nät och App Review aldrig ser en tom 3D-ruta
 // Spelet självt ändras inte. Nya spelversioner når appen via ett nytt App Store-bygge (Codemagic).
@@ -25,7 +25,7 @@ const kopiera = (rel) => {
 
 fs.rmSync(WWW, { recursive: true, force: true });
 fs.mkdirSync(WWW, { recursive: true });
-for (const f of ['index.html', 'manifest.webmanifest', 'css', 'fonts', 'icons', 'js']) kopiera(f);
+for (const f of ['index.html', 'manifest.webmanifest', 'css', 'fonts', 'icons', 'js', 'audio']) kopiera(f);
 
 // three.js lokalt
 const tre = fs.readFileSync(THREE.fil);
