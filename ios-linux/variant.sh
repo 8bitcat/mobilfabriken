@@ -1,6 +1,6 @@
 # Varianterna för bygget i WSL – samma två appar som app/tools/variant.mjs (och asc-xtool.mjs --variant).
 #   . ios-linux/variant.sh <konsol|telefon>     sätter VARIANT APPNAMN BUNDLE APPID NAMN SCHEMA
-# APPNAMN = SwiftPM-produkten (körbara filen, modulen, ~/xt/<APPNAMN>, ~/xt/ut/<APPNAMN>.ipa).
+# APPNAMN = SwiftPM-produkten (körbara filen, modulen, ~/xt/<APPNAMN>, ~/xt/ut-<APPNAMN>/<APPNAMN>.ipa).
 # APPID = appens Apple ID i App Store Connect.
 VARIANT=${1:-konsol}
 case "$VARIANT" in

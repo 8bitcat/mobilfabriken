@@ -19,7 +19,7 @@
 #        cd ~/xt/<APPNAMN> && xtool dev build --configuration release      (= -c release; utan --sign/--ipa)
 #      → ~/xt/<APPNAMN>/xtool/<APPNAMN>.app (osignerad för App Store; paketera.sh signerar)
 #   5. node.exe ios-linux/asc-xtool.mjs signering <~/xt/sign/<variant>> --variant <variant>   (cert.der + profil.mobileprovision)
-#   6. bash ios-linux/paketera.sh ~/xt/sign/<variant> <privat nyckel> <variant>  → ~/xt/ut/<APPNAMN>.ipa
+#   6. bash ios-linux/paketera.sh ~/xt/sign/<variant> <privat nyckel> <variant>  → ~/xt/ut-<APPNAMN>/<APPNAMN>.ipa
 #      Nyckeln: %USERPROFILE%\.secrets\apple-dist-8bitcat.key (/mnt/c/Users/<du>/.secrets/…), läses bara av rcodesign.
 #   7. node.exe ios-linux/asc-xtool.mjs ladda-upp <ipa> <version> <bygge> --variant <variant>   (hoppas över med --utan-uppladdning)
 #   8. node.exe ios-linux/asc-xtool.mjs bygge <version> <bygge> --vanta --variant <variant>   tills VALID (max 45 min)
@@ -79,7 +79,7 @@ ASC=$(wslpath -w "$HAR/asc-xtool.mjs")
 asc() { (cd /mnt/c && node.exe "$ASC" "$@" --variant "$VARIANT") | tr -d '\r'; }
 PROJ="$HOME/xt/$APPNAMN"
 SIGN="$HOME/xt/sign/$VARIANT"
-IPA="$HOME/xt/ut/$APPNAMN.ipa"
+IPA="$HOME/xt/ut-$APPNAMN/$APPNAMN.ipa"
 
 echo "Bygger $NAMN ($BUNDLE, app $APPID) version $VERSION$([ $UPPLADDNING = 1 ] || echo ', utan uppladdning')"
 
@@ -126,7 +126,7 @@ grep -vE 'Assets\.car|AppIcon[0-9]' "$PLOG" || true
 [ -s "$IPA" ] || stopp "ingen ipa i $IPA"
 
 # kontroller på den färdiga appen: id, version, signatur och att pluginklasserna finns kvar (dead_strip)
-APPD="$HOME/xt/ut/Payload/$APPNAMN.app"
+APPD="$HOME/xt/ut-$APPNAMN/Payload/$APPNAMN.app"
 python3 - "$APPD/Info.plist" "$BUNDLE" "$VERSION" "$NR" <<'PY' || stopp "Info.plist i appen stämmer inte"
 import plistlib, sys
 i = plistlib.load(open(sys.argv[1], 'rb'))
@@ -141,6 +141,8 @@ for c in $(grep -oE '[A-Za-z]+Plugin\.self' "$HAR/mall/XtoolPluginer.swift" | se
   [ "$n" -gt 0 ] || stopp "pluginen $c saknas i binären (dead_strip?)"
 done
 echo "pluginerna finns kvar i binären"
+# Apples alla kända fel (D:\GamesProjects\APPLE-FEL.md): stoppar före uppladdning i stället för ett felmejl efteråt
+python3 "$HAR/inskickskoll.py" "$APPD" || stopp "inskickskoll.py hittade fel som Apple avvisar (se ovan och APPLE-FEL.md)"
 ls -la "$IPA"
 
 if [ $UPPLADDNING = 0 ]; then
