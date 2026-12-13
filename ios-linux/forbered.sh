@@ -22,8 +22,12 @@ sed -e "s/@VERSION@/$VERSION/" -e "s/@BUILD@/$BUILD/" "$HAR/ConsoleEmpire/Info.p
 tr -d '\r' < "$IOS/App.entitlements" > "$UT/App.entitlements"
 
 mkdir -p "$UT/Sources/ConsoleEmpire"
-# @UIApplicationMain fungerar inte i ett bibliotek (xtool länkar appen som SwiftPM-bibliotek) → @main
-sed 's/^@UIApplicationMain/@main/' "$IOS/AppDelegate.swift" | tr -d '\r' > "$UT/Sources/ConsoleEmpire/AppDelegate.swift"
+# @UIApplicationMain fungerar inte i ett bibliotek (xtool länkar appen som SwiftPM-bibliotek) → @main.
+# Första raden i didFinishLaunching rör XtoolPluginer.klasser så att lld inte tar bort pluginerna.
+tr -d '\r' < "$IOS/AppDelegate.swift" | sed -e 's/^@UIApplicationMain/@main/' \
+  -e '/didFinishLaunchingWithOptions launchOptions/a\        _ = XtoolPluginer.klasser' > "$UT/Sources/ConsoleEmpire/AppDelegate.swift"
+grep -q 'XtoolPluginer.klasser' "$UT/Sources/ConsoleEmpire/AppDelegate.swift" || { echo "hittade inte didFinishLaunching i AppDelegate.swift"; exit 1; }
+cp "$HAR/ConsoleEmpire/XtoolPluginer.swift" "$UT/Sources/ConsoleEmpire/"
 tr -d '\r' < "$IOS/SceneDelegate.swift" > "$UT/Sources/ConsoleEmpire/SceneDelegate.swift"
 
 mkdir -p "$UT/plugins"

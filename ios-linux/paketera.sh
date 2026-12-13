@@ -56,6 +56,10 @@ print('Info.plist:', {k: info[k] for k in ['CFBundleIdentifier', 'CFBundleShortV
       'ikon:', info['CFBundleIcons']['CFBundlePrimaryIcon']['CFBundleIconName'])
 PY
 
+# 2b. lld skriver minos (15.0) som SDK-version i LC_BUILD_VERSION → ITMS-90725. Sätt SDK:ts version (före signering).
+SDKVER=$(python3 -c "import plistlib,glob,sys; print(plistlib.load(open(glob.glob(sys.argv[1]+'/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS*.sdk')[0]+'/SDKSettings.plist','rb'))['Version'])" "$SDKX")
+python3 "$HAR/macho-sdk.py" "$APP/$APPNAMN" "$SDKVER"
+
 # 3. profil + entitlements (teamets id ur profilen)
 cp "$SIGN/profil.mobileprovision" "$APP/embedded.mobileprovision"
 python3 - "$SIGN/profil.mobileprovision" "$PROJ/App.entitlements" "$UT/tmp/ent.plist" <<'PY'
