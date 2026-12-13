@@ -169,13 +169,15 @@ async function info() {
 async function version() {
   const app = await appen(), v = await versionAv(app);
   await call('PATCH', `/v1/appStoreVersions/${v.id}`, { data: { type: 'appStoreVersions', id: v.id, attributes: { copyright: TEXT.copyright, releaseType: 'AFTER_APPROVAL' } } });
-  console.log(`✓ ${v.attributes.versionString}: copyright, manuell release`);
+  console.log(`✓ ${v.attributes.versionString}: copyright, släpps när den är godkänd`);
   const lok = await alla(`/v1/appStoreVersions/${v.id}/appStoreVersionLocalizations`);
+  // What's New bara när appen redan har varit ute (en avslagen 1.0 omdöpt till 1.1 är fortfarande första versionen)
+  const varitUte = (await alla(`/v1/apps/${app.id}/appStoreVersions?filter[platform]=IOS&limit=10`)).some((x) => /READY_FOR_SALE|REMOVED_FROM_SALE|DEVELOPER_REMOVED_FROM_SALE/.test(x.attributes.appStoreState || ''));
   for (const [loc, T] of Object.entries(SPRAK)) {
     const finns = lokal(lok, loc);
     const attr = { description: T.beskrivning, keywords: T.nyckelord, promotionalText: T.promo, supportUrl: T.support, marketingUrl: T.marknad };
     // What's New finns inte på första versionen (Apple svarar fel), bara på uppdateringar
-    if (T.nytt && v.attributes.versionString !== '1.0') attr.whatsNew = T.nytt;
+    if (T.nytt && varitUte) attr.whatsNew = T.nytt;
     if (finns) await call('PATCH', `/v1/appStoreVersionLocalizations/${finns.id}`, { data: { type: 'appStoreVersionLocalizations', id: finns.id, attributes: attr } });
     else await call('POST', '/v1/appStoreVersionLocalizations', { data: { type: 'appStoreVersionLocalizations', attributes: { locale: loc, ...attr }, relationships: { appStoreVersion: rel('appStoreVersions', v.id) } } });
     console.log(`✓ ${loc}: beskrivning (${T.beskrivning.length}), nyckelord (${T.nyckelord.length}), promo (${T.promo.length})${attr.whatsNew ? `, nytt (${attr.whatsNew.length})` : ''}`);
