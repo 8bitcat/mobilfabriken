@@ -1,4 +1,4 @@
-// Små syntljud med WebAudio (inget att ladda ner). Startar först efter ett klick (webbläsarnas regel).
+// Ljuden: AI-gjorda ljudfiler (audio/sfx) med syntljud som reserv, via WebAudio. Startar först efter ett klick (webbläsarnas regel).
 // Ljuden går genom en egen volym (sfx) och musiken (js/core/musik.js) genom en annan, båda till högtalarna.
 let ac = null, pa = true, sfx = null, brus = null;
 export const ljudPa = () => pa;
@@ -7,7 +7,7 @@ export const hamtaAc = () => ac;
 export function lasUpp() {
   if (!ac) {
     try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { ac = null; }
-    if (ac) { sfx = ac.createGain(); sfx.gain.value = 1; sfx.connect(ac.destination); }
+    if (ac) { sfx = ac.createGain(); sfx.gain.value = 1; sfx.connect(ac.destination); laddaFiler(); }
   }
   if (ac && ac.state === 'suspended') ac.resume();
   ljudlage();
@@ -63,6 +63,33 @@ const LJUD = {
   butik: () => { ton(1047, 0, 0.07, 'square', 0.03); ton(1568, 0.06, 0.1, 'triangle', 0.05); ton(2093, 0.13, 0.2, 'sine', 0.04); },   // butiksklockan
   flytt: () => { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => ton(f, i * 0.07, 0.25, 'square', 0.04)); brusbit(0.4, 1.2, 0.04, 1500, 'bandpass', 0.7, 0.2); },     // nytt kontor
 };
-export function spela(namn) { if (!pa || !ac || !LJUD[namn]) return; try { LJUD[namn](); } catch { /* ok */ } }
+// AI-ljuden (Carl 2026-12-12: «använda vår AI för att bygga allting, både ljud och musik»): Stable Audio Open lokalt
+// (ai-ljud/gen_ce_sfx.py), varianterna valda av Carl 2026-12-13, kodade av ai-ljud/ce_valj.py till audio/sfx/<namn>.m4a.
+// De laddas efter första klicket. Så länge en fil saknas (eller inte går att avkoda) spelas syntljudet ovan.
+// VOL = uppspelningsnivå per ljud, uträknad så att ljuden ligger på ungefär samma styrka (−28 dBFS RMS, tickljuden lägre).
+const VOL = { klick: 0.2, fel: 0.19, kaching: 0.55, mynt: 0.12, mal: 0.22, forskning: 0.22, klar: 0.2, prick: 0.09, pip: 0.11,
+  bugg: 0.13, trumvirvel: 0.14, fanfar: 0.16, tomat: 0.32, knack: 0.19, jubel: 0.2, jingel: 0.21, nyar: 1, banner: 0.22,
+  eld: 0.22, rival: 0.22, nytt: 0.27, butik: 0.3, flytt: 0.23 };
+const FIL = {};
+let laddat = false;
+function laddaFiler() {
+  if (laddat || !ac || typeof fetch !== 'function') return;
+  laddat = true;
+  for (const n of Object.keys(VOL)) {
+    fetch(`audio/sfx/${n}.m4a`).then((r) => (r.ok ? r.arrayBuffer() : null))
+      .then((b) => b && new Promise((ok, fel) => ac.decodeAudioData(b, ok, fel)))
+      .then((buf) => { if (buf) FIL[n] = buf; }).catch(() => { /* syntljudet tar över */ });
+  }
+}
+function spelaFil(namn) {
+  const s = ac.createBufferSource(), g = ac.createGain();
+  s.buffer = FIL[namn]; g.gain.value = VOL[namn] ?? 0.2;
+  if (namn === 'prick') s.playbackRate.value = 0.9 + Math.random() * 0.25;   // som förut: lite olika tonhöjd varje gång
+  s.connect(g).connect(sfx); s.start();
+}
+export function spela(namn) {
+  if (!pa || !ac || !LJUD[namn]) return;
+  try { if (FIL[namn]) spelaFil(namn); else LJUD[namn](); } catch { /* ok */ }
+}
 // ljud för händelser som inte bär ett eget (sim-signalerna i G.ko)
 export const LJUD_FOR_TYP = { studio: 'knack', spelslapp: 'jingel', nyar: 'nyar', banner: 'banner' };
