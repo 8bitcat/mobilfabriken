@@ -276,10 +276,27 @@ async function skicka() {
   const b = await tyst404(call('GET', `/v1/appStoreVersions/${v.id}/build`));
   if (!b?.data) throw new Error('inget bygge kopplat – kör bygge först');
   // 1. ett utkast till inskick (återanvänd ett osänt, så att omförsök inte lämnar nya utkast efter sig)
-  const utkast = (await alla(`/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&limit=50`)).filter((r) => r.attributes.state === 'READY_FOR_REVIEW');
-  const rs = utkast[0] || (await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: rel('apps', app.id) } } })).data;
+  //    Efter ett avslag ligger versionen kvar i det gamla inskicket (UNRESOLVED_ISSUES) och kan inte läggas i ett nytt
+  //    (ITEM_PART_OF_ANOTHER_SUBMISSION) – då skickas det gamla om, och tomma utkast städas bort (Console Empire 1.1, 13 dec).
+  const alla_rs = await alla(`/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&limit=50`);
+  let rs = null;
+  for (const r of alla_rs.filter((x) => x.attributes.state === 'UNRESOLVED_ISSUES')) {
+    const it = await alla(`/v1/reviewSubmissions/${r.id}/items?include=appStoreVersion&limit=50`);
+    if (it.some((i) => i.relationships?.appStoreVersion?.data?.id === v.id)) { rs = r; console.log(`- versionen ligger i det avslagna inskicket ${r.id.slice(0, 8)} – det skickas om`); break; }
+  }
+  const utkast = alla_rs.filter((r) => r.attributes.state === 'READY_FOR_REVIEW');
+  if (rs) for (const u of utkast) {   // (ett tomt utkast kan inte alltid avbrytas – "not in cancellable state" – och gör ingen skada)
+    try { await call('PATCH', `/v1/reviewSubmissions/${u.id}`, { data: { type: 'reviewSubmissions', id: u.id, attributes: { canceled: true } } }); console.log(`- tomt utkast ${u.id.slice(0, 8)} borttaget`); }
+    catch { console.log(`- tomt utkast ${u.id.slice(0, 8)} lämnas (går inte att avbryta)`); }
+  }
+  rs ||= utkast[0] || (await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: rel('apps', app.id) } } })).data;
   // 2. versionen i utkastet
   const items = await alla(`/v1/reviewSubmissions/${rs.id}/items?include=appStoreVersion,inAppPurchaseVersion&limit=50`);
+  // efter ett avslag står versionens rad som REJECTED – markera den åtgärdad, annars "Version is not ready to be submitted"
+  for (const i of items.filter((x) => x.relationships?.appStoreVersion?.data?.id === v.id && x.attributes.state === 'REJECTED')) {
+    await call('PATCH', `/v1/reviewSubmissionItems/${i.id}`, { data: { type: 'reviewSubmissionItems', id: i.id, attributes: { resolved: true } } });
+    console.log('✓ avslaget markerat som åtgärdat');
+  }
   if (!items.some((i) => i.relationships?.appStoreVersion?.data?.id === v.id)) await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', rs.id), appStoreVersion: rel('appStoreVersions', v.id) } } });
   console.log(`✓ version ${v.attributes.versionString} i inskicket ${rs.id.slice(0, 8)}`);
   // 3. köpen som är redo – deras "versioner" läggs i SAMMA inskick som appversionen (reviewSubmissionItems med
@@ -345,6 +362,20 @@ async function push() {
   console.log(`✓ ${BUNDLE}: pushnotiser påslagna`);
 }
 
-const K = { push, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Kvar för Carl i ASC: App Privacy → "No, we do not collect data" → Publish. Sedan: node app/tools/asc-app.mjs skicka'); } };
+// bara läsning: appens inskick till App Review och vad som ligger i dem
+async function inskick() {
+  const app = await appen();
+  for (const r of await alla(`/v1/reviewSubmissions?filter[app]=${app.id}&filter[platform]=IOS&limit=50`)) {
+    console.log(`${r.id} ${r.attributes.state} ${r.attributes.submittedDate || ''}`);
+    const j = await call('GET', `/v1/reviewSubmissions/${r.id}/items?include=appStoreVersion,inAppPurchaseVersion&limit=50`);
+    for (const i of j.data || []) {
+      const ref = i.relationships?.appStoreVersion?.data || i.relationships?.inAppPurchaseVersion?.data;
+      const inc = (j.included || []).find((x) => x.id === ref?.id && x.type === ref?.type);
+      console.log(`   ${i.attributes.state} ${ref?.type} ${inc?.attributes?.versionString || inc?.attributes?.state || ''} ${inc?.attributes?.appVersionState || ''}`);
+    }
+  }
+}
+
+const K = { inskick, push, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Kvar för Carl i ASC: App Privacy → "No, we do not collect data" → Publish. Sedan: node app/tools/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();
