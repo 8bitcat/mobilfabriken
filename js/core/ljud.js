@@ -67,7 +67,8 @@ const LJUD = {
 // (ai-ljud/gen_ce_sfx.py), varianterna valda av Carl 2026-12-13, kodade av ai-ljud/ce_valj.py till audio/sfx/<namn>.m4a.
 // De laddas efter första klicket. Så länge en fil saknas (eller inte går att avkoda) spelas syntljudet ovan.
 // VOL = uppspelningsnivå per ljud, uträknad så att ljuden ligger på ungefär samma styrka (−28 dBFS RMS, tickljuden lägre).
-const VOL = { klick: 0.2, fel: 0.19, kaching: 0.55, mynt: 0.12, mal: 0.22, forskning: 0.22, klar: 0.2, prick: 0.09, pip: 0.11,
+// 16 dec: klick och pip +2 dB så att de hörs klart över musiken och kontorsslingan (tools/ljudmix.py --minut).
+const VOL = { klick: 0.26, fel: 0.19, kaching: 0.55, mynt: 0.12, mal: 0.22, forskning: 0.22, klar: 0.2, prick: 0.09, pip: 0.14,
   bugg: 0.13, trumvirvel: 0.14, fanfar: 0.16, tomat: 0.32, knack: 0.19, jubel: 0.2, jingel: 0.21, nyar: 1, banner: 0.22,
   eld: 0.22, rival: 0.22, nytt: 0.27, butik: 0.3, flytt: 0.23 };
 const FIL = {};
@@ -94,3 +95,32 @@ export function spela(namn) {
 }
 // ljud för händelser som inte bär ett eget (sim-signalerna i G.ko)
 export const LJUD_FOR_TYP = { studio: 'knack', spelslapp: 'jingel', nyar: 'nyar', banner: 'banner' };
+
+// ---------- slingor ur filer (musiken i js/core/musik.js och miljöljudet i js/core/miljo.js, 16 dec) ----------
+// hamtaBuffer: hämtar och avkodar en ljudfil (godtar status 0 från Capacitors filserver på iPhone). null om det inte gick.
+export function hamtaBuffer(url) {
+  if (!ac || typeof fetch !== 'function') return Promise.resolve(null);
+  return fetch(url).then((r) => ((r.ok || r.status === 0) ? r.arrayBuffer() : null))
+    .then((b) => (b && b.byteLength > 0 ? new Promise((ok, fel) => ac.decodeAudioData(b, ok, fel)) : null))
+    .catch(() => null);
+}
+// startaSlinga: spelar en buffert i slinga genom en egen volym (tonas in), från en valfri punkt. AAC har ofta lite
+// tystnad i början och slutet; den hoppas över så att slingan inte hackar. Returnerar { src, g } för stoppaSlinga.
+export function startaSlinga(buf, vol, ut, { tona = 1.5, fran = 0 } = {}) {
+  const src = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime;
+  src.buffer = buf; src.loop = true;
+  const x = buf.getChannelData(0), eps = 1e-4; let a = 0, e = x.length - 1;
+  while (a < e && Math.abs(x[a]) < eps) a++;
+  while (e > a && Math.abs(x[e]) < eps) e--;
+  if (e - a > buf.sampleRate * 0.5) { src.loopStart = a / buf.sampleRate; src.loopEnd = (e + 1) / buf.sampleRate; }
+  const borjan = src.loopStart || 0, langd = (src.loopEnd || buf.duration) - borjan;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + tona);
+  src.connect(g).connect(ut || ac.destination);
+  src.start(t, borjan + ((fran % langd) + langd) % langd);
+  return { src, g };
+}
+export function stoppaSlinga(s, tona = 0.8) {
+  if (!s || !ac) return;
+  const t = ac.currentTime;
+  try { s.g.gain.cancelScheduledValues(t); s.g.gain.setValueAtTime(s.g.gain.value, t); s.g.gain.linearRampToValueAtTime(0, t + tona); s.src.stop(t + tona + 0.05); } catch { /* ok */ }
+}

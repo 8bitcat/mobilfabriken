@@ -13,6 +13,7 @@ import { $t } from './core/i18n.js';
 import { startaAppuppdatering } from './core/appuppdatering.js';
 import { startKop, kopIBolaget } from './core/kop.js';
 import { uppdateraMusik } from './core/musik.js';
+import { uppdateraMiljo } from './core/miljo.js';
 import { djuplankInit, djuplankOppna } from './core/djuplank.js';
 import { raknaDag } from './core/streak.js';   // 🔥 streak, notiser, kompisar och «Nytt i spelet» (0.10.0)
 import { pushInit } from './core/pushnotis.js';
@@ -234,6 +235,7 @@ function loop(nu) {
     if (A.handelser.length > 60) A.handelser.splice(0, A.handelser.length - 60);
   }
   uppdateraMusik(A);   // musiken följer epoken och skärmen (js/core/musik.js)
+  uppdateraMiljo(A);   // kontorsslingan under musiken, oberoende av den (js/core/miljo.js)
   UI.borja(b, A.t);
   b.fillStyle = '#0b0e1c'; b.fillRect(0, 0, UI.W, UI.H);
   try { A.scen?.rita(b, dt); } catch (e) { console.error(e); b.fillStyle = '#c9323a'; b.fillRect(0, 0, UI.W, 10); UI.text($t`FEL: ${String(e.message).toUpperCase().slice(0, 80)}`, 4, 2, 0xffffff); }

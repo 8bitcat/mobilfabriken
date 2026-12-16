@@ -1139,6 +1139,7 @@ export default {
   "MICROLED": "MICROLED",
   "MIKROVÅG MOBIL": "ميكرو موبايل",
   "MILJONEN": "المليون",
+  "MILJÖLJUD": "أصوات المكتب",
   "MINI USB": "MINI USB",
   "MINNE": "الذاكرة",
   "MINNESKORT": "بطاقة ذاكرة",

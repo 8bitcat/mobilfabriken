@@ -1139,6 +1139,7 @@ export default {
   "MICROLED": "MICROLED",
   "MIKROVÅG MOBIL": "ONDA MÓVEL",
   "MILJONEN": "O MILHÃO",
+  "MILJÖLJUD": "AMBIENTE",
   "MINI USB": "MINI USB",
   "MINNE": "RAM",
   "MINNESKORT": "CARTÃO MEM.",

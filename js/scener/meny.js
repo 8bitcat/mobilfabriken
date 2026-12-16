@@ -4,6 +4,7 @@ import { F, W, rect, text, textB, knapp, panel, stycke, ikon, morkna } from '../
 import { hud, flikrad } from './ram.js';
 import { sattLjud, ljudPa } from '../core/ljud.js';
 import { musikPa, sattMusik } from '../core/musik.js';
+import { miljoFinns, miljoPa, sattMiljo } from '../core/miljo.js';
 import { VERSION, DATE, TITLE } from '../version.js';
 // versionstitlarna som nycklar (TITLE skrivs i js/version.js och visas med $t nedan)
 $n('Konsolfabriken 1982'); $n('Forska fram spelen'); $n('Femton språk'); $n('Fem nya genrer'); $n('Spelserier'); $n('Tuffare marknad'); $n('Tydligare menyer'); $n('Streaks och kompisar'); $n('Mer ljud'); $n('Egna konsoler');
@@ -34,15 +35,19 @@ export function meny(A) {
       text($t('INSTÄLLNINGAR'), 14, 33, F.text);
       // etiketten slutar före knappen (x 130), förklaringen ligger under knappen
       const vaxel = (y, namn, pa, klick, info) => { text(namn, 14, y + 2, F.text); knapp(130, y, 52, 10, pa ? $t('PÅ') : $t('AV'), { stil: pa ? 'gron' : 'morkt', klick }); if (info) text(info, 14, y + 12, F.dim2); };
-      vaxel(44, $t('PAUSA NÄR NÅGOT HÄNDER'), G.installningar.autopaus, () => { G.installningar.autopaus = !G.installningar.autopaus; }, $t('BYGGE KLART, FORSKNING KLAR, MÅL …'));
-      vaxel(62, $t('LJUD'), ljudPa(), () => { sattLjud(!ljudPa()); G.installningar.ljud = ljudPa(); });
-      vaxel(74, $t('MUSIK'), musikPa(), () => sattMusik(!musikPa()));
+      // MILJÖLJUD (kontorsslingan, js/core/miljo.js) syns bara när det finns en godkänd slinga; då flyttas raderna ihop
+      const m = miljoFinns() && !konsol, d = m ? 11 : 12, y0 = m ? 42 : 44, yL = 62;
+      vaxel(y0, $t('PAUSA NÄR NÅGOT HÄNDER'), G.installningar.autopaus, () => { G.installningar.autopaus = !G.installningar.autopaus; }, $t('BYGGE KLART, FORSKNING KLAR, MÅL …'));
+      vaxel(yL, $t('LJUD'), ljudPa(), () => { sattLjud(!ljudPa()); G.installningar.ljud = ljudPa(); });
+      vaxel(yL + d, $t('MUSIK'), musikPa(), () => sattMusik(!musikPa()));
+      if (m) vaxel(yL + 2 * d, $t('MILJÖLJUD'), miljoPa(), () => sattMiljo(!miljoPa()));
+      const y1 = m ? 96 : 86;
       // samma inställning gäller konsolerna och (från 2007) telefonerna
-      text(konsol ? $t('KONSOLEN RITAS SOM') : $t('TELEFONEN RITAS SOM'), 14, 86, F.text);
-      knapp(14, 94, 80, 10, $t('RIKTIG 3D'), { stil: 'dim', aktiv: G.installningar.telefon !== 'pixel', klick: () => { G.installningar.telefon = '3d'; } });
-      knapp(100, 94, 82, 10, $t('PIXEL'), { stil: 'dim', aktiv: G.installningar.telefon === 'pixel', klick: () => { G.installningar.telefon = 'pixel'; } });
-      vaxel(112, $t('SNABBT LÄGE'), G.installningar.snabbt, () => { G.installningar.snabbt = !G.installningar.snabbt; }, $t('KONTOREN KOSTAR HALVA PRISET'));
-      knapp(14, 134, 168, 12, $t('VISA HANDLEDNINGEN IGEN'), { stil: 'bla', klick: () => { G.handledning = { steg: 0, klar: false, av: false }; A.go('kontor'); } });
+      text(konsol ? $t('KONSOLEN RITAS SOM') : $t('TELEFONEN RITAS SOM'), 14, y1, F.text);
+      knapp(14, y1 + 8, 80, 10, $t('RIKTIG 3D'), { stil: 'dim', aktiv: G.installningar.telefon !== 'pixel', klick: () => { G.installningar.telefon = '3d'; } });
+      knapp(100, y1 + 8, 82, 10, $t('PIXEL'), { stil: 'dim', aktiv: G.installningar.telefon === 'pixel', klick: () => { G.installningar.telefon = 'pixel'; } });
+      vaxel(m ? 116 : 112, $t('SNABBT LÄGE'), G.installningar.snabbt, () => { G.installningar.snabbt = !G.installningar.snabbt; }, $t('KONTOREN KOSTAR HALVA PRISET'));
+      knapp(14, m ? 137 : 134, 168, 12, $t('VISA HANDLEDNINGEN IGEN'), { stil: 'bla', klick: () => { G.handledning = { steg: 0, klar: false, av: false }; A.go('kontor'); } });
       knapp(14, 150, 168, 12, sparat || $t('SPARA NU'), { stil: 'morkt', klick: () => { A.spara(); sparat = $t('SPARAT!'); } });
       knapp(14, 166, 168, 12, $t('TILL STARTSKÄRMEN'), { stil: 'morkt', klick: () => { A.spara(); A.G = null; A.go('start'); } });
       knapp(14, 182, 168, 10, $t('TILLBAKA TILL SPELET'), { stil: 'gron', klick: () => A.go('kontor') });

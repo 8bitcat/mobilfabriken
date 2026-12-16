@@ -7,14 +7,49 @@
 // Varje låt är 8 takter: ett motiv på fyra steg följer ackorden (AABA-form), basen och trummorna efter epoken, och en
 // seedad slump gör att samma epok och stämning alltid låter likadant. Byte sker mjukt (uttoning).
 // Av/på: MENY → MUSIK (localStorage mobilfabriken.musik, gäller alla bolag). LJUD av stänger också musiken.
-import { hamtaAc, ljudPa, ljudlage, kopplaMusik } from './ljud.js';
+import { hamtaAc, ljudPa, ljudlage, kopplaMusik, hamtaBuffer, startaSlinga, stoppaSlinga } from './ljud.js';
 import { APPLAGE } from './applage.js';
 
 const KEY = 'mobilfabriken.musik';
 let pa = (() => { try { return localStorage.getItem(KEY) !== '0'; } catch { return true; } })();
 export const musikPa = () => pa;
 kopplaMusik(() => pa);   // ljudlöst läge: med musiken på hörs spelet ändå (ljud.js ljudlage)
-export function sattMusik(v) { pa = !!v; try { localStorage.setItem(KEY, pa ? '1' : '0'); } catch { /* ok */ } if (!pa) tona(0); ljudlage(); }
+export function sattMusik(v) { pa = !!v; try { localStorage.setItem(KEY, pa ? '1' : '0'); } catch { /* ok */ } if (!pa) { tona(0); stoppaFil(); } ljudlage(); }
+
+// ---------- AI-musiken i Smartphone Empire (16 dec) ----------
+// Carl 16 dec: «fixa musik att ha i bakgrunden spelas lågt ovanpå det ska det finnas en slinga från ett kontor … de ska
+// vara oberoende av varandra». Telefonspelet spelar lugna ACE-Step-låtar (ai-ljud/gen_se_lugn_musik.py, valda och
+// slingade av se_lugn_valj.py) från audio/music/<stämning>.m4a, lågt. Kontorsslingan är js/core/miljo.js, med egen
+// volym och egen knapp. Konsolspelet (Console Empire) behåller syntmusiken nedan. Saknas en fil eller går den inte att
+// avkoda tar syntmusiken över.
+// MUSIK_VOL: uppspelningsnivå per låt. Filerna ligger på −20 LUFS; 0,16 ≈ −36 LUFS, ungefär 9 dB under en typisk
+// ljudeffekt och 4,5 dB över kontorsslingan (mätt med tools/ljudmix.py --minut, BESLUT.md 16 dec).
+const MUSIK_VOL = { tema: 0.16, arbete: 0.16, fest: 0.16 };
+const filmusik = (A) => APPLAGE !== 'konsol' && A.G?.lage !== 'konsol' && !filFel;
+let filFel = false, filKalla = null, filOnskad = null;
+const filBuf = {};                 // stämning → avkodad låt (högst två i minnet)
+let filOrdning = [];
+let filUt = null;
+function stoppaFil() { if (filKalla) { stoppaSlinga(filKalla, 0.6); filKalla = null; } filOnskad = null; }
+function uppdateraFil(ac, ska, st) {
+  if (!ska) { stoppaFil(); return; }
+  if (filKalla?.namn === st || filOnskad === st) return;
+  filOnskad = st;
+  const klar = (buf) => {
+    if (filOnskad !== st) return;
+    filOnskad = null;
+    if (!buf) { filFel = true; stoppaFil(); return; }
+    filBuf[st] = buf; filOrdning = [st, ...filOrdning.filter((n) => n !== st)];
+    for (const n of filOrdning.slice(2)) delete filBuf[n];
+    filOrdning = filOrdning.slice(0, 2);
+    if (!filUt) { filUt = ac.createGain(); filUt.gain.value = 1; filUt.connect(ac.destination); }
+    if (filKalla) stoppaSlinga(filKalla, 1.5);
+    filKalla = startaSlinga(buf, MUSIK_VOL[st] ?? 0.16, filUt, { tona: filKalla ? 1.5 : 2.5 });
+    filKalla.namn = st;
+  };
+  if (filBuf[st]) klar(filBuf[st]);
+  else hamtaBuffer(`audio/music/${st}.m4a`).then(klar);
+}
 
 const SKALA = [0, 2, 4, 5, 7, 9, 11];
 const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -163,7 +198,7 @@ function tona(mal, sek = 0.4) {
 }
 function tick() {
   const ac = hamtaAc(); if (!ac || !lat) return;
-  if (!pa || !ljudPa()) { nasta = ac.currentTime + 0.05; return; }   // av: inga noter alls (sparar batteri)
+  if (!pa || !ljudPa() || synthTyst) { nasta = ac.currentTime + 0.05; return; }   // av: inga noter alls (sparar batteri)
   while (nasta < ac.currentTime + 0.12) {
     if (nasta < ac.currentTime - 0.2) nasta = ac.currentTime + 0.02;   // fliken låg i bakgrunden: hoppa fram
     spelaSteg(ac, lat, steg % lat.steg, nasta);
@@ -173,13 +208,16 @@ function tick() {
   }
 }
 // anropas varje bildruta från main.js: väljer epok och stämning efter spelläget
-let senast = '';
+let senast = '', synthTyst = false;
 export function uppdateraMusik(A) {
   const ac = hamtaAc();
   if (!ac || ac.state !== 'running') return;
   const ska = pa && ljudPa() && !A.test;
   utgang(ac);
-  if (!ska) { if (volym > 0) tona(0, 0.3); return; }
+  const fil = filmusik(A);
+  uppdateraFil(ac, ska && fil, stamningFor(A.scenNamn));
+  synthTyst = fil;                 // filmusiken spelar (eller laddas): inga syntnoter
+  if (!ska || fil) { if (volym > 0) tona(0, 0.3); return; }
   const ar = A.G ? new Date(Date.UTC(2007, 0, 1) + Math.floor(A.G.dag) * 864e5).getUTCFullYear() : APPLAGE === 'telefon' ? 2007 : 1982;
   const epok = epokFor(ar), stamning = stamningFor(A.scenNamn), nyckel = epok + '/' + stamning;
   if (nyckel !== senast) {
@@ -191,5 +229,6 @@ export function uppdateraMusik(A) {
   if (!timer) timer = setInterval(tick, 25);
   if (volym === 0 && !onskad) tona(lat.stamning === 'arbete' ? 0.5 : 0.65, 1.2);
 }
-// för tester: låtens noter utan att spela dem
+// för tester: låtens noter utan att spela dem, och vilken fil som spelas
 export const _komponera = komponera;
+export const _filmusik = () => ({ spelar: filKalla?.namn || null, laddar: filOnskad, fel: filFel, iMinnet: [...filOrdning], vol: filKalla ? MUSIK_VOL[filKalla.namn] : 0 });

@@ -49,7 +49,7 @@ koll('status 0 godtas: filerna läses', L.lasta === ANTAL, `lästa ${L.lasta}`);
 // Playwrights Chromium saknar AAC-avkodaren på vissa datorer – då kan avkodningen inte provas här
 const aac = await p.evaluate(() => new Audio().canPlayType('audio/mp4; codecs="mp4a.40.2"'));
 if (aac) {
-  koll('filerna avkodas', L.avkodade === ANTAL, `avkodade ${L.avkodade}`);
+  koll('filerna avkodas', L.avkodade >= ANTAL, `avkodade ${L.avkodade} (effekterna + musiken på startskärmen, 16 dec)`);
   const fore = L.kallor;
   await p.evaluate(async () => { const l = await import('/js/core/ljud.js'); l.sattLjud(true); l.spela('kaching'); });
   await p.waitForTimeout(300);

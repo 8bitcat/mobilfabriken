@@ -1139,6 +1139,7 @@ export default {
   "MICROLED": "MICROLED",
   "MIKROVÅG MOBIL": "DI ĐỘNG VI SÓNG",
   "MILJONEN": "TRIỆU MÁY",
+  "MILJÖLJUD": "ÂM THANH NỀN",
   "MINI USB": "MINI USB",
   "MINNE": "BỘ NHỚ",
   "MINNESKORT": "THẺ NHỚ",
