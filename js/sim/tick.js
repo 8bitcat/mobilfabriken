@@ -100,7 +100,12 @@ function manad(G) {
   const forra = G.stat.manad || { intakt: 0, kostnad: 0 };
   const m = { intakt: s.intakt - (forra.ar === a ? forra.intakt : 0), kostnad: s.kostnad - (forra.ar === a ? forra.kostnad : 0) };
   G.stat.manad = { ar: a, intakt: s.intakt, kostnad: s.kostnad };
-  if (G.dag > startDag(G) + 1 && (m.intakt || m.kostnad)) signal(G, 'toast', { text: `${manadText(G.dag - 1)}: ${m.intakt - m.kostnad >= 0 ? '+' : ''}${kr(m.intakt - m.kostnad)}`, farg: m.intakt >= m.kostnad ? 'gron' : 'rod', ljud: 'mynt' });
+  // 0.13.0 (apprapporten m14): ett minus den månad en ny modells fabrik betalades får en rad som förklarar det –
+  // fabriken betalas en gång, och försäljningen tar igen det
+  const res = m.intakt - m.kostnad;
+  const fabrik = res < 0 ? G.produkter.filter((p) => p.lanseradDag > G.dag - 32 && p.lanseradDag <= G.dag).reduce((sum, p) => sum + (p.kostnader?.fabrik || 0), 0) : 0;
+  const forklaring = fabrik > 0 && fabrik >= -res * 0.5 ? $t`FABRIKEN (${kr(fabrik)}) BETALAS EN GÅNG. FÖRSÄLJNINGEN TAR IGEN DET.` : undefined;
+  if (G.dag > startDag(G) + 1 && (m.intakt || m.kostnad)) signal(G, 'toast', { text: `${manadText(G.dag - 1)}: ${res >= 0 ? '+' : ''}${kr(res)}`, farg: m.intakt >= m.kostnad ? 'gron' : 'rod', ljud: 'mynt', forklaring });
 }
 
 function nyar(G) {

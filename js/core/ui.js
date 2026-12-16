@@ -5,6 +5,11 @@ import { SMALL, BIG, eachTextPixel, textW } from './floor-pix.js';
 import { LANG_INFO } from './i18n.js';
 
 export const W = 384, H = 216;
+// 0.13.0 (apprapporten 17 dec, u1/u2): ritytan är 384×228. Toppraden är 22 bildpunkter (40 pt) och flikraden 18 (31 pt),
+// men scenerna ritar som förut i 384×216 med innehållet mellan y 14 och 202. Innehållet förskjuts med U.oy (OY = 8 i
+// scenerna med ram, OY_FRI = 6 i helskärmsscenerna). Klickytor och märken (U.hits, U.mark) står i rityta-koordinater, så
+// att robotarna kan räkna med bredden 384 som förut. klick- och dragfunktionerna får scenens koordinater.
+export const CH = 228, OY = 8, OY_FRI = 6;
 // färger (Neonnatts mörka paneler + Pixelcitys guld/grön/röd)
 export const F = {
   bg: 0x0b0e1c, bg2: 0x10142a, panel: 0x151b2e, panel2: 0x1b2340, panel3: 0x232c4e, hi: 0x2f3a62, lo: 0x070912, skugga: 0x05060f,
@@ -20,11 +25,21 @@ export const ljusa = (c, t) => mixa(c, 0xffffff, t);
 export const morka = (c, t) => mixa(c, 0x000000, t);
 
 // ---------- tillstånd ----------
-export const U = { ctx: null, t: 0, hits: [], forraHits: [], mus: { x: -1, y: -1, ned: false }, drag: null, mark: {}, cursor: 'default', klickat: false };
+export const U = { ctx: null, t: 0, hits: [], forraHits: [], mus: { x: -1, y: -1, ned: false }, drag: null, mark: {}, cursor: 'default', klickat: false, oy: 0 };
 export function borja(ctx, t) { U.ctx = ctx; U.t = t; U.forraHits = U.hits; U.hits = []; U.mark = {}; U.cursor = 'default'; }
-export function hit(x, y, w, h, o = {}) { U.hits.push({ x, y, w, h, ...o }); if (o.namn) U.mark[o.namn] = { x, y, w, h }; if ((o.klick || o.drag) && inne(x, y, w, h)) U.cursor = 'pointer'; }
-export const markera = (namn, x, y, w, h) => { U.mark[namn] = { x, y, w, h }; };
-export const inne = (x, y, w, h) => U.mus.x >= x && U.mus.x < x + w && U.mus.y >= y && U.mus.y < y + h;
+// ritar och registrerar i förskjutningen oy (main.js sätter scenens, hud() och flikrad() ritar i 0)
+export function forskjut(oy) { U.oy = oy; U.ctx?.setTransform(1, 0, 0, 1, 0, oy); }
+export function iRitytan(fn) { const fore = U.oy; forskjut(0); try { return fn(); } finally { forskjut(fore); } }
+export const musY = () => U.mus.y - U.oy;   // pekaren i scenens koordinater
+export function hit(x, y, w, h, o = {}) {
+  const oy = U.oy, d = { x, y: y + oy, w, h, ...o, oy };
+  if (oy) { if (o.klick) d.klick = (kx, ky) => o.klick(kx, ky - oy); if (o.drag) d.drag = (kx, ky, f) => o.drag(kx, ky - oy, f); }
+  U.hits.push(d); if (o.namn) U.mark[o.namn] = { x, y: y + oy, w, h }; if ((o.klick || o.drag) && inne(x, y, w, h)) U.cursor = 'pointer';
+}
+export const markera = (namn, x, y, w, h) => { U.mark[namn] = { x, y: y + U.oy, w, h }; };
+// ett märke i scenens koordinater (handledningen pekar på det i samma förskjutning som den ritar i)
+export const markS = (namn) => { const m = U.mark[namn]; return m && { ...m, y: m.y - U.oy }; };
+export const inne = (x, y, w, h) => U.mus.x >= x && U.mus.x < x + w && U.mus.y >= y + U.oy && U.mus.y < y + U.oy + h;
 const traff = (lista, x, y) => { for (let i = lista.length - 1; i >= 0; i--) { const h = lista[i]; if (x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h && (h.klick || h.drag || h.block)) return h; } return null; };
 // närmaste knapp inom tol spelpixlar. Ligger trycket på en spärryta (en ruta ovanpå spelet) räknas bara
 // knapparna som ritats efter den, alltså de som ligger ovanpå.
@@ -211,12 +226,13 @@ export function lista(x, y, w, h, antal, radH, ritaRad, sk) {
   U.ctx.restore();
   // klickytorna klipps till listan som ritningen: en halvt synlig rad går bara att trycka på där den syns,
   // och ytor helt utanför listan tas bort. Radernas märken (robotar, handledningen) klipps likadant.
-  const klipp = (r) => { const y0 = Math.max(r.y, y), y1 = Math.min(r.y + r.h, y + h); if (y1 <= y0) return false; r.y = y0; r.h = y1 - y0; return true; };
+  const ay = y + U.oy;   // klickytor och märken står i rityta-koordinater
+  const klipp = (r) => { const y0 = Math.max(r.y, ay), y1 = Math.min(r.y + r.h, ay + h); if (y1 <= y0) return false; r.y = y0; r.h = y1 - y0; return true; };
   U.hits = U.hits.filter((hh, i) => i < hitsFore || klipp(hh));
   for (const k in U.mark) if (U.mark[k] !== markFore[k] && !klipp(U.mark[k])) { if (k in markFore) U.mark[k] = markFore[k]; else delete U.mark[k]; }
   if (maxS > 0) { const th = Math.max(8, Math.round(h * h / (antal * radH))), ty = y + Math.round((h - th) * sk.v / maxS); rect(x + w - 2, y, 2, h, F.lo); rect(x + w - 2, ty, 2, th, F.hi); }
   // rullytan läggs UNDER raderna så att knapparna i raderna går att trycka på
-  U.hits.splice(hitsFore, 0, { x, y, w, h, hjul: (dy) => { sk.v += dy; }, drag: maxS > 0 ? (mx, my, fas) => { if (fas === 'start') { sk.dragY = my; sk.dragV = sk.v; } else sk.v = sk.dragV - (my - sk.dragY); } : null, block: true });
+  U.hits.splice(hitsFore, 0, { x, y: ay, w, h, oy: U.oy, hjul: (dy) => { sk.v += dy; }, drag: maxS > 0 ? (mx, my, fas) => { if (fas === 'start') { sk.dragY = my; sk.dragV = sk.v; } else sk.v = sk.dragV - (my - sk.dragY); } : null, block: true });
   return maxS;
 }
 

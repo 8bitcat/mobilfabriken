@@ -22,7 +22,7 @@ const r = await p.evaluate(async () => {
   const bild = async () => { for (let q = 0; q < 3; q++) await new Promise((r) => requestAnimationFrame(r)); };
   await bild();
   const cv = document.getElementById('c'), rc = cv.getBoundingClientRect();
-  const sk = (gx, gy) => [rc.left + gx / 384 * rc.width, rc.top + gy / 216 * rc.height];
+  const sk = (gx, gy) => [rc.left + gx / 384 * rc.width, rc.top + gy / 228 * rc.height];
   const pe = (typ, gx, gy) => { const [x, y] = sk(gx, gy); cv.dispatchEvent(new PointerEvent(typ, { pointerId: 7, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, isPrimary: true })); };
   const dra = async (x0, y0, x1, y1) => { pe('pointerdown', x0, y0); await bild(); for (let i = 1; i <= 6; i++) { pe('pointermove', x0 + (x1 - x0) * i / 6, y0 + (y1 - y0) * i / 6); await bild(); } pe('pointerup', x1, y1); await bild(); await bild(); };
   // en gren i trädet som syns

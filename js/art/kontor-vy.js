@@ -1,6 +1,6 @@
 // Ritar kontoret med möbler och personal – används av KONTORET (navet) och BYGG (byggläget).
 // o.platser: visa platserna (byggläget) med o.platsKlick(plats) och o.passar(plats) → bool
-import { U, F, W, rect, ram, text, hit, tw, ljusa } from '../core/ui.js';
+import { U, F, W, rect, ram, text, hit, tw, ljusa, musY } from '../core/ui.js';
 import { drawPerson } from '../core/people.js';
 import { Pix } from './kit.js';
 import { rum } from './kontor-art.js';
@@ -25,6 +25,13 @@ function bordSprite(b) {
 const STOLAR = new Map();
 function stolSprite(id) { let s = STOLAR.get(id); if (!s) { const P = new Pix(22, 20); ritaStol(P, id, 11, 2); s = P.flush(); STOLAR.set(id, s); } return s; }
 
+// en flyttkartong, 10×8 med tejp
+function kartong(ctx, x, y) {
+  ctx.fillStyle = '#5a3a1c'; ctx.fillRect(x, y, 10, 8);
+  ctx.fillStyle = '#b07a42'; ctx.fillRect(x + 1, y + 1, 8, 6);
+  ctx.fillStyle = '#c9925a'; ctx.fillRect(x + 1, y + 1, 8, 2);
+  ctx.fillStyle = '#e8d6a8'; ctx.fillRect(x + 4, y + 1, 2, 6);
+}
 export function ritaKontor(ctx, A, o = {}) {
   const G = A.G, k = G.kontor, { bild, L } = rum(k);
   neonLage(G.lage);   // neonskylten säger SPEL hos ett konsolbolag
@@ -64,16 +71,44 @@ export function ritaKontor(ctx, A, o = {}) {
         return;
       }
       if (b.stol) ctx.drawImage(stolSprite(b.stol), p.x + 18 - 11, p.fy - 35);
+      // 0.13.0 (apprapporten a6/m10): medan bygget går arbetar teamet – lutar sig fram mot skärmen, skriver och
+      // sträcker ibland på sig (en sekund var 11:e sekund, olika för var och en)
+      const bygger = person && !o.platser && G.projekt.some((x) => x.status === 'bygger');
+      const fas = (A.t + i * 2.3) % 11, strack = bygger && fas < 1, lut = bygger && !strack && fas % 4 < 2.6;
+      // flytten (a10): var och en bär in en kartong från vänster kant till sitt bord, sätter ner den och sätter sig
+      const ordn = person ? G.personal.indexOf(person) : 0, ft = o.flytt != null ? (o.flytt - ordn * 0.3) / 1.8 : 1;
+      if (person && o.flytt != null && ft < 1) {
+        const f = Math.max(0, ft), x0 = kx - 16, x1 = p.x + 18, x = Math.round(x0 + (x1 - x0) * f), y = p.fy + 10;
+        if (ft > 0) {
+          const steg = Math.floor(A.t * 8) % 2;
+          drawPerson(ctx, x, y, person.look, 'right', 7 + steg);
+          kartong(ctx, x - 5, y - 24 - steg);
+        }
+        plats('bord', i, p.x + 2, p.fy - 30, 56, 34);
+        return;
+      }
+      if (person && o.flytt != null && o.flytt < 4.6) kartong(ctx, p.x + 36, p.fy + 2);   // kartongen står kvar en stund
       if (person) {
         const blink = Math.floor(A.t * 0.7 + i * 1.7) % 9 === 0;
-        drawPerson(ctx, p.x + 18, p.fy, person.look, 'down', blink ? 4 : 5);
+        drawPerson(ctx, p.x + 18, p.fy + (lut ? 1 : 0), person.look, 'down', strack ? 10 : blink ? 4 : 5);
         if (!o.platser) hit(p.x + 8 - kx, p.fy - 40 - ky, 22, 30, { klick: () => A.go('personal'), namn: 'person-' + i });
       }
       const sp = bordSprite(b); ctx.drawImage(sp.c, p.x - sp.ox, p.fy - sp.oy);
-      if (person && G.projekt.some((x) => x.status === 'bygger')) { ctx.fillStyle = 'rgba(191,224,255,.10)'; ctx.fillRect(p.x + 11, p.fy - 33, 14, 10); }
+      if (person && G.projekt.some((x) => x.status === 'bygger')) {
+        ctx.fillStyle = 'rgba(191,224,255,.10)'; ctx.fillRect(p.x + 11, p.fy - 33, 14, 10);
+        // händerna på tangentbordet: två fingrar som slår växelvis (och tecken som rullar på skärmen)
+        if (bygger && !strack) {
+          const slag = Math.floor(A.t * 9 + i * 3) % 4, hy = p.fy - 21;
+          ctx.fillStyle = '#e8c9a8';
+          ctx.fillRect(p.x + 14 + (slag === 1 ? 1 : 0), hy - (slag === 0 ? 1 : 0), 2, 1);
+          ctx.fillRect(p.x + 20 - (slag === 3 ? 1 : 0), hy - (slag === 2 ? 1 : 0), 2, 1);
+          ctx.fillStyle = 'rgba(191,224,255,.55)';
+          const rad = Math.floor(A.t * 4 + i) % 4; ctx.fillRect(p.x + 13, p.fy - 31 + rad * 2, 4 + ((rad * 3 + i) % 6), 1);
+        }
+      }
       if (person && !o.platser) {
         const roll = ROLLER[person.roll];
-        if (trangt) { if (U.mus.x + kx >= p.x + 6 && U.mus.x + kx < p.x + 54 && U.mus.y + ky >= p.fy - 40 && U.mus.y + ky < p.fy + 6) hover = { person, roll, x: p.x + 18, y: p.fy - 44 }; }
+        if (trangt) { if (U.mus.x + kx >= p.x + 6 && U.mus.x + kx < p.x + 54 && musY() + ky >= p.fy - 40 && musY() + ky < p.fy + 6) hover = { person, roll, x: p.x + 18, y: p.fy - 44 }; }
         else { const rn = roll.namn, nw = Math.max(tw(person.namn), tw(rn)) + 6, nx = p.x + 4, ny = p.fy + 6; rect(nx + 1, ny + 1, nw, 14, 0x05060f); rect(nx, ny, nw, 14, F.papper); ram(nx, ny, nw, 14, 0xb9ad94); text(person.namn, nx + 3, ny + 2, F.blak); text(rn, nx + 3, ny + 8, roll.farg); }
       }
       plats('bord', i, p.x + 2, p.fy - 30, 56, 34);

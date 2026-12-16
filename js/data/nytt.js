@@ -6,6 +6,13 @@ import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
 
 export const NYTT = [
+  { v: '0.13.0', rubrik: $t('STÖRRE KNAPPAR OCH ETT LEVANDE KONTOR'), rader: [
+    $t('STÖRRE TOPPRAD OCH FLIKRAD, OVANFÖR IPHONENS HEMLINJE'),
+    $t('EN FARTKNAPP SOM STEGAR FRÅN 1× TILL 8×, OCH MENYKNAPPEN HAR FÅTT TEXT'),
+    $t('LAPPAR OCH RUTOR LÄGGER SIG INTE ÖVER KNAPPEN DU SKA TRYCKA PÅ'),
+    ...(APPLAGE !== 'konsol' ? [$t('PRISET BÖRJAR PÅ RIMLIGT PRIS, OCH VILKA? VISAR DELARNA SOM ÄR FÖR GAMLA')] : []),
+    $t('TEAMET ARBETAR VID DATORERNA, OCH FLYTTEN TILL ETT NYTT KONTOR FIRAS'),
+  ] },
   { v: '0.12.1', rubrik: $t('NYA LJUD'), rader: [
     $t('NYA LJUDEFFEKTER I HELA SPELET'),
     // den nya musiken och kontorsslingan gäller bara telefonspelet (Console Empire behåller syntmusiken)

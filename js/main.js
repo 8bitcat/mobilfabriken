@@ -23,6 +23,10 @@ import { VERSION } from './version.js';   // 🔗 smartphoneempire://julhandel �
 import { APPLAGE } from './core/applage.js';
 
 export const DAG_SEK = 2;
+// 0.13.0 (u1/u2): scenerna med topprad och flikrad förskjuts 8 bildpunkter (toppraden är 22 i stället för 14),
+// helskärmsscenerna (start, show, reklam, flerspel) 6, så att de står mitt i ritytan på 228
+const MED_RAM = new Set(['kontor', 'design', 'personal', 'bygg', 'lansering', 'telefoner', 'forskning', 'nyheter', 'bolaget', 'meny', 'gavor', 'studios', 'butik', 'kompis']);
+const scenOy = () => (MED_RAM.has(A.scenNamn) ? UI.OY : UI.OY_FRI);
 const $ = (s) => document.querySelector(s);
 // texterna i index.html följer språket: svenskan står i HTML-filen, här sätts den översatta (på svenska samma text)
 document.title = $t('Mobilfabriken');
@@ -39,16 +43,24 @@ const appstore = $('#appstore');
 if (appstore) appstore.textContent = ({ sv: 'Hämta i App Store', en: 'Download on the App Store', es: 'Descárgalo en el App Store', de: 'Laden im App Store', fr: "Télécharger dans l'App Store", pl: 'Pobierz z App Store', it: 'Scarica su App Store', pt: 'Descarregar na App Store', nl: 'Download in de App Store', nb: 'Last ned fra App Store', da: 'Hent i App Store', id: 'Unduh di App Store', tr: "App Store'dan İndirin", vi: 'Tải về trên App Store', ar: 'حمّله من App Store' })[document.documentElement.lang] || 'Download on the App Store';
 const iAppen = !!window.Capacitor?.isNativePlatform?.();
 const stage = $('#spel'), cv = $('#c'), ctx = cv.getContext('2d'), falt = $('#falt');
-const buf = document.createElement('canvas'); buf.width = UI.W; buf.height = UI.H;
+const buf = document.createElement('canvas'); buf.width = UI.W; buf.height = UI.CH;
 const b = buf.getContext('2d'); b.imageSmoothingEnabled = false;
 Vy3d.init($('#gl'), stage);
 
 let skala = 3, dpr = 1, ack = 0, senast = performance.now(), sparadDag = -1, sparatG = null;
+const glid = { bild: null, t0: -9, dir: -1 };   // skärmbytet (a8)
 
 export const A = {
   G: null, scen: null, scenNamn: '', t: 0, test: new URLSearchParams(location.search).has('test'),
   go(namn, o = {}) {
     if (!SCENER[namn]) namn = 'kontor';
+    // 0.13.0 (apprapporten a8): byte mellan två skärmar med topprad och flikrad glider 0,15 s i stället för ett hårt klipp
+    if (MED_RAM.has(A.scenNamn) && MED_RAM.has(namn) && namn !== A.scenNamn && !A.test) {
+      if (!glid.bild) { glid.bild = document.createElement('canvas'); glid.bild.width = UI.W; glid.bild.height = UI.CH; }
+      const g = glid.bild.getContext('2d'); g.clearRect(0, 0, UI.W, UI.CH); g.drawImage(buf, 0, 0);
+      const ordning = ['kontor', 'bygg', 'personal', 'telefoner', 'design', 'studios', 'forskning', 'bolaget', 'nyheter', 'kompis', 'butik'];
+      glid.t0 = A.t; glid.dir = ordning.indexOf(namn) >= ordning.indexOf(A.scenNamn) ? -1 : 1;
+    }
     A.scen?.exit?.();
     A.dolj();
     if (A.G) kopIBolaget(A.G);   // guldytor och köp som väntat (köp i appen)
@@ -77,7 +89,7 @@ export const A = {
       placeraUpp();
     } else {
       falt.classList.remove('upp');
-      falt.style.left = Math.round(rect.x * k) + 'px'; falt.style.top = Math.round(rect.y * k) + 'px';
+      falt.style.left = Math.round(rect.x * k) + 'px'; falt.style.top = Math.round((rect.y + scenOy()) * k) + 'px';
       falt.style.width = Math.round(rect.w * k) + 'px'; falt.style.height = Math.round(rect.h * k) + 'px';
       falt.style.fontSize = Math.max(16, Math.round(rect.h * k * 0.62)) + 'px';   // under 16 px zoomar iPhone in
     }
@@ -103,13 +115,15 @@ function placeraUpp() {
 const pek = () => matchMedia('(pointer: coarse)').matches;   // mobil eller surfplatta
 function fit() {
   dpr = window.devicePixelRatio || 1;
-  const w = window.innerWidth, h = window.innerHeight;
-  const s = Math.min(w * dpr / UI.W, h * dpr / UI.H);
+  // 0.13.0 (u2): hemlinjens marginal (body har padding-bottom: env(safe-area-inset-bottom)) dras av från höjden
+  const nere = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+  const w = window.innerWidth, h = window.innerHeight - nere;
+  const s = Math.min(w * dpr / UI.W, h * dpr / UI.CH);
   // Dator: hela steg ger knivskarpa pixlar; mellan 1,5 och 2 hellre lite ojämna pixlar än en pytteliten bild.
   // Pekskärm: fyll skärmen helt. Avrundat nedåt tappade en iPhone i Safari en sjundedel (4,65× → 4×), och
   // med 2–3 skärmpixlar per CSS-pixel syns de ojämna pixlarna inte.
   skala = pek() ? s : s >= 2 ? Math.floor(s) : s >= 1.5 ? s : Math.max(1, Math.floor(s)) || s;
-  cv.width = Math.round(UI.W * skala); cv.height = Math.round(UI.H * skala);
+  cv.width = Math.round(UI.W * skala); cv.height = Math.round(UI.CH * skala);
   cv.style.width = cv.width / dpr + 'px'; cv.style.height = cv.height / dpr + 'px';
   ctx.imageSmoothingEnabled = false;
   const stående = pek() && h > w && !A.staendeOk;
@@ -154,22 +168,24 @@ document.addEventListener('fullscreenchange', () => setTimeout(fit, 50));
 })();
 
 // ---------- pekare ----------
-const lokal = (e) => { const r = cv.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * UI.W), Math.floor((e.clientY - r.top) / r.height * UI.H)]; };
+const lokal = (e) => { const r = cv.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * UI.W), Math.floor((e.clientY - r.top) / r.height * UI.CH)]; };
+// scenens egna ner/flytta/upp får scenens koordinater (innehållet är förskjutet U.oy, ui.js)
+const sy = (y) => y - scenOy();
 cv.addEventListener('pointerdown', (e) => {
   Ljud.lasUpp(); if (A._falt) A.dolj();
   try { cv.setPointerCapture(e.pointerId); } catch { /* syntetiska eller redan släppta pekare */ }
   const [x, y] = lokal(e);
   // fingret är grövre än musen: ett tryck strax bredvid en knapp räknas som en träff
-  if (e.pointerType === 'mouse') { if (UI.pekareNer(x, y, 0)) Ljud.spela('klick'); else A.scen?.ner?.(x, y); }
+  if (e.pointerType === 'mouse') { if (UI.pekareNer(x, y, 0)) Ljud.spela('klick'); else A.scen?.ner?.(x, sy(y)); }
   else {
     // pekskärm: klicket väntar till fingret släpps (UI.pekareNerPek), så att man kan dra/skrolla från en knapp eller rad
     const r = UI.pekareNerPek(x, y, 3);
-    if (r === 'vantar' || r === 'inget') A.scen?.ner?.(x, y);   // inte under en spärrad ruta
+    if (r === 'vantar' || r === 'inget') A.scen?.ner?.(x, sy(y));   // inte under en spärrad ruta
   }
   e.preventDefault();
 });
-cv.addEventListener('pointermove', (e) => { const [x, y] = lokal(e); if (e.pointerType === 'mouse') UI.pekareFlytta(x, y); else UI.pekareFlyttaPek(x, y); A.scen?.flytta?.(x, y); });
-cv.addEventListener('pointerup', (e) => { const [x, y] = lokal(e); if (e.pointerType === 'mouse') UI.pekareUpp(x, y); else if (UI.pekareUppPek(x, y)) Ljud.spela('klick'); A.scen?.upp?.(x, y); });
+cv.addEventListener('pointermove', (e) => { const [x, y] = lokal(e); if (e.pointerType === 'mouse') UI.pekareFlytta(x, y); else UI.pekareFlyttaPek(x, y); A.scen?.flytta?.(x, sy(y)); });
+cv.addEventListener('pointerup', (e) => { const [x, y] = lokal(e); if (e.pointerType === 'mouse') UI.pekareUpp(x, y); else if (UI.pekareUppPek(x, y)) Ljud.spela('klick'); A.scen?.upp?.(x, sy(y)); });
 cv.addEventListener('pointercancel', (e) => { const [x, y] = lokal(e); UI.U.vantar = null; UI.pekareUpp(x, y); });
 cv.addEventListener('pointerleave', () => { if (!UI.U.drag) { UI.U.mus.x = -1; UI.U.mus.y = -1; } });
 cv.addEventListener('wheel', (e) => { const [x, y] = lokal(e); if (UI.hjul(x, y, Math.sign(e.deltaY) * 18)) e.preventDefault(); }, { passive: false });
@@ -207,7 +223,7 @@ function dagligt(A) {
 
 // ---------- loopen ----------
 function loop(nu) {
-  const dt = Math.min(0.1, (nu - senast) / 1000); senast = nu; A.t += dt;
+  const dt = Math.min(0.1, (nu - senast) / 1000); senast = nu; A.t += dt; A.dt = dt;
   const G = A.G;
   // autospar var 7:e dag räknas per bolag (byter man till ett bolag med lägre dag börjar räkningen om)
   // (förra bolagets toasts, kort och mål-lappar följer inte med till nästa bolag)
@@ -237,14 +253,24 @@ function loop(nu) {
   uppdateraMusik(A);   // musiken följer epoken och skärmen (js/core/musik.js)
   uppdateraMiljo(A);   // kontorsslingan under musiken, oberoende av den (js/core/miljo.js)
   UI.borja(b, A.t);
-  b.fillStyle = '#0b0e1c'; b.fillRect(0, 0, UI.W, UI.H);
+  UI.forskjut(0);
+  b.fillStyle = '#0b0e1c'; b.fillRect(0, 0, UI.W, UI.CH);
+  UI.forskjut(scenOy());   // scenen, handledningen och notiserna ritar i 384×216 (ui.js OY)
   try { A.scen?.rita(b, dt); } catch (e) { console.error(e); b.fillStyle = '#c9323a'; b.fillRect(0, 0, UI.W, 10); UI.text($t`FEL: ${String(e.message).toUpperCase().slice(0, 80)}`, 4, 2, 0xffffff); }
   A.mioRuta = null;   // handledningens ruta den här bildrutan (sätts i ritaHandledning)
   if (G && A.scenNamn !== 'start') ritaHandledning(A, dt);
   Notiser.rita(A, dt);
+  UI.forskjut(0);
+  // förra skärmens innehåll glider ut och tonar bort över den nya (toppraden och flikraden står still)
+  const gf = (A.t - glid.t0) / 0.15;
+  if (gf >= 0 && gf < 1 && glid.bild) {
+    const top = 22, h = UI.CH - 18 - top, dx = Math.round(glid.dir * gf * gf * 48);
+    b.save(); b.globalAlpha = 1 - gf; b.beginPath(); b.rect(0, top, UI.W, h); b.clip();
+    b.drawImage(glid.bild, 0, top, UI.W, h, dx, top, UI.W, h); b.restore();
+  }
   ctx.drawImage(buf, 0, 0, cv.width, cv.height);
-  if (Notiser.storOppen() || handledningAktiv(A)) Vy3d.blockera();
-  Vy3d.slutBild(skala, dpr);
+  if ((Notiser.storOppen() && !Notiser.kortVisar3d()) || handledningAktiv(A)) Vy3d.blockera();   // klar-kortet visar själv telefonen i 3D
+  Vy3d.slutBild(skala, dpr, scenOy());
   cv.style.cursor = UI.U.cursor;
   requestAnimationFrame(loop);
 }

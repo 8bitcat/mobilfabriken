@@ -1,7 +1,6 @@
 // Ramen runt spelet: HUD:en överst (bolag, kassa, FP, team, rykte, hastighet) och flikraden nederst.
-import { U, F, W, rect, ram, text, textB, knapp, ikon, hit, markera, inne, tw, kapa, ljusa, morka, mixa, BIG } from '../core/ui.js';
+import { U, F, W, CH, rect, ram, text, textB, knapp, ikon, hit, markera, inne, tw, kapa, ljusa, morka, mixa, iRitytan, BIG } from '../core/ui.js';
 import { kr, dec, datumText, arsdel, arAv } from '../sim/bas.js';
-import { ljudPa, sattLjud } from '../core/ljud.js';
 import { kontorsVarden } from '../sim/kontor.js';
 import { gavaKlar } from './gavor.js';
 import { $t, LANG_INFO } from '../core/i18n.js';
@@ -21,64 +20,98 @@ export const FLIKAR = [
   { id: 'kompis', namn: $t('KOMPISAR'), ikon: 'team' },
 ];
 
-export function hud(A) {
-  const G = A.G, b = G.bolag;
-  rect(0, 0, W, 14, 0x0a0d1a); rect(0, 13, W, 1, F.hi);
-  // kontorsknappen (Carl 2026-11-25: "vi behöver också ha en knapp till kontoret högst upp i vänstra hörnet"): huset tar
-  // alltid till KONTORET, från vilken skärm som helst. Namnet och datumet bredvid öppnar BOLAGET som förut.
-  const iKontoret = A.scenNamn === 'kontor', hovH = inne(0, 0, 13, 13);
-  const hc = iKontoret ? F.bla : hovH ? ljusa(F.gron, 0.12) : F.gron;
-  rect(1, 1, 11, 11, hc); rect(1, 1, 11, 1, ljusa(hc, 0.3)); rect(1, 11, 11, 1, morka(hc, 0.3));
-  ikon('hus', 3, 3, F.text);
-  hit(0, 0, 13, 13, { klick: () => { if (A.scenNamn !== 'kontor') A.go('kontor'); }, namn: 'hud-kontor' });
-  // namnet kapas i pixlar så att det slutar före KASSA (x 96); datumet är högst 43 px brett (slutar x 58),
-  // så årslinjen börjar på x 61 och täcker aldrig årtalets sista siffra
-  text(kapa(b.namn, 78), 15, 2, F.text);
-  text(datumText(G.dag), 15, 8, F.dim);
+// 0.13.0 (apprapporten 17 dec, u1): toppraden är 22 bildpunkter hög (40 pt på en iPhone) och ritas i ritytans egna
+// koordinater (iRitytan), ovanför scenens innehåll som förskjuts 8 bildpunkter (ui.js OY). Rutorna har egna ytor som inte
+// överlappar, guldplusset står bara vid KASSA, fem fartknappar blev två (❚❚ och en knapp som stegar 1× → 2× → 4× → 8×),
+// och ☰ har texten MENY. Ljudknappen finns i MENY (LJUD och MUSIK).
+export const TOPP_H = 22, FLIK_H = 18;
+// guiden pågår (stegen 1 …, inte välkomstrutan): designern gömmer VY-knapparna, notiserna lägger mållappen överst (u3)
+export const guidenPagar = (G) => { const h = G?.handledning; return !!(h && !h.klar && !h.av && h.steg > 0); };
+export const FARTER = [1, 2, 4, 8];
+// nästa fart när man trycker på fartknappen: står tiden still går den igen i farten man hade
+export function nastaFart(G, sup = arSupporter()) {
+  if (!G.fart) return G.fartFore || 1;
+  if (G.fart === 8) return sup ? 16 : 1;
+  if (G.fart >= 16) return 1;
+  return FARTER[FARTER.indexOf(G.fart) + 1] || 1;
+}
+export function hud(A) { iRitytan(() => hudRita(A)); }
+// värdet som visas närmar sig det riktiga på ungefär en halv sekund; en större ändring blinkar i 0,45 s
+const RAKNA = {};
+function rakna(namn, varde, A, stor) {
+  const r = RAKNA[namn] || (RAKNA[namn] = { vis: varde, mal: varde, t: -9, upp: true, G: A.G });
+  if (r.G !== A.G) { r.vis = r.mal = varde; r.G = A.G; r.t = -9; }   // nytt bolag: ingen räkning
+  if (varde !== r.mal) { const d = varde - r.mal; if (stor(d, varde)) { r.t = A.t; r.upp = d > 0; } r.mal = varde; }
+  const k = Math.min(1, (A.dt ?? 1 / 60) * 8);
+  r.vis += (r.mal - r.vis) * k; if (Math.abs(r.mal - r.vis) < (namn === 'fp' ? 0.5 : 500)) r.vis = r.mal;
+  return r.vis;
+}
+function blink(x, w, namn, A) {
+  const r = RAKNA[namn]; if (!r) return; const d = A.t - r.t;
+  if (d >= 0 && d < 0.45 && Math.floor(d * 10) % 2 === 0) rect(x, 1, w, TOPP_H - 3, r.upp ? mixa(F.gron, 0x0a0d1a, 0.55) : mixa(F.rod, 0x0a0d1a, 0.5));
+}
+function hudRita(A) {
+  const G = A.G, b = G.bolag, H_ = TOPP_H;
+  rect(0, 0, W, H_, 0x0a0d1a); rect(0, H_ - 1, W, 1, F.hi);
+  const knappYta = (x, w, c, hov) => { const f = hov ? ljusa(c, 0.12) : c; rect(x, 2, w, H_ - 5, f); rect(x, 2, w, 1, ljusa(f, 0.3)); rect(x, H_ - 4, w, 1, morka(f, 0.35)); };
+  // kontorsknappen: huset tar alltid till KONTORET. Namnet och datumet bredvid öppnar BOLAGET.
+  const iKontoret = A.scenNamn === 'kontor';
+  knappYta(1, 19, iKontoret ? F.bla : F.gron, inne(0, 0, 21, H_));
+  ikon('hus', 7, 7, F.text);
+  hit(0, 0, 22, H_, { klick: () => { if (A.scenNamn !== 'kontor') A.go('kontor'); }, namn: 'hud-kontor' });
+  text(kapa(b.namn, 72), 24, 5, F.text);
+  text(datumText(G.dag), 24, 13, F.dim);
   const del = arsdel(G.dag) - arAv(G.dag);
-  if (!LANG_INFO?.rtl) { rect(61, 9, 31, 3, F.lo); rect(61, 9, Math.round(31 * del), 3, F.bla); }   // det arabiska datumet är bredare
-  hit(13, 0, 81, 13, { klick: () => A.go('bolaget'), namn: 'hud-bolag' });
-  // plus: guldplus efter värdet som öppnar butiken (0.9.0, bara där butiken finns), aldrig förbi slut (nästa cell)
-  const cell = (x, ik, ikc, etikett, varde, vc, namn, klick, plus = null) => {
-    // arabiskan är för hög för två rader i den 14 px höga raden: ikonen räcker som etikett och värdet centreras
-    if (LANG_INFO?.rtl) { ikon(ik, x, 3, ikc); text(varde, x + 9, 5, vc); }
-    else { ikon(ik, x, 3, ikc); text(etikett, x + 9, 2, F.dim2); text(varde, x + 9, 8, vc); }
-    if (klick) hit(x - 1, 0, 50, 13, { klick, namn });
-    if (plus) {
-      const px = Math.min(x + 9 + Math.max(LANG_INFO?.rtl ? 0 : tw(etikett), tw(varde)) + 2, plus.slut - 8), hov = inne(px - 1, 0, 9, 13);
-      const c = hov ? ljusa(F.guld, 0.2) : F.guld;
-      rect(px, 3, 7, 7, c); rect(px, 3, 7, 1, ljusa(c, 0.35)); rect(px, 9, 7, 1, morka(c, 0.35));
-      rect(px + 3, 4, 1, 5, 0x1a1300); rect(px + 1, 6, 5, 1, 0x1a1300);
-      hit(px - 1, 0, 9, 13, { klick: () => tillButiken(A, plus.vad), namn: namn + '-plus' });
-    }
+  if (!LANG_INFO?.rtl) { rect(24, 19, 70, 1, F.lo); rect(24, 19, Math.round(70 * del), 1, F.bla); }
+  hit(22, 0, 75, H_, { klick: () => A.go('bolaget'), namn: 'hud-bolag' });
+  // en ruta per värde, med egen yta (x, bredd)
+  const cell = (x, w, ik, ikc, etikett, varde, vc, namn, klick) => {
+    if (inne(x, 0, w, H_) && klick) rect(x, 1, w, H_ - 3, F.panel);
+    if (LANG_INFO?.rtl) { ikon(ik, x + 2, 8, ikc); text(kapa(varde, w - 12), x + 11, 9, vc); }
+    else { ikon(ik, x + 2, 4, ikc); text(kapa(etikett, w - 12), x + 11, 5, F.dim2); text(kapa(varde, w - 4), x + 2, 13, vc); }
+    if (klick) hit(x, 0, w, H_, { klick, namn });
   };
   const butik = butikSyns();
-  // med guldplus skrivs kassan kort från en miljon (2,4 MKR), så att plusset får plats före FP
-  cell(96, 'pengar', F.gron, $t('KASSA'), kr(b.kassa, b.kassa >= (butik ? 1e6 : 1e7)), b.kassa < 0 ? F.rod2 : F.text, 'hud-kassa', () => A.go('bolaget'), butik ? { vad: 'pengar', slut: 157 } : null);
-  cell(158, 'fp', F.bla2, $t('FP'), String(Math.floor(b.fp)), F.text, 'hud-fp', () => A.go('forskning'), butik ? { vad: 'fp', slut: 195 } : null);
-  const v = kontorsVarden(G);
-  cell(196, 'team', F.lila2, $t('TEAM'), `${G.personal.length}/${v.bord}`, F.text, 'hud-team', () => A.go('personal'));
-  cell(232, 'stjarna', F.guld, $t('RYKTE'), dec(b.rykte, 2), F.text, 'hud-rykte', () => A.go('bolaget'));
-  // hastighet
-  // SUPPORTER (köp i appen, js/core/kop.js): 8× en gång till ger 16×
-  const sup = arSupporter();
-  const fart = [[0, 'paus'], [1, '1×'], [2, '2×'], [4, '4×'], [sup && G.fart === 16 ? 16 : 8, sup && G.fart === 16 ? '16' : '8×']];
-  let x = 270;
-  for (const [f, t] of fart) {
-    const aktiv = G.fart === f, w = 13;
-    const c = aktiv ? F.bla : inne(x, 1, w, 11) ? F.panel3 : F.panel2;
-    rect(x, 1, w, 11, c); rect(x, 1, w, 1, ljusa(c, 0.25));
-    if (t === 'paus') ikon('paus', x + 3, 3, aktiv ? F.text : F.dim); else text(t, x + 7, 4, aktiv ? F.text : F.dim, { just: 'c' });
-    // 8× en gång till utan Supporter: rutan om 16× och vägen till butiken (0.8.0, bara i appen)
-    hit(x, 1, w, 11, { klick: () => { if (!sup && f === 8 && G.fart === 8 && butikSyns()) G.ko.push({ typ: 'brist', vad: 'fart', dag: G.dag }); A.sattFart(sup && f >= 8 && G.fart === f ? (f === 8 ? 16 : 8) : f); }, namn: 'fart-' + (f === 16 ? 8 : f) });
-    x += w + 1;
+  // 0.13.0 (apprapporten a9): KASSA och FP räknas upp mot det nya värdet och blinkar grönt när det kommer in
+  // något större, rött när det går ut (vanliga dagskostnader blinkar inte)
+  const kv = rakna('kassa', b.kassa, A, (d, v) => Math.abs(d) >= Math.max(20_000, Math.abs(v) * 0.02));
+  const fv = rakna('fp', b.fp, A, (d) => Math.abs(d) >= 5);
+  blink(98, 48, 'kassa', A); blink(167, 38, 'fp', A);
+  cell(98, 48, 'pengar', F.gron, $t('KASSA'), kr(kv, Math.abs(kv) >= 1e6), kv < 0 ? F.rod2 : F.text, 'hud-kassa', () => A.go('bolaget'));
+  if (butik) {   // guldplusset till butiken, 16 bildpunkter, bara vid KASSA
+    const px = 147, hov = inne(px, 0, 18, H_), c = hov ? ljusa(F.guld, 0.2) : F.guld;
+    rect(px + 1, 3, 15, 15, morka(c, 0.45)); rect(px, 2, 15, 15, c); rect(px, 2, 15, 1, ljusa(c, 0.35)); rect(px, 16, 15, 1, morka(c, 0.35));
+    rect(px + 6, 5, 3, 9, 0x1a1300); rect(px + 3, 8, 9, 3, 0x1a1300);
+    hit(px - 1, 0, 18, H_, { klick: () => tillButiken(A, 'pengar'), namn: 'hud-kassa-plus' });
   }
-  // gåva, ljud, meny
-  const gava = gavaKlar(G);   // gåvoserien räknas per bolag (fynd 36)
-  ikon('gava', 343, 3, gava ? F.guld : F.dim); if (gava && Math.floor(A.t * 2) % 2) rect(349, 2, 2, 2, F.rod2);
-  hit(341, 0, 11, 13, { klick: () => A.go('gavor'), namn: 'hud-gava' });
-  ikon(ljudPa() ? 'ljud' : 'tyst', 355, 3, F.dim); hit(353, 0, 11, 13, { klick: () => { sattLjud(!ljudPa()); A.G.installningar.ljud = ljudPa(); } });
-  ikon('meny', 368, 3, F.dim); hit(365, 0, 14, 13, { klick: () => A.go('meny'), namn: 'hud-meny' });
+  cell(167, 38, 'fp', F.bla2, $t('FP'), String(Math.floor(fv)), F.text, 'hud-fp', () => A.go('forskning'));
+  const v = kontorsVarden(G);
+  cell(206, 36, 'team', F.lila2, $t('TEAM'), `${G.personal.length}/${v.bord}`, F.text, 'hud-team', () => A.go('personal'));
+  cell(243, 34, 'stjarna', F.guld, $t('RYKTE'), dec(b.rykte, 2), F.text, 'hud-rykte', () => A.go('bolaget'));
+  // ❚❚ och fartknappen. SUPPORTER (köp i appen): efter 8× kommer 16×, annars rutan om 16× och tillbaka till 1×.
+  const sup = arSupporter(), pausad = !G.fart;
+  knappYta(279, 18, pausad ? F.bla : F.panel2, inne(278, 0, 20, H_));
+  ikon('paus', 284, 7, pausad ? F.text : F.dim);
+  hit(278, 0, 20, H_, { klick: () => { if (G.fart) A.pausa(); else A.spelaTid(); A.autopausad = false; }, namn: 'fart-0' });
+  const fx = 299, fw = 28, visa = G.fart || G.fartFore || 1;
+  knappYta(fx, fw, pausad ? F.panel2 : F.bla, inne(fx, 0, fw, H_));
+  ikon('spela', fx + 3, 7, pausad ? F.dim : F.text);
+  text(visa >= 16 ? '16×' : visa + '×', fx + 18, 9, pausad ? F.dim : F.text, { just: 'c' });
+  hit(fx, 0, fw, H_, { klick: () => {
+    if (!sup && G.fart === 8 && butikSyns()) G.ko.push({ typ: 'brist', vad: 'fart', dag: G.dag });
+    A.sattFart(nastaFart(G, sup));
+  }, namn: 'fart' });
+  // handledningen och robotarna pekar på fartknappen med fart-1 … fart-8 (den stegar dit)
+  for (const f of [1, 2, 4, 8]) markera('fart-' + f, fx, 0, fw, H_);
+  // gåvan och MENY
+  const gava = gavaKlar(G);
+  knappYta(329, 15, F.panel2, inne(328, 0, 17, H_));
+  ikon('gava', 333, 7, gava ? F.guld : F.dim); if (gava && Math.floor(A.t * 2) % 2) rect(340, 4, 2, 2, F.rod2);
+  hit(328, 0, 17, H_, { klick: () => A.go('gavor'), namn: 'hud-gava' });
+  const mw = W - 347 - 1;
+  knappYta(347, mw, A.scenNamn === 'meny' ? F.bla : F.panel2, inne(346, 0, mw + 2, H_));
+  ikon('meny', 350, 7, F.text); text(kapa($t('MENY'), mw - 12), 359, 9, F.text);
+  hit(346, 0, mw + 2, H_, { klick: () => A.go('meny'), namn: 'hud-meny' });
 }
 
 // Konsolspelet (G.lage 'konsol'): nio flikar. Scenen 'telefoner' heter KONSOLER (den visar telefonerna också när
@@ -130,28 +163,29 @@ export function flikLayout(G, aktiv) {
   celler.forEach((c, i) => { c.x = x; c.w = bredder[i]; c.ikoner = ikoner; x += c.w; });
   return { celler, skuggor };
 }
-export function flikrad(A, aktiv) {
-  const y = 202, { celler, skuggor } = flikLayout(A.G, aktiv);
-  rect(0, y, W, 14, 0x0a0d1a); rect(0, y, W, 1, F.hi);
+// 0.13.0 (u2): flikraden är 18 bildpunkter hög och ritas i ritytans koordinater under scenens innehåll (y 210–228).
+export function flikrad(A, aktiv) { iRitytan(() => flikradRita(A, aktiv)); }
+function flikradRita(A, aktiv) {
+  const y = CH - FLIK_H, h = FLIK_H, { celler, skuggor } = flikLayout(A.G, aktiv);
+  rect(0, y, W, h, 0x0a0d1a); rect(0, y, W, 1, F.hi);
   for (const k of Object.keys(dolda)) delete dolda[k];
-  // den öppna gruppen: ett gemensamt fält bakom delarna
   const sub = celler.filter((c) => c.sub);
-  if (sub.length) { const gx = sub[0].x, gw = sub[sub.length - 1].x + sub[sub.length - 1].w - gx; rect(gx + 1, y + 1, gw - 2, 13, F.panel); rect(gx + 1, y + 1, gw - 2, 1, F.bla2); }
+  if (sub.length) { const gx = sub[0].x, gw = sub[sub.length - 1].x + sub[sub.length - 1].w - gx; rect(gx + 1, y + 1, gw - 2, h - 1, F.panel); rect(gx + 1, y + 1, gw - 2, 1, F.bla2); }
   for (const c of celler) {
-    const valt = c.id === aktiv, hov = inne(c.x, y, c.w, 14), w = c.w, x = c.x;
+    const valt = c.id === aktiv, hov = inne(c.x, y, c.w, h), w = c.w, x = c.x;
     const bas = valt ? (c.farg ? mixa(c.farg, F.panel, 0.55) : F.panel3) : hov ? F.panel2 : c.sub ? F.panel : 0x0a0d1a;
-    rect(x + 1, y + 2, w - 2, 12, bas);
+    rect(x + 1, y + 2, w - 2, h - 2, bas);
     if (c.farg) rect(x + 1, y + 2, w - 2, 1, c.farg);
-    if (valt) rect(x + 1, y + 13, w - 2, 1, c.farg || F.bla2);
-    if (c.sub && !c.sista) rect(x + w - 1, y + 4, 1, 8, F.hi);
+    if (valt) rect(x + 1, y + h - 2, w - 2, 2, c.farg || F.bla2);
+    if (c.sub && !c.sista) rect(x + w - 1, y + 5, 1, h - 9, F.hi);
     const tc = valt ? F.text : c.id === 'butik' ? F.guld : F.dim, ic = valt ? (c.farg || F.bla2) : c.id === 'butik' ? F.guld : F.dim2;
     const namn = kapa(c.namn, w - (c.ikoner ? 14 : 4));
-    if (c.ikoner) { const bw = tw(namn) + 11, bx = x + Math.max(2, Math.floor((w - bw) / 2)); ikon(c.ikon, bx, y + 5, ic); text(namn, bx + 11, y + 6, tc); }
-    else text(namn, x + Math.floor(w / 2), y + 6, tc, { just: 'c' });
+    if (c.ikoner) { const bw = tw(namn) + 11, bx = x + Math.max(2, Math.floor((w - bw) / 2)); ikon(c.ikon, bx, y + 6, ic); text(namn, bx + 11, y + 7, tc); }
+    else text(namn, x + Math.floor(w / 2), y + 7, tc, { just: 'c' });
     const mal = c.mal || c.id;
-    hit(x, y, w, 14, { klick: () => (mal === 'butik' ? tillButiken(A) : A.go(mal)), namn: 'flik-' + c.id });
+    hit(x, y, w, h, { klick: () => (mal === 'butik' ? tillButiken(A) : A.go(mal)), namn: 'flik-' + c.id });
   }
-  for (const s of skuggor) { markera('flik-' + s.id, s.c.x, y, s.c.w, 14); dolda['flik-' + s.id] = s.gnamn; }
+  for (const s of skuggor) { markera('flik-' + s.id, s.c.x, y, s.c.w, h); dolda['flik-' + s.id] = s.gnamn; }
 }
 // rubrikrad överst i innehållet: rubrik + underrad (+ "tiden står still")
 export function rubrik(text1, rad2, o = {}) {

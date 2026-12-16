@@ -14,10 +14,12 @@ import { arKonsolSpel } from '../sim/spel.js';
 import { packinDagar, lanbaraStudios, lanaUtvecklare, lanePris } from '../sim/konsol.js';
 import { NOD } from '../data/noder.js';
 import { onskemal } from '../sim/personal.js';
+import { storOppen } from '../core/notiser.js';
 import { $t } from '../core/i18n.js';
 
 export function kontor(A) {
   const pr = []; // flygande prickar
+  let flyttT = null;   // flyttens animation (a10)
   let ticker = { text: '', x: W }, kamera = 0, kameraY = 0, dragX = null;
   // (typsnittet saknar minustecknet − som världshändelserna skriver, "−40 %": det ritas som -, som i NYHETER)
   const tick = () => { const n = A.G.nyheter.find((x) => x.typ !== 'DU') || A.G.nyheter[0]; return n ? `${datumText(n.dag)}  ·  ${n.text}`.replace(/−/g, '-') : ''; };
@@ -29,7 +31,10 @@ export function kontor(A) {
     upp() { dragX = null; },
     rita(ctx, dt) {
       const G = A.G;
-      const { L, kx, ky } = ritaKontor(ctx, A, { kamera, kameraY });
+      // flytten firas (a10) när kortet NYTT KONTOR! är stängt: teamet bär in kartonger till sina bord på ~4 s
+      if (G.flaggor.flyttFirande && !storOppen()) { flyttT = 0; delete G.flaggor.flyttFirande; }
+      if (flyttT != null) { flyttT += dt; if (flyttT > 5) flyttT = null; }
+      const { L, kx, ky } = ritaKontor(ctx, A, { kamera, kameraY, flytt: flyttT });
       kamera = Math.max(0, Math.min(L.bredd - W, kamera)); kameraY = Math.max(0, Math.min(L.hojd - 202, kameraY));
       if (L.hojd > 202 || L.bredd > W) hit(0, 25, W, 136, { hjul: (dy) => { kameraY += dy; }, block: false });
       if (L.hojd > 202 && kameraY < L.hojd - 206) { const b = Math.round(Math.sin(A.t * 4)); rect(W - 70, 150, 66, 10, 0x0a0d1a); ikon('pil_ned', W - 68, 151 + b, F.guld); text($t('DRA FÖR MER'), W - 58, 152, F.guld); }
@@ -74,14 +79,23 @@ export function kontor(A) {
 }
 
 // en flygande prick: kastbana från bordet till målet på 1,4 sekunder (en lagad bugg blir en bock som stiger)
+// 0.13.0 (apprapporten a6/m10): prickarna är 5 bildpunkter med ett spår efter sig, och ringen de landar i studsar
+const studs = { bla: -9, rod: -9, gron: -9 };
+const studsNu = (farg, t) => { const d = t - (studs[farg] ?? -9); return d >= 0 && d < 0.3 ? Math.sin(d / 0.3 * Math.PI) : 0; };
 function ritaPrickar(lista, over) {
   for (const p of lista) {
     if (!!p.over !== over) continue;
-    const f = Math.min(1, p.t / 1.4), x = p.x + (p.mal[0] - p.x) * f * f, y = p.y - 14 * Math.sin(f * Math.PI) + (p.mal[1] - p.y) * f * f;
+    const pos = (t) => { const f = Math.min(1, t / 1.4); return [p.x + (p.mal[0] - p.x) * f * f, p.y - 14 * Math.sin(f * Math.PI) + (p.mal[1] - p.y) * f * f]; };
+    const [x, y] = pos(p.t);
     const c = p.farg === 'bla' ? F.bla2 : p.farg === 'rod' ? F.rod2 : F.gron2;
     if (p.farg === 'lagad') { ikon('bock', Math.round(p.x - 3), Math.round(p.y - 10 - p.t * 8), F.gron2); }
     else if (p.farg === 'fp') { const t = `+${p.n}`; rect(Math.round(x) - 2, Math.round(y) - 2, tw(t) + 3, 8, 0x0a0d1a); text(t, Math.round(x), Math.round(y) - 1, F.bla2); }
-    else { rect(Math.round(x) - 1, Math.round(y) - 1, 3, 3, c); rect(Math.round(x), Math.round(y) - 1, 1, 1, ljusa(c, 0.5)); }
+    else {
+      for (let i = 1; i <= 3; i++) { const [sx, sy] = pos(Math.max(0, p.t - i * 0.05)); rect(Math.round(sx) - 1, Math.round(sy) - 1, 3 - (i > 1 ? 1 : 0), 3 - (i > 1 ? 1 : 0), mixa(c, F.panel, 0.25 * i)); }
+      const rx = Math.round(x), ry = Math.round(y);
+      rect(rx - 2, ry - 1, 5, 3, c); rect(rx - 1, ry - 2, 3, 5, c); rect(rx - 1, ry - 1, 1, 1, ljusa(c, 0.6));
+    }
+    if (p.t >= 1.4 && !p.landat) { p.landat = true; if (p.farg in studs) studs[p.farg] = U.t; }
   }
 }
 // lanseringskalkylen (utan reklam) räknas om bara när dagen, kassan eller projektet ändras – inte varje bildruta
@@ -188,14 +202,16 @@ function panelen(A) {
     if (jakt) knapp(u.lansX, y + 27, u.kant - u.lansX, 11, $t('LANSERA ÄNDÅ'), { stil: 'orange', klick: () => { if (slutaBuggjakt(G, pr.id).ok) A.go('lansering', { projekt: pr.id }); }, namn: 'kontor-lansera-anda' });
     else knapp(u.lansX, y + 27, u.kant - u.lansX, 11, !klar ? $t('LANSERA NÄR KLAR') : fattig ? $t('LANSERA (FÖR LITE PENGAR)') : $t('LANSERA!'), { stil: fattig ? 'orange' : 'gron', av: !klar, klick: () => A.go('lansering', { projekt: pr.id }), namn: 'kontor-lansera' });
     // ringarna med köpknappar under
-    ring(u.bla, y + 12, 9, F.bla); textB(String(pr.kvalitet), u.bla, y + 9, F.text, { just: 'c' }); text($t('KVALITET'), u.bla, y + 23, F.bla2, { just: 'c' });
-    ring(u.rod, y + 12, 9, F.rod); textB(String(pr.buggar), u.rod, y + 9, F.text, { just: 'c' }); text($t('BUGGAR'), u.rod, y + 23, F.rod2, { just: 'c' });
+    const sb = studsNu('bla', U.t), sr = studsNu('rod', U.t);
+    ring(u.bla, y + 12, 9 + Math.round(sb * 2), sb ? ljusa(F.bla, 0.4) : F.bla, 2); textB(String(pr.kvalitet), u.bla, y + 9 - Math.round(sb * 2), F.text, { just: 'c' }); text($t('KVALITET'), u.bla, y + 23, F.bla2, { just: 'c' });
+    ring(u.rod, y + 12, 9 + Math.round(sr * 2), sr ? ljusa(F.rod, 0.4) : F.rod, 2); textB(String(pr.buggar), u.rod, y + 9 - Math.round(sr * 2), F.text, { just: 'c' }); text($t('BUGGAR'), u.rod, y + 23, F.rod2, { just: 'c' });
     knapp(u.bla - u.knappB / 2, y + 30, u.knappB, 8, $t`+${PRICK_FP} FP`, { stil: 'bla', klick: () => { if (!kopPrick(G, pr.id).ok) A.ljud('fel'); }, av: klar || jakt || G.bolag.fp < PRICK_FP });
     knapp(u.rod - u.knappB / 2, y + 30, u.knappB, 8, $t`LAGA ${PRICK_FP}`, { stil: 'rod', klick: () => { if (!lagaBugg(G, pr.id).ok) A.ljud('fel'); }, av: G.bolag.fp < PRICK_FP || !pr.buggar });
     if (spel) {
       // spelet i lådan: tänds när hårdvaran är klar; när konsolen är klar visas spelets stjärnor under ringen
       const pa = mjuk || klar || jakt, c = pa ? F.gron : mixa(F.gron, F.panel, 0.6);
-      ring(u.gron, y + 12, 9, c); textB(String(pr.spelKval || 0), u.gron, y + 9, pa ? F.text : F.dim2, { just: 'c' }); text($t('SPELET'), u.gron, y + 23, pa ? F.gron2 : F.dim2, { just: 'c' });
+      const sg = studsNu('gron', U.t);
+      ring(u.gron, y + 12, 9 + Math.round(sg * 2), c); textB(String(pr.spelKval || 0), u.gron, y + 9 - Math.round(sg * 2), pa ? F.text : F.dim2, { just: 'c' }); text($t('SPELET'), u.gron, y + 23, pa ? F.gron2 : F.dim2, { just: 'c' });
       if ((klar || jakt) && pr.packinStj) stjarnor(u.gron - 17, y + 30, pr.packinStj);
       else text($t`MÅL ${pr.spelMal}`, u.gron, y + 31, pa ? F.dim : F.dim2, { just: 'c' });
     }
@@ -210,9 +226,10 @@ function panelen(A) {
     text($t`BELÖNING ${kr(m.belopp)}`, 8, y + 25, F.gron2);
     matare(8, y + 32, 120, 3, G.mal.klara.length / antal, F.guld2);
   }
-  // labbet
+  // labbet – 0.13.0 (apprapporten m4): syns först när en forskare är anställd, så att garaget har en väg i taget
   const lx = 176;
   const pagar = G.forskning.pagar[0];
+  if (pagar || G.personal.some((p) => p.roll === 'forskare')) {
   text($t('LABBET'), lx, y + 5, F.bla2);
   if (pagar) { const n = NOD[pagar.nod]; text(kapa($t(n.namn), 100), lx, y + 13, F.text); text($t`${pagar.dagarKvar} DAGAR KVAR`, lx, y + 21, F.dim); matare(lx, y + 29, 90, 3, 1 - pagar.dagarKvar / pagar.totalt, F.bla); }
   else {
@@ -221,6 +238,7 @@ function panelen(A) {
     if (blink) ram(lx - 3, y + 2, 98, 34, F.orange2);
     text($t('LEDIGT – VÄLJ NY TEKNIK'), lx, y + 13, blink ? F.orange2 : F.guld);
     knapp(lx, y + 23, 70, 10, $t('FORSKNING'), { stil: blink ? 'orange' : 'bla', klick: () => A.go('forskning'), namn: 'kontor-forskning' });
+  }
   }
   const harBord = G.kontor.bord.some(Boolean);
   // konsolspelet: DESIGNA KONSOL (med telefonavdelningen kan designern göra båda)

@@ -31,7 +31,7 @@ const VY = { fram: [0, 0.22], bak: [Math.PI, 0.22], sida: [Math.PI / 2, 0.22], u
 // något ritas ovanpå 3D-fönstret den här bildrutan: { x, y, w, h } i spelpixlar
 export function skymma(r) { if (r && r.w > 0 && r.h > 0) skymt.push({ x: r.x, y: r.y, w: r.w, h: r.h }); }
 // efter att scenen ritat: placera och rendera 3D-fönstret, eller göm det
-export function slutBild(skala, dpr) {
+export function slutBild(skala, dpr, oy = 0) {   // oy: scenens förskjutning i ritytan (ui.js OY)
   const lock = skymt; skymt = [];
   if (!el) return;
   if (!visadNu) { if (el.style.display !== 'none') el.style.display = 'none'; return; }
@@ -56,7 +56,7 @@ export function slutBild(skala, dpr) {
   const nyttKlipp = hal.length ? `polygon(evenodd, 0px 0px, ${px(r.w)} 0px, ${px(r.w)} ${px(r.h)}, 0px ${px(r.h)}, 0px 0px, ${hal.map(([x0, y0, x1, y1]) => `${px(x0)} ${px(y0)}, ${px(x1)} ${px(y0)}, ${px(x1)} ${px(y1)}, ${px(x0)} ${px(y1)}, ${px(x0)} ${px(y0)}, 0px 0px`).join(', ')})` : '';
   if (nyttKlipp !== klipp) { klipp = nyttKlipp; el.style.clipPath = klipp; el.style.webkitClipPath = klipp; }
   el.style.display = 'block';
-  el.style.left = Math.round(r.x * k) + 'px'; el.style.top = Math.round(r.y * k) + 'px';
+  el.style.left = Math.round(r.x * k) + 'px'; el.style.top = Math.round((r.y + oy) * k) + 'px';
   el.style.width = Math.round(r.w * k) + 'px'; el.style.height = Math.round(r.h * k) + 'px';
   try { gl.rita(); } catch (e) { console.warn(e); glFel = true; gl = null; el.style.display = 'none'; }
 }

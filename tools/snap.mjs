@@ -15,7 +15,7 @@ const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf('--' + n); return i >= 0 ? args[i + 1] : d; };
 const fria = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1].startsWith('--')));
 const namn = fria[0] || 'snap', skript = fria[1] || '';
-const skala = +opt('skala', 3), vw = +opt('w', 384 * skala), vh = +opt('h', 216 * skala);
+const skala = +opt('skala', 3), vw = +opt('w', 384 * skala), vh = +opt('h', 228 * skala);
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.otf': 'font/otf', '.woff2': 'font/woff2', '.json': 'application/json', '.png': 'image/png' };
 const srv = http.createServer((req, res) => {
   const p = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname.replace(/^\/$/, '/index.html')));

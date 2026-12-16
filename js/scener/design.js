@@ -6,7 +6,7 @@
 import { U, F, W, rect, ram, text, textB, knapp, panel, kort, chip, reglage, matare, ikon, hit, tw, kapa, stycke, radbryt, lista, ljusa, mixa, BIG } from '../core/ui.js';
 import * as Vy3d from '../telefon/vy3d.js';
 import { visaKonsol } from '../konsol/konsol-vy.js';
-import { hud } from './ram.js';
+import { hud, guidenPagar } from './ram.js';
 import { K_STEG, konsolSteg, forberedKonsol, konsolKontroll, fargNamnKonsol } from './design-konsol.js';
 import { GRUPPER, DELAR, KAROSSER, YTOR, FUNKTIONER, ENHETER, LEGENDARISKA, delAv } from '../data/delar.js';
 import { lastaYtor, tillButiken } from '../core/butikslank.js';
@@ -23,6 +23,8 @@ import { $t } from '../core/i18n.js';
 
 const HAL = { x: 100, y: 26, w: 176, h: 174 };
 const RX = 280, RW = 100;
+// telefonens delgrupper (teknik().per) → designerns steg, för knappen VILKA? i granskningen
+const STEG_FOR_GRUPP = { upplosning: 'skarm', frekvens: 'skarm', skarmteknik: 'skarm', selfie: 'selfie', bakkamera: 'bak', chip: 'chip', ram: 'minne', lagring: 'minne', batteri: 'batteri', nat: 'natos', os: 'natos', port: 'kropp', material: 'kropp' };
 const RAD = 12;           // radhöjden i vallistorna
 const KONCEPT_TAK = 8;    // samma tak som KONCEPT_MAX i sim/projekt.js (avbrutna byggen)
 const FARGER = ['#17151a', '#ebebee', '#b8bcc8', '#3a7bd5', '#c9323a', '#2f8f46', '#e8b230', '#f0b4c8', '#8e5bd1', '#2aa39a', '#e07a2e', '#1d2a44'];
@@ -225,20 +227,34 @@ export function design(A, o = {}) {
       knapp(RX + 66, y + 1, 12, 10, '+', { klick: () => { d.marke = String.fromCharCode(((d.marke.charCodeAt(0) - 65 + 1) % 26) + 65); } });
     },
     granska(y) {
-      const styck = styckkostnad(G, d, eff), rim = Math.round(rimligtPris(G.dag, snitt(G.dag) + 0.3, d.enhet) / 10) * 10, marg = Math.round((1 - styck / d.pris) * 100);
+      // 0.13.0 (apprapporten u5/m8): rimligt pris räknas på telefonens eget väntade betyg (delarna, designen och
+      // ett vanligt bygge: 80 % puts och en bugg) – samma sorts betyg som showens RÄTT PRIS – och priset börjar där,
+      // tills man själv drar i reglaget
+      const est = betyg(G, d, ar, 0.8, 1, 1, eff).betyg;
+      const styck = styckkostnad(G, d, eff), rim = Math.round(rimligtPris(G.dag, est, d.enhet) / 10) * 10;
+      const pmin = Math.max(100, Math.round(styck * 1.05 / 10) * 10), pmax = Math.max(pmin + 100, Math.round(rim * 2.4 / 10) * 10);
+      if (d.prisSatt === undefined && d.pris !== 2120 && d.pris !== 1990) d.prisSatt = true;   // koncept med eget pris
+      if (!d.prisSatt) d.pris = Math.max(pmin, rim);
+      const marg = Math.round((1 - styck / d.pris) * 100);
       // etiketten får plats bredvid värdet: första alternativet som ryms, annars kapas det sista
       const rad = (e, v, c = F.text) => { const plats = RW - hoger(v, RX + RW, y, c) - 4, alt = [].concat(e); text(alt.find((s) => tw(s) <= plats) ?? kapa(alt[alt.length - 1], plats), RX, y, F.dim); y += 8; };
       rad($t('ATT TILLVERKA'), kr(styck)); rad([$t('FABRIK (ENGÅNG)'), $t('FABRIK')], kr(fabriksPris(G, d))); rad($t('KASSA'), kr(G.bolag.kassa), F.gron2);
       text($t('PRIS'), RX, y + 1, F.dim); textB(kr(d.pris), RX + RW, y, F.text, { just: 'h' }); y += 9;
-      const pmin = Math.max(100, Math.round(styck * 1.05 / 10) * 10), pmax = Math.max(pmin + 100, Math.round(rim * 2.4 / 10) * 10);
-      reglage(RX, y + 1, RW, d.pris, pmin, pmax, (v) => { d.pris = Math.round(v / 10) * 10; }, { namn: 'design-pris' }); y += 10;
+      reglage(RX, y + 1, RW, d.pris, pmin, pmax, (v) => { d.pris = Math.round(v / 10) * 10; d.prisSatt = true; }, { namn: 'design-pris' }); y += 10;
       rad($t('MARGINAL'), proc(marg / 100), marg < 30 ? F.rod2 : marg < 55 ? F.guld : F.gron2);
       // priset i betyget (Carl 2026-11-25): för dyrt drar betyget, billigt ger lite plus
-      const pv = prisVarde(G.dag, snitt(G.dag) + 0.3, d.pris, d.enhet);
+      const pv = prisVarde(G.dag, est, d.pris, d.enhet);
       rad($t('RIMLIGT PRIS'), '~' + kr(rim) + (pv.justering ? ` ${pv.justering > 0 ? '+' : ''}${dec(pv.justering, 1)}` : ''), pv.justering < 0 ? F.rod2 : pv.justering > 0 ? F.gron2 : F.dim);
       const tk = teknik(d, ar, eff), inom = tk.per.filter((p) => p.poang >= 1).length;
-      rad($t('KRAV'), $t`${inom} AV 13 DELAR I NIVÅ`, inom >= 12 ? F.gron2 : inom >= 8 ? F.guld : F.rod2);
-      rad($t('KÖPARE/VECKA'), '~' + Math.round(prognos(G, d, 6.2 + (inom - 7) * 0.25, d.pris)), F.text);
+      // KRAV med knappen VILKA? (u5): hoppar till steget med den första delen som är för gammal
+      const gammal = tk.per.find((p) => p.poang < 1), kravF = inom >= 12 ? F.gron2 : inom >= 8 ? F.guld : F.rod2;
+      const tillSteg = gammal && STEGL.findIndex((x) => x.id === STEG_FOR_GRUPP[gammal.grupp]);
+      if (gammal && tillSteg >= 0) {
+        const vw = Math.max(30, tw($t('VILKA?')) + 8);
+        text($t('KRAV'), RX, y, F.dim); text($t`${inom} AV 13`, RX + RW - vw - 3, y, kravF, { just: 'h' });
+        knapp(RX + RW - vw, y - 2, vw, 10, $t('VILKA?'), { stil: 'dim', klick: () => sattSteg(tillSteg), namn: 'design-vilka' }); y += 10;
+      } else rad($t('KRAV'), $t`${inom} AV 13 DELAR I NIVÅ`, kravF);
+      rad($t('KÖPARE/VECKA'), '~' + Math.round(prognos(G, d, est, d.pris)), F.text);
       const dagar = byggdagar(G, d); rad($t('BYGGTID'), isFinite(dagar) ? $t`${dagar} DAGAR` : '-', F.text);
       text($t('NAMN'), RX, y + 1, F.dim); y += 8;
       const falt = { x: RX, y, w: RW, h: 12 };
@@ -324,14 +340,17 @@ export function design(A, o = {}) {
         text((KAROSSER.find((k) => k.id === d.kaross) || KAROSSER[0]).namn, 6, 72, F.dim2);
       }
       const sak = konsol ? $t('KONSOLEN') : $t('TELEFONEN');
+      // 0.13.0 (u3): medan guiden pågår står Mios ruta här, så VY, RITAS SOM och BÖRJA OM göms (de behövs inte i guiden)
+      const lage3d = G.installningar.telefon !== 'pixel';
+      if (!guidenPagar(G)) {
       text($t('VY'), 4, 89, F.dim);
       [['auto', $t('AUTO')], ['manuell', $t('FRI')], ['fram', $t('FRAM')], ['bak', $t('BAK')], ['sida', $t('SIDA')], ['under', $t('UNDER')]].forEach(([id, t], i) => knapp(4 + (i % 2) * 48, 96 + Math.floor(i / 2) * 13, 44, 10, t, { stil: 'dim', aktiv: vy === id, klick: () => { vy = id; } }));
       text($t`${sak} RITAS SOM`, 4, 140, F.dim);
-      const lage3d = G.installningar.telefon !== 'pixel';
       knapp(4, 148, 44, 10, $t('RIKTIG 3D'), { stil: 'dim', aktiv: lage3d, klick: () => { G.installningar.telefon = '3d'; } });
       knapp(52, 148, 44, 10, $t('PIXEL'), { stil: 'dim', aktiv: !lage3d, klick: () => { G.installningar.telefon = 'pixel'; } });
       text($t`DRA I ${sak}`, 4, 166, F.dim2); text($t('FÖR ATT VRIDA DEN'), 4, 173, F.dim2);
       knapp(4, 186, 92, 11, $t('BÖRJA OM'), { stil: 'dim', klick: () => { G.utkast = null; A.go('design', { ny: true, steg: 0, ...(konsol || arKonsolSpel(G) ? { linje } : {}) }); } });
+      }
       studio(ctx);
       const a = vinkel();
       if (konsol && (!lage3d || !Vy3d.harGL())) {
@@ -366,7 +385,8 @@ export function design(A, o = {}) {
       }
       // stegraden: telefonens 13 rutor à 29 px, konsolens 16 à 23 px (centrerade)
       const pv = STEGL.length > 13 ? 23 : 29, bw = pv - 2, x0 = STEGL.length > 13 ? Math.floor((W - (STEGL.length - 1) * pv - bw) / 2) : 4;
-      STEGL.forEach((s, i) => { const px = x0 + i * pv, valt = i === steg, klar = i < steg; rect(px + 1, 205, bw, 9, 0x05060f); rect(px, 204, bw, 9, valt ? F.bla : klar ? mixa(F.gron, F.panel, 0.3) : F.panel2); text(String(i + 1), px + Math.floor(bw / 2), 206, valt || klar ? F.text : F.dim2, { just: 'c' }); hit(px, 204, bw, 9, { klick: () => sattSteg(i), namn: 'design-steg-' + (i + 1) }); });
+      // 0.13.0 (u5): stegen är 15 bildpunkter höga (designern har ingen flikrad, så raden når ritytans nederkant)
+      STEGL.forEach((s, i) => { const px = x0 + i * pv, valt = i === steg, klar = i < steg; rect(px + 1, 204, bw, 15, 0x05060f); rect(px, 203, bw, 15, valt ? F.bla : klar ? mixa(F.gron, F.panel, 0.3) : F.panel2); text(String(i + 1), px + Math.floor(bw / 2), 208, valt || klar ? F.text : F.dim2, { just: 'c' }); hit(px, 203, bw, 15, { klick: () => sattSteg(i), namn: 'design-steg-' + (i + 1) }); });
       hud(A);
     },
   };

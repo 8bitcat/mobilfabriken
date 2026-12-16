@@ -1,7 +1,7 @@
 // Det som dyker upp ovanpå scenerna: toasts (små rutor), banner (rad under HUD:en), stora kort
 // (bygget klart, nytt kontor, nödlån, nyårsrapport, mål klart) och konfetti.
 // Konsolspelet: en studio knackar på ('studio') och ett spel släpps ('spelslapp') – stora kort med spelet på en tv.
-import { U, F, rect, ram, text, textB, panel, papper, knapp, stycke, morkna, ikon, tw, kapa, radbryt, ljusa, markera, stjarnor, W, H, BIG } from './ui.js';
+import { U, F, rect, ram, text, textB, panel, papper, knapp, stycke, morkna, ikon, tw, kapa, radbryt, ljusa, markera, stjarnor, W, H, CH, BIG } from './ui.js';
 import { kr, dec, arAv } from '../sim/bas.js';
 import * as Vy3d from '../telefon/vy3d.js';
 import { tvTyp, tvKant, tvSkarm, tvMedGlimt } from '../scener/reklam.js';
@@ -9,22 +9,28 @@ import { spelAv, studioAv } from '../data/konsol-varld.js';
 import { $t } from './i18n.js';
 import { butikSyns, tillButiken } from './butikslank.js';
 import { begarLov, avstaLov } from './pushnotis.js';
+import { malLista } from '../sim/mal.js';
+import { telAv } from '../sim/design.js';
 
-const N = { toasts: [], banner: null, stora: [], konfetti: [], mal: [], brist: null };
+// 0.13.0 (apprapporten 17 dec: u3, u4, a1, m5, m11, m12, m14, m15, m17): lapparna ligger aldrig över det man ska trycka
+// på. Varje lapp väljer den plats av några få där den skymmer minst knappar (och aldrig Mios ruta eller knappen hon pekar på),
+// högst två rutor syns åt gången (resten väntar), mållappen väntar tills det stora kortet är stängt och är en rad överst
+// medan guiden pågår, världshändelser väntar tills guidens nya steg har synts, och i TELEFONER samlas rutorna i en rapport.
+const N = { toasts: [], vantar: [], banner: null, banners: [], stora: [], konfetti: [], mal: [], brist: null, rapport: null };
 const FARG = { gron: F.gron, rod: F.rod, bla: F.bla, lila: F.lila, guld: F.guld2, orange: F.orange };
-const TOAST_W = 200;
+const TOAST_W = 200, MAX_TOASTS = 2;
 
 export function ta(h, A) {
   switch (h.typ) {
-    case 'toast': N.toasts.push({ text: h.text, farg: FARG[h.farg] ?? F.bla, t: 0 }); if (N.toasts.length > 4) N.toasts.shift(); break;
-    case 'banner': N.banner = { text: h.text, farg: FARG[h.farg] ?? F.bla, t: 0 }; break;
+    case 'toast': N.vantar.push({ text: h.text, forklaring: h.forklaring, farg: FARG[h.farg] ?? F.bla, t: 0 }); if (N.vantar.length > 8) N.vantar.shift(); break;
+    case 'banner': N.banners.push({ text: h.text, farg: FARG[h.farg] ?? F.bla, t: 0 }); if (N.banners.length > 3) N.banners.shift(); break;
     case 'stor': N.stora.push({ ...h }); break;
     case 'mal': N.mal.push({ nr: h.nr, text: h.text, belopp: h.belopp, t: 0 }); break;
     case 'nyar': N.stora.push({ typ: 'nyar', ar: h.ar }); break;
     // konsolspelet: studions förfrågan och ett spelsläpp (ett ★★★★–★★★★★-spel får konfetti)
     case 'studio': N.stora.push({ ...h }); break;
     // pengar eller FP fattas, nödlån, 16× (0.8.0): en ruta med vägen till butiken – bara där butiken finns
-    case 'nytt': case 'notislov': N.stora.push({ ...h }); break;
+    case 'nytt': case 'notislov': case 'firande': N.stora.push({ ...h }); break;
     case 'brist': if (butikSyns()) N.brist = { vad: h.vad, t: 0 }; break;
     case 'spelslapp': N.stora.push({ ...h }); if ((A?.G?.k?.spel.find((s) => s.id === h.spel)?.stj || 0) >= 4) konfetti(); break;
     default: return false;
@@ -43,14 +49,74 @@ export function konfetti(n = 70) {
 }
 export const storOppen = () => N.stora.length > 0 && !vilar();
 export const toastLista = () => N.toasts;
+const guidenPagar = (G) => { const h = G?.handledning; return !!(h && !h.klar && !h.av && h.steg > 0); };
 
+// ---------- var lapparna får ligga ----------
+// knapparna i bilden (scenens koordinater) och Mios ruta och mål, som väger tyngst
+const ror = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const yta = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+let HINDER = [];
+function samlaHinder(A) {
+  const oy = U.oy;
+  HINDER = U.hits.filter((h) => (h.klick || 'av' in h) && h.w * h.h < W * 100).map((h) => ({ x: h.x, y: h.y - oy, w: h.w, h: h.h, vikt: 1 }));
+  if (A.mioRuta) HINDER.push({ ...A.mioRuta, vikt: 50 });
+  const m = A.mioMal && U.mark[A.mioMal];
+  if (m) HINDER.push({ x: m.x - 4, y: m.y - oy - 4, w: m.w + 8, h: m.h + 8, vikt: 50 });
+}
+const kostnad = (r, extra = []) => [...HINDER, ...extra].reduce((s, h) => s + yta(r, h) * (h.vikt || 1), 0);
+// den plats (av förslagen) som skymmer minst; vid lika vinner den första
+function basta(forslag, extra) { let b = forslag[0], bk = Infinity; for (const f of forslag) { const k = kostnad(f, extra); if (k < bk) { bk = k; b = f; } } return b; }
+
+// en ruta: rader (en eller två) och förklaringen under (mindre, grå)
+function toastRader(t, bredd = TOAST_W) {
+  const delar = tw(t.text) + 12 > bredd ? radbryt(t.text, bredd - 12) : [t.text];
+  const rader = delar.length > 1 ? [kapa(delar[0], bredd - 12), kapa(delar.slice(1).join(' '), bredd - 12)] : [kapa(delar[0], bredd - 12)];
+  const fork = t.forklaring ? radbryt(t.forklaring, bredd - 12).slice(0, 2) : [];
+  const w = Math.min(bredd, Math.max(...rader.map((r) => tw(r)), ...fork.map((r) => tw(r))) + 12), h = 4 + rader.length * 7 + fork.length * 7;
+  return { rader, fork, w, h };
+}
+
+let senSteg = -1, stegT = -99, senScen = '';
 export function rita(A, dt) {
   senastA = A;
+  const G = A.G, guide = guidenPagar(G), kortUppe = N.stora.length > 0 && !vilar();
+  if (G?.handledning && G.handledning.steg !== senSteg) { senSteg = G.handledning.steg; stegT = U.t; }
+  // ny skärm: lapparna väljer plats igen (knapparna ligger någon annanstans)
+  if (A.scenNamn !== senScen) { senScen = A.scenNamn; N.toastPlats = null; if (N.brist) N.brist.plats = null; if (N.mal[0]) N.mal[0].plats = null; }
+  samlaHinder(A);
   // konfetti
   for (const k of N.konfetti) { k.t += dt; k.x += k.vx * dt; k.y += k.vy * dt; k.vx *= 0.99; rect(Math.round(k.x), Math.round(k.y), 2, 1 + (Math.floor(k.t * 8) % 2), k.c); }
   N.konfetti = N.konfetti.filter((k) => k.y < H + 4 && k.t < 6);
-  // banner under HUD:en
-  if (N.banner) {
+
+  // mål klart (m11: väntar tills det stora kortet är stängt). Medan guiden pågår (u3) är lappen en smal rad under
+  // toppraden, annars en papperslapp där den skymmer minst.
+  const m = N.mal[0], malSyns = !!m && !kortUppe;
+  if (malSyns) {
+    m.t += dt;
+    const ut = m.t < 0.25 ? 1 - m.t / 0.25 : m.t > 3.2 ? (m.t - 3.2) / 0.3 : 0;
+    if (guide) {
+      const y = 15 - Math.round(ut * 12);
+      rect(0, y, W, 10, F.papper); rect(0, y, 4, 10, F.guld2); rect(0, y + 10, W, 1, F.skugga);
+      Vy3d.skymma({ x: 0, y, w: W, h: 11 });
+      const vanster = $t`MÅL ${m.nr} AV 28 KLART`, hoger = '+' + kr(m.belopp);
+      text(vanster, 8, y + 3, 0x9e1b22); text(hoger, W - 6, y + 3, 0x2f8f46, { just: 'h' });
+      text(kapa(m.text, W - 30 - tw(vanster) - tw(hoger)), 16 + tw(vanster), y + 3, F.blak);
+    } else {
+      const w = 210, hh = 26, fx = (W - w) / 2;
+      const plats = m.plats || (m.plats = basta([{ x: fx, y: 168, w, h: hh }, { x: fx, y: 28, w, h: hh }, { x: 4, y: 100, w, h: hh }, { x: W - w - 4, y: 100, w, h: hh }]));
+      const x = plats.x, y = plats.y + Math.round(ut * 40) * (plats.y > 100 ? 1 : -1);
+      rect(x + 2, y + 2, w, hh, F.skugga); rect(x, y, w, hh, F.papper); ram(x, y, w, hh, 0xb9ad94); rect(x, y, 4, hh, F.guld2);
+      Vy3d.skymma({ x, y, w: w + 2, h: hh + 2 });
+      text($t`MÅL ${m.nr} AV 28 KLART!`, x + 9, y + 4, 0x9e1b22); text('+' + kr(m.belopp), x + w - 6, y + 4, 0x2f8f46, { just: 'h' });
+      textB(m.text, x + 9, y + 13, F.blak);
+    }
+    if (m.t > 3.5) N.mal.shift();
+  }
+
+  // banner under toppraden (världshändelser, ny teknik). m5: medan guiden pågår väntar den tills stegets ruta har synts
+  // i 4 sekunder, och den delar aldrig raden med mållappen.
+  if (!N.banner && N.banners.length && !(malSyns && guide) && !(guide && U.t - stegT < 4)) N.banner = N.banners.shift();
+  if (N.banner && !(malSyns && guide)) {
     const b = N.banner; b.t += dt;
     const y = 15 + (b.t < 0.2 ? Math.round((b.t / 0.2 - 1) * 12) : 0);
     rect(0, y, W, 11, b.farg); rect(0, y, W, 1, ljusa(b.farg, 0.35)); rect(0, y + 11, W, 1, F.skugga);
@@ -58,54 +124,58 @@ export function rita(A, dt) {
     text(kapa(b.text, W - 8), W / 2, y + 3, F.text, { just: 'c' });
     if (b.t > 4.5) N.banner = null;
   }
-  // toasts uppe till höger (långa texter bryts på två rader i stället för att rinna ut ur rutan),
-  // under Mios ruta om den står uppe till höger (forskningen)
-  const mio = A.mioRuta;
-  let ty = mio && mio.x + mio.w > W - TOAST_W - 4 && mio.y < 80 ? Math.max(28, mio.y + mio.h + 2) : 28;
-  for (const t of N.toasts) {
-    t.t += dt;
-    const delar = tw(t.text) + 12 > TOAST_W ? radbryt(t.text, TOAST_W - 12) : [t.text];
-    const rader = delar.length > 1 ? [kapa(delar[0], TOAST_W - 12), kapa(delar.slice(1).join(' '), TOAST_W - 12)] : [kapa(delar[0], TOAST_W - 12)];
-    const w = Math.min(TOAST_W, Math.max(...rader.map((r) => tw(r))) + 12), h = 4 + rader.length * 7;
-    const x = W - w - 4 + (t.t < 0.15 ? Math.round((1 - t.t / 0.15) * 30) : 0);
-    panel(x, ty, w, h, { fyll: F.panel2, block: false }); rect(x, ty, 2, h, t.farg);
-    Vy3d.skymma({ x, y: ty, w: w + 2, h: h + 2 });
-    rader.forEach((r, i) => text(r, x + 6, ty + 3 + i * 7, F.text));
-    ty += h + 2;
+
+  // rutorna. I TELEFONER (u4) samlas de i veckorapporten till vänster; annars högst två åt gången (a1), och inga nya
+  // medan mållappen syns – en lapp åt gången.
+  if (A.scenNamn === 'telefoner' && G && !kortUppe) {
+    while (N.vantar.length) { const t = N.vantar.shift(); if (!N.rapport) N.rapport = { rader: [], t: 0 }; N.rapport.rader.push(t); N.rapport.t = 0; if (N.rapport.rader.length > 5) N.rapport.rader.shift(); }
   }
-  N.toasts = N.toasts.filter((t) => t.t < 3.2);
-  // mål klart: en papperslapp som glider in nere i mitten och försvinner av sig själv. Står Mios ruta där
-  // (handledningen, A.mioRuta) lägger sig lappen bredvid den i stället för över hennes text.
-  const m = N.mal[0];
-  if (m) {
-    m.t += dt;
-    let w = 210, x = (W - w) / 2;
-    const r = A.mioRuta, ly = 168;
-    if (r && x < r.x + r.w && r.x < x + w + 2 && ly < r.y + r.h && r.y < ly + 28) {
-      if (r.x + r.w / 2 < W / 2) { x = r.x + r.w + 2; w = Math.min(w, W - 2 - x); } else { w = Math.min(w, r.x - 4); x = r.x - w - 2; }
+  if (N.rapport && A.scenNamn === 'telefoner') rapport(A, dt);
+  else if (N.rapport && A.scenNamn !== 'telefoner') N.rapport = null;
+  while (N.toasts.length < MAX_TOASTS && N.vantar.length && !malSyns) N.toasts.push(N.vantar.shift());
+  if (N.toasts.length) {
+    const mat = N.toasts.map((t) => toastRader(t)), hojd = mat.reduce((s, r) => s + r.h + 2, 0), bw = Math.max(...mat.map((r) => r.w));
+    // platsen bestäms när rutorna kommer och ligger kvar tills de är borta (de hoppar inte runt)
+    if (!N.toastPlats || N.toastPlats.n !== N.toasts.length) {
+      const f = [{ x: W - bw - 4, y: 28, w: bw, h: hojd }, { x: 4, y: 28, w: bw, h: hojd }, { x: W - bw - 4, y: 200 - hojd, w: bw, h: hojd }, { x: 4, y: 200 - hojd, w: bw, h: hojd }];
+      N.toastPlats = { ...basta(f), n: N.toasts.length };
     }
-    const y = ly + (m.t < 0.25 ? Math.round((1 - m.t / 0.25) * 40) : m.t > 3.2 ? Math.round((m.t - 3.2) / 0.3 * 40) : 0);
-    rect(x + 2, y + 2, w, 26, F.skugga); rect(x, y, w, 26, F.papper); ram(x, y, w, 26, 0xb9ad94); rect(x, y, 4, 26, F.guld2);
-    Vy3d.skymma({ x, y, w: w + 2, h: 28 });
-    text($t`MÅL ${m.nr} AV 28 KLART!`, x + 9, y + 4, 0x9e1b22); text('+' + kr(m.belopp), x + w - 6, y + 4, 0x2f8f46, { just: 'h' });
-    textB(m.text, x + 9, y + 13, F.blak);
-    if (m.t > 3.5) N.mal.shift();
+    const P = N.toastPlats, hoger = P.x > W / 2;
+    let ty = P.y;
+    N.toasts.forEach((t, i) => {
+      t.t += dt;
+      const { rader, fork, w, h } = mat[i];
+      const in_ = t.t < 0.15 ? Math.round((1 - t.t / 0.15) * 30) : 0;
+      const x = hoger ? W - w - 4 + in_ : 4 - in_;
+      panel(x, ty, w, h, { fyll: F.panel2, block: false }); rect(x, ty, 2, h, t.farg);
+      Vy3d.skymma({ x, y: ty, w: w + 2, h: h + 2 });
+      rader.forEach((r, j) => text(r, x + 6, ty + 3 + j * 7, F.text));
+      fork.forEach((r, j) => text(r, x + 6, ty + 3 + (rader.length + j) * 7, F.dim));
+      ty += h + 2;
+    });
+    N.toasts = N.toasts.filter((t) => t.t < (t.forklaring ? 5.5 : 3.2));
+    if (!N.toasts.length) N.toastPlats = null;
   }
-  // bristrutan nere till höger (räknar bara när inget stort kort står uppe)
+
+  // bristrutan (m17): där den skymmer minst – ovanför panelen i kontoret, inte över LANSERA. Räknar bara när inget stort
+  // kort står uppe.
   const b = N.brist;
   if (b) {
     if (!N.stora.length) b.t += dt;
-    const w = 168, x = W - w - 4, y = 184;
+    const w = 168, hh = 16;
+    const plats = b.plats || (b.plats = basta([{ x: W - w - 4, y: 184, w, h: hh }, { x: W - w - 4, y: 146, w, h: hh }, { x: 4, y: 146, w, h: hh }, { x: W - w - 4, y: 28, w, h: hh }, { x: 4, y: 28, w, h: hh }]));
+    const { x, y } = plats;
     const rubrik = { pengar: $t('BEHÖVER BOLAGET PENGAR?'), lan: $t('HELLRE EN INVESTERARE ÄN LÅN?'), fp: $t('BEHÖVER LABBET FORSKNINGSPOÄNG?'), fart: $t('16× FART MED SUPPORTER') }[b.vad] || $t('BUTIKEN');
-    panel(x, y, w, 16, { fyll: F.panel2, block: false }); rect(x, y, 2, 16, F.guld);
-    Vy3d.skymma({ x, y, w: w + 2, h: 18 });
+    panel(x, y, w, hh, { fyll: F.panel2, block: false }); rect(x, y, 2, hh, F.guld);
+    Vy3d.skymma({ x, y, w: w + 2, h: hh + 2 });
     text(kapa(rubrik, w - 66), x + 6, y + 6, F.text);
     knapp(x + w - 56, y + 3, 52, 10, $t('BUTIKEN'), { stil: 'guld', klick: () => { const vad = b.vad; N.brist = null; tillButiken(A, vad); }, namn: 'brist-butik' });
     if (b.t > 7) N.brist = null;
   }
   // stora kort (ett i taget, tiden står still medan de visas)
+  egen3d = false;   // sätts av klar-kortet när det själv visar telefonen i 3D
   const s = N.stora[0]; if (!s || vilar()) return;
-  morkna(0, 0, W, H, 0.55);
+  morkna(0, -U.oy, W, CH, 0.55);
   hitBlock();
   if (s.typ === 'nyar') return nyarsKort(A, s);
   if (s.typ === 'mal') return malKort(A, s);
@@ -113,6 +183,8 @@ export function rita(A, dt) {
   if (s.typ === 'spelslapp') return slappKort(A, s);
   if (s.typ === 'nytt') return nyttKort(A, s);
   if (s.typ === 'notislov') return lovKort(A, s);
+  if (s.typ === 'firande') return firandeKort(A, s);
+  if (s.knapp === 'lansera' && A.G?.projekt.some((p) => p.id === s.projekt)) return klarKort(A, s, dt);
   const w = 220, rader = radbryt(s.text || '', w - 20), h = 44 + rader.length * 7;
   const x = (W - w) / 2, y = (H - h) / 2;
   panel(x, y, w, h, { fyll: F.panel });
@@ -138,6 +210,53 @@ function nyttKort(A, s) {
   }
   knapp(x + w / 2 - 40, y + h - 15, 80, 11, $t('KUL!'), { stil: 'gron', klick: () => stang(A), namn: 'nytt-ok' });
 }
+// TELEFONEN KLAR (0.13.0, apprapporten m11/a7): kortet växer in med telefonen i 3D och ett ljus bakom, i stället för
+// att bara dyka upp. Mållappen väntar tills kortet är stängt (rita: malSyns).
+let egen3d = false;
+export const kortVisar3d = () => egen3d && storOppen();
+function klarKort(A, s, dt) {
+  const G = A.G, pr = G.projekt.find((p) => p.id === s.projekt), konsol = pr.design.linje === 'konsol';
+  s.t = (s.t || 0) + dt;
+  const w = 268, rader = radbryt(s.text || '', w - 104), h = Math.max(92, 48 + rader.length * 7), x = (W - w) / 2, y = Math.round((H - h) / 2);
+  const pop = Math.min(1, s.t / 0.3), k = pop < 1 ? 0.6 + 0.4 * (1 - Math.pow(1 - pop, 3)) + Math.sin(pop * Math.PI) * 0.06 : 1;
+  const ctx = U.ctx; ctx.save(); ctx.translate(W / 2, y + h / 2); ctx.scale(k, k); ctx.translate(-W / 2, -(y + h / 2));
+  panel(x, y, w, h, { fyll: F.panel, kant: F.guld2 }); rect(x, y, w, 2, F.guld);
+  // ljuset bakom telefonen: strålar som vrider sig sakta
+  const cx = x + 46, cy = y + h / 2;
+  rect(x + 4, y + 4, 84, h - 8, 0x10142a);
+  for (let i = 0; i < 10; i++) {
+    const v = U.t * 0.6 + i * Math.PI / 5, c = i % 2 ? 0x2a2a58 : 0x3a3466;
+    for (let r = 10; r < 40; r += 2) { const px = Math.round(cx + Math.cos(v) * r), py = Math.round(cy + Math.sin(v) * r * 0.9); if (px > x + 4 && px < x + 87 && py > y + 4 && py < y + h - 5) rect(px, py, 2, 2, c); }
+  }
+  ctx.fillStyle = 'rgba(255,210,63,0.10)'; ctx.fillRect(cx - 22, cy - 26, 44, 52);
+  ctx.restore();
+  // 3D-telefonen (eller konsolen) när kortet har vuxit klart; under tiden pixelvarianten
+  egen3d = pop >= 1 && !konsol;
+  if (!konsol) Vy3d.visa({ x: x + 6, y: y + 6, w: 80, h: h - 12 }, telAv(pr.design), { vy: 'auto', spin: U.t * 0.9, pitch: 0.15, pixel: pop < 1 || A.G.installningar.telefon === 'pixel', ctx: U.ctx });
+  if (pop < 1) return;
+  const tx = x + 96;
+  textB(kapa(s.rubrik || '', w - 104, BIG), tx, y + 9, F.guld);
+  rader.forEach((r, i) => text(r, tx, y + 22 + i * 7, F.dim));
+  const by = y + h - 18;
+  knapp(tx, by, 76, 13, $t('SENARE'), { stil: 'morkt', klick: () => { egen3d = false; stang(A); }, namn: 'stor-senare' });
+  knapp(x + w - 88, by, 82, 13, $t('TILL LANSERINGEN'), { stil: 'gron', klick: () => { egen3d = false; stang(A); A.go('lansering', { projekt: s.projekt }); }, namn: 'stor-lansera' });
+}
+// GUIDEN KLAR (0.13.0, apprapporten m16): «Din första telefon är ute!» med betyget, sålda och de tre nästa målen
+function firandeKort(A) {
+  const G = A.G, p = G.produkter[0], mal = malLista(G).filter((m) => !G.mal.klara.includes(m.nr)).slice(0, 3);
+  const w = 250, h = 74 + mal.length * 9, x = (W - w) / 2, y = Math.round((H - h) / 2);
+  panel(x, y, w, h, { fyll: F.panel, kant: F.guld2 }); rect(x, y, w, 2, F.guld);
+  textB($t('DIN FÖRSTA TELEFON ÄR UTE!'), W / 2, y + 7, F.guld, { just: 'c' });
+  if (p) {
+    text(kapa(p.namn, w - 20), W / 2, y + 19, F.text, { just: 'c' });
+    const rx = x + w / 2;
+    text($t('BETYG'), rx - 50, y + 28, F.dim, { just: 'c' }); textB(dec(p.betyg, 1), rx - 50, y + 35, F.guld, { just: 'c' });
+    text($t('SÅLDA'), rx + 50, y + 28, F.dim, { just: 'c' }); textB(String(p.salda || 0), rx + 50, y + 35, F.gron2, { just: 'c' });
+  }
+  text($t('NÄSTA MÅL'), x + 12, y + 47, F.bla2);
+  mal.forEach((m, i) => { const yy = y + 55 + i * 9; rect(x + 12, yy + 1, 3, 3, F.guld2); text(kapa($t(m.text), w - 90), x + 19, yy, F.text); text('+' + kr(m.belopp), x + w - 12, yy, F.gron2, { just: 'h' }); });
+  knapp(x + w / 2 - 40, y + h - 15, 80, 12, $t('KÖR!'), { stil: 'gron', klick: () => stang(A), namn: 'stor-ok' });
+}
 // frågan om notiser (en gång, efter första lanseringen) – spelets ruta först, sedan iOS egen fråga
 function lovKort(A) {
   const w = 240, text1 = $t('VI PÅMINNER OM DIN STREAK OCH DAGENS GÅVA, BERÄTTAR NÄR EN KOMPIS LANSERAR OCH NÄR DET FINNS NYTT I SPELET. INGEN REKLAM.');
@@ -149,7 +268,7 @@ function lovKort(A) {
   knapp(x + 10, by, 96, 11, $t('NEJ TACK'), { stil: 'morkt', klick: () => { avstaLov(); stang(A); }, namn: 'lov-nej' });
   knapp(x + w - 106, by, 96, 11, $t('JA, GÄRNA'), { stil: 'gron', klick: () => { stang(A); begarLov(); }, namn: 'lov-ja' });
 }
-function hitBlock() { U.hits.push({ x: 0, y: 0, w: W, h: H, block: true }); }
+function hitBlock() { U.hits.push({ x: 0, y: 0, w: W, h: CH, block: true }); }   // hela ritytan (ui.js CH)
 // kortet stängs. Pausade loopen spelet för att något hände (autopaus, A.autopausad i main.js) går tiden
 // igen när sista kortet är läst – annars står spelet tyst stilla efter OK och barnet förstår inte varför.
 // Har barnet själv pausat eller bytt fart sedan dess rörs tiden inte.
@@ -250,4 +369,27 @@ function nyarsKort(A, s) {
   else text($t`KRITIKERNA HÖJER KRAVEN: SNITTET ÄR ${dec(r.snitt || 6.2)}`, W / 2, y + 98, F.bla2, { just: 'c' });
   knapp(x + w / 2 - 34, y + h - 14, 68, 11, $t('NYTT ÅR!'), { stil: 'guld', klick: () => stang(A), namn: 'stor-ok' });
 }
-export function rensa() { N.toasts = []; N.banner = null; N.stora = []; N.konfetti = []; N.mal = []; }
+// VECKORAPPORTEN i TELEFONER (u4): veckans rutor i en ruta till vänster, över konkurrentlistan, i stället för fyra
+// rutor över telefonens siffror. Förklaringen till ett minus (m14) står under raden. OK stänger, annars går den efter 12 s.
+function rapport(A, dt) {
+  const R = N.rapport, G = A.G; R.t += dt;
+  const p = G.produkter[G.produkter.length - 1], v = p?.veckor.length || 0;
+  const w = 136;
+  const rader = R.rader.map((t) => ({ t, r: radbryt(t.text, w - 16).slice(0, 2), f: t.forklaring ? radbryt(t.forklaring, w - 16).slice(0, 3) : [] }));
+  const hh = 30 + rader.reduce((s, r) => s + (r.r.length + r.f.length) * 7 + 2, 0);
+  // till vänster under din telefon, eller nere till höger (över diagrammet) om Mios ruta står till vänster
+  if (!R.plats || R.plats.n !== rader.length) R.plats = { ...basta([{ x: 4, y: 60, w, h: hh }, { x: W - w - 4, y: 200 - hh, w, h: hh }, { x: 4, y: 200 - hh, w, h: hh }]), n: rader.length };
+  const { x, y } = R.plats;
+  panel(x, y, w, hh, { fyll: 0x10142a, kant: F.bla2 });
+  Vy3d.skymma({ x, y, w: w + 2, h: hh + 2 });
+  text(v ? $t`VECKA ${v} · RAPPORT` : $t('RAPPORT'), x + 6, y + 5, F.bla2);
+  let ry = y + 14;
+  for (const { t, r, f } of rader) {
+    rect(x + 6, ry + 1, 2, 3, t.farg);
+    r.forEach((s, i) => text(s, x + 11, ry + i * 7, F.text)); ry += r.length * 7;
+    f.forEach((s, i) => text(s, x + 11, ry + i * 7, F.dim)); ry += f.length * 7 + 2;
+  }
+  knapp(x + w - 40, y + hh - 14, 34, 11, $t('OK'), { stil: 'bla', klick: () => { N.rapport = null; }, namn: 'rapport-ok' });
+  if (R.t > 12) N.rapport = null;
+}
+export function rensa() { N.toasts = []; N.vantar = []; N.banner = null; N.banners = []; N.stora = []; N.konfetti = []; N.mal = []; N.rapport = null; N.toastPlats = null; }

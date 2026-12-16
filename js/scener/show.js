@@ -74,13 +74,13 @@ const omdome = (b) => (b < 4 ? $t('USEL') : b < 5 ? $t('SVAG') : b < 6 ? $t('OKE
 
 export function show(A, o = {}) {
   const G = A.G, p = G.produkter.find((x) => x.id === o.produkt) || G.produkter[G.produkter.length - 1];
-  let t = o.t || 0, spin = 0, ljudSteg = o.t ? 9 : 0;
+  let t = o.t || 0, spin = 0, ljudSteg = o.t ? 9 : 0, vrid = null;
   if (!p) return { tid: false, enter() { A.go('kontor'); }, rita() {} };
   const konsol = p.design.linje === 'konsol';
   const C0 = konsol ? konsolCitat(p) : citat(p);
   // kritikerna säger vad de tycker om priset när det drar betyget (prisVarde i sim/projekt.js)
   const pj = p.staplar?.prisJustering ?? 0;
-  const C = pj <= -1 ? [[C0[0][0], $t('ALLDELES FÖR DYR FÖR VAD DEN ÄR.')], ...C0.slice(1)] : pj >= 0.3 ? [[C0[0][0], konsol ? $t('MYCKET KONSOL FÖR PENGARNA.') : $t('MYCKET TELEFON FÖR PENGARNA.')], ...C0.slice(1)] : C0, stj = Math.max(1, Math.round(p.betyg / 2)), rim = Math.round(rimligtPris(p.lanseradDag, p.betyg, p.design.enhet) / 10) * 10;
+  const C = pj <= -1 ? [[C0[0][0], $t('ALLDELES FÖR DYR FÖR VAD DEN ÄR.')], ...C0.slice(1)] : pj >= 0.3 ? [[C0[0][0], konsol ? $t('MYCKET KONSOL FÖR PENGARNA.') : $t('MYCKET TELEFON FÖR PENGARNA.')], ...C0.slice(1)] : C0, stj = Math.max(1, Math.round(p.betyg / 2)), rim = Math.round((Number.isFinite(p.rimligt) ? p.rimligt : rimligtPris(p.lanseradDag, p.betyg, p.design.enhet)) / 10) * 10;   // 0.13.0 (m8): samma rimliga pris som prisstraffet räknas mot (betyget utan priset)
   // konsolens reklamfilm (js/scener/reklam.js): { konsol } utan titel/spel ger konsollanseringen, där tv:n visar
   // spelet i lådan (glimten). En titel skulle göra filmen till en spelreklam. Tiden går igen när den tar slut.
   const reklam = () => { A.spelaTid(); A.go('reklam', { konsol: p.id, glimt: p.packin?.glimt || null, tillbaka: 'kontor' }); };
@@ -89,7 +89,14 @@ export function show(A, o = {}) {
     tid: false,
     tangent(e) { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { hoppa(); return true; } return false; },
     rita(ctx, dt) {
-      t += dt; spin += dt * (t < 3 ? 2.5 : 0.8);
+      t += dt;
+      // 0.13.0 (apprapporten a3): telefonen saktar in från 4,4 s och står med framsidan mot publiken när betyget
+      // landar (5,6 s) – yaw 0 är framsidan
+      if (t < 4.4 || konsol) spin += dt * (t < 3 ? 2.5 : 0.8);
+      else {
+        if (vrid == null) { const v = 2 * Math.PI, d0 = ((Math.ceil(spin / v) * v - spin) + v) % v; vrid = { fran: spin, d: d0 < 0.3 ? d0 + v : d0 }; }
+        const f = Math.min(1, (t - 4.4) / 1.2); spin = vrid.fran + vrid.d * (1 - Math.pow(1 - f, 3));
+      }
       if (ljudSteg === 0) { A.ljud('trumvirvel'); ljudSteg = 1; }
       if (ljudSteg === 1 && t > 1.6) { A.ljud('fanfar'); ljudSteg = 2; }
       if (ljudSteg === 2 && t > 5.6) { if (p.betyg >= 7) { konfetti(120); A.ljud('mal'); betygOgonblick('show', { ny: G.produkter.length < 2 }); } else if (p.betyg < 5) A.ljud('tomat'); else A.ljud('kaching'); ljudSteg = 3; }

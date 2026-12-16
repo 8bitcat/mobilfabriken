@@ -33,6 +33,9 @@ let nr = 0;
 const bild = async (namn) => { await page.locator('#spel').screenshot({ path: path.join(root, 'tools', 'out', `spel-${String(++nr).padStart(2, '0')}-${namn}.png`) }); };
 // klicka på en namngiven knapp (UI-markeringen från senaste bildrutan)
 async function klicka(namn, timeout = 8000) {
+  // 0.13.0: fartknappen stegar 1× → 2× → 4× → 8× (fart-1 … fart-8 pekar alla på den) – tryck tills farten stämmer
+  const fm = /^fart-(\d+)$/.exec(namn);
+  if (fm && +fm[1] > 0) { const mal = +fm[1]; for (let i = 0; i < 6 && (await page.evaluate(() => window.__A.G.fart)) !== mal; i++) await klicka('fart'); logg.push('klick ' + namn); return true; }
   const t0 = Date.now();
   while (Date.now() - t0 < timeout) {
     const r = await page.evaluate((n) => { const m = window.__U.mark[n]; if (!m) return null; const c = document.querySelector('#c').getBoundingClientRect(); const k = c.width / 384; return { x: c.left + (m.x + m.w / 2) * k, y: c.top + (m.y + m.h / 2) * k }; }, namn);

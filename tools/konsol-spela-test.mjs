@@ -38,6 +38,9 @@ const kontroller = [];
 const ok = (v, t) => { kontroller.push([v, t]); console.log((v ? '  ✓ ' : '  ✗ ') + t); return v; };
 // klicka på en namngiven knapp (UI-markeringen från senaste bildrutan)
 async function klicka(namn, timeout = 8000) {
+  // 0.13.0: fartknappen stegar 1× → 2× → 4× → 8× (fart-1 … fart-8 pekar alla på den) – tryck tills farten stämmer
+  const fm = /^fart-(\d+)$/.exec(namn);
+  if (fm && +fm[1] > 0) { const mal = +fm[1]; for (let i = 0; i < 6 && (await page.evaluate(() => window.__A.G.fart)) !== mal; i++) await klicka('fart'); logg.push('klick ' + namn); return true; }
   const t0 = Date.now();
   while (Date.now() - t0 < timeout) {
     const r = await page.evaluate((n) => { const m = window.__U.mark[n]; if (!m) return null; const c = document.querySelector('#c').getBoundingClientRect(); const k = c.width / 384; return { x: c.left + (m.x + m.w / 2) * k, y: c.top + (m.y + m.h / 2) * k }; }, namn);
@@ -99,13 +102,13 @@ try {
   await klicka('handledning-start');
 
   // ---------- BYGG ----------
-  await mio('flik-bygg'); await bild('bygg');
+  await mio('kontor-stor'); await bild('bygg');
   await mio('mobel-fallbord'); await mio('plats-bord-0'); await mio('plats-bord-1');
   ok((await lage()).bord === 2, 'två fällbord står i garaget');
   await mio('bygg-klar');
 
   // ---------- TEAM: Vera (forskare) och Lykke (spelutvecklare) ----------
-  await mio('flik-personal'); await vanta(200); await bild('personal');
+  await mio('kontor-stor'); await vanta(200); await bild('personal');
   await mio('anstall-0'); await mio('anstall-0');
   L = await lage();
   ok(L.roller.includes('forskare') && L.roller.includes('spelutvecklare'), `Vera och Lykke är anställda (${L.roller.join(', ')})`);

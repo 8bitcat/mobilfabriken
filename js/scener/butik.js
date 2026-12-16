@@ -6,6 +6,7 @@
 import { F, W, rect, ram, text, textB, knapp, ikon, stycke, kapa, tw, mixa } from '../core/ui.js';
 import { hud, flikrad } from './ram.js';
 import { kr } from '../sim/bas.js';
+import { lonPerManad } from '../sim/personal.js';
 import { $t } from '../core/i18n.js';
 import { PRODUKTER, ager, prisFor, hamtaPriser, kopa, aterstall, pengarFor, fpFor, senasteTack, arSupporter } from '../core/kop.js';
 import { hjalperNu } from '../core/butikslank.js';
@@ -27,6 +28,16 @@ export function butik(A, o = {}) {
     stil: 'gron', av: !prisFor(p) || !!upptagen, namn: 'butik-kop-' + p.id,
     klick: async () => { upptagen = p.id; visa(''); const r = await kopa(A, p); upptagen = null; visa(r.text, r.ok); if (r.ok) A.ljud?.('mynt'); },
   });
+  // meningen om läget: hur länge kassan räcker, lånet, FP – och vad köpet ger just nu
+  function lageText(np) {
+    if (!np) return '';
+    const b = G.bolag, ger = effekt(np);
+    if (nu.vad === 'lan') return $t`LÅN ${kr(G.lan || 0, true)} · ${np.namn} GER ${ger}`;
+    if (nu.vad === 'pengar') { const lon = lonPerManad(G), man = lon > 0 ? Math.max(0, Math.floor(b.kassa / lon)) : 0;
+      return lon > 0 ? $t`KASSAN RÄCKER TILL LÖNERNA I ${man} MÅNADER. ${np.namn}: ${ger}` : $t`${np.namn}: ${ger}`; }
+    if (nu.vad === 'fp') return $t`LABBET HAR ${Math.floor(b.fp)} FP. ${np.namn}: ${ger}`;
+    return ger;
+  }
   return {
     tid: false,
     rita() {
@@ -34,15 +45,16 @@ export function butik(A, o = {}) {
       textB($t('BUTIK'), 4, 16, F.guld);
       text($t('KÖPEN BETALAS MED RIKTIGA PENGAR VIA APPLE'), 380, 18, F.dim2, { just: 'h' });
       const t = senasteTack(); if (t) visa(t);
-      // DET HÄR HJÄLPER NU
+      // DET HÄR HJÄLPER NU (0.13.0, apprapporten u6): en mening om läget och vad köpet ger, priset på en stor knapp
       const np = PRODUKTER.find((p) => p.id === nu.id);
-      rect(8, 28, 368, 15, 0x2a2410); ram(8, 28, 368, 15, F.guld);
-      text($t('DET HÄR HJÄLPER NU'), 13, 33, F.guld);
+      rect(8, 27, 368, 24, 0x2a2410); ram(8, 27, 368, 24, F.guld);
+      text($t('DET HÄR HJÄLPER NU'), 13, 31, F.guld);
       const vx = 13 + tw($t('DET HÄR HJÄLPER NU')) + 8;
-      text(kapa(varfor || '', 376 - 92 - vx), vx, 33, F.text);
-      if (np && !ager(np)) kopKnapp(np, 376 - 84, 30, 80, 11);
+      text(kapa(varfor || '', 376 - 92 - vx), vx, 31, F.text);
+      text(kapa(lageText(np), 376 - 92 - 13), 13, 41, F.gron2);
+      if (np && !ager(np)) kopKnapp(np, 376 - 84, 29, 80, 20);
       // korten
-      const n = PRODUKTER.length, gap = 4, kw = Math.floor((368 - gap * (n - 1)) / n), ky = 50, kh = 120;
+      const n = PRODUKTER.length, gap = 4, kw = Math.floor((368 - gap * (n - 1)) / n), ky = 56, kh = 114;
       PRODUKTER.forEach((p, i) => {
         const x = 8 + i * (kw + gap), din = ager(p), vald = p.id === nu.id, c = FARG[p.typ] || F.gron;
         rect(x, ky, kw, kh, vald ? 0x1c2140 : F.panel);
@@ -60,7 +72,7 @@ export function butik(A, o = {}) {
         stycke(p.namn, x + 4, ky + 46, kw - 8, F.text);
         stycke(effekt(p), x + 4, ky + 64, kw - 8, p.typ === 'pengar' || p.typ === 'fp' ? F.gron2 : F.dim);
         if (din) { ikon('bock', x + Math.floor(kw / 2) - 10, ky + kh - 15, F.gron2); text($t('DIN'), x + Math.floor(kw / 2) + 0, ky + kh - 14, F.gron2); }
-        else kopKnapp(p, x + 4, ky + kh - 18, kw - 8, 14);
+        else kopKnapp(p, x + 4, ky + kh - 26, kw - 8, 22);   // 22 bildpunkter = 36 pt (u6)
       });
       if (prisFel) text($t('PRISERNA GICK INTE ATT HÄMTA. KOLLA INTERNET OCH ÖPPNA BUTIKEN IGEN.'), 8, 174, F.rod2);
       else if (besked) text(kapa(besked, 368), 8, 174, beskedFarg);
