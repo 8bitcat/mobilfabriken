@@ -1,5 +1,19 @@
 # Nyheter i Mobilfabriken
 
+## 0.12.1 – Nya ljud (2026-12-16)
+
+Carl 16 dec (ljudsidan, «Skicka till fixning»): «fixa musik att ha i bakgrunden spelas lågt ovanpå det ska det finnas en
+slinga från ett kontor … de ska vara oberoende av varandra».
+
+- **Lugn ny musik i Smartphone Empire**, gjord med vår lokala AI (ACE-Step): en låt för startskärmen och menyerna, en
+  för kontoret och en för lanseringarna, mjukt övertonade. Den spelas lågt, ungefär 9 dB under ljudeffekterna
+  (`tools/ljudmix.py --minut`). Console Empire behåller sin syntmusik. Saknas en fil tar syntmusiken över.
+- **Kontorsslingan är förberedd men avstängd** (`js/core/miljo.js`): egen volym och knappen MENY → MILJÖLJUD, helt skild
+  från musiken. Inspelningarna kontor-1 och kontor-2 väntar på Carls OK och ligger inte i spelet. Knappen syns först när
+  en slinga är godkänd.
+- **AI-ljudeffekterna** (ljud-ai, 13 dec) går ut nu, med rättningen för iPhone (Capacitors filserver svarar status 0,
+  LJUDFIX 16 dec). Klick och pip är 2 dB starkare så att de hörs över musiken.
+
 ## 0.12.0 – Egna konsoler (2026-12-13)
 
 Console Empire 1.0 fick avslag 12 dec (App Review 2.3.10): konsolerna var igenkännbara kopior av riktiga maskiner.

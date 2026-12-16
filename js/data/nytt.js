@@ -3,8 +3,14 @@
 // sedan den man senast spelade. Samma rubrik går ut som push till alla med appen (tools/empire-notis.mjs).
 // Nyast först. Håll raderna korta (rutan är 260 punkter bred).
 import { $t } from '../core/i18n.js';
+import { APPLAGE } from '../core/applage.js';
 
 export const NYTT = [
+  { v: '0.12.1', rubrik: $t('NYA LJUD'), rader: [
+    $t('NYA LJUDEFFEKTER I HELA SPELET'),
+    // den nya musiken och kontorsslingan gäller bara telefonspelet (Console Empire behåller syntmusiken)
+    ...(APPLAGE !== 'konsol' ? [$t('LUGN NY MUSIK SOM SPELAS LÅGT I BAKGRUNDEN')] : []),
+  ] },
   { v: '0.12.0', rubrik: $t('EGNA KONSOLER'), rader: [
     $t('ALLA KONSOLER HAR FÅTT EN HELT EGEN DESIGN'),
     $t('FLER SPEL: ALLA VÅRA APPAR, BLÄDDRA MED PILARNA'),
