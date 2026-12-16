@@ -76,8 +76,9 @@ function laddaFiler() {
   if (laddat || !ac || typeof fetch !== 'function') return;
   laddat = true;
   for (const n of Object.keys(VOL)) {
-    fetch(`audio/sfx/${n}.m4a`).then((r) => (r.ok ? r.arrayBuffer() : null))
-      .then((b) => b && new Promise((ok, fel) => ac.decodeAudioData(b, ok, fel)))
+    // Capacitors filserver på iPhone svarar ljudfiler med status 0 (ok = false) fast filen kom – godta det (LJUDFIX 16 dec)
+    fetch(`audio/sfx/${n}.m4a`).then((r) => ((r.ok || r.status === 0) ? r.arrayBuffer() : null))
+      .then((b) => b && b.byteLength > 0 && new Promise((ok, fel) => ac.decodeAudioData(b, ok, fel)))
       .then((buf) => { if (buf) FIL[n] = buf; }).catch(() => { /* syntljudet tar över */ });
   }
 }
