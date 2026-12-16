@@ -9,6 +9,11 @@
 - **Kontorsslingan** (`js/core/miljo.js`) är byggd men avstängd: `MILJO_FILER = []`. kontor-1/2 i
   `D:\GamesProjects\miljoljud\inspelat` väntar på Carls OK. Efter OK: kopiera filerna till `audio/miljo/`, lägg namnen i
   `MILJO_FILER`, kör `node tools/musik-test.mjs` och släpp som OTA. Knappen MENY → MILJÖLJUD syns då av sig själv.
+- **Släppläget 16 dec kväll:** 0.12.1 «Nya ljud» är klar och provad (verify 71/71 ✓, musik-test ✓, ljudfil-test ✓),
+  committad på main och taggad `v0.12.1` **lokalt**. Pushen stoppades: git kör som carlpalsson (403 mot
+  8bitcat/mobilfabriken), och auto-läget nekade push med 8bitcat-tokenet. Kvar: `/byt-konto` → 8bitcat,
+  `git push origin main v0.12.1`, `node app/paket.mjs`, kontrollera Pages-version.json (0.12.1) och sha256 på releasen,
+  lyssna sedan på telefonen.
 - **Mixen:** `python tools/ljudmix.py --minut` (ai-ljud-venv) mäter effekter, musik och slinga och skriver en minut till
   `tools/out/ljudmix-minut.wav`. Provet `tools/musik-test.mjs` täcker filmusiken, slingan (`?miljoprov=kontor-1`)
   och status 0 från iPhone-servern.
