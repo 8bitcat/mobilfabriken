@@ -15,3 +15,7 @@
   (båda zip-filerna) och kontrollera Pages-version.json och sha256 på releasen.
   Lyssna sedan i appen på telefonen: effekterna ska låta som AI-ljuden, inte som syntpip.
 - Inget nytt iOS-bygge behövs, eftersom ljuden kommer med OTA:n.
+- **Proven 16 dec:** `tools/ljudfil-test.mjs` ✓ och `tools/musik-test.mjs` ✓. `tools/verify.mjs` hann 48 av cirka 73 steg,
+  alla ✓ och inga ✗ (sim, balans, spela-test, konsolroboten, alla scener, konsolscenerna, köp i appen och engelska t-scener
+  till och med t-gavor). Körningen stoppades vid bakgrundsgränsen på 60 min, eftersom datorn var långsam (cirka 1 min per
+  scen). Kör hela `node tools/verify.mjs` före OTA 0.12.1.
