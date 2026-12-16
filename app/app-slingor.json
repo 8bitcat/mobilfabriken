@@ -1,0 +1,4 @@
+{
+  "om": "Miljöslingor med Sonniss GameAudioGDC-licens: bara inbäddade i App Store-bygget (app/build.mjs), aldrig i repot, på GitHub Pages eller i självuppdateringens zip (app/paket.mjs stoppar). Mapp i D:/GamesProjects/ljudbibliotek per slinga. Spelet: js/core/miljo.js (KONSOL_SLINGOR, app: true).",
+  "konsol": { "kontor_tangentbord": "slingor/inomhus", "kontor_datorer": "slingor/inomhus", "elektronik_brum": "slingor/rymd" }
+}

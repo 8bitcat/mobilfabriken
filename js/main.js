@@ -260,7 +260,7 @@ function loop(nu) {
   }
   if (G && !A.test) GC.kolla(G, A.t);   // 🏆 s2: topplistorna i Game Center (bara i bygge 1.4 och senare)
   uppdateraMusik(A);   // musiken följer epoken och skärmen (js/core/musik.js)
-  uppdateraMiljo(A);   // kontorsslingan under musiken, oberoende av den (js/core/miljo.js)
+  uppdateraMiljo(A);   // miljöslingorna under musiken, oberoende av den (js/core/miljo.js)
   UI.borja(b, A.t);
   UI.forskjut(0);
   b.fillStyle = '#0b0e1c'; b.fillRect(0, 0, UI.W, UI.CH);

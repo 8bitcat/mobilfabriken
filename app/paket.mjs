@@ -16,6 +16,7 @@ const ROOT = path.resolve(APP, '..');
 const REPO = '8bitcat/mobilfabriken';
 const V = fs.readFileSync(path.join(ROOT, 'js', 'version.js'), 'utf8').match(/VERSION = '([^']+)'/)[1];
 const ver = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8'));
+const { om: _om, ...APP_SLINGOR } = JSON.parse(fs.readFileSync(path.join(APP, 'app-slingor.json'), 'utf8'));
 if (ver.version !== V) throw new Error(`version.json säger ${ver.version} men js/version.js ${V} – uppdatera version.json först`);
 
 
@@ -51,12 +52,15 @@ const OUT = path.join(APP, 'out');
 fs.mkdirSync(OUT, { recursive: true });
 const gh = (args) => execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 for (const [applage, namn] of [['telefon', `mobilfabriken-${V}.zip`], ['konsol', `mobilfabriken-${V}-konsol.zip`]]) {
-  execFileSync(process.execPath, [path.join(APP, 'build.mjs'), '--applage', applage], { stdio: 'inherit' });
+  // --ota: utan miljöslingorna med Sonniss-licens (de får inte spridas som lösa filer, bara bäddas in i App Store-bygget)
+  execFileSync(process.execPath, [path.join(APP, 'build.mjs'), '--applage', applage, '--ota'], { stdio: 'inherit' });
   const alla = [];
   (function gå(dir) { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) gå(p); else alla.push(p); } })(WWW);
   alla.sort();
   const files = alla.map((p) => ({ name: path.relative(WWW, p).split(path.sep).join('/'), data: fs.readFileSync(p) }));
   if (!files.some((f) => f.name === 'index.html')) throw new Error('index.html saknas i app/www');
+  const sonniss = files.filter((f) => Object.values(APP_SLINGOR).some((l) => Object.keys(l).some((n) => f.name.endsWith(`/${n}.m4a`))));
+  if (sonniss.length) throw new Error(`Sonniss-slingor får inte ligga i självuppdateringen: ${sonniss.map((f) => f.name).join(', ')}`);
   const ZIP = path.join(OUT, namn);
   fs.writeFileSync(ZIP, zip(files));
   console.log(`paket: ${path.relative(ROOT, ZIP)} – ${files.length} filer, ${(fs.statSync(ZIP).size / 1e6).toFixed(2)} MB`);

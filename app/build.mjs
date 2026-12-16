@@ -63,6 +63,23 @@ const yttre = [];
 (function gå(dir) { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) gå(p); else if (/\.(js|css|html)$/.test(e.name) && !p.includes('vendor') && e.name !== 'appuppdatering.js') { const t = fs.readFileSync(p, 'utf8'); for (const m of t.matchAll(/https?:\/\/[^\s'")]+/g)) if (!tillatna.some((t) => m[0].startsWith(t)) && !/^\s*\/\//.test(t.slice(t.lastIndexOf('\n', m.index) + 1, m.index))) yttre.push(`${path.relative(WWW, p)}: ${m[0]}`); } } })(WWW);
 if (yttre.length) throw new Error('externa adresser i spelet:\n' + yttre.join('\n'));
 
+// MILJÖSLINGOR MED SONNISS-LICENS (Console Empire, 17 dec): får inte ligga som lösa filer på en publik webbplats, så de
+// finns inte i repot (GitHub Pages) och inte i självuppdateringens zip (app/paket.mjs bygger med --ota). App Store-bygget
+// bäddar in dem: de kopieras här ur det delade ljudbiblioteket (LJUDBIBLIOTEK, annars D:/GamesProjects/ljudbibliotek).
+// Appen sparar dem sedan i IndexedDB, så att de finns kvar efter en självuppdatering (js/core/miljo.js).
+const { om: _om, ...APP_SLINGOR } = JSON.parse(fs.readFileSync(path.join(APP, 'app-slingor.json'), 'utf8'));   // listan: app/app-slingor.json
+const OTA = process.argv.includes('--ota');
+if (!OTA && APP_SLINGOR[APPLAGE]) {
+  const BIB = process.env.LJUDBIBLIOTEK || 'D:/GamesProjects/ljudbibliotek';
+  fs.mkdirSync(path.join(WWW, 'audio', 'miljo'), { recursive: true });
+  for (const [namn, mapp] of Object.entries(APP_SLINGOR[APPLAGE])) {
+    const src = path.join(BIB, mapp, namn + '.m4a');
+    if (!fs.existsSync(src)) throw new Error(`miljöslingan ${namn} saknas: ${src} (sätt LJUDBIBLIOTEK eller bygg med --ota utan den)`);
+    fs.copyFileSync(src, path.join(WWW, 'audio', 'miljo', namn + '.m4a'));
+  }
+}
+const appSlingor = OTA ? 0 : Object.keys(APP_SLINGOR[APPLAGE] || {}).length;
+
 const antal = (function räkna(dir) { let k = 0; for (const e of fs.readdirSync(dir, { withFileTypes: true })) k += e.isDirectory() ? räkna(path.join(dir, e.name)) : 1; return k; })(WWW);
 const ver = fs.readFileSync(path.join(ROOT, 'js', 'version.js'), 'utf8').match(/VERSION = '([^']+)'/)?.[1];
-console.log(`app/www: spelet v${ver} som ${APPLAGE === 'telefon' ? 'Smartphone Empire' : 'Console Empire'} – ${antal} filer, three.js lokalt`);
+console.log(`app/www: spelet v${ver} som ${APPLAGE === 'telefon' ? 'Smartphone Empire' : 'Console Empire'} – ${antal} filer, three.js lokalt${OTA ? ', självuppdatering (utan Sonniss-slingor)' : appSlingor ? `, ${appSlingor} miljöslingor bara för App Store` : ''}`);

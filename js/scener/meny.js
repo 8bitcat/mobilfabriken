@@ -38,8 +38,9 @@ export function meny(A) {
       text($t('INSTÄLLNINGAR'), 14, 33, F.text);
       // etiketten slutar före knappen (x 130), förklaringen ligger under knappen
       const vaxel = (y, namn, pa, klick, info) => { text(namn, 14, y + 2, F.text); knapp(130, y, 52, 10, pa ? $t('PÅ') : $t('AV'), { stil: pa ? 'gron' : 'morkt', klick }); if (info) text(info, 14, y + 12, F.dim2); };
-      // MILJÖLJUD (kontorsslingan, js/core/miljo.js) syns bara när det finns en godkänd slinga; då flyttas raderna ihop
-      const m = miljoFinns() && !konsol, d = m ? 11 : 12, y0 = m ? 42 : 44, yL = 62;
+      // MILJÖLJUD (slingorna, js/core/miljo.js) syns när spelet har en godkänd slinga (konsolspelet alltid, 17 dec);
+      // då flyttas raderna ihop
+      const m = miljoFinns(G), d = m ? 11 : 12, y0 = m ? 42 : 44, yL = 62;
       vaxel(y0, $t('PAUSA NÄR NÅGOT HÄNDER'), G.installningar.autopaus, () => { G.installningar.autopaus = !G.installningar.autopaus; }, $t('BYGGE KLART, FORSKNING KLAR, MÅL …'));
       vaxel(yL, $t('LJUD'), ljudPa(), () => { sattLjud(!ljudPa()); G.installningar.ljud = ljudPa(); });
       vaxel(yL + d, $t('MUSIK'), musikPa(), () => sattMusik(!musikPa()));

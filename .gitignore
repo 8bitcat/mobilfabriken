@@ -8,3 +8,7 @@ app/store/
 docs/FORLAGAN.md
 *.log
 .wrangler/
+# miljöslingor med Sonniss-licens: bara i App Store-bygget (app/app-slingor.json), aldrig i det publika repot
+audio/miljo/kontor_tangentbord.m4a
+audio/miljo/kontor_datorer.m4a
+audio/miljo/elektronik_brum.m4a
