@@ -1,5 +1,18 @@
 # HANDOVER – Smartphone Empire / Console Empire (mobilfabriken)
 
+## Ljudval 16 dec (Carl 11:04 «Skicka till fixning»): lugn musik + kontorsslinga
+
+- **Musiken:** Smartphone Empire spelar tre lugna ACE-Step-låtar från `audio/music/` (tema, arbete, fest) lågt
+  (MUSIK_VOL 0,16 ≈ −36 LUFS) i `js/core/musik.js`. Console Empire och konsolspelet på webben behåller syntmusiken.
+  Saknas eller felar en fil tar syntmusiken över. Verktyg: `D:\GamesProjects\ai-ljud\gen_se_lugn_musik.py`,
+  `se_lugn_kedja.sh` och `se_lugn_valj.py` (mått och slinga).
+- **Kontorsslingan** (`js/core/miljo.js`) är byggd men avstängd: `MILJO_FILER = []`. kontor-1/2 i
+  `D:\GamesProjects\miljoljud\inspelat` väntar på Carls OK. Efter OK: kopiera filerna till `audio/miljo/`, lägg namnen i
+  `MILJO_FILER`, kör `node tools/musik-test.mjs` och släpp som OTA. Knappen MENY → MILJÖLJUD syns då av sig själv.
+- **Mixen:** `python tools/ljudmix.py --minut` (ai-ljud-venv) mäter effekter, musik och slinga och skriver en minut till
+  `tools/out/ljudmix-minut.wav`. Provet `tools/musik-test.mjs` täcker filmusiken, slingan (`?miljoprov=kontor-1`)
+  och status 0 från iPhone-servern.
+
 ## Ljudet på iPhone (LJUDFIX 16 dec, superprio)
 
 - **Felet:** `js/core/ljud.js` laddade AI-ljuden med `r.ok ? r.arrayBuffer() : null`. Capacitors filserver på iPhone
