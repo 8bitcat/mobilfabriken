@@ -107,7 +107,9 @@ const PLATS = {
 };
 // konsolspelets skärmar ser annorlunda ut (en post här ersätter PLATS, null = räkna från målet)
 const K_PLATS = {
-  studios: { x: 4, nere: 189 },             // över kravtabellen – förfrågan, JA och svarsraden (y 190) syns
+  // m102: med en enda förfrågan syns tabellen «NÄR KNACKAR NÄSTA STUDIO PÅ?» under kortet – då står rutan på den tomma
+  // ytan till höger om den. Annars över kravtabellen, så att förfrågan, JA och svarsraden (y 190) syns.
+  studios: (A) => (A.G.k?.forfragningar.length === 1 ? { x: 240, nere: 198, w: 138 } : { x: 4, nere: 189 }),
   lansering: { x: 2, y: 36, w: 114 },       // över konsolen i 3D – I LÅDAN och STUDIOSPEL under den syns
 };
 const TIDEN_STAR = $t('TIDEN STÅR STILL. TRYCK PÅ 1× SÅ ATT DAGARNA GÅR.');
@@ -169,7 +171,7 @@ export function ritaHandledning(A, dt) {
   A.mioMal = mal ? malNamn : null;
   // ruta (inte under showen – där räcker pilen)
   if (s.baraPil && A.scenNamn === 'show') return pil(A, mal, []);
-  const plats = konsol && A.scenNamn in K_PLATS ? K_PLATS[A.scenNamn] : PLATS[A.scenNamn];
+  const plats0 = konsol && A.scenNamn in K_PLATS ? K_PLATS[A.scenNamn] : PLATS[A.scenNamn], plats = typeof plats0 === 'function' ? plats0(A) : plats0;
   const c = KAP[s.kap], w = plats?.w || 168, rader = radbryt(stegText, w - 36), hh = 32 + rader.length * 7 + (w < 150 ? 12 : 0);
   let x, y;
   if (plats) {
