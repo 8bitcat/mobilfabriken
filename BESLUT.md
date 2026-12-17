@@ -86,4 +86,5 @@
   - **s105 Legender:** sex påhittade utvecklare (från 1985 till 2013). En står ibland i en monter när du har valt på mässan: 800 000 kr × prisnivå och 60 000 kr/mån. Varje eget spel blir en stjärna bättre och studiorna knackar på oftare (+10 % per legend, högst två). Kräver en spelutvecklare.
   - **p102** (läs tratten 24 dec) och **p103** (PPO-test efter 1.2) står kvar: de har inget att bygga nu. **p104 Apple Search Ads är inte påbörjat:** ny kostnad, Carl bestämmer.
   - NAMNVAL.md nämner inte Console Empire, så namnet står kvar.
+- 2026-12-17 20:30 · **Tornet väckte samma 23 val igen (start-1797535725401).** Allt utom p102/p103 var redan byggt och ute i OTA 0.18.0 (version.json 0.18.0, tornet 21/23), så inget byggdes om. p103 väntar: Console Empire 1.2 bygge 7 står fortfarande WAITING_FOR_REVIEW. p102 läses 24 dec. p104 kräver fortfarande Carls ja.
 - 2026-12-18 · **Inga Apple Ads (Carl: «inget apple ads.. lägg det i reglerna»).** p6 i Smartphone Empires rapport och p5 i Console Empires stryks. Regeln står i ~/.claude/rules/appstore.md och rapport.md och gäller alla appar.
