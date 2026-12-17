@@ -111,7 +111,7 @@ export function manadsForfragningar(G) {
     if (s.stj >= 4 && G.k.kontakt > 0) G.k.kontakt--;
     else if (s.stj >= 4) {
       const chans = valChans(G, s, m);
-      if (slump(G) > chans) { tillRival(G, s, 'VALDE RIVALEN'); signal(G, 'toast', { text: $t`${studioAv(s.studio).namn} VALDE ${rivalNamn(G, s)} FÖR ${s.titel}`, farg: 'rod' }); continue; }
+      if (slump(G) > chans) { tillRival(G, s, 'VALDE RIVALEN'); signal(G, 'miste', { text: $t`${studioAv(s.studio).namn} VALDE ${rivalNamn(G, s)} FÖR ${s.titel}`, studio: studioAv(s.studio).namn, titel: s.titel }); continue; }
     }
     const f = { id: 'f' + (++G.k.lopnr), spel: s.id, studio: s.studio, konsol: m.id, dag: G.dag, slutDag: G.dag + 45, devkit: devkitPris(G), licens: LICENS, lanseringsspel: !!m.bygge };
     G.k.forfragningar.push(f); n++;
@@ -120,6 +120,8 @@ export function manadsForfragningar(G) {
     signal(G, 'studio', { forfragan: f.id, rubrik: $t`${stNamn} KNACKAR PÅ!`, text: $t`DE VILL GÖRA ${titel} (${'★'.repeat(s.stj)}) TILL ${till}.`, paus: true, ljud: 'mal' });
   }
 }
+// u101: studion som senast valde bort dig, de senaste 60 dagarna och bara om ingen kontakt redan väntar
+export const studioMiste = (G) => { const m = G?.k?.miste; return m && G.dag - m.dag <= 60 && !(G.k.kontakt > 0) ? m : null; };
 // 🤝 STUDIOKONTAKT (köpet, rapporten p4): en kontakt till nästa stora studio och halva tiden kvar på det egna spelet.
 // Returnerar texten som visas efter köpet.
 export function studioKontakt(G) {
@@ -148,7 +150,7 @@ export function svara(G, fId, svar, { licens = LICENS } = {}) {
     licens = klamp(Math.round(licens * 100) / 100, LICENS, LICENS_MAX);
     if (slump(G) > jaChans(G, f, licens)) {
       kvar(); andraRelation(G, f.studio, -1); tillRival(G, s, 'GICK TILL EN RIVAL');
-      signal(G, 'toast', { text: $t`${st.namn} TYCKTE ATT DU VAR FÖR GIRIG!`, farg: 'rod' });
+      signal(G, 'miste', { text: $t`${st.namn} TYCKTE ATT DU VAR FÖR GIRIG!`, studio: st.namn, titel: s.titel, girig: true });
       return { ok: true, nej: true };
     }
   } else licens = LICENS;
@@ -180,6 +182,8 @@ const rivalNamn = (G, s) => {
 function tillRival(G, s, varfor = '') {
   if (!s || G.k.tagna.includes(s.id)) return;
   G.k.tagna.push(s.id);
+  // 🤝 u101: en stor studio som valde bort dig (inte ditt eget NEJ) – då lyfter butiken fram Studiokontakt i 60 dagar
+  if (s.stj >= 3 && varfor && varfor !== 'SA NEJ') G.k.miste = { dag: G.dag, namn: studioAv(s.studio).namn, titel: s.titel };
   nyhet(G, 'RIVAL', $t`${studioAv(s.studio).namn} SLÄPPER ${s.titel} TILL ${rivalNamn(G, s)}.`);
 }
 // nyår: spel som ingen tagit när året efter deras år är slut går till rivalerna

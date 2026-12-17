@@ -25,7 +25,7 @@ export function butik(A, o = {}) {
   const visa = (t, ok = true) => { besked = t || ''; beskedFarg = ok ? F.gron2 : F.rod2; };
   hamtaPriser().catch(() => { prisFel = true; });
   const effekt = (p) => (p.typ === 'pengar' ? $t`+${kr(pengarFor(G, p), true)} I KASSAN` : p.typ === 'fp' ? $t`+${fpFor(G)} FP` : p.typ === 'start' ? $t`+${kr(pengarFor(G, p), true)} · +${startFp(G)} FP · GULDYTAN` : p.text);
-  const varfor = { pengar: $t('BEHÖVER BOLAGET PENGAR?'), lan: $t('HELLRE EN INVESTERARE ÄN LÅN?'), fp: $t('BEHÖVER LABBET FORSKNINGSPOÄNG?'), fart: $t('16× FART MED SUPPORTER'), studio: $t('VILL DU HA DE STORA STUDIORNA?'), guld: $t('ALLA SEX LEGENDARISKA YTOR I ALLA BOLAG'), start: $t`STARTPAKET – ${startTimmar()} TIMMAR KVAR` }[nu.vad];
+  const varfor = { pengar: $t('BEHÖVER BOLAGET PENGAR?'), lan: $t('HELLRE EN INVESTERARE ÄN LÅN?'), fp: $t('BEHÖVER LABBET FORSKNINGSPOÄNG?'), fart: $t('16× FART MED SUPPORTER'), studio: G.k?.miste && G.dag - G.k.miste.dag <= 60 ? $t`${G.k.miste.namn} SA NEJ TILL DIN KONSOL.` : $t('VILL DU HA DE STORA STUDIORNA?'), guld: $t('VILL DU HA DE LEGENDARISKA YTORNA?'), start: $t`STARTPAKET – ${startTimmar()} TIMMAR KVAR` }[nu.vad];
   const kopKnapp = (p, x, y, w, h) => knapp(x, y, w, h, upptagen === p.id ? $t('KÖPER …') : prisFor(p) || (prisFel ? '–' : '…'), {
     stil: 'gron', av: !prisFor(p) || !!upptagen, namn: 'butik-kop-' + p.id,
     klick: async () => { upptagen = p.id; visa(''); const r = await kopa(A, p); upptagen = null; visa(r.text, r.ok); if (r.ok) A.ljud?.('mynt'); },
@@ -73,7 +73,8 @@ export function butik(A, o = {}) {
         if (p.id === 'investerare-stor') { const bt = $t('BÄST VÄRDE'), bw2 = tw(bt) + 6; rect(x + Math.floor((kw - bw2) / 2), ky - 3, bw2, 8, F.rod2); text(bt, x + Math.floor(kw / 2), ky - 2, 0xffffff, { just: 'c' }); }
         // namn och vad man får
         stycke(p.namn, x + 4, ky + 46, kw - 8, F.text);
-        stycke(effekt(p), x + 4, ky + 64, kw - 8, p.typ === 'pengar' || p.typ === 'fp' ? F.gron2 : F.dim);
+        // u104: kortets text ryms ovanför köpknappen (guldpaketet har en kortare text i kortet än på raden överst)
+        stycke(p.typ === 'guld' ? $t('6 YTOR I ALLA BOLAG') : effekt(p), x + 4, ky + 64, kw - 8, p.typ === 'pengar' || p.typ === 'fp' ? F.gron2 : F.dim);
         if (din) { ikon('bock', x + Math.floor(kw / 2) - 10, ky + kh - 15, F.gron2); text($t('DIN'), x + Math.floor(kw / 2) + 0, ky + kh - 14, F.gron2); }
         else kopKnapp(p, x + 4, ky + kh - 26, kw - 8, 22);   // 22 bildpunkter = 36 pt (u6)
       });

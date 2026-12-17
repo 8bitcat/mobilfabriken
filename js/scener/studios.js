@@ -42,7 +42,9 @@ export function studios(A, o = {}) {
   let valdKonsol = o.konsol || null, valtEget = null, egenKonsol = null, valtBygge = null, valdMaskin = null, valtArkad = null;
   const bud = {};   // förhandlingsreglaget per förfrågan (licensandel)
   const skF = { v: 0 }, skK = { v: 0 }, skB = { v: 0 }, skE = { v: 0 }, skL = { v: 0 }, skR = { v: 0 }, skT = { v: 0 }, skA = { v: 0 };
-  const meddela = (s, farg = F.gron) => { medd = { text: s, farg, t: A.t }; fel = ''; };
+  const meddela = (s, farg = F.gron, kontakt = false) => { medd = { text: s, farg, t: A.t, kontakt }; fel = ''; };
+  // 🤝 u101: Studiokontakt syns där studion fattas – bara där butiken finns, efter guiden och när ingen kontakt väntar
+  const kontaktSyns = () => { const h = G.handledning; return butikSyns() && (!h || h.klar || h.av) && !(G.k.kontakt > 0); };
   // Carls val 17 dec (rapporten a4): ett avtal firas med ett kort (spelets bild, studion och ett handslag), inte en textrad
   const firaAvtal = (f, s, text) => { fel = ''; medd = null; signal(G, 'avtal', { spel: s.id, studio: f.studio, konsol: f.konsol, text, ljud: 'klar', paus: true }); };   // tiden står still medan kortet visas
   const gjort = (r, ok) => { if (!r.ok) { fel = r.fel || $t('GICK INTE'); medd = null; A.ljud('fel'); } else { fel = ''; if (ok) ok(r); } };
@@ -71,7 +73,10 @@ export function studios(A, o = {}) {
       panel(2, 40, 378, 160);
       ({ forfragningar, bibliotek: bibl, egna, lana, rivaler, arkad })[flik](ctx);
       if (fel) { rect(2, 190, 378, 10, F.rod); text(kapa(fel, 370), 191, 192, F.text, { just: 'c' }); }
-      else if (medd && A.t - medd.t < 4) { rect(2, 190, 378, 10, medd.farg); text(kapa(medd.text, 370), 191, 192, F.text, { just: 'c' }); }
+      else if (medd && medd.kontakt && kontaktSyns()) {   // studion sa nej: raden står kvar med vägen till Studiokontakt
+        rect(2, 186, 378, 14, medd.farg); text(kapa(medd.text, 280), 6, 190, F.text);
+        knapp(W - 100, 187, 96, 12, $t('STUDIOKONTAKT'), { stil: 'lila', ikon: 'kassett', namn: 'studios-kontakt-nej', klick: () => { globalThis.stats8?.h('kontakt_klick:nej'); tillButiken(A, 'studio'); } });
+      } else if (medd && A.t - medd.t < 4) { rect(2, 190, 378, 10, medd.farg); text(kapa(medd.text, 370), 191, 192, F.text, { just: 'c' }); }
       hud(A); flikrad(A, 'studios');
     },
   };
@@ -137,7 +142,7 @@ export function studios(A, o = {}) {
     text(proc(licens), ax + 122, y + 23, F.guld, { just: 'h' });
     text($t`${proc(chans)} CHANS ATT DE SÄGER JA`, ax, y + 32, chans >= 0.75 ? F.gron2 : chans >= 0.45 ? F.guld : F.rod2);
     knapp(ax, y + 40, 122, 11, $t`FÖRHANDLA · ${proc(licens)}`, { stil: 'bla', namn: 'studios-forhandla-' + i, klick: () => gjort(svara(G, f.id, 'forhandla', { licens }), (r) => {
-      if (r.nej) { A.ljud('fel'); meddela($t`${snamn} SA NEJ – ${titel} GÅR TILL EN RIVAL.`, F.rod); }
+      if (r.nej) { A.ljud('fel'); meddela($t`${snamn} SA NEJ – ${titel} GÅR TILL EN RIVAL.`, F.rod, s.stj >= 3); }
       else { A.ljud('mynt'); firaAvtal(f, s, $t`AVTAL PÅ ${proc(licens)}! ${titel} KOMMER OM CA ${Math.round(utvecklingsdagar(s.stj) / 30)} MÅNADER.`); }
     }) });
     knapp(ax, y + 55, 122, 12, $t`EXKLUSIVT · ${kr(ex, true)}`, { stil: 'lila', av: G.bolag.kassa < ex, namn: 'studios-exklusivt-' + i, klick: () => gjort(svara(G, f.id, 'exklusivt'), () => { A.ljud('mynt'); firaAvtal(f, s, $t`EXKLUSIVT! ${titel} KOMMER BARA TILL DINA KONSOLER.`); }) });

@@ -42,6 +42,12 @@ export function ta(h, A) {
     // 👔 s4: rivalens vd (en lapp med ansiktet i taget – kommer en ny medan en syns, hoppas den över) och duellen
     case 'vd': if (!N.vd) N.vd = { ...h, t: 0, scen: A?.scenNamn }; break;
     case 'duell': case 'ko': N.stora.push({ ...h }); break;
+    // 🤝 u101: en stor studio valde bort dig – ett kort med STUDIOKONTAKT högst en gång per spelår (efter guiden, bara där
+    // butiken finns och ingen kontakt redan väntar), annars en röd lapp som förut
+    case 'miste': { const G = A?.G, hd = G?.handledning, fri = !hd || hd.klar || hd.av;
+      if (G && butikSyns() && fri && !(G.k?.kontakt > 0) && G.dag - (G.flaggor.misteKort ?? -1e9) >= 365) { G.flaggor.misteKort = G.dag; globalThis.stats8?.h('kontakt_visad:kort'); N.stora.push({ ...h }); }
+      else N.vantar.push({ text: h.text, farg: F.rod, t: 0 });
+      break; }
     case 'brist': if (butikSyns()) { if (!N.brist) globalThis.stats8?.h('brist_visad:' + h.vad); N.brist = { vad: h.vad, t: 0, scen: A?.scenNamn }; } break;
     case 'spelslapp': N.stora.push({ ...h }); if ((A?.G?.k?.spel.find((s) => s.id === h.spel)?.stj || 0) >= 4) konfetti(); break;
     default: return false;
@@ -239,6 +245,7 @@ export function rita(A, dt) {
   if (s.typ === 'utmaning') return utmaningKort(A, s);
   if (s.typ === 'startpaket') return startKort(A, s);
   if (s.typ === 'duell') return duellKort(A, s);
+  if (s.typ === 'miste') return misteKort(A, s);
   if (s.typ === 'ko') return koKort(A, s);
   if (s.knapp === 'lansera' && A.G?.projekt.some((p) => p.id === s.projekt)) return klarKort(A, s, dt);
   const w = 220, rader = radbryt(s.text || '', w - 20), h = 44 + rader.length * 7;
@@ -556,6 +563,18 @@ function retroKort(A, s) {
   knapp(tx + tw2 / 2 - 40, y + h - 16, 80, 12, $t('KUL!'), { stil: 'gron', klick: () => { egen3d = false; stang(A); }, namn: 'stor-ok' });
 }
 // 🎪 SPELMÄSSAN (Carls val 17 dec, rapporten s4): välj vad montern visar – nästa konsol, ett eget spel eller bara titta
+// 🤝 u101: studion valde rivalen (eller tyckte att du var girig) – vägen till Studiokontakt där studion fattas
+function misteKort(A, s) {
+  const w = 240, rader = radbryt($t('STUDIOKONTAKT: NÄSTA STORA STUDIO VÄLJER DIN KONSOL, OCH DITT EGNA SPEL BLIR KLART FORTARE.'), w - 28);
+  const h = 58 + rader.length * 7, x = (W - w) / 2, y = Math.round((H - h) / 2);
+  panel(x, y, w, h, { fyll: F.panel, kant: F.lila2 }); rect(x, y, w, 2, F.lila2);
+  textB(s.girig ? $t`${s.studio} SA NEJ` : $t`${s.studio} VALDE EN RIVAL`, W / 2, y + 8, F.text, { just: 'c' });
+  text(kapa(s.text || '', w - 20), W / 2, y + 20, F.rod2, { just: 'c' });
+  rader.forEach((r, i) => text(r, x + 14, y + 32 + i * 7, F.dim));
+  const by = y + h - 18;
+  knapp(x + 10, by, 80, 13, $t('OK'), { stil: 'morkt', klick: () => stang(A), namn: 'stor-ok' });
+  knapp(x + w - 130, by, 120, 13, $t('STUDIOKONTAKT'), { stil: 'lila', ikon: 'kassett', namn: 'stor-kontakt', klick: () => { stang(A); tillButiken(A, 'studio'); } });
+}
 function massaKort(A, s) {
   const G = A.G, w = 268, h = 104, x = (W - w) / 2, y = Math.round((H - h) / 2), pris = massaPris(G);
   panel(x, y, w, h, { fyll: F.panel, kant: F.guld2 }); rect(x, y, w, 2, F.guld);

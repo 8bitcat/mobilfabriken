@@ -19,6 +19,8 @@ const PRODUKT = { pengar: 'investerare-liten', lan: 'investerare-stor', fp: 'for
 export function hjalperNu(G, vad) {
   if (vad && PRODUKT[vad] && !(vad === 'guld' && agerGuld()) && !(vad === 'fart' && arSupporter())) return { id: PRODUKT[vad], vad };
   if (startAktiv()) return { id: 'startpaket', vad: 'start' };   // 🎁 p5: startpaketet medan erbjudandet gäller (48 h)
+  // 🤝 u101: en stor studio valde bort dig de senaste 60 dagarna → Studiokontakt överst (bara konsolspelet)
+  const m = G?.k?.miste; if (m && G.dag - m.dag <= 60 && !(G.k.kontakt > 0)) return { id: 'studiokontakt', vad: 'studio' };
   const b = G?.bolag;
   if (b && ((G.lan || 0) > 0 || b.kassa < 0)) return { id: 'investerare-stor', vad: 'lan' };
   if (b && b.kassa < 300_000) return { id: 'investerare-liten', vad: 'pengar' };
