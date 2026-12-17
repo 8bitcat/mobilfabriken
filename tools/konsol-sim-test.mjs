@@ -9,7 +9,7 @@ import { startaUtveckling, lansera, lanseringsKalkyl, modellVinst, kampanjer, fa
 import { starta, status, synligaNoder } from '../js/sim/forskning.js';
 import { dagTick } from '../js/sim/tick.js';
 import { kSnitt, rimligtPris, bibliotek, kVeckoEfterfragan } from '../js/sim/marknad.js';
-import { svara, startaEgetSpel, egnaSpelLediga, installeradBas, studioKrav, ledigaSpel, egetPagar, serieFans, remasterLediga } from '../js/sim/konsol.js';
+import { svara, startaEgetSpel, egnaSpelLediga, installeradBas, studioKrav, ledigaSpel, egetPagar, serieFans, remasterLediga, arkadLediga, stallUt, arkadPerDag, arkadMaskiner, taBortMaskin, ARKAD_PLATSER, retroLediga, retroKalkyl, slappRetro, egnaKonsoler } from '../js/sim/konsol.js';
 import { egetSpelAv } from '../js/data/konsol-varld.js';
 import { NOD, K_NODER, NODER } from '../js/data/noder.js';
 import { kr, dec, datumText, dagForAr, arAv } from '../js/sim/bas.js';
@@ -132,6 +132,33 @@ ok(res.every((r) => Number.isFinite(r.p.salda) && Number.isFinite(r.G.bolag.kass
   G.forskning.klara.push('kverk-egenmotor');
   const R = remasterLediga(G);
   ok(R.length === 1 && R[0].remasterAv === 'pixelhopparen', `remaster av en ★★★★-hit som är 8 år gammal (${R.map((x) => x.titel).join(', ')})`);
+  // 🕹 arkadhallen (Carls val 17 dec, rapporten s5): egna spel som arkadmaskiner 1982–1995
+  G.dag = dagForAr(1988); G.bolag.kassa = 5e6;
+  const lediga = arkadLediga(G);
+  ok(lediga.length >= 2, `egna spel som är ute kan ställas ut (${lediga.length})`);
+  const fore = G.bolag.kassa;
+  ok(stallUt(G, lediga[0].id).ok && G.bolag.kassa < fore, 'STÄLL UT kostar och ger en maskin');
+  ok(!arkadLediga(G).some((x) => x.id === lediga[0].id), 'samma spel kan inte stå i två maskiner');
+  const m = arkadMaskiner(G)[0], forst = arkadPerDag(G, m);
+  ok(forst > 0, `maskinen ger mynt varje dag (${kr(forst)})`);
+  G.dag += 400; ok(arkadPerDag(G, m) < forst, 'en gammal maskin drar mindre folk');
+  G.dag = dagForAr(1997); ok(arkadPerDag(G, m) < forst * 0.2, 'efter arkaderan tjänar den nästan inget');
+  ok(!stallUt(G, lediga[1].id).ok, 'efter 1995 går det inte att ställa ut nya');
+  ok(taBortMaskin(G, m.spel).ok && arkadMaskiner(G).length === 0, 'TA BORT plockar bort maskinen');
+  ok(ARKAD_PLATSER === 6, 'hallen har sex platser');
+  // 📼 retroutgåvan (Carls val 17 dec, rapporten s6): från 2016 en mini av en konsol som är minst 15 år gammal
+  G.dag = dagForAr(2015); ok(retroLediga(G).length === 0, 'ingen retroutgåva före 2016');
+  G.dag = dagForAr(2016) + 10; G.bolag.kassa = 5e7;
+  G.produkter.push({ id: 'tretro', namn: 'TESTBOX', design: { linje: 'konsol' }, lanseradDag: dagForAr(1990), salda: 20000, betyg: 8, aktiv: false, installerade: 0 });
+  for (const [e, stj] of [['pixelhopparen', 4], ['grodhoppet', 3]]) G.k.spel.push({ ...falsk(e, stj, 1991), id: 'retro-' + e, konsol: 'tretro' });
+  const RL = retroLediga(G);
+  ok(RL.length > 0, `en gammal konsol kan bli en mini (${RL.map((p) => p.namn).join(', ')})`);
+  const rp = RL[0], RK = retroKalkyl(G, rp);
+  ok(RK.spel.length > 0 && RK.kopare > 0, `minin får klassiker inbyggda och köpare (${RK.spel.length} spel, ${RK.kopare} köpare)`);
+  ok(slappRetro(G, rp.id).ok && !!rp.retro, 'SLÄPP MINI ger en retroutgåva');
+  ok(!retroLediga(G).some((p) => p.id === rp.id), 'samma konsol får bara en mini');
+  for (let i = 0; i < 400; i++) dagTick(G);
+  ok(Math.abs(rp.retro.salda - RK.kopare) <= Math.max(3, RK.kopare * 0.15), `minin säljer ungefär till köparna på ett år (${rp.retro.salda} av ${RK.kopare})`);
 }
 
 console.log(fel.length ? `✗ konsol-sim-test: ${fel.length} fel` : '✓ konsol-sim-test: konsolspelet 1982 fungerar');

@@ -1,18 +1,20 @@
-// STUDIOS (konsolspelet) – spelstudiorna som vill göra spel till dina konsoler (docs/KONSOLPLAN.md). Fem flikar:
+// STUDIOS (konsolspelet) – spelstudiorna som vill göra spel till dina konsoler (docs/KONSOLPLAN.md). Sex flikar:
 //   FÖRFRÅGNINGAR  ett kort per förfrågan: spelet på en liten tv, studion, avtalet och JA / FÖRHANDLA / EXKLUSIVT / NEJ
 //   BIBLIOTEK      spelen per konsol: på väg, ute (sålda, licensintäkt, reklamfilmen) och slutsålda
 //   EGNA SPEL      spelutvecklarnas nästa spel (forskade spelidéer, även till en konsol i buggjakten) och det som görs nu
 //   LÅNA           en studio lånar ut en utvecklare till konsolbygget
 //   RIVALER        rivalkonsolerna på marknaden och spelen som gick till dem
+//   ARKAD          1982–1995: egna spel som arkadmaskiner i Pixelstads arkadhall (Carls val 17 dec, rapporten s5)
 // Logiken ligger i js/sim/konsol.js; tv-rutan (glimten eller titelkortet) i reklam.js. Tiden går som vanligt.
-import { F, W, rect, text, textB, knapp, panel, kort, ikon, inne, tw, kapa, radbryt, matare, stycke, lista, reglage, stjarnor, chip, mixa, ljusa, BIG } from '../core/ui.js';
+import { F, W, rect, text, textB, knapp, panel, kort, ikon, inne, tw, kapa, radbryt, matare, stycke, lista, reglage, stjarnor, chip, mixa, ljusa, BIG, hit, ram } from '../core/ui.js';
 import { hud, flikrad } from './ram.js';
-import { tvTyp, tvKant, tvSkarm, tvMedGlimt } from './reklam.js';
+import { tvTyp, tvKant, tvSkarm, tvMedGlimt, glimtRuta } from './reklam.js';
 import { visaKonsol, ritaKonsol2D } from '../konsol/konsol-vy.js';
 import {
   svara, jaChans, exklusivPris, studioKrav, utvecklingsdagar, LICENS, LICENS_MAX, egnaKonsoler, konsolProjekt, installeradBas, spelPa, spelKvar,
   egnaSpelLediga, egetPagar, spelutvecklare, spelDagar, egnaStjarnor, startaEgetSpel, klararKrav, spelKonsoler, lanePris, lanbaraStudios, lanaUtvecklare,
   aktivaRivalKonsoler, studioAv, spelAv, EGNA_SPEL, serieFans, remasterLediga, REMASTER_SALJ,
+  ARKAD_PLATSER, arkadPris, arkadOppen, arkadMaskiner, arkadLediga, arkadPerDag, arkadIdag, arkadEra, stallUt, taBortMaskin,
 } from '../sim/konsol.js';
 import { konsolTel } from '../sim/design.js';
 import { bibliotek, aktivaEffekter } from '../sim/marknad.js';
@@ -22,7 +24,7 @@ import { saknarTitel } from './design-konsol.js';
 import { kr, dec, tal, proc, datumText, arAv, forstaIManaden } from '../sim/bas.js';
 import { $t } from '../core/i18n.js';
 
-const FLIKAR = [['forfragningar', $t('FÖRFRÅGNINGAR')], ['bibliotek', $t('BIBLIOTEK')], ['egna', $t('EGNA SPEL')], ['lana', $t('LÅNA UTVECKLARE')], ['rivaler', $t('RIVALER')]];
+const FLIKAR = [['forfragningar', $t('FÖRFRÅGNINGAR')], ['bibliotek', $t('BIBLIOTEK')], ['egna', $t('EGNA SPEL')], ['lana', $t('LÅNA UTVECKLARE')], ['rivaler', $t('RIVALER')], ['arkad', $t('ARKAD')]];
 // relationen med en studio (−3 … +3)
 const RELATION = (r) => (r >= 3 ? [$t('BÄSTA VÄNNER'), F.guld] : r >= 2 ? [$t('BÄSTA VÄNNER'), F.gron2] : r >= 1 ? [$t('GODA VÄNNER'), F.gron2] : r >= 0 ? [$t('NEUTRALA'), F.dim] : r >= -1 ? [$t('LITE SURA'), F.orange2] : [$t('ARGA'), F.rod2]);
 // antal så kort som ryms: 9 876 · 12 T · 1,5 M
@@ -35,9 +37,9 @@ export function studios(A, o = {}) {
   const G = A.G;
   if (!G?.k) return { tid: true, rita() { rect(0, 14, W, 11, 0x0a0d1a); textB($t('STUDIOS'), 4, 16, F.guld); text($t('FINNS BARA I KONSOLSPELET'), 6, 40, F.dim); hud(A); flikrad(A, 'studios'); } };
   let flik = o.flik || 'forfragningar', fel = '', medd = null, bekrNej = null, spin = 0.4;
-  let valdKonsol = o.konsol || null, valtEget = null, egenKonsol = null, valtBygge = null;
+  let valdKonsol = o.konsol || null, valtEget = null, egenKonsol = null, valtBygge = null, valdMaskin = null, valtArkad = null;
   const bud = {};   // förhandlingsreglaget per förfrågan (licensandel)
-  const skF = { v: 0 }, skK = { v: 0 }, skB = { v: 0 }, skE = { v: 0 }, skL = { v: 0 }, skR = { v: 0 }, skT = { v: 0 };
+  const skF = { v: 0 }, skK = { v: 0 }, skB = { v: 0 }, skE = { v: 0 }, skL = { v: 0 }, skR = { v: 0 }, skT = { v: 0 }, skA = { v: 0 };
   const meddela = (s, farg = F.gron) => { medd = { text: s, farg, t: A.t }; fel = ''; };
   // Carls val 17 dec (rapporten a4): ett avtal firas med ett kort (spelets bild, studion och ett handslag), inte en textrad
   const firaAvtal = (f, s, text) => { fel = ''; medd = null; G.ko.push({ typ: 'avtal', spel: s.id, studio: f.studio, konsol: f.konsol, text, ljud: 'klar' }); };
@@ -50,16 +52,22 @@ export function studios(A, o = {}) {
       textB($t('STUDIOS'), 4, 16, F.guld); text($t('SPELSTUDIORNA VILL GÖRA SPEL TILL DINA KONSOLER'), 52, 18, F.dim);
       text($t`${kortTal(installeradBas(G))} HAR DINA KONSOLER HEMMA`, W - 4, 18, F.bla2, { just: 'h' });
       let fx = 4;
+      // arkadfliken syns 1982–1995 och så länge det står maskiner i hallen
+      const arkadSyns = arkadOppen(G) || arkadMaskiner(G).length > 0;
+      if (flik === 'arkad' && !arkadSyns) flik = 'forfragningar';
       for (const [id, n] of FLIKAR) {
+        if (id === 'arkad' && !arkadSyns) continue;
         const antal = id === 'forfragningar' ? G.k.forfragningar.length : id === 'bibliotek' ? G.k.spel.length : 0, e = antal ? `${n} (${antal})` : n;
         const w = knapp(fx, 25, tw(e) + 10, 15, e,   // Carls val 17 dec (rapporten u5): flikarna 15 bildpunkter höga
            { stil: 'dim', aktiv: flik === id, klick: () => { flik = id; fel = ''; medd = null; bekrNej = null; }, namn: 'studios-flik-' + id });
         // en blinkande prick när studios väntar på svar
         if (id === 'forfragningar' && antal && flik !== id && Math.floor(A.t * 2) % 2) rect(fx + w - 3, 24, 3, 3, F.rod2);
+        // arkaden: en gul prick när hallen är tom och ett eget spel kan ställas ut
+        if (id === 'arkad' && flik !== id && !arkadMaskiner(G).length && arkadOppen(G) && arkadLediga(G).length && Math.floor(A.t * 2) % 2) rect(fx + w - 3, 24, 3, 3, F.guld);
         fx += w + 3;
       }
       panel(2, 40, 378, 160);
-      ({ forfragningar, bibliotek: bibl, egna, lana, rivaler })[flik](ctx);
+      ({ forfragningar, bibliotek: bibl, egna, lana, rivaler, arkad })[flik](ctx);
       if (fel) { rect(2, 190, 378, 10, F.rod); text(kapa(fel, 370), 191, 192, F.text, { just: 'c' }); }
       else if (medd && A.t - medd.t < 4) { rect(2, 190, 378, 10, medd.farg); text(kapa(medd.text, 370), 191, 192, F.text, { just: 'c' }); }
       hud(A); flikrad(A, 'studios');
@@ -297,6 +305,82 @@ export function studios(A, o = {}) {
     const hinder = s ? $t('TEAMET GÖR REDAN ETT SPEL') : !utv.length ? $t('INGEN SPELUTVECKLARE') : !p ? $t('INGEN KONSOL ÄN') : brist.length ? $t('KONSOLEN KLARAR INTE SPELET') : null;
     knapp(196, 172, 178, 16, hinder || kapa($t`STARTA ${$t(E.titel)}`, 170, BIG), { stil: 'gron', F: hinder ? undefined : BIG, av: !!hinder, namn: 'studios-eget-starta',
       klick: () => gjort(startaEgetSpel(G, E.id, p.id), () => { A.ljud('mynt'); meddela($t`SPELUTVECKLARNA BÖRJAR GÖRA ${$t(E.titel)}!`); }) });
+  }
+
+  // ---------- ARKAD ----------
+  // Vänster: hallen med sex platser (maskinerna visar spelets glimt, en spelare står vid varje maskin som drar folk).
+  // Höger: de egna spelen som kan ställas ut och STÄLL UT. Tryck på en maskin för att se vad den tjänar eller ta bort den.
+  function arkad(ctx) {
+    const M = arkadMaskiner(G), era = arkadEra(G);
+    rect(190, 42, 1, 156, F.hi);   // skiljelinjen mellan vänster och höger
+    text($t('ARKADHALLEN I PIXELSTAD'), 9, 46, F.guld);
+    // hallen: vägg med neonlist, rutigt golv
+    const hx = 8, hy = 54, hw = 176, hh = 84, golv = hy + 52;
+    rect(hx, hy, hw, golv - hy, 0x1a1030);
+    const neon = Math.floor(A.t * 3) % 2 ? 0xff5aa8 : 0xe04890;
+    rect(hx, hy + 3, hw, 1, neon); rect(hx, hy + 6, hw, 1, 0x3a7ae0);
+    for (let gy = golv; gy < hy + hh; gy += 6) for (let gx = hx; gx < hx + hw; gx += 6) rect(gx, gy, Math.min(6, hx + hw - gx), Math.min(6, hy + hh - gy), ((gx - hx) / 6 + (gy - golv) / 6) % 2 ? 0x2a1c3a : 0x221630);
+    rect(hx, golv, hw, 1, 0x3a2a50);
+    for (let i = 0; i < ARKAD_PLATSER; i++) {
+      const cx = hx + 3 + i * 29, cy = golv - 44, m = M[i], s = m && G.k.spel.find((x) => x.id === m.spel);
+      if (!s) {   // ledig plats: streckad ram och ett plus
+        for (let j = 0; j < 25; j += 3) { rect(cx + j, cy, 1, 1, F.lo); rect(cx + j, cy + 49, 1, 1, F.lo); }
+        for (let j = 0; j < 50; j += 3) { rect(cx, cy + j, 1, 1, F.lo); rect(cx + 24, cy + j, 1, 1, F.lo); }
+        rect(cx + 10, cy + 24, 5, 1, F.dim2); rect(cx + 12, cy + 22, 1, 5, F.dim2);
+        continue;
+      }
+      const farg = [0xc0302a, 0x2a6ac0, 0x2a9a4a, 0x8a3ac0, 0xd08a1a, 0x1a9a9a][i % 6], mork = mixa(farg, 0x000000, 0.4);
+      rect(cx + 2, cy + 50, 23, 2, 0x0a0614);   // skugga på golvet
+      rect(cx, cy, 25, 50, farg); rect(cx, cy, 1, 50, ljusa(farg, 0.3)); rect(cx + 24, cy, 1, 50, mork);
+      rect(cx + 1, cy + 1, 23, 7, 0x10081a);   // skylten
+      rect(cx + 2, cy + 2, 21, 5, Math.floor(A.t * 2 + i) % 2 ? ljusa(farg, 0.5) : ljusa(farg, 0.25));
+      rect(cx + 2, cy + 9, 21, 17, 0x10081a);
+      glimtRuta(ctx, s.glimt, s.titel, G.bolag.namn, A.t + i, cx + 3, cy + 10, 19, 15);
+      rect(cx - 1, cy + 27, 27, 6, mixa(farg, 0x000000, 0.2)); rect(cx - 1, cy + 27, 27, 1, ljusa(farg, 0.35));   // spakarna
+      rect(cx + 5, cy + 25, 1, 4, 0x202020); rect(cx + 4, cy + 24, 3, 2, 0xe03a3a);
+      rect(cx + 13, cy + 29, 2, 2, 0xffd23f); rect(cx + 17, cy + 29, 2, 2, 0x3ad0ff);
+      rect(cx + 2, cy + 34, 21, 1, mork);
+      rect(cx + 10, cy + 38, 5, 6, 0x10081a); rect(cx + 12, cy + 39, 1, 4, Math.floor(A.t * 4 + i) % 3 ? 0xff9a2a : 0x803a10);   // myntinkastet
+      // en spelare framför maskinen så länge den drar folk
+      if (arkadPerDag(G, m) > 0 && era > 0.2) {
+        const bob = Math.floor(A.t * 3 + i * 1.7) % 2, px = cx + 9, py = golv + 10 - bob;
+        rect(px + 1, py, 5, 5, [0x3a2414, 0x6a3a1a, 0xd8a050][i % 3]);    // håret (bakifrån)
+        rect(px, py + 5, 7, 8, [0x3a7ae0, 0xe04890, 0x2a9a4a, 0xd08a1a][(i + 1) % 4]);
+        rect(px + 1, py + 13, 2, 4, 0x22223a); rect(px + 4, py + 13, 2, 4, 0x22223a);
+      }
+      if (valdMaskin === s.id) ram(cx - 2, cy - 2, 29, 54, F.guld);
+      hit(cx - 2, cy - 2, 29, 60, { klick: () => { valdMaskin = valdMaskin === s.id ? null : s.id; }, namn: 'arkad-maskin-' + i });
+    }
+    // under hallen: vad maskinerna tjänar, eller den valda maskinen
+    const vm = M.find((m) => m.spel === valdMaskin), vs = vm && G.k.spel.find((x) => x.id === vm.spel);
+    if (M.length) text(kapa($t`I DAG ${kr(arkadIdag(G))} · TOTALT ${kr(G.k.arkad.intakt)}`, 176), 9, 142, F.gron2);
+    if (vs) {
+      text(kapa($t(vs.titel), 120), 9, 152, F.text); stjarnor(136, 151, vs.stj || 1);
+      text(kapa($t`${kr(arkadPerDag(G, vm))}/DAG · ${G.dag - vm.dag} DAGAR I HALLEN`, 176), 9, 162, F.dim);
+      knapp(9, 172, 70, 16, $t('TA BORT'), { stil: 'rod', namn: 'arkad-ta-bort', klick: () => { taBortMaskin(G, vs.id); valdMaskin = null; meddela($t`${$t(vs.titel)} ÄR BORTPLOCKAD UR HALLEN.`, F.orange); } });
+    } else if (M.length) stycke(era < 1 ? $t('FOLK SPELAR HELLRE HEMMA NU – MASKINERNA TJÄNAR ALLT MINDRE.') : $t('EN MASKIN DRAR MINDRE FOLK MED ÅREN. TRYCK PÅ EN MASKIN FÖR ATT SE DEN.'), 9, 152, 174, F.dim);
+    else stycke($t('STÄLL UT DINA EGNA SPEL SOM ARKADMASKINER. VARJE MASKIN GER MYNT VARJE DAG – PENGAR IN INNAN KONSOLEN SÄLJER.'), 9, 144, 174, F.dim);
+    // höger: spelen som kan ställas ut
+    text($t('STÄLL UT ETT EGET SPEL'), 196, 46, F.guld);
+    if (!arkadOppen(G)) { stycke($t('ARKADHALLARNA TAR INTE EMOT NYA MASKINER. ALLA SPELAR HEMMA PÅ KONSOLEN NU.'), 196, 58, 178, F.dim); return; }
+    const L = arkadLediga(G);
+    if (!L.length) {
+      stycke(M.length ? $t('ALLA DINA EGNA SPEL STÅR REDAN I HALLEN. GÖR FLER I EGNA SPEL.') : $t('INGET EGET SPEL ATT STÄLLA UT ÄN. NÄR ETT EGET SPEL ÄR UTE KAN DET BLI EN ARKADMASKIN.'), 196, 58, 178, F.dim);
+      knapp(196, 100, 80, 14, $t('EGNA SPEL'), { stil: 'bla', klick: () => { flik = 'egna'; }, namn: 'arkad-egna' });
+      return;
+    }
+    let E = L.find((s) => s.id === valtArkad); if (!E) { E = L[0]; valtArkad = E.id; }
+    lista(194, 54, 184, 84, L.length, 14, (i, y) => {
+      const s = L[i];
+      kort(196, y, 176, 13, { vald: s.id === E.id, klick: () => { valtArkad = s.id; }, namn: 'arkad-spel-' + i });
+      text(kapa($t(s.titel), 120), 200, y + 4, F.text);
+      stjarnor(334, y + 3, s.stj || 1);
+    }, skA);
+    const pris = arkadPris(G), full = M.length >= ARKAD_PLATSER;
+    text(kapa($t`CA ${kr(arkadPerDag(G, { spel: E.id, dag: G.dag }))}/DAG I BÖRJAN`, 178), 196, 144, F.gron2);
+    text($t`${M.length} AV ${ARKAD_PLATSER} PLATSER UPPTAGNA`, 196, 154, full ? F.orange2 : F.dim);
+    knapp(196, 172, 178, 16, full ? $t('HALLEN ÄR FULL') : kapa($t`STÄLL UT · ${kr(pris)}`, 170, BIG), { stil: 'gron', F: full ? undefined : BIG, av: full, namn: 'arkad-stall-ut',
+      klick: () => gjort(stallUt(G, E.id), () => { A.ljud('mynt'); valdMaskin = E.id; meddela($t`${$t(E.titel)} STÅR NU I ARKADHALLEN!`); }) });
   }
 
   // ---------- LÅNA ----------

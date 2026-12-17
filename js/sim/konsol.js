@@ -449,10 +449,96 @@ export function paMassan(G, val) {
   manadsForfragningar(G);   // studiorna har sett montern
   return { ok: true, text };
 }
+// 🕹 ARKADHALLEN (Carls val 17 dec, rapporten s5): 1982–1995 kan bolagets egna spel ställas ut som arkadmaskiner i
+// Pixelstads arkadhall – pengar in innan konsolen säljer. En maskin kostar en gång och ger mynt varje dag: fler
+// stjärnor ger mer, en gammal maskin drar mindre folk och från 1993 spelar folk hellre hemma. Sex platser, ett spel
+// per maskin. Efter 1995 går det inte att ställa ut nya; de som står kvar tjänar allt mindre.
+export const ARKAD_PLATSER = 6, ARKAD_SIST = 1995;
+export const arkadPris = (G) => Math.round((25_000 * prisniva(G)) / 1000) * 1000;
+export const arkadOppen = (G) => arAv(G.dag) <= ARKAD_SIST;
+export const arkadMaskiner = (G) => G.k?.arkad?.maskiner || [];
+export const arkadLediga = (G) => { const pa = new Set(arkadMaskiner(G).map((m) => m.spel)); return (G.k?.spel || []).filter((s) => s.egen && (s.status === 'ute' || s.status === 'slut') && !pa.has(s.id)); };
+// eran: hela dragkraften till 1993, sedan ner till 10 % 1997
+export const arkadEra = (G) => { const ar = arAv(G.dag) + (datumAv(G.dag).getUTCMonth() / 12); return ar < 1993 ? 1 : Math.max(0.1, 1 - (ar - 1993) / 4); };
+// mynt per dag för en maskin (kronor)
+export function arkadPerDag(G, m) {
+  const s = G.k.spel.find((x) => x.id === m.spel); if (!s) return 0;
+  const ny = Math.max(0.25, 1 - (G.dag - m.dag) / 730);
+  return Math.round(120 * Math.pow(s.stj || 1, 1.4) * ny * arkadEra(G) * prisniva(G));
+}
+export const arkadIdag = (G) => arkadMaskiner(G).reduce((a, m) => a + arkadPerDag(G, m), 0);
+export function stallUt(G, spelId) {
+  if (!arkadOppen(G)) return { ok: false, fel: $t('ARKADHALLARNA TAR INTE EMOT NYA MASKINER') };
+  if (arkadMaskiner(G).length >= ARKAD_PLATSER) return { ok: false, fel: $t('HALLEN ÄR FULL – TA BORT EN MASKIN FÖRST') };
+  const s = arkadLediga(G).find((x) => x.id === spelId); if (!s) return { ok: false, fel: $t('GICK INTE') };
+  const pris = arkadPris(G);
+  if (G.bolag.kassa < pris) return brist(G, 'pengar');
+  betala(G, pris, 'utveckling');
+  G.k.arkad ||= { maskiner: [], intakt: 0 };
+  G.k.arkad.maskiner.push({ spel: s.id, dag: G.dag, intakt: 0 });
+  nyhet(G, 'DU', $t`${$t(s.titel)} STÅR NU SOM ARKADMASKIN I PIXELSTADS ARKADHALL!`);
+  return { ok: true };
+}
+export function taBortMaskin(G, spelId) {
+  const a = G.k?.arkad; if (!a) return { ok: false };
+  a.maskiner = a.maskiner.filter((m) => m.spel !== spelId);
+  return { ok: true };
+}
+function arkadDag(G) {
+  const a = G.k.arkad; if (!a?.maskiner.length) return;
+  let sum = 0;
+  for (const m of a.maskiner) { const k = arkadPerDag(G, m); m.intakt += k; sum += k; }
+  if (sum > 0) { intakt(G, sum, 'arkad'); a.intakt += sum; }
+  // nyåret 1996: hallarna töms – en nyhet, en gång
+  const d = datumAv(G.dag);
+  if (!a.slutNyhet && arAv(G.dag) === ARKAD_SIST + 1 && d.getUTCMonth() === 0 && d.getUTCDate() === 1) { a.slutNyhet = true; nyhet(G, 'VÄRLD', $t('ARKADHALLARNA TÖMS – ALLA SPELAR HEMMA PÅ KONSOLEN NU.')); }
+}
+// 📼 RETROUTGÅVAN (Carls val 17 dec, rapporten s6): från 2016 kan en egen konsol som är minst 15 år gammal släppas
+// igen som en liten MINI med de tio bästa spelen ur biblioteket inbyggda. Den säljs i ett år till dem som minns den,
+// mest de första månaderna. Köparna = en del av dem som köpte originalet, fler när spelen och betyget var bra.
+export const RETRO_AR = 2016, RETRO_ALDER = 15, RETRO_DAGAR = 365;
+export const retroLediga = (G) => (arAv(G.dag) < RETRO_AR ? [] : egnaKonsoler(G).filter((p) => !p.retro && G.dag - p.lanseradDag >= RETRO_ALDER * 365));
+export const retroSpel = (G, p) => (G.k?.spel || []).filter((s) => s.konsol === p.id && (s.status === 'ute' || s.status === 'slut')).sort((a, b) => (b.stj || 0) - (a.stj || 0) || (b.salda || 0) - (a.salda || 0)).slice(0, 10);
+export const retroPris = (G) => Math.round((250_000 * prisniva(G)) / 1000) * 1000;   // verktyg, licenser och reklam
+export function retroKalkyl(G, p) {
+  const S = retroSpel(G, p), snitt = S.length ? S.reduce((a, s) => a + (s.stj || 1), 0) / S.length : 1;
+  const kopare = Math.round((p.salda || 0) * 0.4 * (0.4 + (0.6 * snitt) / 5) * (0.6 + (0.4 * (p.betyg || 5)) / 10) * (S.length >= 5 ? 1 : 0.5 + S.length / 10));
+  return { spel: S, kopare, styck: Math.round(900 * prisniva(G)) };
+}
+export function slappRetro(G, prodId) {
+  const p = retroLediga(G).find((x) => x.id === prodId); if (!p) return { ok: false, fel: $t('GICK INTE') };
+  if (!retroSpel(G, p).length) return { ok: false, fel: $t('INGA SPEL ATT BYGGA IN') };
+  const pris = retroPris(G);
+  if (G.bolag.kassa < pris) return brist(G, 'pengar');
+  const K = retroKalkyl(G, p);
+  betala(G, pris, 'utveckling');
+  p.retro = { dag: G.dag, kopare: K.kopare, styck: K.styck, salda: 0, intakt: 0, spel: K.spel.map((s) => s.titel) };
+  G.bolag.rykte = Math.round(Math.min(3, G.bolag.rykte + 0.02) * 100) / 100;
+  nyhet(G, 'DU', $t`${p.namn} MINI ÄR UTE – MED ${K.spel.length} KLASSIKER INBYGGDA!`);
+  signal(G, 'retro', { prod: p.id, namn: p.namn, spel: K.spel.map((s) => s.titel), glimt: K.spel[0]?.glimt || null, kopare: K.kopare, paus: true, ljud: 'klar', konfetti: true });
+  return { ok: true };
+}
+function retroDag(G) {
+  const ar = arAv(G.dag), d = datumAv(G.dag);
+  // nyåret 2016: retrovågen – ett kort som pekar på museet, en gång
+  if (ar === RETRO_AR && d.getUTCMonth() === 0 && d.getUTCDate() === 1 && !G.k.retroVag && retroLediga(G).length) {
+    G.k.retroVag = true;
+    signal(G, 'stor', { rubrik: $t('RETROVÅGEN!'), text: $t('GAMLA KONSOLER ÄR HETA IGEN. GÖR EN MINIUTGÅVA MED DE BÄSTA SPELEN INBYGGDA – DU HITTAR DEN I MUSEET UNDER KONSOLER.'), paus: true, ljud: 'mal' });
+  }
+  const T = 90, norm = 1 - Math.exp(-RETRO_DAGAR / T);
+  for (const p of egnaKonsoler(G)) {
+    const r = p.retro; if (!r) continue;
+    const n = G.dag - r.dag; if (n < 0 || n >= RETRO_DAGAR) continue;
+    const salda = slumpRund(G, (r.kopare * (Math.exp(-n / T) - Math.exp(-(n + 1) / T))) / norm);
+    if (salda > 0) { r.salda += salda; const in_ = salda * r.styck; r.intakt += in_; intakt(G, in_, 'forsaljning'); }
+  }
+}
 export function konsolDag(G, forsta, nyar) {
   if (!G.k) return;
   rivalKonsolerDag(G);
   massaDag(G);
+  arkadDag(G);
+  retroDag(G);
   for (const p of egnaKonsoler(G)) p.installerade = (p.installerade || 0) * BORT;
   dagligaSpel(G);
   dagligtEgetSpel(G);

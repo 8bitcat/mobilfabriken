@@ -19,7 +19,7 @@ import { rensaRum } from '../art/kontor-art.js';
 import { $t } from '../core/i18n.js';
 
 const FLIKAR = [['ekonomi', $t('EKONOMI')], ['mal', $t('MÅL')], ['marknader', $t('MARKNADER')], ['butiker', $t('BUTIKER')], ['kontor', $t('KONTOR')], ['salj', $t('SÄLJ BOLAGET')]];
-const KAT = { forsaljning: $t('FÖRSÄLJNING'), mal: $t('MÅLBELÖNINGAR'), mobler: $t('MÖBLER'), loner: $t('LÖNER'), utveckling: $t('UTVECKLING'), tillverkning: $t('TILLVERKNING'), fabrik: $t('FABRIKER'), reklam: $t('REKLAM'), kontor: $t('KONTOR'), personal: $t('PERSONAL'), marknader: $t('MARKNADER'), butiker: $t('BUTIKER'), ranta: $t('RÄNTA'), gavor: $t('GÅVOR'), lan: $t('LÅN'), spel: $t('SPEL') };
+const KAT = { forsaljning: $t('FÖRSÄLJNING'), mal: $t('MÅLBELÖNINGAR'), mobler: $t('MÖBLER'), loner: $t('LÖNER'), utveckling: $t('UTVECKLING'), tillverkning: $t('TILLVERKNING'), fabrik: $t('FABRIKER'), reklam: $t('REKLAM'), kontor: $t('KONTOR'), personal: $t('PERSONAL'), marknader: $t('MARKNADER'), butiker: $t('BUTIKER'), ranta: $t('RÄNTA'), gavor: $t('GÅVOR'), lan: $t('LÅN'), spel: $t('SPEL'), arkad: $t('ARKADHALLEN') };
 
 // SPELDESIGN §2.12: (kassa − lån + 10 × telefonernas vinst de senaste 52 kalenderveckorna) × rykte.
 // En nedlagd telefon räknas bara för de veckor av året då den fortfarande såldes.

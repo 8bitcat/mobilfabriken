@@ -14,7 +14,7 @@ import { hud, flikrad } from './ram.js';
 import { telAv, konsolTel } from '../sim/design.js';
 import { rimligtPris, veckoEfterfragan, rivalModell, buzz, veckaAv, bibliotek } from '../sim/marknad.js';
 import { andraPris, laggNer, bliViral, kanViral, uppdatering, modellVinst, VIRAL_FP, PRICK_FP } from '../sim/projekt.js';
-import { aktivaRivalKonsoler, spelPa, konsolProjekt } from '../sim/konsol.js';
+import { aktivaRivalKonsoler, spelPa, konsolProjekt, RETRO_AR, RETRO_DAGAR, retroLediga, retroKalkyl, retroPris, slappRetro, egnaKonsoler } from '../sim/konsol.js';
 import { arKonsolSpel } from '../sim/spel.js';
 import { KAMPANJER, RIVALER } from '../data/varld.js';
 import { K_KAMPANJER } from '../data/konsol-varld.js';
@@ -54,7 +54,7 @@ export function telefoner(A, o = {}) {
   const mina = () => (konsolSpel ? G.produkter.filter((p) => linjeAv(p) === linje) : G.produkter);
   const senaste = () => { const e = mina(); return [...e].reverse().find((p) => p.aktiv)?.id || e[e.length - 1]?.id; };
   let valdId = o.produkt || senaste();
-  let nyttPris = null, spin = 0.3, lage = 'salu', bekr = false, fel = '';
+  let nyttPris = null, spin = 0.3, lage = o.lage || 'salu', bekr = false, fel = '', valdRetro = null;
   const skP = { v: 0 }, skR = { v: 0 }, skM = { v: 0 };
   const gjort = (r) => { if (!r.ok) { fel = r.fel || $t('GICK INTE'); A.ljud('fel'); } else { fel = ''; A.ljud('mynt'); } };
   // växeln syns när telefonavdelningen är öppen (eller en telefon redan finns)
@@ -253,12 +253,15 @@ export function telefoner(A, o = {}) {
     text($t('MUSEET – ALLA KONSOLER DU HAR GJORT'), 6, 31, F.guld);
     const alla = mina();
     if (!alla.length) { stycke($t('HÄR SAMLAS VARJE KONSOL DU LANSERAR, MED BETYG OCH HUR MÅNGA SOM SÅLDES.'), 6, 42, 300, F.dim); return; }
+    // 📼 retroutgåvan (Carls val 17 dec, rapporten s6): från 2016 en remsa längst ner, och listan blir lägre
+    const retro = arAv(G.dag) >= RETRO_AR && (retroLediga(G).length > 0 || egnaKonsoler(G).some((p) => p.retro));
     const per = 8, rader = Math.ceil(alla.length / per);
-    lista(4, 39, 374, 160, rader, 54, (r, y) => {
+    lista(4, 39, 374, retro ? 106 : 160, rader, 54, (r, y) => {
       for (let k = 0; k < per; k++) {
         const p = alla[r * per + k]; if (!p) break;
         const x = 6 + k * 46;
         rect(x, y, 44, 52, F.panel2); studio(x + 1, y + 1, 42, 28); ritaKonsol2D(ctx, x + 2, y + 1, konsolTel(p.design).enhet);
+        if (p.retro) { rect(x + 26, y + 2, 16, 7, F.guld); text('MINI', x + 34, y + 3, F.blak, { just: 'c' }); }
         const rader2 = radbryt(p.namn, 40);
         text(kapa(rader2[0], 40), x + 2, y + 32, F.text);
         if (rader2.length > 1) text(kapa(rader2.slice(1).join(' '), 40), x + 2, y + 39, F.text);
@@ -266,6 +269,31 @@ export function telefoner(A, o = {}) {
         hit(x, y, 44, 52, { klick: () => { valdId = p.id; nyttPris = null; bekr = false; lage = 'salu'; }, namn: 'museum-' + p.id });
       }
     }, skM);
+    if (retro) retroRemsa(ctx);
+  }
+  // remsan: välj en gammal konsol, se klassikerna och köparna, SLÄPP MINI – eller hur det går för minin som är ute
+  function retroRemsa(ctx) {
+    const y = 147, L = retroLediga(G), ute = egnaKonsoler(G).filter((p) => p.retro && G.dag - p.retro.dag < RETRO_DAGAR);
+    rect(4, y, 374, 51, F.panel2); rect(4, y, 374, 1, F.guld2);
+    textB($t('RETROUTGÅVA'), 8, y + 4, F.guld);
+    if (!L.length) {
+      const r = ute[0] || egnaKonsoler(G).filter((p) => p.retro).sort((a, b) => b.retro.dag - a.retro.dag)[0];
+      text(kapa($t`${r.namn} MINI · ${tal(r.retro.salda)} SÅLDA · ${kr(r.retro.intakt, true)}`, 360), 8, y + 20, F.gron2);
+      stycke(ute.length ? $t('MININ SÄLJER MEST DE FÖRSTA MÅNADERNA.') : $t('NÄR EN KONSOL HAR FYLLT 15 ÅR KAN DEN OCKSÅ BLI EN MINI.'), 8, y + 30, 360, F.dim);
+      return;
+    }
+    let p = L.find((x) => x.id === valdRetro); if (!p) { p = L[0]; valdRetro = p.id; }
+    // en mini som säljs syns uppe till höger
+    if (ute.length) text(kapa($t`${ute[0].namn} MINI: ${tal(ute[0].retro.salda)} SÅLDA`, 120), 374, y + 5, F.gron2, { just: 'h' });
+    let cx = 8 + tw($t('RETROUTGÅVA'), BIG) + 8;
+    for (const q of L.slice(0, 5)) { const w = Math.min(70, tw(q.namn) + 8); if (cx + w > (ute.length ? 250 : 374)) break; knapp(cx, y + 3, w, 11, kapa(q.namn, w - 6), { stil: 'dim', aktiv: q.id === p.id, klick: () => { valdRetro = q.id; }, namn: 'retro-val-' + q.id }); cx += w + 3; }
+    const K = retroKalkyl(G, p), pris = retroPris(G);
+    text(kapa($t`${p.namn} MINI · ${K.spel.length} KLASSIKER INBYGGDA · CA ${tal(K.kopare)} KÖPARE`, 250), 8, y + 19, F.text);
+    text(kapa(K.spel.slice(0, 4).map((s) => $t(s.titel)).join(' · ') || $t('INGA SPEL I BIBLIOTEKET – FÅ KÖPER DEN'), 250), 8, y + 28, F.dim);
+    const lonar = K.kopare * K.styck > pris;
+    text(kapa(lonar ? $t`CA ${kr(K.kopare * K.styck, true)} PÅ ETT ÅR` : $t`CA ${kr(K.kopare * K.styck, true)} PÅ ETT ÅR – TÄCKER INTE KOSTNADEN`, 250), 8, y + 38, lonar ? F.gron2 : F.orange2);
+    knapp(264, y + 30, 110, 16, kapa(K.spel.length ? $t`SLÄPP MINI · ${kr(pris, true)}` : $t('INGA SPEL ATT BYGGA IN'), 106), { stil: 'gron', av: !K.spel.length, namn: 'retro-slapp', klick: () => { const r = slappRetro(G, p.id); if (!r.ok) { fel = r.fel || $t('GICK INTE'); A.ljud('fel'); } else { fel = ''; A.ljud('mynt'); valdRetro = null; } } });
+    if (fel) { rect(264, y + 18, 110, 9, F.rod); text(kapa(fel, 106), 266, y + 20, F.text); }
   }
   function museum(ctx) {
     panel(2, 27, 378, 173);
