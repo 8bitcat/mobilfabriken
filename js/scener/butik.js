@@ -12,7 +12,7 @@ import { PRODUKTER, ager, prisFor, hamtaPriser, kopa, aterstall, pengarFor, fpFo
 import { hjalperNu } from '../core/butikslank.js';
 import { LEGENDARISKA } from '../data/delar.js';
 
-const FARG = { pengar: F.gron, fp: F.bla2, guld: F.guld, supporter: F.rod2 };
+const FARG = { pengar: F.gron, fp: F.bla2, guld: F.guld, supporter: F.rod2, studio: F.lila2 };
 const BILD = { pengar: 0x163a22, fp: 0x14284d, guld: 0x3a2f10, supporter: 0x3a1420 };
 
 export function butik(A, o = {}) {
@@ -25,7 +25,7 @@ export function butik(A, o = {}) {
   const visa = (t, ok = true) => { besked = t || ''; beskedFarg = ok ? F.gron2 : F.rod2; };
   hamtaPriser().catch(() => { prisFel = true; });
   const effekt = (p) => (p.typ === 'pengar' ? $t`+${kr(pengarFor(G, p), true)} I KASSAN` : p.typ === 'fp' ? $t`+${fpFor(G)} FP` : p.typ === 'start' ? $t`+${kr(pengarFor(G, p), true)} · +${startFp(G)} FP · GULDYTAN` : p.text);
-  const varfor = { pengar: $t('BEHÖVER BOLAGET PENGAR?'), lan: $t('HELLRE EN INVESTERARE ÄN LÅN?'), fp: $t('BEHÖVER LABBET FORSKNINGSPOÄNG?'), fart: $t('16× FART MED SUPPORTER'), guld: $t('ALLA SEX LEGENDARISKA YTOR I ALLA BOLAG'), start: $t`STARTPAKET – ${startTimmar()} TIMMAR KVAR` }[nu.vad];
+  const varfor = { pengar: $t('BEHÖVER BOLAGET PENGAR?'), lan: $t('HELLRE EN INVESTERARE ÄN LÅN?'), fp: $t('BEHÖVER LABBET FORSKNINGSPOÄNG?'), fart: $t('16× FART MED SUPPORTER'), studio: $t('VILL DU HA DE STORA STUDIORNA?'), guld: $t('ALLA SEX LEGENDARISKA YTOR I ALLA BOLAG'), start: $t`STARTPAKET – ${startTimmar()} TIMMAR KVAR` }[nu.vad];
   const kopKnapp = (p, x, y, w, h) => knapp(x, y, w, h, upptagen === p.id ? $t('KÖPER …') : prisFor(p) || (prisFel ? '–' : '…'), {
     stil: 'gron', av: !prisFor(p) || !!upptagen, namn: 'butik-kop-' + p.id,
     klick: async () => { upptagen = p.id; visa(''); const r = await kopa(A, p); upptagen = null; visa(r.text, r.ok); if (r.ok) A.ljud?.('mynt'); },

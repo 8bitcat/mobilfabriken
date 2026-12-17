@@ -23,6 +23,10 @@
     "startpaket": [
       "Startpakke",
       "Penge, forskningspoint og guldoverfladen."
+    ],
+    "studiokontakt": [
+      "Studiekontakt",
+      "Næste store studie vælger din konsol."
     ]
   },
   "de-DE": {
@@ -49,6 +53,10 @@
     "startpaket": [
       "Startpaket",
       "Geld, Forschungspunkte und Goldoberfläche."
+    ],
+    "studiokontakt": [
+      "Studiokontakt",
+      "Das nächste große Studio wählt deine Konsole."
     ]
   },
   "es-ES": {
@@ -75,6 +83,10 @@
     "startpaket": [
       "Pack de inicio",
       "Dinero, puntos de investigación y oro."
+    ],
+    "studiokontakt": [
+      "Contacto de estudio",
+      "El próximo gran estudio elige tu consola."
     ]
   },
   "fr-FR": {
@@ -101,6 +113,10 @@
     "startpaket": [
       "Pack de départ",
       "Argent, points de recherche et finition or."
+    ],
+    "studiokontakt": [
+      "Contact studio",
+      "Le prochain grand studio choisit ta console."
     ]
   },
   "id": {
@@ -127,6 +143,10 @@
     "startpaket": [
       "Paket pemula",
       "Uang, poin riset, dan lapisan emas."
+    ],
+    "studiokontakt": [
+      "Kontak studio",
+      "Studio besar berikutnya memilih konsolmu."
     ]
   },
   "it": {
@@ -153,6 +173,10 @@
     "startpaket": [
       "Pacchetto iniziale",
       "Soldi, punti ricerca e la finitura oro."
+    ],
+    "studiokontakt": [
+      "Contatto studio",
+      "Il prossimo grande studio sceglie te."
     ]
   },
   "nl-NL": {
@@ -179,6 +203,10 @@
     "startpaket": [
       "Startpakket",
       "Geld, onderzoekspunten en de goudafwerking."
+    ],
+    "studiokontakt": [
+      "Studiocontact",
+      "Het volgende grote studio kiest jouw console."
     ]
   },
   "no": {
@@ -205,6 +233,10 @@
     "startpaket": [
       "Startpakke",
       "Penger, forskningspoeng og gulloverflaten."
+    ],
+    "studiokontakt": [
+      "Studiokontakt",
+      "Neste store studio velger konsollen din."
     ]
   },
   "pl": {
@@ -231,6 +263,10 @@
     "startpaket": [
       "Pakiet startowy",
       "Pieniądze, punkty badań i złote wykończenie."
+    ],
+    "studiokontakt": [
+      "Kontakt ze studiem",
+      "Następne duże studio wybierze twoją konsolę."
     ]
   },
   "pt-BR": {
@@ -257,6 +293,10 @@
     "startpaket": [
       "Pacote inicial",
       "Dinheiro, pontos de pesquisa e ouro."
+    ],
+    "studiokontakt": [
+      "Contato de estúdio",
+      "O próximo grande estúdio escolhe você."
     ]
   },
   "pt-PT": {
@@ -283,6 +323,10 @@
     "startpaket": [
       "Pacote inicial",
       "Dinheiro, pontos de investigação e ouro."
+    ],
+    "studiokontakt": [
+      "Contacto de estúdio",
+      "O próximo grande estúdio escolhe-o a si."
     ]
   },
   "tr": {
@@ -309,6 +353,10 @@
     "startpaket": [
       "Başlangıç paketi",
       "Para, araştırma puanı ve altın kaplama."
+    ],
+    "studiokontakt": [
+      "Stüdyo bağlantısı",
+      "Sıradaki büyük stüdyo konsolunu seçer."
     ]
   },
   "vi": {
@@ -335,6 +383,10 @@
     "startpaket": [
       "Gói khởi đầu",
       "Tiền, điểm nghiên cứu và lớp phủ vàng."
+    ],
+    "studiokontakt": [
+      "Mối quan hệ studio",
+      "Studio lớn tiếp theo chọn console của bạn."
     ]
   },
   "ar-SA": {
@@ -361,6 +413,10 @@
     "startpaket": [
       "حزمة البداية",
       "مال ونقاط بحث والطلاء الذهبي."
+    ],
+    "studiokontakt": [
+      "علاقة باستوديو",
+      "الاستوديو الكبير التالي يختار جهازك."
     ]
   }
 }

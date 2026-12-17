@@ -9,7 +9,7 @@ import { startaUtveckling, lansera, lanseringsKalkyl, modellVinst, kampanjer, fa
 import { starta, status, synligaNoder } from '../js/sim/forskning.js';
 import { dagTick } from '../js/sim/tick.js';
 import { kSnitt, rimligtPris, bibliotek, kVeckoEfterfragan } from '../js/sim/marknad.js';
-import { svara, startaEgetSpel, egnaSpelLediga, installeradBas, studioKrav, ledigaSpel, egetPagar, serieFans, remasterLediga, arkadLediga, stallUt, arkadPerDag, arkadMaskiner, taBortMaskin, ARKAD_PLATSER, retroLediga, retroKalkyl, slappRetro, egnaKonsoler } from '../js/sim/konsol.js';
+import { svara, startaEgetSpel, egnaSpelLediga, installeradBas, studioKrav, ledigaSpel, egetPagar, serieFans, remasterLediga, arkadLediga, stallUt, arkadPerDag, arkadMaskiner, taBortMaskin, ARKAD_PLATSER, retroLediga, retroKalkyl, slappRetro, egnaKonsoler, studioKontakt } from '../js/sim/konsol.js';
 import { egetSpelAv } from '../js/data/konsol-varld.js';
 import { NOD, K_NODER, NODER } from '../js/data/noder.js';
 import { kr, dec, datumText, dagForAr, arAv } from '../js/sim/bas.js';
@@ -159,6 +159,11 @@ ok(res.every((r) => Number.isFinite(r.p.salda) && Number.isFinite(r.G.bolag.kass
   ok(!retroLediga(G).some((p) => p.id === rp.id), 'samma konsol får bara en mini');
   for (let i = 0; i < 400; i++) dagTick(G);
   ok(Math.abs(rp.retro.salda - RK.kopare) <= Math.max(3, RK.kopare * 0.15), `minin säljer ungefär till köparna på ett år (${rp.retro.salda} av ${RK.kopare})`);
+  // 🤝 Studiokontakt (köpet, rapporten p4): en kontakt och halva tiden kvar på det egna spelet
+  G.k.spel.push({ id: 'egen-tk', egetId: 'kontakt-test', titel: 'TESTSPELET', egen: true, stj: 1, status: 'utvecklas', dagNu: 10, dagar: 50, kval: 0, mal: 6, salda: 0, intakt: 0, veckor: [] });
+  const k0 = G.k.kontakt || 0, txt = studioKontakt(G), es = G.k.spel.find((x) => x.id === 'egen-tk');
+  ok(G.k.kontakt === k0 + 1 && es.dagar === 30 && /TESTSPELET/.test(txt), `STUDIOKONTAKT ger en kontakt och halva tiden kvar (${es.dagar} dagar, «${txt}»)`);
+  es.status = 'ute';
 }
 
 console.log(fel.length ? `✗ konsol-sim-test: ${fel.length} fel` : '✓ konsol-sim-test: konsolspelet 1982 fungerar');

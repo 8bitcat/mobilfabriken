@@ -8,6 +8,7 @@
 // Logiken ligger i js/sim/konsol.js; tv-rutan (glimten eller titelkortet) i reklam.js. Tiden går som vanligt.
 import { F, W, rect, text, textB, knapp, panel, kort, ikon, inne, tw, kapa, radbryt, matare, stycke, lista, reglage, stjarnor, chip, mixa, ljusa, BIG, hit, ram } from '../core/ui.js';
 import { hud, flikrad } from './ram.js';
+import { butikSyns, tillButiken } from '../core/butikslank.js';
 import { tvTyp, tvKant, tvSkarm, tvMedGlimt, glimtRuta } from './reklam.js';
 import { visaKonsol, ritaKonsol2D } from '../konsol/konsol-vy.js';
 import {
@@ -146,6 +147,12 @@ export function studios(A, o = {}) {
     textB($t('INGA FÖRFRÅGNINGAR JUST NU'), 104, 48, F.text);
     stycke($t('STUDIOS HÖR AV SIG DEN 1:A VARJE MÅNAD NÄR DIN KONSOL ÄR BRA NOG. ÄVEN ETT KONSOLBYGGE LOCKAR – DÅ BLIR SPELET ETT LANSERINGSSPEL. SÄGER DU NEJ ELLER SVARAR FÖR SENT GÅR SPELET TILL EN RIVAL.'), 104, 60, 268, F.dim);
     kravTabell(104, 96, $t('DE STORA SPELEN KRÄVER'));
+    // 🤝 p4: STUDIOKONTAKT i butiken – bara där butiken finns och när guiden är klar
+    const h = G.handledning;
+    if (butikSyns() && (!h || h.klar || h.av)) {
+      knapp(8, 124, 90, 16, $t('STUDIOKONTAKT'), { stil: 'lila', ikon: 'kassett', namn: 'studios-kontakt', klick: () => tillButiken(A, 'studio') });
+      stycke($t('NÄSTA STORA STUDIO VÄLJER DIG'), 8, 144, 90, F.dim2);
+    }
   }
   // ★★★–★★★★★: betyg och antal hemma som studiorna kräver, och om någon av dina konsoler (eller ett bygge) klarar det
   function kravTabell(x, y, rubrik) {

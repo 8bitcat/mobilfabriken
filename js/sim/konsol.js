@@ -107,7 +107,9 @@ export function manadsForfragningar(G) {
     if (slump(G) > eff.studios) continue;   // SPELKRASCHEN: studiorna vågar mindre
     // de stora spelen (★★★★–★★★★★) väljer en gång mellan din konsol och rivalernas bästa: bättre betyg och god
     // relation ger större chans. Säger studion nej går spelet till rivalen direkt.
-    if (s.stj >= 4) {
+    // 🤝 Studiokontakt (köp, rapporten p4): nästa stora studio väljer dig utan att jämföra
+    if (s.stj >= 4 && G.k.kontakt > 0) G.k.kontakt--;
+    else if (s.stj >= 4) {
       const chans = valChans(G, s, m);
       if (slump(G) > chans) { tillRival(G, s, 'VALDE RIVALEN'); signal(G, 'toast', { text: $t`${studioAv(s.studio).namn} VALDE ${rivalNamn(G, s)} FÖR ${s.titel}`, farg: 'rod' }); continue; }
     }
@@ -117,6 +119,17 @@ export function manadsForfragningar(G) {
     nyhet(G, 'STUDIO', $t`${stNamn} VILL GÖRA ${titel} TILL ${till}!`);
     signal(G, 'studio', { forfragan: f.id, rubrik: $t`${stNamn} KNACKAR PÅ!`, text: $t`DE VILL GÖRA ${titel} (${'★'.repeat(s.stj)}) TILL ${till}.`, paus: true, ljud: 'mal' });
   }
+}
+// 🤝 STUDIOKONTAKT (köpet, rapporten p4): en kontakt till nästa stora studio och halva tiden kvar på det egna spelet.
+// Returnerar texten som visas efter köpet.
+export function studioKontakt(G) {
+  if (!G?.k) return '';
+  G.k.kontakt = (G.k.kontakt || 0) + 1;
+  const s = egetPagar(G);
+  if (s) s.dagar = s.dagNu + Math.ceil(Math.max(0, s.dagar - s.dagNu) / 2);
+  nyhet(G, 'STUDIO', $t('DU HAR FÅTT EN KONTAKT HOS DE STORA STUDIORNA – NÄSTA STORA SPEL KOMMER TILL DIG.'));
+  manadsForfragningar(G);   // en studio kan knacka på direkt
+  return s ? $t`KONTAKTEN ÄR KLAR OCH ${$t(s.titel)} BLIR KLART FORTARE` : $t('KONTAKTEN ÄR KLAR');
 }
 // FÖRHANDLA: chansen att studion säger ja till en högre andel (12 % → säkert, 25 % → 30 %), bättre med god relation
 export const jaChans = (G, f, licens) => klamp(1 - (licens - LICENS) / (LICENS_MAX - LICENS) * 0.7 + 0.1 * relation(G, f.studio), 0.05, 1);

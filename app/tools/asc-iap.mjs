@@ -37,6 +37,9 @@ const tyst404 = (p) => p.catch((e) => { if (e.status === 404) return null; throw
 const REVIEW = 'Open MENU (top right ≡) → SHOP. The shop lists the products with StoreKit prices. INVESTOR and BIG INVESTOR are consumables that add in-game cash to the company that is open; RESEARCH PACK is a consumable that adds in-game research points. The amounts are shown in the shop before purchase. GOLD PACK (non-consumable) unlocks six cosmetic legendary finishes in the ' + (KONSOL ? 'console' : 'phone') + ' designer for all companies. SUPPORTER (non-consumable) unlocks 16× game speed (tap the 8× speed button again). RESTORE in the same screen restores the non-consumables. Nothing is random. The shop only exists in the iOS app, never on the web version, and is only opened by the player from the menu.';
 // startpaketets egen granskningstext och bild (det finns inte bland butikens kort)
 const REVIEW_START = 'STARTER PACK (consumable) is a one-time offer. It appears once, as an offer card, when the player taps TO THE OFFICE after a launch show (finish the tutorial, design, build and LAUNCH a ' + (KONSOL ? 'console' : 'phone') + '; the show plays, then tap TO THE OFFICE). For 48 hours after that it is also the top row (WHAT HELPS NOW) in MENU > SHOP. It adds in-game cash and research points to the company that is open and unlocks one cosmetic finish (GOLD) in that company. The contents are shown on the card before purchase. Nothing is random.';
+// 🤝 Studiokontakt (bara Console Empire, apprapporten p4): egen granskningstext och bild
+const REVIEW_KONTAKT = 'STUDIO CONTACT (consumable) is shown in STUDIOS > REQUESTS (button STUDIO CONTACT when no studio request is waiting) and then as the top row (WHAT HELPS NOW) in the shop. In the company that is open, the next big game studio (4-5 stars) chooses the player\'s console instead of a rival console, and the game the player\'s own developers are making now is finished in half the remaining time. The effect is described on the row before purchase. Nothing is random.';
+const PNG_KONTAKT = 'D:/GamesProjects/mobilfabriken/app/store/iap/studiokontakt-konsol-en.jpg';
 const PNG_START = KONSOL ? 'D:/GamesProjects/mobilfabriken/app/store/iap/startpaket-konsol-en.jpg' : 'D:/GamesProjects/mobilfabriken/app/store/iap/startpaket-en.jpg';
 const SKU = KONSOL ? 'io.eightbitcat.consoleempire.' : 'io.eightbitcat.mobilfabriken.';
 const LOC = { sv: 'sv', en: 'en-US' };
@@ -55,7 +58,10 @@ const PRODUKTER = [
   // 🎁 0.14.0 (apprapporten p5): erbjuds en gång efter första lanseringsshowen, i 48 timmar
   { namn: 'Startpaket', sku: SKU + 'startpaket', typ: 'CONSUMABLE', pris: 29, review: true, loc: {
     sv: ['Startpaket', 'Pengar, forskningspoäng och guldytan.'], en: ['Starter Pack', 'Cash, research points and the gold finish.'] } },
-];
+  // 🤝 0.16.0 (apprapporten p4): bara Console Empire
+  { namn: 'Studiokontakt', sku: SKU + 'studiokontakt', typ: 'CONSUMABLE', pris: 29, review: REVIEW_KONTAKT, bild: PNG_KONTAKT, bara: 'konsol', loc: {
+    sv: ['Studiokontakt', 'Nästa stora studio väljer din konsol.'], en: ['Studio Contact', 'The next big studio picks your console.'] } },
+].filter((p) => !p.bara || (p.bara === 'konsol') === KONSOL);
 // övriga språk (2026-12-02): app/iap-sprak.json = { "<App Store-locale>": { "<sku-slut>": [namn, beskrivning] } }
 const IAP_SPRAK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'iap-sprak.json');
 if (fs.existsSync(IAP_SPRAK)) {
@@ -147,7 +153,7 @@ if (cmd === 'allt') {
   for (const P of PRODUKTER) {
     let iap = list.find((x) => x.attributes.productId === P.sku);
     if (!iap) {
-      const j = await call('POST', '/v2/inAppPurchases', { data: { type: 'inAppPurchases', attributes: { name: P.namn, productId: P.sku, inAppPurchaseType: P.typ, reviewNote: P.review ? REVIEW_START : REVIEW }, relationships: { app: { data: { type: 'apps', id: APP } } } } });
+      const j = await call('POST', '/v2/inAppPurchases', { data: { type: 'inAppPurchases', attributes: { name: P.namn, productId: P.sku, inAppPurchaseType: P.typ, reviewNote: typeof P.review === 'string' ? P.review : P.review ? REVIEW_START : REVIEW }, relationships: { app: { data: { type: 'apps', id: APP } } } } });
       iap = j.data; console.log(`+ skapad: ${P.sku} (${iap.id})`);
     } else if (!iap.attributes.reviewNote) {   // (det Carl redan fyllt i rörs inte)
       await call('PATCH', `/v2/inAppPurchases/${iap.id}`, { data: { type: 'inAppPurchases', id: iap.id, attributes: { reviewNote: REVIEW } } });
@@ -175,7 +181,7 @@ if (cmd === 'allt') {
     if (!avail?.data) { await call('POST', '/v1/inAppPurchaseAvailabilities', { data: { type: 'inAppPurchaseAvailabilities', attributes: { availableInNewTerritories: true }, relationships: { inAppPurchase: { data: { type: 'inAppPurchases', id } }, availableTerritories: { data: terr.map((t) => ({ type: 'territories', id: t.id })) } } } }); console.log(`  + ${terr.length} länder`); }
     // granskningsbilden
     const bild = await tyst404(call('GET', `/v2/inAppPurchases/${id}/appStoreReviewScreenshot`));
-    if (!bild?.data) console.log('  + granskningsbild:', await laddaUppBild(id, P.review && fs.existsSync(PNG_START) ? PNG_START : PNG));
+    if (!bild?.data) console.log('  + granskningsbild:', await laddaUppBild(id, P.bild && fs.existsSync(P.bild) ? P.bild : P.review && fs.existsSync(PNG_START) ? PNG_START : PNG));
   }
   console.log('--- läget nu:');
   for (const iap of await befintliga()) console.log(await status(iap));

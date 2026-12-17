@@ -15,7 +15,7 @@ export const lastaYtor = (G) => (butikFinns() && !agerGuld() ? LEGENDARISKA.filt
 
 // Det köp som hjälper bolaget mest just nu: det spelaren kom för (vad), annars lån eller tom kassa → stor investerare,
 // lite FP → forskningspaketet, sedan guldpaketet och supporter om de inte är köpta.
-const PRODUKT = { pengar: 'investerare-liten', lan: 'investerare-stor', fp: 'forskning', fart: 'supporter', guld: 'guld' };
+const PRODUKT = { pengar: 'investerare-liten', lan: 'investerare-stor', fp: 'forskning', fart: 'supporter', guld: 'guld', studio: 'studiokontakt' };
 export function hjalperNu(G, vad) {
   if (vad && PRODUKT[vad] && !(vad === 'guld' && agerGuld()) && !(vad === 'fart' && arSupporter())) return { id: PRODUKT[vad], vad };
   if (startAktiv()) return { id: 'startpaket', vad: 'start' };   // 🎁 p5: startpaketet medan erbjudandet gäller (48 h)

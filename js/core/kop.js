@@ -16,6 +16,7 @@ import { LEGENDARISKA } from '../data/delar.js';
 import { arAv } from '../sim/bas.js';
 import { prisniva, arKonsolSpel } from '../sim/spel.js';
 import { APPLAGE } from './applage.js';
+import { studioKontakt } from '../sim/konsol.js';
 
 // produkt-id följer appen: Smartphone Empire io.eightbitcat.mobilfabriken.*, Console Empire io.eightbitcat.consoleempire.*
 const SKU = APPLAGE === 'konsol' ? 'io.eightbitcat.consoleempire.' : 'io.eightbitcat.mobilfabriken.';
@@ -28,8 +29,12 @@ export const PRODUKTER = [
   // 🎁 STARTPAKET (0.14.0, apprapporten p5): förbrukningsvara som erbjuds EN gång, efter första showen, i 48 timmar.
   // Pengar (som Investerare), forskningspoäng och guldytan i bolaget som är öppet. Syns inte bland butikens kort (dold).
   { id: 'startpaket', sku: SKU + 'startpaket', typ: 'start', bas: 3_000_000, ikon: 'gava', namn: $t('STARTPAKET'), text: $t('PENGAR, FORSKNING OCH GULDYTAN'), dold: true },
-];
-export const arForbruk = (p) => p.typ === 'pengar' || p.typ === 'fp' || p.typ === 'start';
+  // 🤝 STUDIOKONTAKT (Carls val 17 dec, rapporten p4, bara Console Empire): förbrukningsvara. Nästa stora studio
+  // (★★★★–★★★★★) väljer din konsol i stället för rivalens, och spelutvecklarnas pågående spel blir klart på halva
+  // tiden som är kvar. Syns där den hjälper: STUDIOS och butikens översta rad (dold bland korten).
+  { id: 'studiokontakt', sku: SKU + 'studiokontakt', typ: 'studio', ikon: 'kassett', namn: $t('STUDIOKONTAKT'), text: $t('NÄSTA STORA STUDIO VÄLJER DIG · EGET SPEL KLART FORTARE'), dold: true, bara: 'konsol' },
+].filter((p) => !p.bara || p.bara === APPLAGE);
+export const arForbruk = (p) => p.typ === 'pengar' || p.typ === 'fp' || p.typ === 'start' || p.typ === 'studio';
 
 // belopp i bolaget som är öppet (visas i butiken före köpet och ges vid köpet)
 const arsfaktor = (G) => prisniva(G) * Math.pow(1.08, Math.max(0, arAv(G.dag) - 2007));
@@ -84,6 +89,7 @@ function ge(G, p) {
     if (y && !G.legendariska.includes(y)) G.legendariska.push(y);
     return b;
   }
+  if (p.typ === 'studio') return studioKontakt(G);
   return '';
 }
 
@@ -167,6 +173,7 @@ export function tackText({ p, varde }) {
   if (p.typ === 'guld') return $t('GULDYTORNA FINNS NU I DESIGNERN – TACK!');
   if (p.typ === 'supporter') return $t('TACK FÖR STÖDET! TRYCK 8× IGEN FÖR 16×.');
   if (p.typ === 'fp') return varde ? $t`+${varde} FP – TACK!` : $t('TACK! FORSKNINGEN KOMMER NÄR DU ÖPPNAR ETT BOLAG.');
+  if (p.typ === 'studio') return varde ? $t`${varde} – TACK!` : $t('TACK! KONTAKTEN KOMMER NÄR DU ÖPPNAR ETT BOLAG.');
   if (p.typ === 'start') return varde !== '' ? $t('STARTPAKETET LIGGER I BOLAGET – TACK!') : $t('TACK! STARTPAKETET KOMMER NÄR DU ÖPPNAR ETT BOLAG.');
   return varde !== '' ? $t('PENGARNA LIGGER I KASSAN – TACK!') : $t('TACK! PENGARNA KOMMER NÄR DU ÖPPNAR ETT BOLAG.');
 }
