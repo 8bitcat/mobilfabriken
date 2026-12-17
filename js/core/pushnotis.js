@@ -26,15 +26,16 @@ export const pushkod = () => las().token || null;
 export const fragatOmLov = () => !!las().fragat;
 
 const klockan = (dagar, tim) => { const d = new Date(); d.setDate(d.getDate() + dagar); d.setHours(tim, 0, 0, 0); return d; };
-// påminnelserna (id 101–103), planeras om varje gång
+// påminnelserna (id 101–103; 104 fanns aldrig ute men avbokas ändå), planeras om varje gång.
+// ⚡ Dagens utmaning (0.14.0) nämns i dagens påminnelse – högst en vanlig notis om dagen (RETENTION.md punkt 3).
 export async function planeraPaminnelser() {
   const P = LN(); if (!P) return;
   try {
     if ((await P.checkPermissions())?.display !== 'granted') return;
-    await P.cancel({ notifications: [{ id: 101 }, { id: 102 }, { id: 103 }] }).catch(() => {});
+    await P.cancel({ notifications: [{ id: 101 }, { id: 102 }, { id: 103 }, { id: 104 }] }).catch(() => {});
     const st = streak(), lista = [];
     const idagKvall = klockan(0, 18), forsta = !spelatIdag() && idagKvall > new Date() ? idagKvall : klockan(1, 18);
-    lista.push({ id: 101, title: appNamn(), body: st >= 2 ? $t`🔥 ${st} dagar i rad! Spela i dag så håller streaken.` : $t('Dagens gåva väntar på kontoret. 🎁'), schedule: { at: forsta }, extra: { lank: 'kontor' } });
+    lista.push({ id: 101, title: appNamn(), body: st >= 2 ? $t`🔥 ${st} dagar i rad! Dagens utmaning väntar – spela i dag så håller streaken.` : $t('Dagens gåva och en ny utmaning väntar på kontoret. 🎁'), schedule: { at: forsta }, extra: { lank: 'kontor' } });
     lista.push({ id: 102, title: appNamn(), body: $t('Ditt bolag väntar på dig. Rivalerna har lanserat nya modeller.'), schedule: { at: klockan(3, 18) }, extra: { lank: 'kontor' } });
     lista.push({ id: 103, title: appNamn(), body: $t('Marknaden har ändrats medan du var borta. Kom tillbaka och ta täten!'), schedule: { at: klockan(7, 12) }, extra: { lank: 'kontor' } });
     await P.schedule({ notifications: lista });

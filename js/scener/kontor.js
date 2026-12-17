@@ -6,7 +6,7 @@
 // 0.4.0: sista fasen BUGGJAKT (röd mätare: lagade buggar, LANSERA ÄNDÅ), och forskarnas poäng flyger som +1 till FP i hörnet.
 import { U, F, W, rect, ram, text, textB, knapp, panel, ikon, hit, inne, tw, kapa, matare, stjarnor, ljusa, mixa } from '../core/ui.js';
 import { ritaKontor } from '../art/kontor-vy.js';
-import { hud, flikrad, flikLayout } from './ram.js';
+import { hud, flikrad, flikLayout, guidenPagar } from './ram.js';
 import { kr, dec, datumText } from '../sim/bas.js';
 import { byggkostnadPerDag, kopPrick, lagaBugg, avbryt, direktbygg, lanseringsKalkyl, slutaBuggjakt, PRICK_FP } from '../sim/projekt.js';
 import { nastaMal, malLista } from '../sim/mal.js';
@@ -16,6 +16,8 @@ import { NOD } from '../data/noder.js';
 import { onskemal } from '../sim/personal.js';
 import { storOppen } from '../core/notiser.js';
 import { $t } from '../core/i18n.js';
+import { utmaningFramsteg } from '../sim/utmaning.js';
+import { datumAv } from '../core/streak.js';
 
 export function kontor(A) {
   const pr = []; // flygande prickar
@@ -141,6 +143,18 @@ function studioKnapp(A, y) {
   const tx = x + 13 + d + text(s, x + 13 + d, y + 3 + d, F.text);
   ikon('hoger', tx + 3, y + 2 + d, F.guld); text(st, tx + 12, y + 3 + d, F.guld);
 }
+// ⚡ dagens utmaning (0.14.0, s1): en knapp ovanför panelen till höger. Klar = grön med bock. Öppnar utmaningens kort.
+function utmaningKnapp(A, y) {
+  const G = A.G, u = G.utmaning;
+  if (!u || u.datum !== datumAv() || guidenPagar(G)) return;
+  const [nu, av] = utmaningFramsteg(G, u), s = $t('DAGENS UTMANING'), sid = u.klar ? '' : av > 1 ? ` ${Math.floor(100 * nu / av)} %` : '';
+  const w = 18 + tw(s) + tw(sid) + (u.klar ? 12 : 4), x = W - 4 - w;
+  const ned = inne(x, y, w, 11) && U.mus.ned, d = ned ? 1 : 0;
+  knapp(x, y, w, 11, '', { stil: u.klar ? 'gron' : 'guld', klick: () => G.ko.push({ typ: 'utmaning' }), namn: 'kontor-utmaning' });
+  ikon('blixt', x + 4 + d, y + 2 + d, u.klar ? F.text : F.blak);
+  const tx = x + 14 + d + text(s, x + 14 + d, y + 3 + d, u.klar ? F.text : F.blak);
+  if (u.klar) ikon('bock', tx + 3, y + 2 + d, F.text); else if (sid) text(sid, tx, y + 3 + d, F.blak);
+}
 // låna en utvecklare av den studio som tycker bäst om bolaget (bara studios som gör eller gjort spel till dig)
 function lanaKnapp(A, pr, x, y, w) {
   const G = A.G, studio = lanbaraStudios(G).sort((a, b) => (G.k.relation[b.id] || 0) - (G.k.relation[a.id] || 0))[0];
@@ -154,6 +168,7 @@ function panelen(A) {
   const G = A.G, y = 162, pr = visatBygge(G);
   panel(2, y, 380, 39, { fyll: F.panel });
   if (arKonsolSpel(G)) studioKnapp(A, y - 13);
+  utmaningKnapp(A, y - 13);
   if (pr) {
     const klar = pr.status === 'klar', jakt = !klar && pr.fas === 'buggjakt', proc = Math.min(1, pr.dagNu / pr.dagar), u = upplagg(pr);
     const konsol = pr.design.linje === 'konsol', mjuk = pr.fas === 'mjukvara', spel = u.gron != null;

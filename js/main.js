@@ -15,10 +15,11 @@ import { startKop, kopIBolaget } from './core/kop.js';
 import { uppdateraMusik } from './core/musik.js';
 import { uppdateraMiljo } from './core/miljo.js';
 import { djuplankInit, djuplankOppna } from './core/djuplank.js';
-import { raknaDag } from './core/streak.js';   // 🔥 streak, notiser, kompisar och «Nytt i spelet» (0.10.0)
+import { raknaDag, datumAv } from './core/streak.js';   // 🔥 streak, notiser, kompisar och «Nytt i spelet» (0.10.0)
 import { pushInit } from './core/pushnotis.js';
 import { rapporteraStatus, kollaRivaler } from './core/kompis.js';
 import { nyttSedan } from './data/nytt.js';
+import { dagensUtmaning } from './sim/utmaning.js';   // ⚡ dagens utmaning (0.14.0)
 import { VERSION } from './version.js';   // 🔗 smartphoneempire://julhandel … (App Store-händelserna, appen 1.2)
 import { APPLAGE } from './core/applage.js';
 
@@ -217,6 +218,12 @@ function dagligt(A) {
       localStorage.setItem('mobilfabriken.settVersion', VERSION);
     }
   } catch { /* ok */ }
+  // ⚡ dagens utmaning (0.14.0): en ny varje kalenderdag efter första lanseringen, inte medan guiden pågår
+  const h = G.handledning, guide = !!(h && !h.klar && !h.av && h.steg > 0);
+  if (!A.test && !guide) {
+    const forra = G.utmaning?.datum, u = dagensUtmaning(G, datumAv());
+    if (u && u.datum !== forra) { G.ko.push({ typ: 'utmaning', ny: true, ljud: 'nytt' }); globalThis.stats8?.h('utmaning_ny:' + u.typ); }
+  }
   rapporteraStatus(G);
   kollaRivaler(G);   // 0.11.0: en kompis lansering syns i spelet med ljud
 }
