@@ -1,7 +1,7 @@
 // ⭐ BETYGSFRÅGAN (appen 1.2, 2026-12-07 – Carl: fler betyg i App Store, steg 2). Apples egen ruta "Gillar du
 // Smartphone Empire?" (SKStoreReviewController via @capacitor-community/in-app-review) visas bara i ett glatt
-// ögonblick: när lanseringsshowen avslöjar ett betyg på 7 eller mer (js/scener/show.js – showen är pausad, tiden går
-// inte). Aldrig för en helt ny spelare (minst två lanserade produkter eller tre glada ögonblick), högst var 120:e dag,
+// ögonblick: när lanseringsshowen avslöjar ett betyg på 6 eller mer (js/scener/show.js – showen är pausad, tiden går
+// inte). 0.14.0 (apprapporten p3): redan efter första showen – förut aldrig för en helt ny spelare. Högst var 120:e dag,
 // och Apple själv visar rutan högst tre gånger om året. På webben och i äldre appar (utan tillägget) händer ingenting.
 // Samma mönster som Pixelcity (snabbfilen/js/core/betyg.js).
 import { APPLAGE } from './applage.js';

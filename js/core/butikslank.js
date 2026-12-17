@@ -4,7 +4,7 @@
 // 0.9.0 (Carl samma dag: "tydligare vägar till köpet"): guldplus vid KASSA och FP i toppraden, +FP på forskning man inte
 // har råd med, INVESTERARE bredvid lånet vid lanseringen, och butiken visar vad som hjälper just nu (hjalperNu).
 // Allt syns bara där butiken finns (appen, eller ?test&butiktest).
-import { butikFinns, agerGuld, arSupporter } from './kop.js';
+import { butikFinns, agerGuld, arSupporter, startAktiv } from './kop.js';
 import { LEGENDARISKA } from '../data/delar.js';
 
 export const butikSyns = () => butikFinns();
@@ -18,6 +18,7 @@ export const lastaYtor = (G) => (butikFinns() && !agerGuld() ? LEGENDARISKA.filt
 const PRODUKT = { pengar: 'investerare-liten', lan: 'investerare-stor', fp: 'forskning', fart: 'supporter', guld: 'guld' };
 export function hjalperNu(G, vad) {
   if (vad && PRODUKT[vad] && !(vad === 'guld' && agerGuld()) && !(vad === 'fart' && arSupporter())) return { id: PRODUKT[vad], vad };
+  if (startAktiv()) return { id: 'startpaket', vad: 'start' };   // 🎁 p5: startpaketet medan erbjudandet gäller (48 h)
   const b = G?.bolag;
   if (b && ((G.lan || 0) > 0 || b.kassa < 0)) return { id: 'investerare-stor', vad: 'lan' };
   if (b && b.kassa < 300_000) return { id: 'investerare-liten', vad: 'pengar' };

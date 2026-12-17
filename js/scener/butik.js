@@ -8,7 +8,7 @@ import { hud, flikrad } from './ram.js';
 import { kr } from '../sim/bas.js';
 import { lonPerManad } from '../sim/personal.js';
 import { $t } from '../core/i18n.js';
-import { PRODUKTER, ager, prisFor, hamtaPriser, kopa, aterstall, pengarFor, fpFor, senasteTack, arSupporter } from '../core/kop.js';
+import { PRODUKTER, ager, prisFor, hamtaPriser, kopa, aterstall, pengarFor, fpFor, senasteTack, arSupporter, startFp, startTimmar } from '../core/kop.js';
 import { hjalperNu } from '../core/butikslank.js';
 import { LEGENDARISKA } from '../data/delar.js';
 
@@ -20,10 +20,12 @@ export function butik(A, o = {}) {
   const G = A.G;
   let upptagen = null, besked = '', beskedFarg = F.gron2, prisFel = false;
   const nu = hjalperNu(G, o.vad);
+  // 📊 p1 (0.14.0): varifrån butiken öppnades (skärmen och vad som fattades)
+  globalThis.stats8?.h('butik_oppnad:' + String(o.tillbaka || 'meny').slice(0, 12) + (o.vad ? ':' + o.vad : ''));
   const visa = (t, ok = true) => { besked = t || ''; beskedFarg = ok ? F.gron2 : F.rod2; };
   hamtaPriser().catch(() => { prisFel = true; });
-  const effekt = (p) => (p.typ === 'pengar' ? $t`+${kr(pengarFor(G, p), true)} I KASSAN` : p.typ === 'fp' ? $t`+${fpFor(G)} FP` : p.text);
-  const varfor = { pengar: $t('BEHÖVER BOLAGET PENGAR?'), lan: $t('HELLRE EN INVESTERARE ÄN LÅN?'), fp: $t('BEHÖVER LABBET FORSKNINGSPOÄNG?'), fart: $t('16× FART MED SUPPORTER'), guld: $t('ALLA SEX LEGENDARISKA YTOR I ALLA BOLAG') }[nu.vad];
+  const effekt = (p) => (p.typ === 'pengar' ? $t`+${kr(pengarFor(G, p), true)} I KASSAN` : p.typ === 'fp' ? $t`+${fpFor(G)} FP` : p.typ === 'start' ? $t`+${kr(pengarFor(G, p), true)} · +${startFp(G)} FP · GULDYTAN` : p.text);
+  const varfor = { pengar: $t('BEHÖVER BOLAGET PENGAR?'), lan: $t('HELLRE EN INVESTERARE ÄN LÅN?'), fp: $t('BEHÖVER LABBET FORSKNINGSPOÄNG?'), fart: $t('16× FART MED SUPPORTER'), guld: $t('ALLA SEX LEGENDARISKA YTOR I ALLA BOLAG'), start: $t`STARTPAKET – ${startTimmar()} TIMMAR KVAR` }[nu.vad];
   const kopKnapp = (p, x, y, w, h) => knapp(x, y, w, h, upptagen === p.id ? $t('KÖPER …') : prisFor(p) || (prisFel ? '–' : '…'), {
     stil: 'gron', av: !prisFor(p) || !!upptagen, namn: 'butik-kop-' + p.id,
     klick: async () => { upptagen = p.id; visa(''); const r = await kopa(A, p); upptagen = null; visa(r.text, r.ok); if (r.ok) A.ljud?.('mynt'); },
@@ -54,8 +56,9 @@ export function butik(A, o = {}) {
       text(kapa(lageText(np), 376 - 92 - 13), 13, 41, F.gron2);
       if (np && !ager(np)) kopKnapp(np, 376 - 84, 29, 80, 20);
       // korten
-      const n = PRODUKTER.length, gap = 4, kw = Math.floor((368 - gap * (n - 1)) / n), ky = 56, kh = 114;
-      PRODUKTER.forEach((p, i) => {
+      const KORT = PRODUKTER.filter((p) => !p.dold);   // (startpaketet har inget eget kort, bara raden ovan)
+      const n = KORT.length, gap = 4, kw = Math.floor((368 - gap * (n - 1)) / n), ky = 56, kh = 114;
+      KORT.forEach((p, i) => {
         const x = 8 + i * (kw + gap), din = ager(p), vald = p.id === nu.id, c = FARG[p.typ] || F.gron;
         rect(x, ky, kw, kh, vald ? 0x1c2140 : F.panel);
         ram(x, ky, kw, kh, vald ? F.guld : F.hi);

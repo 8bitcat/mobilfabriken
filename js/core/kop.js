@@ -25,12 +25,18 @@ export const PRODUKTER = [
   { id: 'forskning', sku: SKU + 'forskning.paket', typ: 'fp', ikon: 'fp', namn: $t('FORSKNINGSPAKET'), text: $t('FORSKNINGSPOÄNG ATT FORSKA FÖR') },
   { id: 'guld', sku: SKU + 'guld', typ: 'guld', ikon: 'stjarna', namn: $t('GULDPAKETET'), text: $t('ALLA SEX LEGENDARISKA YTOR I ALLA BOLAG') },
   { id: 'supporter', sku: SKU + 'supporter', typ: 'supporter', ikon: 'gava', namn: $t('SUPPORTER'), text: $t('16× FART (TRYCK 8× IGEN) OCH ETT STORT TACK') },
+  // 🎁 STARTPAKET (0.14.0, apprapporten p5): förbrukningsvara som erbjuds EN gång, efter första showen, i 48 timmar.
+  // Pengar (som Investerare), forskningspoäng och guldytan i bolaget som är öppet. Syns inte bland butikens kort (dold).
+  { id: 'startpaket', sku: SKU + 'startpaket', typ: 'start', bas: 3_000_000, ikon: 'gava', namn: $t('STARTPAKET'), text: $t('PENGAR, FORSKNING OCH GULDYTAN'), dold: true },
 ];
-export const arForbruk = (p) => p.typ === 'pengar' || p.typ === 'fp';
+export const arForbruk = (p) => p.typ === 'pengar' || p.typ === 'fp' || p.typ === 'start';
 
 // belopp i bolaget som är öppet (visas i butiken före köpet och ges vid köpet)
 const arsfaktor = (G) => prisniva(G) * Math.pow(1.08, Math.max(0, arAv(G.dag) - 2007));
 export const pengarFor = (G, p) => Math.round((p.bas * arsfaktor(G)) / 100_000) * 100_000;
+export const startFp = (G) => Math.max(50, Math.round((fpFor(G) * 2) / 3 / 10) * 10);   // 100 FP år 2007
+// startpaketets guldyta: GULD om bolaget inte har den, annars en annan legendarisk yta det saknar
+export const startYta = (G) => (G && !G.legendariska.includes('guld') ? 'guld' : LEGENDARISKA.find((l) => !G?.legendariska.includes(l.id))?.id || null);
 export const fpFor = (G) => {
   const ar = arAv(G.dag);
   return Math.round((150 * (arKonsolSpel(G) ? 1 + (ar - 1982) / 8 : 1 + (ar - 2007) / 4)) / 10) * 10;
@@ -72,8 +78,25 @@ function ge(G, p) {
   if (!G || !p) return '';
   if (p.typ === 'pengar') { const b = pengarFor(G, p); G.bolag.kassa += b; G.bolag.kopt = (G.bolag.kopt || 0) + b; return b; }
   if (p.typ === 'fp') { const f = fpFor(G); G.bolag.fp += f; return f; }
+  if (p.typ === 'start') {
+    const b = pengarFor(G, p), y = startYta(G);
+    G.bolag.kassa += b; G.bolag.kopt = (G.bolag.kopt || 0) + b; G.bolag.fp += startFp(G);
+    if (y && !G.legendariska.includes(y)) G.legendariska.push(y);
+    return b;
+  }
   return '';
 }
+
+// ---------- startpaketets erbjudande (utanför sparningarna, en gång per enhet) ----------
+const START = 'mobilfabriken.start', START_MS = 48 * 3600e3;
+const lasStart = () => { try { const v = JSON.parse(localStorage.getItem(START) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
+const skrivStart = (v) => { try { localStorage.setItem(START, JSON.stringify({ ...lasStart(), ...v })); } catch { /* ok */ } };
+const START_P = () => PRODUKTER.find((p) => p.id === 'startpaket');
+// erbjudandet kan visas: butiken finns, det har aldrig visats och Apple har ett pris (eller ?butiktest)
+export const startKanVisas = () => butikFinns() && !lasStart().visad && (!!prisFor(START_P()) || butikTest);
+export const startVisad = () => { skrivStart({ visad: Date.now() }); globalThis.stats8?.h('start_visad'); };
+export const startAktiv = () => { const s = lasStart(); return butikFinns() && !!s.visad && !s.kopt && Date.now() - s.visad < START_MS; };
+export const startTimmar = () => Math.max(1, Math.ceil((START_MS - (Date.now() - (lasStart().visad || Date.now()))) / 3600e3));
 
 // ---------- Apple ----------
 const plugin = () => { try { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.NativePurchases || null : null; } catch { return null; } };
@@ -81,6 +104,9 @@ const plugin = () => { try { return window.Capacitor?.isNativePlatform?.() ? win
 const butikTest = (() => { try { return /[?&]butiktest/.test(location.search) && /[?&]test/.test(location.search); } catch { return false; } })();
 export const butikFinns = () => !!plugin() || butikTest;
 let priser = null;   // sku → prissträng från Apple ("29,00 kr", "$2.99")
+const belopp = {}, valuta = {};   // 📊 p1: sku → pris som tal och valutakod (statistiken)
+// 📊 händelsens namn: kop:<produkt>:<pris>:<valuta> (stats8 tar bara a–z, 0–9 och _:.-)
+const kopNamn = (forst, p) => (forst + ':' + p.id + (belopp[p.sku] != null ? ':' + belopp[p.sku].toFixed(2) : '') + (valuta[p.sku] ? ':' + valuta[p.sku].replace(/[^a-z]/g, '') : '')).slice(0, 40);
 export const prisFor = (p) => priser?.[p.sku] || '';
 export async function hamtaPriser() {
   const P = plugin();
@@ -88,7 +114,7 @@ export async function hamtaPriser() {
   if (priser) return priser;
   const r = await P.getProducts({ productIdentifiers: PRODUKTER.map((p) => p.sku), productType: 'inapp' });
   const m = {};
-  for (const x of r?.products || []) if (x?.identifier) m[x.identifier] = String(x.priceString || '');
+  for (const x of r?.products || []) if (x?.identifier) { m[x.identifier] = String(x.priceString || ''); if (Number.isFinite(+x.price)) belopp[x.identifier] = +x.price; if (x.currencyCode) valuta[x.identifier] = String(x.currencyCode).toLowerCase(); }
   priser = m;
   return priser;
 }
@@ -107,6 +133,7 @@ export function bokfor(A, tx) {
   if (id && st.tx.includes(id)) return null;
   if (id) { st.tx.push(id); if (st.tx.length > 300) st.tx.splice(0, st.tx.length - 300); }
   let varde = '';
+  if (p.typ === 'start') skrivStart({ kopt: true });
   if (p.typ === 'guld') st.guld = true;
   else if (p.typ === 'supporter') st.supporter = true;
   else if (A?.G) varde = ge(A.G, p);
@@ -126,10 +153,11 @@ export async function kopa(A, p) {
   try {
     const tx = await P.purchaseProduct({ productIdentifier: p.sku, productType: 'inapp', quantity: 1, isConsumable: arForbruk(p) });
     const r = bokfor(A, tx);
-    globalThis.stats8?.h('kop');   // 📊 statistiken (bara händelsen, inget om vad eller hur mycket)
+    globalThis.stats8?.h('kop'); globalThis.stats8?.h(kopNamn('kop', p));   // 📊 statistiken: köpet, och p1 (0.14.0) produkt och pris
     return { ok: true, text: r ? tackText(r) : $t('TACK!') };
   } catch (e) {
     const msg = String(e?.message || e || '');
+    globalThis.stats8?.h(kopNamn(/cancel/i.test(msg) ? 'kop_avbrutet' : /pending/i.test(msg) ? 'kop_vantar' : 'kop_fel', p));
     if (/pending/i.test(msg)) return { ok: false, text: $t('KÖPET VÄNTAR PÅ GODKÄNNANDE. DET KOMMER IN NÄR DET ÄR KLART.') };
     if (/cancel/i.test(msg)) return { ok: false, text: '' };
     return { ok: false, text: $t('KÖPET GICK INTE IGENOM. FÖRSÖK IGEN OM EN STUND.') };
@@ -139,6 +167,7 @@ export function tackText({ p, varde }) {
   if (p.typ === 'guld') return $t('GULDYTORNA FINNS NU I DESIGNERN – TACK!');
   if (p.typ === 'supporter') return $t('TACK FÖR STÖDET! TRYCK 8× IGEN FÖR 16×.');
   if (p.typ === 'fp') return varde ? $t`+${varde} FP – TACK!` : $t('TACK! FORSKNINGEN KOMMER NÄR DU ÖPPNAR ETT BOLAG.');
+  if (p.typ === 'start') return varde !== '' ? $t('STARTPAKETET LIGGER I BOLAGET – TACK!') : $t('TACK! STARTPAKETET KOMMER NÄR DU ÖPPNAR ETT BOLAG.');
   return varde !== '' ? $t('PENGARNA LIGGER I KASSAN – TACK!') : $t('TACK! PENGARNA KOMMER NÄR DU ÖPPNAR ETT BOLAG.');
 }
 

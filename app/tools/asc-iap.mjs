@@ -34,6 +34,9 @@ async function alla(path) { const out = []; let next = path; while (next) { cons
 const tyst404 = (p) => p.catch((e) => { if (e.status === 404) return null; throw e; });
 
 const REVIEW = 'Open MENU (top right ≡) → SHOP. The shop lists the products with StoreKit prices. INVESTOR and BIG INVESTOR are consumables that add in-game cash to the company that is open; RESEARCH PACK is a consumable that adds in-game research points. The amounts are shown in the shop before purchase. GOLD PACK (non-consumable) unlocks six cosmetic legendary finishes in the ' + (KONSOL ? 'console' : 'phone') + ' designer for all companies. SUPPORTER (non-consumable) unlocks 16× game speed (tap the 8× speed button again). RESTORE in the same screen restores the non-consumables. Nothing is random. The shop only exists in the iOS app, never on the web version, and is only opened by the player from the menu.';
+// startpaketets egen granskningstext och bild (det finns inte bland butikens kort)
+const REVIEW_START = 'STARTER PACK (consumable) is a one-time offer. It appears once, as an offer card, when the player taps TO THE OFFICE after a launch show (finish the tutorial, design, build and LAUNCH a ' + (KONSOL ? 'console' : 'phone') + '; the show plays, then tap TO THE OFFICE). For 48 hours after that it is also the top row (WHAT HELPS NOW) in MENU > SHOP. It adds in-game cash and research points to the company that is open and unlocks one cosmetic finish (GOLD) in that company. The contents are shown on the card before purchase. Nothing is random.';
+const PNG_START = KONSOL ? 'D:/GamesProjects/mobilfabriken/app/store/iap/startpaket-konsol-en.jpg' : 'D:/GamesProjects/mobilfabriken/app/store/iap/startpaket-en.jpg';
 const SKU = KONSOL ? 'io.eightbitcat.consoleempire.' : 'io.eightbitcat.mobilfabriken.';
 const LOC = { sv: 'sv', en: 'en-US' };
 // namn ≤ 30, beskrivning ≤ 45 tecken. Priser i SEK (Sverige är basland), Apple väljer närmaste prispunkt.
@@ -48,6 +51,9 @@ const PRODUKTER = [
     sv: ['Guldpaketet', 'Sex legendariska ytor i alla bolag.'], en: ['Gold Pack', 'Six legendary finishes in every company.'] } },
   { namn: 'Supporter', sku: SKU + 'supporter', typ: 'NON_CONSUMABLE', pris: 49, loc: {
     sv: ['Supporter', '16× fart och ett stort tack.'], en: ['Supporter', '16× game speed and a big thank you.'] } },
+  // 🎁 0.14.0 (apprapporten p5): erbjuds en gång efter första lanseringsshowen, i 48 timmar
+  { namn: 'Startpaket', sku: SKU + 'startpaket', typ: 'CONSUMABLE', pris: 29, review: true, loc: {
+    sv: ['Startpaket', 'Pengar, forskningspoäng och guldytan.'], en: ['Starter Pack', 'Cash, research points and the gold finish.'] } },
 ];
 // övriga språk (2026-12-02): app/iap-sprak.json = { "<App Store-locale>": { "<sku-slut>": [namn, beskrivning] } }
 const IAP_SPRAK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'iap-sprak.json');
@@ -131,7 +137,7 @@ if (cmd === 'allt') {
   for (const P of PRODUKTER) {
     let iap = list.find((x) => x.attributes.productId === P.sku);
     if (!iap) {
-      const j = await call('POST', '/v2/inAppPurchases', { data: { type: 'inAppPurchases', attributes: { name: P.namn, productId: P.sku, inAppPurchaseType: P.typ, reviewNote: REVIEW }, relationships: { app: { data: { type: 'apps', id: APP } } } } });
+      const j = await call('POST', '/v2/inAppPurchases', { data: { type: 'inAppPurchases', attributes: { name: P.namn, productId: P.sku, inAppPurchaseType: P.typ, reviewNote: P.review ? REVIEW_START : REVIEW }, relationships: { app: { data: { type: 'apps', id: APP } } } } });
       iap = j.data; console.log(`+ skapad: ${P.sku} (${iap.id})`);
     } else if (!iap.attributes.reviewNote) {   // (det Carl redan fyllt i rörs inte)
       await call('PATCH', `/v2/inAppPurchases/${iap.id}`, { data: { type: 'inAppPurchases', id: iap.id, attributes: { reviewNote: REVIEW } } });
@@ -159,7 +165,7 @@ if (cmd === 'allt') {
     if (!avail?.data) { await call('POST', '/v1/inAppPurchaseAvailabilities', { data: { type: 'inAppPurchaseAvailabilities', attributes: { availableInNewTerritories: true }, relationships: { inAppPurchase: { data: { type: 'inAppPurchases', id } }, availableTerritories: { data: terr.map((t) => ({ type: 'territories', id: t.id })) } } } }); console.log(`  + ${terr.length} länder`); }
     // granskningsbilden
     const bild = await tyst404(call('GET', `/v2/inAppPurchases/${id}/appStoreReviewScreenshot`));
-    if (!bild?.data) console.log('  + granskningsbild:', await laddaUppBild(id, PNG));
+    if (!bild?.data) console.log('  + granskningsbild:', await laddaUppBild(id, P.review && fs.existsSync(PNG_START) ? PNG_START : PNG));
   }
   console.log('--- läget nu:');
   for (const iap of await befintliga()) console.log(await status(iap));
