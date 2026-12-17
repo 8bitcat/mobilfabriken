@@ -1,5 +1,22 @@
 # Nyheter i Mobilfabriken
 
+## 0.14.1 – Miljöljud (2026-12-17)
+
+Carl 16 dec 22:18 («Ja, lägg in» på Slingor att godkänna): fyra miljöslingor i Console Empire.
+
+- **Platsen styr slingan** (`js/core/miljo.js`), med 1,5 s övergång: konsoldesignern låter som en arbetsbänk
+  (smaverkstad-1, egen CC0-inspelning), garaget har tangentbord som knapprar, litet kontor och uppåt har kontor med
+  datorer, och kretskort brummar och piper ovanpå medan en konsol byggs i labbet. Ingen slinga i showen, i reklamfilmen
+  eller på startskärmen.
+- **MENY → MILJÖLJUD** finns nu i konsolspelet, skild från musiken. LJUD av tystar allt, och slingan pausas när appen
+  ligger i bakgrunden.
+- **Nivå:** 13–14 dB under en typisk ljudeffekt och cirka 10 dB under syntmusiken, uppmätt i spelet
+  (`tools/miljo-konsol-mix.mjs`).
+- **Sonniss-slingorna** (tangentbord, datorer, kretsbrum) får inte spridas som lösa filer. De finns inte i repot eller i
+  den här självuppdateringen, bara i nästa App Store-bygge av Console Empire (`app/app-slingor.json`). Appen sparar dem
+  så att de finns kvar efter senare självuppdateringar. Den här versionen ger därför verkstaden i designern och
+  knappen. Kontorets slingor kommer med appbygget.
+
 ## 0.14.0 – Dagens utmaning (2026-12-17)
 
 Fortsättningen på Carls 36 val ur apprapporten: utbyggnaderna s1 och s3–s7 och försäljningens p1 och p3–p5.

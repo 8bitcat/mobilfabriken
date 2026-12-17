@@ -6,6 +6,12 @@ import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
 
 export const NYTT = [
+  // miljöslingorna gäller bara konsolspelet (telefonspelets kontorsslinga väntar på Carls OK). Självuppdateringen har
+  // bara verkstaden (CC0); kontorets slingor (Sonniss) kommer med nästa App Store-bygge, så de nämns inte här.
+  ...(APPLAGE === 'konsol' ? [{ v: '0.14.1', rubrik: $t('MILJÖLJUD'), rader: [
+    $t('VERKSTADSLJUD I KONSOLDESIGNERN'),
+    $t('MILJÖLJUD AV OCH PÅ I MENYN'),
+  ] }] : []),
   { v: '0.14.0', rubrik: $t('DAGENS UTMANING'), rader: [
     $t('ETT NYTT UPPDRAG VARJE DAG, MED PENGAR OCH FP SOM BELÖNING'),
     $t('KNAPPEN DAGENS UTMANING SITTER OVANFÖR PANELEN I KONTORET'),

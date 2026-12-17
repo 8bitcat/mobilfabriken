@@ -7,7 +7,7 @@ import { musikPa, sattMusik } from '../core/musik.js';
 import { miljoFinns, miljoPa, sattMiljo } from '../core/miljo.js';
 import { VERSION, DATE, TITLE } from '../version.js';
 // versionstitlarna som nycklar (TITLE skrivs i js/version.js och visas med $t nedan)
-$n('Konsolfabriken 1982'); $n('Forska fram spelen'); $n('Femton språk'); $n('Fem nya genrer'); $n('Spelserier'); $n('Tuffare marknad'); $n('Tydligare menyer'); $n('Streaks och kompisar'); $n('Mer ljud'); $n('Egna konsoler'); $n('Nya ljud');
+$n('Konsolfabriken 1982'); $n('Forska fram spelen'); $n('Femton språk'); $n('Fem nya genrer'); $n('Spelserier'); $n('Tuffare marknad'); $n('Tydligare menyer'); $n('Streaks och kompisar'); $n('Mer ljud'); $n('Egna konsoler'); $n('Nya ljud'); $n('Miljöljud');
 import { arKonsolSpel } from '../sim/spel.js';
 import { $n, $t, LANG, LANGS, setLang } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
