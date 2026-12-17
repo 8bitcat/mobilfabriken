@@ -1,4 +1,4 @@
-// Händelser i App Store (In-App Events) för Smartphone Empire via API (2026-12-07, steg 2: fler nedladdningar). Händelsen
+// Händelser i App Store (In-App Events) för Smartphone Empire och Console Empire (E.app) via API (2026-12-07, steg 2: fler nedladdningar). Händelsen
 // syns på produktsidan och i sökresultaten och kan lyftas av Apple på fliken Spel – på alla språk som har en text här.
 // Samma upplägg som Pixelcity (snabbfilen/app/tools/asc-event.mjs). Länken kräver appen 1.2 (js/core/djuplank.js,
 // URL-schemat smartphoneempire:// i Info.plist).
@@ -13,7 +13,10 @@ import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 
-const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6839119728';
+const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53';
+// händelsens app: telefon = Smartphone Empire, konsol = Console Empire (E.app, telefon om inget sägs)
+const APPAR = { telefon: '6839119728', konsol: '6839358453' };
+const appAv = (E) => APPAR[E?.app || 'telefon'];
 const APPMAPP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const key = fs.readFileSync('C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8', 'utf8');
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
@@ -63,6 +66,31 @@ export const EVENTS = {
       'ar-SA': ['تحدي موسم الأعياد', 'أطلق هاتفًا ناجحًا لموسم تسوق ديسمبر', 'في كل ديسمبر يرتفع الطلب 30٪. صمّم هاتفًا واصنعه وأطلقه في الوقت المناسب لموسم الأعياد وتفوّق على المنافسين.'],
     },
   },
+  // Konsolkriget (js/sim/konsol.js, Carls val 17 dec, rapporten s3 och p3): lanserar du och en rival en konsol inom 7 dagar
+  // blir det duell med rivalens vd, och vinst ger extra surr. Länken öppnar designern (Console Empire 1.1, consoleempire://).
+  konsolkriget: {
+    app: 'konsol', ref: 'Console Wars 1982', lank: 'consoleempire://design', badge: 'CHALLENGE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
+    publish: '2026-12-19T08:00:00Z', start: '2026-12-19T08:00:00Z', slut: '2027-01-18T08:00:00Z',
+    text: {
+      'en-US': ['Console Wars 1982', 'Launch a console the same week as a rival', 'Launch within 7 days of a rival and face their CEO in a duel. Win on rating and your console gets extra buzz.'],
+      sv: ['Konsolkriget 1982', 'Lansera en konsol samma vecka som en rival', 'Lansera inom 7 dagar från en rival och möt deras vd i en duell. Vinner du på betyg får konsolen extra surr.'],
+      'es-ES': ['La guerra de consolas 1982', 'Lanza una consola la misma semana que un rival', 'Lanza a 7 días de un rival y enfréntate a su director en un duelo. Gana en nota y tu consola dará que hablar.'],
+      'es-MX': ['La guerra de consolas 1982', 'Lanza una consola la misma semana que un rival', 'Lanza a 7 días de un rival y enfrenta a su director en un duelo. Gana en calificación y tu consola será tendencia.'],
+      'de-DE': ['Konsolenkrieg 1982', 'Bring eine Konsole in der Woche des Rivalen raus', 'Starte bis 7 Tage nach einem Rivalen und triff seinen Chef im Duell. Gewinnst du bei der Wertung, gibt es extra Hype.'],
+      'fr-FR': ['La guerre des consoles 1982', 'Lance une console la même semaine qu\'un rival', 'Lance à 7 jours d\'un rival et affronte son PDG en duel. Gagne sur la note et ta console fera parler d\'elle.'],
+      it: ['La guerra delle console 1982', 'Lancia una console nella settimana di un rivale', 'Lancia entro 7 giorni da un rivale e sfida il suo CEO a duello. Vinci sul voto e la tua console farà parlare di sé.'],
+      'pt-BR': ['A guerra dos consoles 1982', 'Lance um console na mesma semana de um rival', 'Lance até 7 dias de um rival e enfrente o CEO dele num duelo. Vença na nota e seu console ganha destaque extra.'],
+      'pt-PT': ['A guerra das consolas 1982', 'Lança uma consola na mesma semana de um rival', 'Lança até 7 dias de um rival e enfrenta o CEO num duelo. Ganha na nota e a tua consola dá ainda mais que falar.'],
+      'nl-NL': ['De consoleoorlog 1982', 'Lanceer een console in de week van een rivaal', 'Lanceer binnen 7 dagen van een rivaal en neem het op tegen de CEO. Win op cijfer en je console krijgt extra buzz.'],
+      no: ['Konsollkrigen 1982', 'Lanser en konsoll samme uke som en rival', 'Lanser innen 7 dager fra en rival og møt sjefen deres i en duell. Vinner du på karakter, får konsollen ekstra blest.'],
+      da: ['Konsolkrigen 1982', 'Lancer en konsol samme uge som en rival', 'Lancer inden for 7 dage af en rival og mød deres direktør i en duel. Vinder du på karakter, får konsollen ekstra hype.'],
+      pl: ['Wojna konsol 1982', 'Wypuść konsolę w tym samym tygodniu co rywal', 'Wypuść konsolę do 7 dni od rywala i zmierz się z jego prezesem. Wygraj oceną, a o twojej konsoli będzie głośno.'],
+      id: ['Perang Konsol 1982', 'Luncurkan konsol di minggu yang sama dengan rival', 'Luncurkan dalam 7 hari dari rival dan hadapi CEO mereka dalam duel. Menang nilai dan konsolmu makin ramai dibicarakan.'],
+      tr: ['Konsol Savaşları 1982', 'Rakiple aynı hafta bir konsol çıkar', 'Bir rakipten en fazla 7 gün sonra çıkış yap ve CEO\'suyla düelloya gir. Puanda kazan, konsolun daha çok konuşulsun.'],
+      vi: ['Cuộc chiến máy chơi game 1982', 'Ra mắt máy cùng tuần với đối thủ', 'Ra mắt trong vòng 7 ngày với đối thủ và đấu tay đôi với CEO của họ. Thắng về điểm, máy của bạn càng được chú ý.'],
+      'ar-SA': ['حرب أجهزة الألعاب 1982', 'أطلق جهازك في أسبوع إطلاق منافسك', 'أطلق جهازك خلال 7 أيام من منافس وواجه مديره في مبارزة. اربح بالتقييم ليحظى جهازك باهتمام إضافي.'],
+    },
+  },
 };
 for (const [id, E] of Object.entries(EVENTS)) for (const [l, [n, k, lang]] of Object.entries(E.text)) {
   if ([...n].length > 30 || [...k].length > 50 || [...lang].length > 120) throw new Error(`${id} ${l}: ${[...n].length}/30 ${[...k].length}/50 ${[...lang].length}/120`);
@@ -72,11 +100,11 @@ for (const [id, E] of Object.entries(EVENTS)) for (const [l, [n, k, lang]] of Ob
 const dagar = (E) => (Date.parse(E.slut) - Date.parse(E.start)) / 864e5;
 for (const [id, E] of Object.entries(EVENTS)) if (dagar(E) > 31) throw new Error(`${id}: ${dagar(E).toFixed(1)} dagar (högst 31)`);
 
-const finns = async () => alla(`/v1/apps/${APP}/appEvents?limit=50`);
+const finns = async (app) => alla(`/v1/apps/${app}/appEvents?limit=50`);
 const [, , cmd, a1] = process.argv;
 if (!cmd) console.log('node app/tools/asc-event.mjs lage | skapa [id] | bilder <id> | skicka <id>');
 if (cmd === 'lage') {
-  for (const e of await finns()) {
+  for (const e of [...await finns(APPAR.telefon), ...await finns(APPAR.konsol)]) {
     const lok = await alla(`/v1/appEvents/${e.id}/localizations?limit=50`);
     let bilder = 0;
     for (const l of lok) bilder += (await alla(`/v1/appEventLocalizations/${l.id}/appEventScreenshots?limit=10`)).length;
@@ -85,10 +113,10 @@ if (cmd === 'lage') {
 }
 if (cmd === 'skapa') {
   const terr = (await alla('/v1/territories?limit=200')).map((t) => t.id).filter((t) => t !== 'CHN');   // appen finns inte i Kina
-  const har = await finns();
   if (a1 && !EVENTS[a1]) throw new Error(`okänd händelse: ${a1}`);
   for (const [id, E] of Object.entries(EVENTS).filter(([id]) => !a1 || id === a1)) {
-    let ev = har.find((x) => x.attributes.referenceName === E.ref);
+    const APP = appAv(E);
+    let ev = (await finns(APP)).find((x) => x.attributes.referenceName === E.ref);
     const attrs = { referenceName: E.ref, deepLink: E.lank, badge: E.badge, primaryLocale: 'en-US', priority: E.priority, purpose: E.purpose, purchaseRequirement: 'NO_COST_ASSOCIATED',
       territorySchedules: [{ territories: terr, publishStart: E.publish, eventStart: E.start, eventEnd: E.slut }] };
     await steg(`händelse ${id}`, async () => {
@@ -110,7 +138,7 @@ if (cmd === 'skapa') {
 }
 if (cmd === 'bilder') {
   const E = EVENTS[a1], mapp = path.join(APPMAPP, 'store', 'event', a1 || '');
-  const ev = (await finns()).find((x) => x.attributes.referenceName === E?.ref);
+  const ev = (await finns(appAv(E))).find((x) => x.attributes.referenceName === E?.ref);
   if (!ev) throw new Error('händelsen finns inte – kör skapa först');
   const lok = await alla(`/v1/appEvents/${ev.id}/localizations?limit=50`);
   for (const l of lok) {
@@ -135,11 +163,13 @@ if (cmd === 'bilder') {
 }
 if (cmd === 'skicka') {
   if (!process.argv.includes('--carl-sa-ja')) throw new Error('händelsen skickas bara in när Carl sagt till: lägg till --carl-sa-ja');
-  const E = EVENTS[a1];
-  const ev = (await finns()).find((x) => x.attributes.referenceName === E?.ref);
+  const E = EVENTS[a1], APP = appAv(E);
+  const ev = (await finns(APP)).find((x) => x.attributes.referenceName === E?.ref);
   if (!ev) throw new Error('händelsen finns inte');
   await steg(`${a1} → App Review`, async () => {
-    const sub = await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: APP } } } } });
+    // Apple tillåter ett öppet utkast per plattform: ett som inte skickats än (READY_FOR_REVIEW) används i stället för ett nytt
+    const utkast = (await get(`/v1/reviewSubmissions?filter[app]=${APP}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW&limit=5`)).data?.[0];
+    const sub = utkast ? { data: utkast } : await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: APP } } } } });
     await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.data.id } }, appEvent: { data: { type: 'appEvents', id: ev.id } } } } });
     await call('PATCH', `/v1/reviewSubmissions/${sub.data.id}`, { data: { type: 'reviewSubmissions', id: sub.data.id, attributes: { submitted: true } } });
     return `inskickad (${sub.data.id})`;
