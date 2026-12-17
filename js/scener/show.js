@@ -111,8 +111,9 @@ export function show(A, o = {}) {
       if (ljudSteg === 1 && t > 1.6) { A.ljud('fanfar'); ljudSteg = 2; }
       if (ljudSteg === 2 && t > 5.6) {
         if (p.betyg >= 7) { konfetti(120); A.ljud('mal'); } else if (p.betyg < 5) A.ljud('tomat'); else A.ljud('kaching');
-        // ⭐ p3 (0.14.0): Apples betygsruta redan efter första showen med betyg 6 eller mer (appen hade 0 betyg i 43 länder)
-        if (p.betyg >= 6) betygOgonblick('show');
+        // ⭐ p3 (0.14.0): Apples betygsruta från betyg 6 (förut 7) – appen hade 0 betyg i 43 länder. Aldrig vid första
+        // lanseringen (ny spelare, som granskningsnoterna sedan 1.2 lovar)
+        if (p.betyg >= 6) betygOgonblick('show', { ny: G.produkter.length < 2 });
         ljudSteg = 3;
       }
       ctx.drawImage(scenBild(), 0, 0);

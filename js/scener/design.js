@@ -324,7 +324,7 @@ export function design(A, o = {}) {
         text(fore + kapa(G.bolag.namn, W - 146 - 4 - rx - tw(fore) - tw(svans)) + svans, rx, 17, F.dim); }
       text($t('DESIGNSTUDIO'), 4, 17, F.guld);
       knapp(W - 76, 15, 72, 9, $t('TILL KONTORET'), { stil: 'orange', klick: () => A.go('kontor'), namn: 'design-kontoret' });
-      knapp(W - 146, 15, 66, 9, $t`KONCEPT (${G.koncept.length})`, { stil: 'morkt', klick: () => { lage = lage === 'koncept' ? 'design' : 'koncept'; } });
+      knapp(W - 146, 15, 66, 9, $t`KONCEPT (${G.koncept.length})`, { stil: 'morkt', namn: 'design-koncept', klick: () => { lage = lage === 'koncept' ? 'design' : 'koncept'; } });
       panel(2, 26, 96, 58);
       text($t('ATT TILLVERKA'), 6, 30, F.dim); textB(kr(styck), 6, 37, F.guld);
       if (konsol) {

@@ -1,5 +1,21 @@
 # Nyheter i Mobilfabriken
 
+## 0.14.0 – Dagens utmaning (2026-12-17)
+
+Fortsättningen på Carls 36 val ur apprapporten: utbyggnaderna s1 och s3–s7 och försäljningens p1 och p3–p5.
+
+- **Dagens utmaning** (s1): ett nytt uppdrag varje dag (sälj, rekord, billig telefon, forska, kampanj, anställ) med pengar
+  och FP som belöning. Knappen sitter ovanför panelen i kontoret.
+- **Egna butiker** (s6): BOLAGET → BUTIKER har nio städer och tre lägen. En butik får fler att köpa i sin marknad, och vid
+  lanseringen köar folk utanför den bästa butiken.
+- **Leverantörer** (s7): välj BILLIG, BRA eller PREMIUM på lanseringsdagen. Den billiga kan vara sen eller få en återkallelse.
+- **Rivalernas vd:ar** (s4): ett ansikte och en replik vid varje lansering, och en duell när ni lanserar samma vecka.
+- **Framtiden** (s5): spelet fortsätter till 2035 med påhittad teknik som rullbara skärmar, 6G och kvantchip.
+- **Reklamfilmen** (s3): SE REKLAMFILMEN efter showen visar din telefon i en egen film.
+- **Köpen** (p1, p3–p5): betygsfrågan efter en show med 6 eller mer, ett erbjudande om investerare efter första minusmånaden
+  och om forskning efter showen, och ett nytt Startpaket (pengar, FP och guldytan) en gång efter första showen.
+  Butiken och köpen mäts nu steg för steg.
+
 ## 0.13.0 – Större knappar (2026-12-17)
 
 Carl valde 36 förslag ur apprapporten 17 dec (UX, spelmoment, animationer). Det här är de 23 första (u1–u6, m4–m17, a1–a10).

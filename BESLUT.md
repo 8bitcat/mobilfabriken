@@ -23,3 +23,20 @@
   - **21 Byten (a8):** 0,15 s glidning mellan skärmar med ram (inte i ?test, så att robotarna inte påverkas).
   - **22 Kassan (a9):** KASSA och FP räknas upp. Större ändringar (≥ 20 000 kr eller 2 %, ≥ 5 FP) blinkar grönt eller rött, men dagskostnaderna blinkar inte.
   - **23 Flytten (a10):** efter kortet NYTT KONTOR! bär teamet in kartonger till sina bord.
+- 2026-12-17 11:40 · **OTA 0.13.0 «Större knappar» släppt:** commit 90b8da2 och taggen v0.13.0 pushad (GH_TOKEN per kommando, ingen gh auth switch). mobilfabriken-0.13.0.zip och -konsol.zip ligger på releasen, och Pages visar 0.13.0. Provsviten gick i en ren worktree på HEAD: pek, konsol-spela (47), aso (37/37 ensam) och kop. kop-testet följer fartknappens nya varv (16× → 1×).
+- 2026-12-17 · **Startpaketet (p5) släpps som självuppdatering, utan nytt bygge:** skalets getProducts får produkt-id:n från JS, så ett nytt id fungerar i 1.3. Erbjudandet visas bara när StoreKit ger ett pris (`startKanVisas`), aldrig som en död knapp. Priset 29 kr är det rekommenderade valet (godkänt av App Store-läget).
+- 2026-12-17 · **Rapportvalen s1–s7 och p1–p5 (0.14.0 och bygge 1.4).** Rekommenderade val, inga frågor:
+  - **s1 Dagens utmaning:** sex mallar (billig, rekord, sälj, forska, kampanj, anställ), aldrig samma typ två dagar i rad. Belöningen är 25 % av veckans omsättning (minst 100 000 kr) och 50 FP. Fortfarande en notis om dagen (RETENTION.md punkt 3), men påminnelsen nämner utmaningen.
+  - **s2 Topplistor i Game Center:** egen plugin (app/plugins/game-center), eftersom det inte finns någon för Capacitor 8 i xtool-kedjan. Listorna är bästa betyg, sålda och snabbast till huvudkontoret. **Kassan står inte med**, eftersom den visas i olika valutor per språk. Inloggningen frågas efter första lanseringen, inte vid start. Listorna är skapade via API i båda apparna (16 språk), och förmågan GAME_CENTER är satt på båda App ID:n.
+  - **s3 Reklamfilm:** knappen SE REKLAMFILMEN på telefonens show och sex slogans.
+  - **s4 Rivalens vd:** nio vd:ar med repliker. En duell blir det när en egen telefon och en rival lanseras inom 7 dagar; lika betyg vinner spelaren, och vinsten ger +0,3 hype.
+  - **s5 Framtiden:** 25 påhittade delar och 4 karosser fram till 2034, och spelet fortsätter efter Slutgalan.
+  - **s6 Egna butiker:** nio städer och tre lägen (+15/25/40 %, avtagande i samma marknad). Hyran dras dagligen. Kön syns som kort efter showen. Bara i telefonspelet. Effekten gäller hela marknaden, inte en enskild stad, så att det blir enkelt.
+  - **s7 Leverantörer:** **en leverantör per modell i stället för per del** (tre knappar ryms på lanseringsdagen, sexton delval gör det inte). BILLIG −15 % med 30 % risk för sen leverans (10 dagar) och 10 % för återkallelse. PREMIUM +15 % och +0,1 i betyg. BRA är förvalt, så guiden och robotarna inte påverkas.
+  - **p1 Mätningen:** butik_oppnad, kop:<id>:<pris>:<valuta>, kop_avbrutet, kop_vantar, kop_fel, brist_visad, start_visad, utmaning_ny och utmaning_klar.
+  - **p3 Betygsfrågan:** efter en show med 6 eller mer (förut 7), inom Apples tak. Aldrig vid första lanseringen: det lovar granskningsnoterna sedan 1.2, och aso-testet kräver det.
+  - **p4 Köpen där de hjälper:** investerare efter första minusmånaden och forskningspaket efter showen, en gång per bolag.
+  - **p5 Startpaket:** 29 kr för 3 Mkr, 100 FP och guldytan, en gång efter första showen och sedan 48 timmar i butiken. Det visas bara när StoreKit har ett pris. Köpet skickas in för sig, eftersom appen redan har godkända köp. Bara i Smartphone Empire (Console Empire saknar köpet, så erbjudandet syns inte där).
+  - **Commits:** delarna byggdes tillsammans i samma filer, så de delade filerna (notiser, tick, marknad, projekt, show) ligger i en gemensam commit. De rena delarna har egna commits.
+- 2026-12-17 · **p2 Produktsidan:** PPO-testet «Showen först» (50 %, en-US och sv, samma fyra bilder med showen och betyget först) är skapat via API och skickas in med 1.4. Nyckelord, undertitel, beskrivning och What's New för 1.4 skrivs om på 17 språk.
+- 2026-12-17 · **p6 Apple Search Ads är inte påbörjat:** det är en ny kostnad, och Carl behöver bestämma budgeten.

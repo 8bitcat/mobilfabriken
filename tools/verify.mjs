@@ -129,7 +129,7 @@ const G = nyttTestspel(); G.installningar.telefon = 'pixel';
 const alfa = des.nyDesign(G), beta = des.nyDesign(G); alfa.namn = 'ALFA'; beta.namn = 'BETA';
 G.koncept = [beta, alfa]; G.utkast = des.nyDesign(G); G.utkast.namn = 'GAMMA';
 A.go('design', { steg: 12 }); await bild();
-UI.pekareNer(271, 19); UI.pekareUpp(271, 19); await bild();   // KONCEPT-knappen i rubrikraden
+await tryck('design-koncept');   // KONCEPT-knappen i rubrikraden (fast punkt slutade fungera när toppraden växte i 0.13.0)
 await tryck('koncept-1');
 const laddat = G.utkast && G.utkast.id === alfa.id && G.utkast.namn === 'ALFA';
 await tryck('design-starta');
