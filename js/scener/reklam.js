@@ -15,7 +15,8 @@ import { ramp, kant, tex, lada, glod } from '../art/kit.js';
 import { drawPerson, makeLook } from '../core/people.js';
 import { GLIMT, glimtBild } from '../konsol/glimtar.js';
 import { visaKonsol, ritaKonsol2D } from '../konsol/konsol-vy.js';
-import { konsolTel } from '../sim/design.js';
+import { konsolTel, telAv } from '../sim/design.js';
+import * as Vy3d from '../telefon/vy3d.js';
 import { studioAv, spelPris } from '../sim/konsol.js';
 import { arAv, kr, dec } from '../sim/bas.js';
 import { $t } from '../core/i18n.js';
@@ -257,8 +258,15 @@ function slutBakgrund(ctx, t, cx, cy) {
 
 // ---------- filmen ----------
 const SLOGAN = [$t('SPELA HEMMA!'), $t('HELA FAMILJEN SPELAR!'), $t('FRAMTIDEN ÄR HÄR!'), $t('NU BÖRJAR LEKEN!'), $t('SPELKVÄLL VARJE KVÄLL!'), $t('MER SPEL ÄN NÅGONSIN!')];
+// 📱 telefonens reklamfilm (0.14.0, apprapporten s3): vardagsrummet med telefonen i handen och slutbilden med sloganen
+const T_SLOGAN = [$t('HELA VÄRLDEN I FICKAN!'), $t('RING, SURFA, SPELA!'), $t('FRAMTIDEN I DIN HAND!'), $t('DEN SMARTASTE TELEFONEN HITTILLS!'), $t('ALLTID MED DIG!'), $t('SNABBARE. SKARPARE. DIN.')];
 // vad filmen visar, ur spelets tillstånd (det som saknas tas från o)
 function filmen(G, o) {
+  if (o.telefon != null) {
+    const p = G.produkter.find((x) => x.id === o.telefon) || null, ar = arAv(G.dag), namn = p?.namn || $t('DIN TELEFON');
+    return { typ: 'telefon', titel: namn, konsolNamn: namn, design: p?.design || null, ar, era: ERA(ar), bolag: G.bolag.namn, studio: G.bolag.namn,
+      glimt: null, packin: null, pris: p?.pris ?? 0, betyg: p?.betyg ?? 0, slogan: T_SLOGAN[strHash(namn) % T_SLOGAN.length] };
+  }
   const s = o.spel != null ? G.k?.spel.find((x) => x.id === o.spel) : null;
   const konsolId = o.konsol ?? o.produkt ?? s?.konsol;
   const p = G.produkter.find((x) => x.id === konsolId) || null, pr = p ? null : G.projekt.find((x) => x.id === konsolId) || null;
@@ -278,7 +286,7 @@ function filmen(G, o) {
 export function reklam(A, o = {}) {
   const G = A.G;
   if (!G) return { tid: false, enter() { A.go('start'); }, rita() {} };
-  const f = filmen(G, o), spel = f.typ === 'spel';
+  const f = filmen(G, o), spel = f.typ === 'spel', tel = f.typ === 'telefon';
   // tidslinjen: rummet → (spelet i helbild) → slutbilden → tona ut
   const RUM_SLUT = spel ? 2.8 : 3.0, ZOOM = 0.4, SLUT = spel ? 5.0 : 3.0, LANGD = spel ? 8.2 : 7.4;
   let t = o.t || 0, borta = false, ljud = t >= SLUT ? 1 : 0;
@@ -312,6 +320,7 @@ export function reklam(A, o = {}) {
     const bild = glimtRuta(ctx, f.glimt, f.typ === 'konsol' && !f.glimt ? f.konsolNamn : f.titel, f.studio, t, tv.x, tv.y, tv.w, tv.h);
     tvGlas(tv.typ, tv.x, tv.y, tv.w, tv.h);
     // konsolen på mattan och barnen med handkontrollerna (sladd fram till 2001)
+    if (tel) return telefonRum(ctx, t);
     ritaKonsol2D(ctx, KONSOL_PA_GOLVET.x, KONSOL_PA_GOLVET.y, f.modell, 1);
     barnen().forEach((L, i) => {
       const bx = 76 + i * 46, hopp = Math.sin(t * 5.5 + i * 2.1) > 0.55 ? -1 : 0, by = 160 + hopp;
@@ -331,6 +340,28 @@ export function reklam(A, o = {}) {
       // bilden på tv:n växer rakt ut till helbilden (en kort stund i ojämn skala, sedan hela steg)
       const r = { x: Math.round(bild.x + (mal.x - bild.x) * p), y: Math.round(bild.y + (mal.y - bild.y) * p), w: Math.round(bild.w + (mal.w - bild.w) * p), h: Math.round(bild.h + (mal.h - bild.h) * p) };
       if (f.glimt) ctx.drawImage(glimtBild(f.glimt, t), r.x, r.y, r.w, r.h); else titelkort(f.titel, f.studio, t, r.x, r.y, r.w, r.h);
+    }
+  }
+  // 1b. telefonens vardagsrum: barnet till vänster håller upp telefonen (skärmen lyser och blinkar till), det andra
+  // lutar sig fram och tittar. Telefonens färg följer designen. En pratbubbla med sloganen kommer efter en sekund.
+  function telefonRum(ctx, t) {
+    const d = f.design, tf = d ? telAv(d) : null, kropp = tf?.kropp ? parseInt(String(tf.kropp).replace('#', ''), 16) || 0x22242c : 0x22242c;
+    barnen().forEach((L, i) => {
+      const bx = 76 + i * 46, luta = i === 1 ? Math.round(Math.min(1, t / 1.2) * 3) : 0, by = 160 + (i === 0 && Math.sin(t * 4) > 0.7 ? -1 : 0);
+      drawPerson(ctx, bx - luta, by, L, 'right', 5);
+    });
+    // telefonen i handen, höjd mot tittaren
+    const hx = 82, hy = 147 - Math.round(Math.min(1, t / 0.8) * 3), bl = Math.floor(t * 3) % 4 === 0;
+    rect(hx - 1, hy - 1, 7, 11, morka(kropp, 0.45)); rect(hx, hy, 5, 9, kropp); rect(hx, hy, 5, 1, ljusa(kropp, 0.35));
+    rect(hx + 1, hy + 1, 3, 6, bl ? 0xffffff : 0x6ad0ff); rect(hx + 1, hy + 1, 3, 1, 0xd8f4ff); rect(hx + 1, hy + 3, 2, 1, 0x2a6ab0);
+    rect(hx + 2, hy + 8, 1, 1, ljusa(kropp, 0.5));
+    // glöden från skärmen på ansiktena
+    for (let j = 0; j < 8; j++) if ((j + Math.floor(t * 6)) % 3 === 0) rect(hx - 5 + j * 2, hy - 4 - (j % 3), 1, 1, 0x9ae0ff);
+    if (t > 1.0) {
+      const s = f.slogan, w = Math.min(150, tw(s) + 12), bx = 120, by = 72;
+      rect(bx + 2, by + 2, w, 13, 0x10101c); rect(bx, by, w, 13, 0xfff8ec); ram(bx, by, w, 13, 0x2a1c1e);
+      rect(bx + 6, by + 13, 3, 3, 0xfff8ec); rect(bx + 5, by + 15, 2, 2, 0xfff8ec);
+      text(kapa(s, w - 8), bx + 6, by + 4, 0x2a1c1e);
     }
   }
   // 2. spelet i helbild (största hela förstoringen som ryms på skärmen)
@@ -392,7 +423,10 @@ export function reklam(A, o = {}) {
     slutBakgrund(ctx, u, 110, 120);
     // ljuskägla och podium under konsolen
     glodRuta(ctx, 110, 172, 90, 12);
-    if (u > 0.3 && u < LANGD - SLUT) visaKonsol({ x: 20, y: 34, w: 180, h: 136 }, f.design || f.modell, { vy: 'auto', spin: u * 0.8, pitch: 0.3, ctx });
+    if (u > 0.3 && u < LANGD - SLUT) {
+      if (tel) { if (f.design) Vy3d.visa({ x: 40, y: 30, w: 140, h: 144 }, telAv(f.design), { vy: 'auto', spin: u * 0.8, pitch: 0.15, ctx }); }
+      else visaKonsol({ x: 20, y: 34, w: 180, h: 136 }, f.design || f.modell, { vy: 'auto', spin: u * 0.8, pitch: 0.3, ctx });
+    }
     const x0 = 214, cw = W - 8 - x0;
     const in_ = (start, dur = 0.4) => ease((u - start) / dur), glid = (start) => Math.round((1 - in_(start)) * 170);
     let y = 24;
