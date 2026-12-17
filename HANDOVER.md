@@ -17,6 +17,18 @@
   TestFlight (`asc-testflight.mjs`, Carl ACCEPTED/INSTALLED) och inskick med AFTER_APPROVAL. «Nytt i spelet» för den
   versionen kan nämna kontoret och labbet.
 - Smartphone Empire är oförändrat: kontor-1/2 väntar fortfarande på Carls OK (`MILJO_FILER = []`).
+- **Använd app-skalet i 1.2 om det går (App Store-läget 17 dec):** IndexedDB-vägen fungerar bara om spelaren öppnar
+  1.2-paketet innan nästa självuppdatering byter det. Säkrare är Hollowmeres recept (commit d83ef27 i
+  `hollowmere-motel-night-desk`, HANDOVER «Inför nästa bygge»):
+  1. Lägg de tre filerna i app-skalet, utanför capgo-paketet: kopiera dem till `res/miljo/` i `ios-linux/forbered.sh`
+     och lägg `res/miljo` under `resources:` i `ios-linux/mall/xtool.yml`. Ta bort kopieringen till `www/audio/miljo/`
+     i `app/build.mjs`, så att de inte ligger dubbelt.
+  2. Ett litet tillägg, t.ex. `MiljoPlugin` (jsName `Miljo`, metoden `sokvag()` → `Bundle.main.resourceURL` + `miljo/`),
+     som läggs till i `XtoolPluginer.swift` och i packageClassList i forbered.sh.
+  3. I `js/core/miljo.js` `hamtaRa()`: för `APP_FILER`, finns `Capacitor.Plugins.Miljo`, hämta
+     `Capacitor.convertFileSrc('file://' + sokvag + fil + '.m4a')`. Behåll IndexedDB som reserv för äldre byggen.
+  4. Prov: ett läge i `tools/miljo-konsol-test.mjs` med ett låtsat `Capacitor.Plugins.Miljo`. Kolla med `unzip -l` att
+     OTA-paketet fortfarande saknar filerna. På TestFlight: kontoret ska låta även efter en självuppdatering (starta två gånger).
 
 ## Ljudval 16 dec (Carl 11:04 «Skicka till fixning»): lugn musik + kontorsslinga
 
