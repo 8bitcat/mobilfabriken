@@ -230,6 +230,8 @@ export function rita(A, dt) {
   // stora kort (ett i taget, tiden står still medan de visas)
   egen3d = false;   // sätts av klar-kortet när det själv visar telefonen i 3D
   const s = N.stora[0]; if (!s || vilar()) return;
+  // m101: studiokortet väntar tills veckorapporten i KONSOLER är stängd – ett kort i taget
+  if (s.typ === 'studio' && N.rapport && A.scenNamn === 'telefoner') return;
   morkna(0, -U.oy, W, CH, 0.55);
   hitBlock();
   if (s.typ === 'nyar') return nyarsKort(A, s);
@@ -632,6 +634,21 @@ function nyarsKort(A, s) {
 function rapport(A, dt) {
   const R = N.rapport, G = A.G; R.t += dt;
   const p = G.produkter[G.produkter.length - 1], v = p?.veckor.length || 0;
+  // u105: i konsolspelet är rapporten en rad längst ner i detaljrutan (BETYG, SÅLDA och prisknapparna syns). MER visar allt.
+  if (G.lage === 'konsol' && !R.mer && R.rader.length) {
+    const x = 146, y = 185, w = 232, hh = 13, plats = { x, y, w, h: hh };
+    if (HINDER.some((h) => h.vikt >= 50 && ror(plats, h))) { R.t -= dt; return; }
+    const forsta = R.rader[0], fler = R.rader.length - 1;
+    rect(x, y, w, hh, 0x10142a); ram(x, y, w, hh, F.bla2); rect(x + 1, y + 1, 2, hh - 2, forsta.farg);
+    Vy3d.skymma({ x, y, w: w + 2, h: hh + 2 });
+    const bx = x + w - 30 - (fler ? 34 : 0), rubrik = v ? $t`VECKA ${v}:` : $t('RAPPORT:');
+    text(rubrik, x + 6, y + 4, F.bla2);
+    text(kapa(forsta.text, bx - (x + 10 + tw(rubrik)) - 4), x + 10 + tw(rubrik), y + 4, F.text);
+    if (fler) knapp(bx, y + 1, 32, 11, $t`+${fler} MER`, { stil: 'morkt', klick: () => { R.mer = true; R.t = 0; R.plats = null; }, namn: 'rapport-mer' });
+    knapp(x + w - 28, y + 1, 26, 11, $t('OK'), { stil: 'bla', klick: () => { N.rapport = null; }, namn: 'rapport-ok' });
+    if (R.t > 12) N.rapport = null;
+    return;
+  }
   const w = 136;
   const rader = R.rader.map((t) => ({ t, r: radbryt(t.text, w - 16).slice(0, 2), f: t.forklaring ? radbryt(t.forklaring, w - 16).slice(0, 3) : [] }));
   const hh = 30 + rader.reduce((s, r) => s + (r.r.length + r.f.length) * 7 + 2, 0);
