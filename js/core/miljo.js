@@ -74,11 +74,27 @@ const native = () => { try { return !!window.Capacitor?.isNativePlatform?.(); } 
 // Sonniss-filerna finns bara i App Store-appen; webben frågar inte efter dem (inga 404 i konsolen) utan tittar bara i
 // IndexedDB. ?appljud låter Playwright prova dem i webbläsaren (tools/miljo-konsol-test.mjs).
 const appljudProv = (() => { try { return new URLSearchParams(location.search).has('appljud'); } catch { return false; } })();
+// Från Console Empire 1.2 ligger Sonniss-filerna i app-skalet (res/miljo i ios-linux/forbered.sh), utanför spelpaketet,
+// så de finns kvar efter varje självuppdatering. Pluginen Miljo (app/plugins/miljo) ger mappen. Äldre byggen saknar
+// den, och då gäller IndexedDB som förut.
+let skalLofte = null;
+const skalet = () => (skalLofte ||= (async () => {
+  let P = null; try { P = window.Capacitor?.Plugins?.Miljo || null; } catch { /* ingen */ }
+  if (!P) return null;
+  try { const s = (await P.sokvag())?.sokvag; return s ? (s.endsWith('/') ? s : s + '/') : null; } catch { return null; }
+})());
+async function lasUrl(u) {
+  try { const r = await fetch(u); if (r.ok || r.status === 0) { const b = await r.arrayBuffer(); return b.byteLength ? b : null; } } catch { /* finns inte */ }
+  return null;
+}
 async function hamtaRa(fil) {
   let b = null;
   const app = APP_FILER.includes(fil);
-  if (!app || native() || appljudProv) try { const r = await fetch(`audio/miljo/${fil}.m4a`); if (r.ok || r.status === 0) b = await r.arrayBuffer(); } catch { /* finns inte */ }
-  if (b && !b.byteLength) b = null;
+  if (app) {
+    const s = await skalet();
+    if (s) { b = await lasUrl(window.Capacitor.convertFileSrc('file://' + s + fil + '.m4a')); if (b) return b; }
+  }
+  if (!app || native() || appljudProv) b = await lasUrl(`audio/miljo/${fil}.m4a`);
   if (app) {
     if (b && native()) appFilSpara(fil, b.slice(0));
     else if (!b) b = await appFilLas(fil);
@@ -118,7 +134,8 @@ async function appFilSpara(fil, b) {
 export async function appFilSparad(fil) { return !!(await appFilLas(fil)); }
 // App Store-appen sparar slingorna i bakgrunden direkt efter starten, även om spelaren inte hunnit till kontoret
 // innan nästa självuppdatering byter paketet.
-if (konsolApp() && native()) setTimeout(async () => { for (const fil of APP_FILER) if (!(await appFilSparad(fil))) await hamtaRa(fil); }, 8000);
+// Ett skal med filerna (1.2 och senare) behöver inte spara dem.
+if (konsolApp() && native()) setTimeout(async () => { if (await skalet()) return; for (const fil of APP_FILER) if (!(await appFilSparad(fil))) await hamtaRa(fil); }, 8000);
 
 // ---------- uppspelningen: två kanaler, basen (platsen) och lagret ovanpå (konsolbygget) ----------
 const kanal = { bas: { fil: null, kalla: null }, lager: { fil: null, kalla: null } };

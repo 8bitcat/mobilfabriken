@@ -19,6 +19,9 @@ const srv = http.createServer((req, res) => {
   const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   const n = u.startsWith('/audio/miljo/') && path.basename(u, '.m4a');
   if (n && APPS[n]) { res.writeHead(200, { 'content-type': 'audio/mp4' }); return fs.createReadStream(path.join(BIB, APPS[n], n + '.m4a')).pipe(res); }
+  // app-skalets mapp miljo/ (1.2): Capacitors filserver, här /skal/miljo/
+  const s = u.startsWith('/skal/miljo/') && path.basename(u, '.m4a');
+  if (s && APPS[s]) { res.writeHead(200, { 'content-type': 'audio/mp4' }); return fs.createReadStream(path.join(BIB, APPS[s], s + '.m4a')).pipe(res); }
   const p = path.join(root, u.replace(/^\/$/, '/index.html'));
   if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'content-type': MIME[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(res);
@@ -31,7 +34,7 @@ const fel = [];
 const resultat = [];
 const koll = (n, ok, info = '') => { resultat.push(ok); console.log((ok ? '✓ ' : '✗ ') + n + (info ? '  ' + info : '')); };
 
-async function sida({ utanApp = false } = {}) {
+async function sida({ utanApp = false, skal = false } = {}) {
   const p = await b.newPage({ viewport: { width: 1152, height: 648 } });
   p.on('pageerror', (e) => fel.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error' && !/deprecated with r150/.test(m.text())) fel.push(m.text()); });
@@ -39,14 +42,17 @@ async function sida({ utanApp = false } = {}) {
     const f = window.fetch.bind(window);
     window.fetch = async (url, o) => { const r = await f(url, o); if (!/audio\/(music|miljo)\/.+\.m4a/.test(String(url)) || !r.ok) return r; return { ok: false, status: 0, headers: r.headers, url: String(url), arrayBuffer: () => r.arrayBuffer() }; };
   });
-  const fragade = [];
+  // ett 1.2-skal: pluginen Miljo pekar ut mappen och convertFileSrc gör filadressen till en webbadress
+  if (skal) await p.addInitScript(() => { window.Capacitor = { Plugins: { Miljo: { sokvag: async () => ({ sokvag: '/skal/miljo/' }) } }, convertFileSrc: (u) => u.replace(/^file:\/\//, '') }; });
+  const fragade = [], franSkal = [];
+  p.on('request', (r) => { if (/\/skal\/miljo\//.test(r.url())) franSkal.push(r.url()); });
   p.on('request', (r) => { if (/audio\/miljo\/(kontor_|elektronik_)/.test(r.url())) fragade.push(r.url()); });
   await p.goto(utanApp ? URL0 : URL0 + '?appljud');
   await p.waitForFunction(() => window.__A && window.__A.scen, null, { timeout: 30000 });
   await p.mouse.click(5, 5);   // första trycket låser upp ljudet
   const mj = () => p.evaluate(async () => (await import('/js/core/miljo.js'))._miljo());
   const vanta = async (fn, ms = 12000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await fn(await mj())) return true; await p.waitForTimeout(200); } return false; };
-  return { p, mj, vanta, fragade };
+  return { p, mj, vanta, fragade, franSkal };
 }
 const nyttKonsolspel = (p) => p.evaluate(async () => {
   const sim = await import('/js/sim/spel.js'), pers = await import('/js/sim/personal.js');
@@ -161,6 +167,16 @@ const nyttKonsolspel = (p) => p.evaluate(async () => {
   await nyttKonsolspel(p);
   koll('självuppdaterad app: garaget spelar tangentbordet ur IndexedDB', await vanta((m) => m.fil === 'kontor_tangentbord' && m.spelar), JSON.stringify(await mj()));
   await p.evaluate(() => indexedDB.deleteDatabase('mobilfabriken-miljo'));
+  await p.close();
+}
+
+{
+  // Console Empire 1.2: filerna ligger i app-skalet, och spelpaketet (självuppdaterat) saknar dem
+  const { p, mj, vanta, fragade, franSkal } = await sida({ utanApp: true, skal: true });
+  await nyttKonsolspel(p);
+  koll('1.2-skalet: garaget spelar tangentbordet ur skalets mapp', await vanta((m) => m.fil === 'kontor_tangentbord' && m.spelar), JSON.stringify(await mj()));
+  koll('… hämtat från skalet, inte från spelpaketet', franSkal.some((u) => u.includes('kontor_tangentbord')) && !fragade.length, franSkal.concat(fragade).join(' '));
+  koll('… och inget sparas i IndexedDB', !(await p.evaluate(async () => (await import('/js/core/miljo.js')).appFilSparad('kontor_tangentbord'))));
   await p.close();
 }
 

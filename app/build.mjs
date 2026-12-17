@@ -66,16 +66,19 @@ if (yttre.length) throw new Error('externa adresser i spelet:\n' + yttre.join('\
 // MILJÖSLINGOR MED SONNISS-LICENS (Console Empire, 17 dec): får inte ligga som lösa filer på en publik webbplats, så de
 // finns inte i repot (GitHub Pages) och inte i självuppdateringens zip (app/paket.mjs bygger med --ota). App Store-bygget
 // bäddar in dem: de kopieras här ur det delade ljudbiblioteket (LJUDBIBLIOTEK, annars D:/GamesProjects/ljudbibliotek).
-// Appen sparar dem sedan i IndexedDB, så att de finns kvar efter en självuppdatering (js/core/miljo.js).
+// Från 1.2 läggs de i app-skalet, inte i spelpaketet: app/miljo-app → res/miljo i ios-linux/forbered.sh, och
+// js/core/miljo.js hittar dem med pluginen Miljo. Då finns de kvar efter varje självuppdatering.
 const { om: _om, ...APP_SLINGOR } = JSON.parse(fs.readFileSync(path.join(APP, 'app-slingor.json'), 'utf8'));   // listan: app/app-slingor.json
 const OTA = process.argv.includes('--ota');
+const SKAL = path.join(APP, 'miljo-app');   // git ignorerar mappen
+fs.rmSync(SKAL, { recursive: true, force: true });
 if (!OTA && APP_SLINGOR[APPLAGE]) {
   const BIB = process.env.LJUDBIBLIOTEK || 'D:/GamesProjects/ljudbibliotek';
-  fs.mkdirSync(path.join(WWW, 'audio', 'miljo'), { recursive: true });
+  fs.mkdirSync(SKAL, { recursive: true });
   for (const [namn, mapp] of Object.entries(APP_SLINGOR[APPLAGE])) {
     const src = path.join(BIB, mapp, namn + '.m4a');
     if (!fs.existsSync(src)) throw new Error(`miljöslingan ${namn} saknas: ${src} (sätt LJUDBIBLIOTEK eller bygg med --ota utan den)`);
-    fs.copyFileSync(src, path.join(WWW, 'audio', 'miljo', namn + '.m4a'));
+    fs.copyFileSync(src, path.join(SKAL, namn + '.m4a'));
   }
 }
 const appSlingor = OTA ? 0 : Object.keys(APP_SLINGOR[APPLAGE] || {}).length;

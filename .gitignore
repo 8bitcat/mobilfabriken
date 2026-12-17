@@ -4,6 +4,7 @@ tools/out/
 app/www/
 app/out/
 app/store/
+app/miljo-app/
 # inventeringen av Roblox-förlagan citerar originalets texter – ligger kvar lokalt, publiceras inte
 docs/FORLAGAN.md
 *.log

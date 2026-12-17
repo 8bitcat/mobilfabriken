@@ -49,6 +49,8 @@ done
 
 # 🏆 s2: vår egen Game Center-plugin (inget npm-paket)
 rsync -a "$APP/plugins/game-center/" "$UT/plugins/game-center/"
+# miljöslingorna i skalet: pluginen som pekar ut mappen miljo/ (js/core/miljo.js)
+rsync -a "$APP/plugins/miljo/" "$UT/plugins/miljo/"
 
 mkdir -p "$UT/res"
 rsync -a "$IOS/public" "$IOS/capacitor.config.json" "$IOS/config.xml" "$UT/res/"
@@ -58,8 +60,15 @@ import json, sys
 p = sys.argv[1]; c = json.load(open(p))
 l = c.setdefault('packageClassList', [])
 if 'GameCenterPlugin' not in l: l.append('GameCenterPlugin')
+if 'MiljoPlugin' not in l: l.append('MiljoPlugin')
 json.dump(c, open(p, 'w'), indent='\t')
 PY
 grep -q GameCenterPlugin "$UT/res/capacitor.config.json" || { echo "GameCenterPlugin saknas i capacitor.config.json"; exit 1; }
+grep -q MiljoPlugin "$UT/res/capacitor.config.json" || { echo "MiljoPlugin saknas i capacitor.config.json"; exit 1; }
+# Sonniss-slingorna (app/build.mjs → app/miljo-app) i skalet, utanför spelpaketet: de finns kvar efter självuppdateringar.
+# Telefonspelet har inga, men mappen måste finnas för xtool.yml.
+mkdir -p "$UT/res/miljo"
+if [ -d "$APP/miljo-app" ] && ls "$APP/miljo-app"/*.m4a >/dev/null 2>&1; then cp "$APP/miljo-app"/*.m4a "$UT/res/miljo/"; else echo "inga miljöslingor i skalet" > "$UT/res/miljo/tom.txt"; fi
+if [ "$VARIANT" = konsol ]; then n=$(ls "$UT/res/miljo"/*.m4a 2>/dev/null | wc -l); [ "$n" -ge 3 ] || { echo "Console Empire: $n miljöslingor i res/miljo (minst 3) – kör node build.mjs utan --ota"; exit 1; }; fi
 for l in en sv es de fr pl it pt nl nb da id tr vi ar; do rsync -a "$IOS/$l.lproj" "$UT/res/"; done
-echo "klart: $UT ($NAMN, $BUNDLE, version $VERSION, bygge $BUILD)"
+echo "klart: $UT ($NAMN, $BUNDLE, version $VERSION, bygge $BUILD, $(ls "$UT/res/miljo"/*.m4a 2>/dev/null | wc -l) miljöslingor i skalet)"

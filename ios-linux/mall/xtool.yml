@@ -4,9 +4,11 @@ bundleID: @BUNDLE@
 product: @APPNAMN@
 infoPath: Info.plist
 entitlementsPath: App.entitlements
-# Läggs i appens rot. public/ = spelet (app/www via cap sync), resten från app/ios/App/App (forbered.sh)
+# Läggs i appens rot. public/ = spelet (app/www via cap sync), miljo/ = Sonniss-slingorna utanför spelpaketet
+# (app/miljo-app, forbered.sh), resten från app/ios/App/App (forbered.sh)
 resources:
   - res/public
+  - res/miljo
   - res/capacitor.config.json
   - res/config.xml
   - res/en.lproj

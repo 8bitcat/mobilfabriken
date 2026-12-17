@@ -19,6 +19,7 @@ let package = Package(
         .package(name: "CapgoCapacitorUpdater", path: "plugins/capacitor-updater"),
         .package(name: "CapgoNativePurchases", path: "plugins/native-purchases"),
         .package(name: "EightbitGameCenter", path: "plugins/game-center"),   // 🏆 s2: app/plugins/game-center
+        .package(name: "EightbitMiljo", path: "plugins/miljo"),               // miljöslingorna i skalet: app/plugins/miljo
     ],
     targets: [
         .target(
@@ -33,6 +34,7 @@ let package = Package(
                 .product(name: "CapgoCapacitorUpdater", package: "CapgoCapacitorUpdater"),
                 .product(name: "CapgoNativePurchases", package: "CapgoNativePurchases"),
                 .product(name: "EightbitGameCenter", package: "EightbitGameCenter"),
+                .product(name: "EightbitMiljo", package: "EightbitMiljo"),
             ]
         ),
     ]
