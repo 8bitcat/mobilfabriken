@@ -12,7 +12,7 @@
 //     det (installerad bas × andel som vill ha spelet). Skräpspel (★–★★) sänker ryktet när biblioteket redan är stort.
 //   EGNA SPEL görs av spelutvecklarna och ger hela intäkten (minus 30 % för tillverkningen).
 //   RIVALSPEL: ett spel som ingen har tagit när året efter dess år är slut går till en rivalkonsol.
-import { SPEL, STUDIOS, K_RIVALER, EGNA_SPEL, SERIER, studioAv, spelAv, egetSpelAv, titelNod, PASS_KR_PER_KONSOL, TILLBEHOR_KR_PER_KONSOL } from '../data/konsol-varld.js';
+import { SPEL, STUDIOS, K_RIVALER, EGNA_SPEL, SERIER, studioAv, spelAv, egetSpelAv, titelNod, PASS_KR_PER_KONSOL, TILLBEHOR_KR_PER_KONSOL, VERKTYG } from '../data/konsol-varld.js';
 import { kNivaAv, kEnhetAv } from '../data/konsol.js';
 import { arAv, dagForAr, slump, slumpInt, slumpRund, klamp, kr, dec, datumAv } from './bas.js';
 import { betala, intakt, signal, nyhet, telefonRivaler, KONSOL_START, K_TEMPO, verktygF, verktygN, prisniva, brist } from './spel.js';
@@ -106,7 +106,7 @@ export function manadsForfragningar(G) {
     // bästa konsolen för spelet: den med högst betyg som studion godtar
     const m = malen.filter((x) => kanFa(G, s, x)).sort((a, b) => b.betyg - a.betyg || (b.bygge ? 1 : 0) - (a.bygge ? 1 : 0))[0];
     if (!m) continue;
-    if (slump(G) > eff.studios) continue;   // SPELKRASCHEN: studiorna vågar mindre
+    if (slump(G) > eff.studios * (G.k.nat ? 1.15 : 1) * (1 + 0.1 * Math.min(2, legender(G).length))) continue;   // 🌟 s105: legenderna lockar   // SPELKRASCHEN: studiorna vågar mindre; 🌐 s104: nätet lockar
     // de stora spelen (★★★★–★★★★★) väljer en gång mellan din konsol och rivalernas bästa: bättre betyg och god
     // relation ger större chans. Säger studion nej går spelet till rivalen direkt.
     // 🤝 Studiokontakt (köp, rapporten p4): nästa stora studio väljer dig utan att jämföra
@@ -210,8 +210,19 @@ export function konsolLanserad(G, prId, prod) {
   }
   for (const s of G.k.spel) if (s.konsol === prod.id && s.status === 'vantar') slapp(G, s, true);
 }
+// 🎮 TILLBEHÖREN GÖR SPELEN BÄTTRE (Carls val 17 dec, andra rapporten s103): ett eget spel i en genre som ett forskat
+// tillbehör passar (ljuspistolen och arkadspel, ratten och racing …) säljer 25 % mer, och kortet säger vilket tillbehör.
+export const TILLBEHOR_GENRE = { extrakontroll: ['sport'], ljuspistol: ['arkad'], minneskort: ['aventyr', 'rpg', 'strategi'], ratten: ['racing'],
+  dansmattan: ['fitness'], gitarren: ['rytm'], prokontroll: ['plattform'], vrglas: ['sim'] };
+export function tillbehorFor(G, s) {
+  if (!s?.egen || !G?.forskning) return null;
+  const genre = egetSpelAv(s.egetId)?.genre; if (!genre) return null;
+  const id = Object.keys(TILLBEHOR_GENRE).find((t) => TILLBEHOR_GENRE[t].includes(genre) && G.forskning.klara.includes('kverk-' + t));
+  return id ? VERKTYG.find((v) => v.id === id) || null : null;
+}
 function slapp(G, s, medKonsolen = false) {
   s.status = 'ute'; s.slappDag = G.dag;
+  const tb = tillbehorFor(G, s); if (tb) { s.tillbehor = tb.id; mat('tillbehor_spel:' + tb.id); }
   const p = G.produkter.find((x) => x.id === s.konsol);
   // skräpspel: när biblioteket redan har tre spel sänker ett ★–★★-spel ryktet lite (SPELKRASCHEN-lärdomen)
   if (s.stj <= 2 && !s.egen && spelPa(G, s.konsol).filter((x) => x.status === 'ute').length > 3) G.bolag.rykte = Math.round(klamp(G.bolag.rykte - 0.02, 0.25, 3) * 100) / 100;
@@ -232,7 +243,7 @@ export function dagligaSpel(G) {
     const p = G.produkter.find((x) => x.id === s.konsol);
     if (!p) continue;
     // Varje vecka köper 5 % av ägarna som ännu inte har spelet; nya ägare vill också ha det
-    const vill = (p.installerade || 0) * ATTACH[s.stj] * (s.packin ? 0 : 1) * (s.ss ? 1.2 : 1) * (s.exklusiv ? 1.2 : 1) * (s.remaster ? REMASTER_SALJ : 1) * (s.massa || 1);   // 🎪 s4: visat på mässan
+    const vill = (p.installerade || 0) * ATTACH[s.stj] * (s.packin ? 0 : 1) * (s.ss ? 1.2 : 1) * (s.exklusiv ? 1.2 : 1) * (s.remaster ? REMASTER_SALJ : 1) * (s.massa || 1) * (s.tillbehor ? 1.25 : 1);   // 🎪 s4: visat på mässan, 🎮 s103: tillbehöret
     const vecka = Math.max(0, vill - s.salda) * 0.05 * eff.spelsalj;
     const salda = slumpRund(G, vecka / 7);
     if (salda > 0) {
@@ -338,6 +349,8 @@ export function dagligtEgetSpel(G) {
     s.stj = egnaStjarnor(G, s.kval, s.mal);
     const fans = !s.remaster && serieFans(G, egetSpelAv(s.egetId));
     if (fans && s.stj < 5) { s.stj++; s.uppfoljare = true; nyhet(G, 'DU', $t`FANSEN AV ${fans.titel} HAR VÄNTAT PÅ ${s.titel} – EN STJÄRNA TILL!`); }
+    const leg = legender(G)[0];   // 🌟 s105: en legendarisk utvecklare i teamet höjer spelet en stjärna
+    if (leg && s.stj < 5) { s.stj++; s.legend = leg.id; nyhet(G, 'DU', $t`${leg.namn} PUTSADE ${s.titel} – EN STJÄRNA TILL!`); }
     G.flaggor.egetSpel = (G.flaggor.egetSpel || 0) + 1;
     // till en konsol som inte är lanserad än: spelet väntar och släpps med konsolen (konsolLanserad)
     if (G.produkter.some((x) => x.id === s.konsol)) slapp(G, s);
@@ -545,6 +558,127 @@ export function slappRetro(G, prodId) {
   signal(G, 'retro', { prod: p.id, namn: p.namn, spel: K.spel.map((s) => s.titel), glimt: K.spel[0]?.glimt || null, kopare: K.kopare, paus: true, ljud: 'klar', konfetti: true });
   return { ok: true };
 }
+// 🌟 LEGENDARISKA UTVECKLARE (Carls val 17 dec, andra rapporten s105): ibland står en känd spelutvecklare i en monter på
+// Spelmässan (från 1985, ungefär vartannat år). Hen kan värvas för mycket pengar och en hög månadslön. Med en legend i
+// teamet blir varje eget spel en stjärna bättre, och studiorna knackar på oftare (+10 % per legend, högst två).
+export const LEGENDER = [
+  { id: 'soma', namn: 'AKIRA SOMA', ar: 1985, titel: $t('SKAPAREN AV HOPPSPELEN') },
+  { id: 'duvall', namn: 'LENA DUVALL', ar: 1989, titel: $t('ÄVENTYRENS DROTTNING') },
+  { id: 'rein', namn: 'MARCUS REIN', ar: 1994, titel: $t('MANNEN BAKOM 3D-SKJUTARNA') },
+  { id: 'kestrel', namn: 'NORA KESTREL', ar: 2000, titel: $t('MÄSTARE PÅ STORA VÄRLDAR') },
+  { id: 'okafor', namn: 'TUNDE OKAFOR', ar: 2007, titel: $t('RYTMSPELENS GURU') },
+  { id: 'lind', namn: 'SIRI LIND', ar: 2013, titel: $t('INDIEHJÄLTEN') },
+];
+export const legender = (G) => G.k?.legender || [];
+export const legendPris = (G) => Math.round((800_000 * prisniva(G)) / 1000) * 1000;
+export const legendLon = (G) => Math.round((60_000 * prisniva(G)) / 1000) * 1000;
+// vem som står på årets mässa (eller ingen): bestäms en gång per mässa
+export function massaLegend(G) {
+  const ar = arAv(G.dag);
+  if (G.k.legendAr === ar) return LEGENDER.find((l) => l.id === G.k.legendNu) || null;
+  G.k.legendAr = ar; G.k.legendNu = null;
+  const lediga = LEGENDER.filter((l) => l.ar <= ar && !legender(G).some((x) => x.id === l.id));
+  if (lediga.length && legender(G).length < 2 && (slump(G) < 0.5 || !G.k.legendSedd)) { const l = lediga[0]; G.k.legendNu = l.id; G.k.legendSedd = true; return l; }
+  return null;
+}
+export function varvaLegend(G, id) {
+  const l = LEGENDER.find((x) => x.id === id && x.id === G.k.legendNu); if (!l) return { ok: false, fel: $t('GICK INTE') };
+  if (!spelutvecklare(G).length) return { ok: false, fel: $t('ANSTÄLL EN SPELUTVECKLARE FÖRST') };
+  const pris = legendPris(G);
+  if (G.bolag.kassa < pris) return brist(G, 'pengar');
+  betala(G, pris, 'personal');
+  (G.k.legender ||= []).push({ id: l.id, namn: l.namn, dag: G.dag });
+  G.k.legendNu = null;
+  mat('legend:' + l.id);
+  nyhet(G, 'DU', $t`${l.namn}, ${l.titel}, BÖRJAR HOS ${G.bolag.namn}!`);
+  return { ok: true, text: $t`${l.namn} BÖRJAR HOS DIG! DINA EGNA SPEL BLIR EN STJÄRNA BÄTTRE, OCH STUDIORNA HAR SETT DET.` };
+}
+// 🌐 NÄTTJÄNSTEN (Carls val 17 dec, andra rapporten s104): från 2002 kan bolaget starta en nättjänst till sina konsoler.
+// Den kostar en gång att starta. Sedan spelar en växande del av dem som har en konsol hemma online mot en månadsavgift
+// (5 % första året, upp till 35 %), intäkten kommer den 1:a varje månad, och studiorna knackar på oftare (+15 %).
+export const NAT_AR = 2002, NAT_AVGIFT = 49;
+export const natPris = (G) => Math.round((1_500_000 * prisniva(G)) / 1000) * 1000;
+export const natMojlig = (G) => arAv(G.dag) >= NAT_AR && !G.k?.nat && egnaKonsoler(G).some((p) => p.aktiv);
+export const natAvgift = (G) => Math.round(NAT_AVGIFT * prisniva(G));
+export function startaNat(G) {
+  if (!natMojlig(G)) return { ok: false, fel: $t('GICK INTE') };
+  const pris = natPris(G);
+  if (G.bolag.kassa < pris) return brist(G, 'pengar');
+  betala(G, pris, 'utveckling');
+  G.k.nat = { dag: G.dag, spelare: 0, intakt: 0, senast: 0 };
+  mat('nat_start');
+  nyhet(G, 'DU', $t`${G.bolag.namn} STARTAR EN NÄTTJÄNST – NU KAN DINA KONSOLER SPELA ONLINE. STUDIORNA VILL GÖRA SPEL FÖR NÄTET.`);
+  return { ok: true };
+}
+function natManad(G) {
+  const n = G.k.nat; if (!n) return;
+  const ar = (G.dag - n.dag) / 365, andel = Math.min(0.35, 0.05 + 0.15 * ar), mal = installeradBas(G) * andel;
+  n.spelare = Math.round(n.spelare + (mal - n.spelare) * 0.3);
+  const belopp = n.spelare * natAvgift(G);
+  n.senast = belopp;
+  if (belopp > 0) { intakt(G, belopp, 'spel'); n.intakt += belopp; }
+}
+function natDag(G) {   // 10 jan 2002: ett kort som berättar om nättjänsten, en gång
+  const d = datumAv(G.dag), h = G.handledning;
+  if (G.k.natKort || arAv(G.dag) < NAT_AR || (d.getUTCMonth() === 0 && d.getUTCDate() < 10) || !natMojlig(G) || (h && !h.klar && !h.av)) return;
+  G.k.natKort = true;
+  signal(G, 'stor', { rubrik: $t('NÄTET ÄR HÄR!'), text: $t`FOLK KOPPLAR UPP SINA KONSOLER. STARTA EN NÄTTJÄNST FÖR ${kr(natPris(G), true)}: SPELARNA BETALAR ${kr(natAvgift(G))} I MÅNADEN OCH STUDIORNA KNACKAR PÅ OFTARE.`, paus: true, ljud: 'mal', knapp: 'nat' });
+}
+// 🏆 ÅRETS GALA (Carls val 17 dec, andra rapporten s102): varje 15 december delar Pixelstad ut Årets konsol och Årets spel.
+// Årets konsoler (dina och rivalernas som kom ut i år) jämförs på betyg – lika betyg vinner du. Årets spel: ditt bästa spel
+// i år (egna och studiospel till dina konsoler) mot rivalernas bästa. Vinst ger rykte, konsolen surr och spelet säljer 20 %
+// mer. Ingen gala medan guiden pågår eller ett år där du inte har något med.
+export function galaResultat(G, ar = arAv(G.dag)) {
+  const iAr = (d) => d != null && arAv(d) === ar;
+  const mina = egnaKonsoler(G).filter((p) => iAr(p.lanseradDag)).sort((a, b) => b.betyg - a.betyg);
+  const deras = G.k.rivaler.filter((r) => iAr(r.lanseradDag)).map((r) => ({ r, R: rivalKonsol(r) })).sort((a, b) => b.r.betyg - a.r.betyg);
+  const minK = mina[0] || null, derK = deras[0] || null;
+  const konsol = minK || derK ? { du: !!minK && (!derK || minK.betyg >= derK.r.betyg), namn: minK && (!derK || minK.betyg >= derK.r.betyg) ? minK.namn : derK.R.namn,
+    bolag: minK && (!derK || minK.betyg >= derK.r.betyg) ? G.bolag.namn : derK.R.bolag, betyg: minK && (!derK || minK.betyg >= derK.r.betyg) ? minK.betyg : derK.r.betyg, prod: minK?.id } : null;
+  const egnaK = new Set(egnaKonsoler(G).map((p) => p.id));
+  const spel = G.k.spel.filter((s) => iAr(s.slappDag) && egnaK.has(s.konsol) && (s.status === 'ute' || s.status === 'slut')).sort((a, b) => (b.stj || 0) - (a.stj || 0) || (b.salda || 0) - (a.salda || 0))[0] || null;
+  const rivalSpel = SPEL.filter((s) => s.ar === ar && G.k.tagna.includes(s.id)).sort((a, b) => b.stj - a.stj)[0] || null;
+  const du = !!spel && (!rivalSpel || (spel.stj || 1) >= rivalSpel.stj);
+  const arsSpel = spel || rivalSpel ? { du, titel: du ? spel.titel : rivalSpel.titel, stj: du ? spel.stj || 1 : rivalSpel.stj, spel: spel?.id, av: du ? (spel.egen ? G.bolag.namn : studioAv(spel.studio).namn) : studioAv(rivalSpel.studio).namn } : null;
+  return { ar, konsol, spel: arsSpel, med: !!minK || !!spel };
+}
+function galaDag(G) {
+  const d = datumAv(G.dag), ar = arAv(G.dag), h = G.handledning;
+  if (d.getUTCMonth() !== 11 || d.getUTCDate() !== 15 || ar < 1983 || G.k.gala === ar) return;
+  if (h && !h.klar && !h.av) return;
+  G.k.gala = ar;
+  const r = galaResultat(G, ar); if (!r.med || (!r.konsol && !r.spel)) return;
+  if (r.konsol?.du) { const p = G.produkter.find((x) => x.id === r.konsol.prod); if (p) p.hype = (p.hype || 0) + 0.4; G.bolag.rykte = Math.round(Math.min(3, G.bolag.rykte + 0.05) * 100) / 100; nyhet(G, 'DU', $t`ÅRETS KONSOL ${ar}: ${r.konsol.namn}!`); }
+  if (r.spel?.du) { const s = G.k.spel.find((x) => x.id === r.spel.spel); if (s) s.massa = Math.max(s.massa || 1, 1.2); G.bolag.rykte = Math.round(Math.min(3, G.bolag.rykte + 0.03) * 100) / 100; nyhet(G, 'DU', $t`ÅRETS SPEL ${ar}: ${$t(r.spel.titel)}!`); }
+  mat('gala:' + (r.konsol?.du ? 'k' : '') + (r.spel?.du ? 's' : '') + (!r.konsol?.du && !r.spel?.du ? '0' : ''));
+  signal(G, 'gala', { ...r, paus: true, ljud: r.konsol?.du || r.spel?.du ? 'mal' : 'rival', konfetti: !!(r.konsol?.du || r.spel?.du) });
+}
+// 📦 SLIM-MODELLEN (Carls val 17 dec, andra rapporten s101): en konsol som sålt i ett år kan få en slim-version med samma
+// design. Ett kort bygge (30 dagar) i fabriken; sedan kostar den 30 % mindre att tillverka, priset sänks 15 % och den får
+// en ny säljpuff (buzz i marknad.js). En slim per konsol.
+export const SLIM_DAGAR = 30, SLIM_ALDER = 365;
+export const slimPris = (G) => Math.round((120_000 * prisniva(G)) / 1000) * 1000;
+export const slimMojlig = (G, p) => !!p && p.aktiv && p.design?.linje === 'konsol' && !p.slim && G.dag - p.lanseradDag >= SLIM_ALDER;
+export function gorSlim(G, prodId) {
+  const p = egnaKonsoler(G).find((x) => x.id === prodId);
+  if (!slimMojlig(G, p)) return { ok: false, fel: $t('GICK INTE') };
+  const pris = slimPris(G);
+  if (G.bolag.kassa < pris) return brist(G, 'pengar');
+  betala(G, pris, 'utveckling');
+  p.slim = { dag: G.dag, klarDag: G.dag + SLIM_DAGAR, klar: false };
+  mat('slim');
+  nyhet(G, 'DU', $t`FABRIKEN BÖRJAR BYGGA ${p.namn} SLIM – UTE OM ${SLIM_DAGAR} DAGAR.`);
+  return { ok: true };
+}
+function slimDag(G) {
+  for (const p of egnaKonsoler(G)) {
+    const s = p.slim; if (!s || s.klar || G.dag < s.klarDag) continue;
+    s.klar = true; s.forePris = p.pris; s.foreStyck = p.styck;
+    p.styck = Math.round(p.styck * 0.7); p.pris = Math.max(10, Math.round((p.pris * 0.85) / 10) * 10);
+    nyhet(G, 'DU', $t`${p.namn} SLIM ÄR UTE: BILLIGARE ATT TILLVERKA, LÄGRE PRIS OCH NY FART I BUTIKERNA.`);
+    if (p.aktiv) signal(G, 'stor', { rubrik: $t`${p.namn} SLIM!`, text: $t`DEN NYA SLIM-MODELLEN ÄR UTE. TILLVERKNINGEN KOSTAR ${kr(p.styck)} (FÖRUT ${kr(s.foreStyck)}) OCH PRISET ÄR NU ${kr(p.pris)}. FLER KÖPER DEN DE NÄRMASTE MÅNADERNA.`, paus: true, ljud: 'klar', konfetti: true });
+  }
+}
 function retroDag(G) {
   const ar = arAv(G.dag), d = datumAv(G.dag);
   // nyåret 2016: retrovågen – ett kort som pekar på museet, en gång
@@ -566,6 +700,11 @@ export function konsolDag(G, forsta, nyar) {
   massaDag(G);
   arkadDag(G);
   retroDag(G);
+  slimDag(G);
+  galaDag(G);
+  natDag(G);
+  if (forsta) natManad(G);
+  if (forsta && legender(G).length) betala(G, legendLon(G) * legender(G).length, 'loner');   // legendernas månadslön
   for (const p of egnaKonsoler(G)) p.installerade = (p.installerade || 0) * BORT;
   dagligaSpel(G);
   dagligtEgetSpel(G);

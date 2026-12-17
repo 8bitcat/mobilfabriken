@@ -9,7 +9,7 @@ import { startaUtveckling, lansera, lanseringsKalkyl, modellVinst, kampanjer, fa
 import { starta, status, synligaNoder } from '../js/sim/forskning.js';
 import { dagTick } from '../js/sim/tick.js';
 import { kSnitt, rimligtPris, bibliotek, kVeckoEfterfragan } from '../js/sim/marknad.js';
-import { svara, startaEgetSpel, egnaSpelLediga, installeradBas, studioKrav, ledigaSpel, egetPagar, serieFans, remasterLediga, arkadLediga, stallUt, arkadPerDag, arkadMaskiner, taBortMaskin, ARKAD_PLATSER, retroLediga, retroKalkyl, slappRetro, egnaKonsoler, studioKontakt } from '../js/sim/konsol.js';
+import { svara, startaEgetSpel, egnaSpelLediga, installeradBas, studioKrav, ledigaSpel, egetPagar, serieFans, remasterLediga, arkadLediga, stallUt, arkadPerDag, arkadMaskiner, taBortMaskin, ARKAD_PLATSER, retroLediga, retroKalkyl, slappRetro, egnaKonsoler, studioKontakt, slimMojlig, gorSlim, SLIM_ALDER, SLIM_DAGAR, galaResultat, natMojlig, startaNat, massaLegend, varvaLegend, legender, tillbehorFor, TILLBEHOR_GENRE } from '../js/sim/konsol.js';
 import { egetSpelAv } from '../js/data/konsol-varld.js';
 import { NOD, K_NODER, NODER } from '../js/data/noder.js';
 import { kr, dec, datumText, dagForAr, arAv } from '../js/sim/bas.js';
@@ -164,6 +164,45 @@ ok(res.every((r) => Number.isFinite(r.p.salda) && Number.isFinite(r.G.bolag.kass
   const k0 = G.k.kontakt || 0, txt = studioKontakt(G), es = G.k.spel.find((x) => x.id === 'egen-tk');
   ok(G.k.kontakt === k0 + 1 && es.dagar === 30 && /TESTSPELET/.test(txt), `STUDIOKONTAKT ger en kontakt och halva tiden kvar (${es.dagar} dagar, «${txt}»)`);
   es.status = 'ute';
+}
+
+// ---------- andra rapporten: slim, gala, nättjänst, legender, tillbehör (0.18.0) ----------
+{
+  const G = res[1].G, p = res[1].p;
+  G.bolag.kassa = 1e9;
+  // 📦 slim (s101)
+  ok(!slimMojlig(G, p) || G.dag - p.lanseradDag >= SLIM_ALDER, 'slim går inte förrän konsolen är ett år');
+  while (G.dag - p.lanseradDag < SLIM_ALDER) dagTick(G);
+  p.aktiv = true;
+  const styck0 = p.styck, pris0 = p.pris;
+  ok(slimMojlig(G, p) && gorSlim(G, p.id).ok && !!p.slim, 'GÖR EN SLIM-MODELL startar bygget efter ett år');
+  ok(!slimMojlig(G, p), 'bara en slim per konsol');
+  for (let i = 0; i <= SLIM_DAGAR; i++) dagTick(G);
+  ok(p.slim.klar && p.styck < styck0 && p.pris < pris0, `slim är ute efter ${SLIM_DAGAR} dagar: billigare (${styck0} → ${p.styck}) och lägre pris (${pris0} → ${p.pris})`);
+  // 🏆 gala (s102)
+  const gr = galaResultat(G, arAv(p.lanseradDag));
+  ok(gr.med && !!gr.konsol, `galan för lanseringsåret har en Årets konsol (${gr.konsol?.namn}, du: ${gr.konsol?.du})`);
+  // 🌐 nättjänsten (s104)
+  ok(!natMojlig(G), 'ingen nättjänst före 2002');
+  G.dag = dagForAr(2002) + 20; p.aktiv = true;
+  ok(natMojlig(G) && startaNat(G).ok && !!G.k.nat, 'STARTA NÄTTJÄNST går från 2002');
+  ok(!natMojlig(G), 'bara en nättjänst');
+  const kassaN = G.bolag.kassa;
+  for (let i = 0; i < 70; i++) dagTick(G);
+  ok(G.k.nat.spelare > 0 && G.k.nat.intakt > 0, `nättjänsten får spelare och månadsintäkt (${G.k.nat.spelare} spelare, ${kr(G.k.nat.intakt)})`);
+  // 🌟 legender (s105)
+  G.k.legendAr = null; G.k.legendSedd = false;
+  const l = massaLegend(G);
+  ok(!!l, `en legend står på mässan (${l?.namn})`);
+  const v = varvaLegend(G, l.id);
+  ok(v.ok ? legender(G).length === 1 : /SPELUTVECKLARE/.test(v.fel), `VÄRVA tar in legenden eller kräver en spelutvecklare (${v.ok ? 'värvad' : v.fel})`);
+  ok(!varvaLegend(G, l.id).ok, 'samma legend kan inte värvas två gånger');
+  // 🎮 tillbehör (s103)
+  const s = { egen: true, egetId: 'pixelhopparen' };
+  const genre = egetSpelAv('pixelhopparen').genre;
+  const tid = Object.keys(TILLBEHOR_GENRE).find((t) => TILLBEHOR_GENRE[t].includes(genre));
+  ok(!tillbehorFor(G, s), 'inget tillbehör utan forskningen');
+  if (tid) { G.forskning.klara.push('kverk-' + tid); ok(tillbehorFor(G, s)?.id === tid, `${tid} gör ett ${genre}-spel bättre`); }
 }
 
 console.log(fel.length ? `✗ konsol-sim-test: ${fel.length} fel` : '✓ konsol-sim-test: konsolspelet 1982 fungerar');

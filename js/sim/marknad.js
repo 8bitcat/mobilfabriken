@@ -111,6 +111,7 @@ export function buzz(p, dag) {
   let b = Math.pow(p.design?.linje === 'konsol' ? 0.993 : 0.977, v - 1) + p.hype * Math.pow(0.9, v - 1);
   if (p.viralDag != null) b += 0.5 * Math.pow(0.9, Math.floor((dag - p.viralDag) / 7));
   if (p.prisDag != null) b += 0.1 * Math.pow(0.9, Math.floor((dag - p.prisDag) / 7));
+  if (p.slim?.klarDag != null && dag >= p.slim.klarDag) b += 0.6 * Math.pow(0.92, Math.floor((dag - p.slim.klarDag) / 7));   // s101: slim-modellen
   return b;
 }
 export function veckoEfterfragan(G, p, dag = G.dag, pris = p.pris) {

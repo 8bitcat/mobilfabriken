@@ -14,7 +14,7 @@ import { hud, flikrad } from './ram.js';
 import { telAv, konsolTel } from '../sim/design.js';
 import { rimligtPris, veckoEfterfragan, rivalModell, buzz, veckaAv, bibliotek } from '../sim/marknad.js';
 import { andraPris, laggNer, bliViral, kanViral, uppdatering, modellVinst, VIRAL_FP, PRICK_FP } from '../sim/projekt.js';
-import { aktivaRivalKonsoler, spelPa, konsolProjekt, RETRO_AR, RETRO_DAGAR, retroLediga, retroKalkyl, retroPris, slappRetro, egnaKonsoler } from '../sim/konsol.js';
+import { aktivaRivalKonsoler, spelPa, konsolProjekt, RETRO_AR, RETRO_DAGAR, retroLediga, retroKalkyl, retroPris, slappRetro, egnaKonsoler, slimMojlig, slimPris, gorSlim, natMojlig, natPris, startaNat } from '../sim/konsol.js';
 import { arKonsolSpel } from '../sim/spel.js';
 import { KAMPANJER, RIVALER } from '../data/varld.js';
 import { K_KAMPANJER } from '../data/konsol-varld.js';
@@ -71,7 +71,9 @@ export function telefoner(A, o = {}) {
         if (harTelefoner()) {
           knapp(66, 15, 54, 9, $t('KONSOLER'), { stil: 'dim', ikon: 'kontroll', aktiv: linje === 'konsol', klick: () => byt('konsol'), namn: 'linje-konsol' });
           knapp(122, 15, 58, 9, $t('TELEFONER'), { stil: 'dim', ikon: 'telefon', aktiv: linje === 'telefon', klick: () => byt('telefon'), namn: 'linje-telefon' });
-        } else text($t('DINA KONSOLER TILL SALU OCH HUR DE STÅR SIG'), 66, 18, F.dim);
+        } else if (G.k?.nat) text(kapa($t`NÄTTJÄNSTEN: ${tal(G.k.nat.spelare)} ONLINE · +${kr(G.k.nat.senast, true)}/MÅN`, W - 210), 66, 18, F.bla2);   // 🌐 s104
+        else if (natMojlig(G)) knapp(66, 14, 120, 11, $t`STARTA NÄTTJÄNST · ${kr(natPris(G), true)}`, { stil: 'bla', av: G.bolag.kassa < natPris(G), klick: () => gjort(startaNat(G)), namn: 'konsol-nat' });
+        else text($t('DINA KONSOLER TILL SALU OCH HUR DE STÅR SIG'), 66, 18, F.dim);
       }
       // u106: TILL SALU och MUSEET är 15 bildpunkter höga (24 pt) som flikarna i STUDIOS
       knapp(W - 136, 13, 64, 15, $t('TILL SALU'), { stil: 'dim', aktiv: lage === 'salu', klick: () => { lage = 'salu'; }, namn: 'telefoner-salu' });
@@ -237,7 +239,10 @@ export function telefoner(A, o = {}) {
       knapp(232, 116, 70, 12, $t('UPPDATERA PRIS'), { stil: 'bla', av: np === p.pris, klick: () => { gjort(andraPris(G, p.id, np)); nyttPris = null; }, namn: 'konsol-pris' });
       knapp(306, 116, 70, 12, bekr ? $t('SÄKER? REA 50 %') : $t('LÄGG NER'), { stil: 'rod', klick: () => { if (bekr) { gjort(laggNer(G, p.id)); bekr = false; } else bekr = true; }, namn: 'konsol-laggner' });
       rect(150, 134, 226, 12, mixa(F.gron, F.panel, 0.7)); ram(150, 134, 226, 12, F.gron);
-      text($t('AUTOMATISK PRODUKTION ÄR PÅ'), 154, 138, F.gron2);
+      // 📦 s101: slim-modellen i produktionsraden – knappen när konsolen sålt ett år, sedan hur länge bygget har kvar
+      if (slimMojlig(G, p)) knapp(152, 135, 140, 10, $t`GÖR EN SLIM-MODELL · ${kr(slimPris(G), true)}`, { stil: 'guld', av: G.bolag.kassa < slimPris(G), klick: () => gjort(gorSlim(G, p.id)), namn: 'konsol-slim' });
+      else if (p.slim && !p.slim.klar) text($t`SLIM-MODELLEN BYGGS · ${Math.max(0, p.slim.klarDag - G.dag)} DAGAR KVAR`, 154, 138, F.guld);
+      else text(p.slim ? $t('SLIM-MODELLEN TILLVERKAS') : $t('AUTOMATISK PRODUKTION ÄR PÅ'), 154, 138, F.gron2);
       knapp(296, 135, 79, 10, $t`BLI VIRAL · ${VIRAL_FP} FP`, { stil: 'rosa', av: !kanViral(G, p) || G.bolag.fp < VIRAL_FP, klick: () => gjort(bliViral(G, p.id)), namn: 'konsol-viral' });
       if (p.buggar) knapp(150, 148, 120, 9, $t`UPPDATERING 1.1 (${p.buggar * PRICK_FP} FP)`, { stil: 'orange', av: G.bolag.fp < p.buggar * PRICK_FP, klick: () => gjort(uppdatering(G, p.id)), namn: 'konsol-uppdatering' });
       // tre fasta rader: värdet, köparna och vad spelbiblioteket ger
