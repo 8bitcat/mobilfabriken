@@ -1,5 +1,23 @@
 # Nyheter i Mobilfabriken
 
+## 0.13.0 – Större knappar (2026-12-17)
+
+Carl valde 36 förslag ur apprapporten 17 dec (UX, spelmoment, animationer). Det här är de 23 första (u1–u6, m4–m17, a1–a10).
+
+- **Större topprad och flikrad** (u1, u2): toppraden är 22 bildpunkter hög och flikraden 18, ovanför iPhonens hemlinje
+  (spelet drar av den säkra marginalen). En fartknapp stegar 1×–2×–4×–8× (16× med Supporter), paus har en egen knapp och
+  MENY har text. Guldplusset sitter vid KASSA.
+- **Lappar som inte skymmer** (u3, u4, a1, m5, m11, m12, m14, m15, m17): varje lapp väljer den plats där den skymmer
+  minst, högst två rutor åt gången, och i TELEFONER samlas de i en veckorapport. Mållappen är en rad överst medan guiden pågår.
+- **Guiden** (m4, m8, m10, m16): Mios ruta har HOPPA, pekar på den stora knappen i kontoret och slutar med ett firande:
+  «Din första telefon är ute!» med betyg, sålda och tre nästa mål.
+- **Granskningen** (u5): priset börjar på rimligt pris, och VILKA? visar delarna som är för gamla.
+- **Butiken** (u6): raden «Det här hjälper nu» säger varför (hur länge kassan räcker, hur mycket labbet har) och har priset på en stor knapp.
+- **Animationer** (a3, a6–a10): klar-kortet poppar fram med telefonen i 3D, showens telefon stannar framifrån vid betyget,
+  teamet skriver vid datorerna, flytten till ett nytt kontor visas med kartonger, KASSA och FP räknar upp och blinkar,
+  och skärmarna glider in.
+- Månadsrutan förklarar när fabriken står för minuset.
+
 ## 0.12.1 – Nya ljud (2026-12-16)
 
 Carl 16 dec (ljudsidan, «Skicka till fixning»): «fixa musik att ha i bakgrunden spelas lågt ovanpå det ska det finnas en

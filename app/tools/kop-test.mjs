@@ -84,7 +84,7 @@ for (const lang of ['sv', 'en']) {
     ut.guld = G.legendariska.length === 6;
     await tryck('butik-kop-supporter'); await vanta(200);
     ut.supporter = K.arSupporter();
-    A.go('kontor'); await bild(); A.sattFart(8); await tryck('fart-8'); ut.fart16 = G.fart === 16; await tryck('fart-8'); ut.fart8 = G.fart === 8;
+    A.go('kontor'); await bild(); A.sattFart(8); await tryck('fart-8'); ut.fart16 = G.fart === 16; await tryck('fart-8'); ut.fart8 = G.fart === 1;   // 0.13.0: fartknappen stegar 1–2–4–8–16 och börjar om
     // återställ: glöm engångsköpen lokalt och hämta dem från "Apple-kontot"
     localStorage.removeItem('mobilfabriken.kop');
     const kopMod = K; // modulens S är cachad – läs om via aterstall på ett tomt läge
@@ -100,7 +100,7 @@ for (const lang of ['sv', 'en']) {
   koll(`[${lang}] samma transaktion bokförs bara en gång`, r.dubbel);
   koll(`[${lang}] GULDPAKETET ger de sex legendariska ytorna`, r.guld);
   koll(`[${lang}] SUPPORTER: köpet registreras`, r.supporter);
-  koll(`[${lang}] SUPPORTER: 8× igen ger 16×, och tillbaka`, r.fart16 && r.fart8);
+  koll(`[${lang}] SUPPORTER: 8× igen ger 16×, och sedan 1× igen`, r.fart16 && r.fart8);
   koll(`[${lang}] Återställ köp svarar`, r.aterstall);
   koll(`[${lang}] inga fel i konsolen`, !fel.length, fel.slice(0, 3).join(' | '));
   // granskningsbilden till Apple: butiken med priser, 2208×1242 (iPhone 5,5" liggande), JPEG
