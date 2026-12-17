@@ -1,8 +1,14 @@
 # HANDOVER – Smartphone Empire / Console Empire (mobilfabriken), 17 dec
 
 ## Läget nu
-- **Spelversion (OTA) ute:** 0.14.1 «Miljöljud» (251aa81, Console Empire slingor) ovanpå 0.14.0 «Dagens utmaning»
-  (d815f46). Pages version.json = 0.14.1.
+- **Spelversion (OTA) ute:** 0.16.0 «Konsolkriget» (eb2c87c, tagg v0.16.0), med 0.15.0 inbakad: Console Empires
+  rapportval 1–21. Pages version.json = 0.16.0.
+- **Console Empire 1.2 bygge 7:** inskick `59fcf731`, AFTER_APPROVAL. Innehåller Sonniss-slingorna i appskalet
+  (MiljoPlugin), Game Center och nya undertitlar och nyckelord. TestFlight: IN_BETA_TESTING ✓, Carl INSTALLED ✓.
+- **Console Empire, inskickat för sig:** händelsen Console Wars 1982 (6848556170, 19 dec–18 jan, inskick `aff5b66e`)
+  och köpet Studiokontakt 29 kr (6848551754).
+- **Console Empire, kvar:** PPO-test när 1.2 är godkänd (anpassa asc-ppo.mjs för `--app konsol`, eget inskick).
+  p2 tratten läses 24 dec. p5 Search Ads kräver Carls ja. Tornets framsteg: 25/26.
 - **Smartphone Empire 1.4 bygge 5:** inskick `cc379f2f`, WAITING_FOR_REVIEW, AFTER_APPROVAL. De tre topplistorna i Game
   Center (topp.betyg, topp.salda, topp.hk) granskas i samma inskick. TestFlight: IN_BETA_TESTING ✓, Carl INSTALLED ✓.
 - **PPO-test «Showen först»** (1399b17c…): eget inskick `91321c73`, WAITING_FOR_REVIEW, 50 %, en-US och sv.
