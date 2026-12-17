@@ -18,6 +18,7 @@ import {
   ARKAD_PLATSER, arkadPris, arkadOppen, arkadMaskiner, arkadLediga, arkadPerDag, arkadIdag, arkadEra, stallUt, taBortMaskin,
 } from '../sim/konsol.js';
 import { konsolTel } from '../sim/design.js';
+import { signal } from '../sim/spel.js';
 import { bibliotek, aktivaEffekter } from '../sim/marknad.js';
 import { kDelAv, kEnhetAv, K_FUNKTIONER } from '../data/konsol.js';
 import { titelNod } from '../data/konsol-varld.js';
@@ -43,7 +44,7 @@ export function studios(A, o = {}) {
   const skF = { v: 0 }, skK = { v: 0 }, skB = { v: 0 }, skE = { v: 0 }, skL = { v: 0 }, skR = { v: 0 }, skT = { v: 0 }, skA = { v: 0 };
   const meddela = (s, farg = F.gron) => { medd = { text: s, farg, t: A.t }; fel = ''; };
   // Carls val 17 dec (rapporten a4): ett avtal firas med ett kort (spelets bild, studion och ett handslag), inte en textrad
-  const firaAvtal = (f, s, text) => { fel = ''; medd = null; G.ko.push({ typ: 'avtal', spel: s.id, studio: f.studio, konsol: f.konsol, text, ljud: 'klar' }); };
+  const firaAvtal = (f, s, text) => { fel = ''; medd = null; signal(G, 'avtal', { spel: s.id, studio: f.studio, konsol: f.konsol, text, ljud: 'klar', paus: true }); };   // tiden står still medan kortet visas
   const gjort = (r, ok) => { if (!r.ok) { fel = r.fel || $t('GICK INTE'); medd = null; A.ljud('fel'); } else { fel = ''; if (ok) ok(r); } };
   return {
     tid: true,

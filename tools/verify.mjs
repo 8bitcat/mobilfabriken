@@ -80,7 +80,7 @@ const G = nyttTestspel({ lage: 'konsol' }); G.installningar.telefon = 'pixel';
 forstaKonsolen(); let n = 0; while (!G.ko.some((h) => h.typ === 'studio') && n++ < 60) dagar(1);
 G.ko = G.ko.filter((h) => h.typ === 'studio'); A.go('kontor'); await bild();
 await tryck('stor-forfragan'); const tillStudios = A.scenNamn === 'studios';
-await tryck('studios-ja-0'); const avtal = G.flaggor.avtal || 0;
+await tryck('studios-ja-0'); const avtal = G.flaggor.avtal || 0; await tryck('stor-ok');   // 0.15.0: avtalet firas med ett kort (KUL!)
 for (const f of ['bibliotek', 'egna', 'lana', 'rivaler', 'forfragningar']) await tryck('studios-flik-' + f);
 lanseraKonsolen(); G.ko = [];
 // designerns alla steg (FORTSÄTT genom alla 16)
