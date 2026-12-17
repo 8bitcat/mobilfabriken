@@ -1,5 +1,19 @@
 # Nyheter i Mobilfabriken
 
+## 0.15.0 – Tydligare guide (2026-12-17)
+
+Carls val i Console Empires apprapport (17 dec): de femton förslag som går som självuppdatering.
+
+- **Knapparna:** ANSTÄLL, BYGG-kategorierna, KLAR och designerns FORTSÄTT/HOPPA/STARTA är 16 bildpunkter höga.
+  STUDIOS-flikarna är 15 och JA/NEJ 16. Leverantören (BILLIG -15 %, BRA, PREMIUM +15 %) har en egen rad.
+- **Lapparna:** de kommer en i taget med 1,5 s mellanrum och väntar hellre än att lägga sig över Mios ruta.
+  Supporter-rutan visas aldrig under guiden, högst en gång per spelpass, som lapp under fartknappen. Bristrutan
+  stängs vid skärmbyte och syns aldrig på startskärmen. Veckorapporten håller sig undan Mio.
+- **Guiden i Console Empire:** mål 1 bockas av när borden står, Mio säger DESIGNA KONSOL, studiorna knackar på först i
+  kapitlet STUDIOS (och då direkt), och guiden slutar med «DIN FÖRSTA KONSOL ÄR UTE!» och första avtalet.
+- **Animationer i Console Empire:** klar-kortet visar konsolen i 3D, konsolen åker upp på podiet i showen och möter
+  strålkastarna när betyget landar, och ett avtal firas med ett kort med spelets bild och ett handslag.
+
 ## 0.14.1 – Miljöljud (2026-12-17)
 
 Carl 16 dec 22:18 («Ja, lägg in» på Slingor att godkänna): fyra miljöslingor i Console Empire.
