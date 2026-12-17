@@ -1,5 +1,20 @@
 # Nyheter i Mobilfabriken
 
+## 0.18.0 – Galan (2026-12-17)
+
+Carls val i Console Empires andra apprapport (17 dec kl. 14), animationerna och utbyggnaden. Allt gäller Console Empire.
+
+- **Handslag (a101):** avtalskortet visar två händer i studions och ditt bolags färg som möts och skakar.
+- **Duellen (a102):** betygen räknas upp, vinnarens siffra pulserar och förloraren skakar innan resultatet visas.
+- **Arkadhallen (a103):** spelaren vid maskinen har huvud, åskådare står bakom och ett mynt stiger varje dag.
+- **Montern (a104):** mässkortet visar bolagets monter med det du visar på bordet, publik och kamerablixtar.
+- **Retrokortet (a106):** minin vickar och klassikerna tänds en i taget.
+- **Slim-modell (s101):** en konsol som sålt i ett år kan få en slim (30 dagar): 30 % billigare att tillverka, 15 % lägre pris och ny fart i butikerna.
+- **Årets gala (s102):** varje 15 december delas Årets konsol och Årets spel ut. Vinst ger rykte och mer försäljning.
+- **Tillbehör (s103):** ett eget spel i en genre som ett forskat tillbehör passar säljer 25 % mer, och kortet säger vilket.
+- **Nättjänst (s104):** från 2002 kan bolaget starta en nättjänst. Spelarna betalar varje månad och studiorna knackar på oftare.
+- **Legender (s105):** på mässan står ibland en känd utvecklare som kan värvas: +1 stjärna på egna spel och fler studior.
+
 ## 0.17.0 – Vägar in (2026-12-17)
 
 Carls val i Console Empires andra apprapport (17 dec kl. 14), UX-delen. Allt gäller Console Empire.

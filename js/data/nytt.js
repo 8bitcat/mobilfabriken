@@ -6,6 +6,13 @@ import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
 
 export const NYTT = [
+  // 0.18.0 (Carls val i Console Empires andra apprapport 17 dec, a101–a104, a106, s101–s105): bara konsolspelet
+  ...(APPLAGE === 'konsol' ? [{ v: '0.18.0', rubrik: $t('ÅRETS GALA, SLIM-MODELLER OCH NÄTET'), rader: [
+    $t('ÅRETS GALA VARJE DECEMBER: ÅRETS KONSOL OCH ÅRETS SPEL'),
+    $t('GÖR EN SLIM-MODELL AV EN KONSOL SOM SÅLT I ETT ÅR'),
+    $t('NÄTTJÄNST FRÅN 2002 OCH LEGENDARISKA UTVECKLARE PÅ MÄSSAN'),
+    $t('TILLBEHÖREN GÖR SPELEN BÄTTRE, OCH MER LIV I KORTEN'),
+  ] }] : []),
   // 0.17.0 (Carls val i Console Empires andra apprapport 17 dec, u101–u106, m101–m102, a105, p101): bara konsolspelet
   ...(APPLAGE === 'konsol' ? [{ v: '0.17.0', rubrik: $t('TYDLIGARE VÄGAR TILL DET NYA'), rader: [
     $t('STUDIOKONTAKT NÄR EN STUDIO SÄGER NEJ, OCH ÖVERST I BUTIKEN'),
