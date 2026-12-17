@@ -41,6 +41,7 @@ export function studios(A, o = {}) {
   let flik = o.flik || 'forfragningar', fel = '', medd = null, bekrNej = null, spin = 0.4, visadKontakt = false;
   let valdKonsol = o.konsol || null, valtEget = null, egenKonsol = null, valtBygge = null, valdMaskin = null, valtArkad = o.arkadSpel || null;
   const bud = {};   // förhandlingsreglaget per förfrågan (licensandel)
+  let myntDag = null; const myntT = [];   // a103: när maskinernas mynt senast flög upp
   const skF = { v: 0 }, skK = { v: 0 }, skB = { v: 0 }, skE = { v: 0 }, skL = { v: 0 }, skR = { v: 0 }, skT = { v: 0 }, skA = { v: 0 };
   const meddela = (s, farg = F.gron, kontakt = false) => { medd = { text: s, farg, t: A.t, kontakt }; fel = ''; if (kontakt) globalThis.stats8?.h('kontakt_visad:nej'); };
   // 🤝 u101: Studiokontakt syns där studion fattas – bara där butiken finns, efter guiden och när ingen kontakt väntar
@@ -356,16 +357,27 @@ export function studios(A, o = {}) {
       rect(cx + 13, cy + 29, 2, 2, 0xffd23f); rect(cx + 17, cy + 29, 2, 2, 0x3ad0ff);
       rect(cx + 2, cy + 34, 21, 1, mork);
       rect(cx + 10, cy + 38, 5, 6, 0x10081a); rect(cx + 12, cy + 39, 1, 4, Math.floor(A.t * 4 + i) % 3 ? 0xff9a2a : 0x803a10);   // myntinkastet
-      // en spelare framför maskinen så länge den drar folk
+      // a103: en spelare vid maskinen (bakifrån: hår, nacke och öron) och fler som tittar på ju fler stjärnor spelet
+      // har – de står framför och vänder ansiktet mot oss. Ett mynt flyger upp ur myntinkastet när dagens intäkt kommer.
       if (arkadPerDag(G, m) > 0 && era > 0.2) {
-        const bob = Math.floor(A.t * 3 + i * 1.7) % 2, px = cx + 9, py = golv + 10 - bob;
-        rect(px + 1, py, 5, 5, [0x3a2414, 0x6a3a1a, 0xd8a050][i % 3]);    // håret (bakifrån)
-        rect(px, py + 5, 7, 8, [0x3a7ae0, 0xe04890, 0x2a9a4a, 0xd08a1a][(i + 1) % 4]);
+        const bob = Math.floor(A.t * 3 + i * 1.7) % 2, px = cx + 9, py = golv + 10 - bob, har = [0x3a2414, 0x6a3a1a, 0xd8a050, 0x1a1a1a][i % 4];
+        rect(px + 1, py, 5, 6, 0xe0a878); rect(px + 1, py, 5, 3, har); rect(px, py + 2, 1, 2, 0xc88a5a); rect(px + 6, py + 2, 1, 2, 0xc88a5a);   // huvudet
+        rect(px, py + 6, 7, 7, [0x3a7ae0, 0xe04890, 0x2a9a4a, 0xd08a1a][(i + 1) % 4]);
         rect(px + 1, py + 13, 2, 4, 0x22223a); rect(px + 4, py + 13, 2, 4, 0x22223a);
+        const fler = Math.min(2, Math.max(0, (s.stj || 1) - 2 + (era >= 1 ? 1 : 0)));
+        for (let k = 0; k < fler; k++) {
+          const ax = cx + (k ? 20 : -1), ay = golv + 15 - (Math.floor(A.t * 2 + i + k) % 2), hy2 = [0x6a3a1a, 0x1a1a1a, 0xd8a050][(i + k) % 3];
+          rect(ax, ay, 5, 5, 0xe0a878); rect(ax, ay, 5, 2, hy2); rect(ax + 1, ay + 2, 1, 1, 0x1a1020); rect(ax + 3, ay + 2, 1, 1, 0x1a1020); rect(ax + 2, ay + 4, 1, 1, 0xb05a4a);   // ansiktet
+          rect(ax, ay + 5, 5, 6, [0x2a9a4a, 0xd08a1a, 0x8a3ac0][(i + k) % 3]); rect(ax + 1, ay + 11, 1, 3, 0x22223a); rect(ax + 3, ay + 11, 1, 3, 0x22223a);
+        }
       }
+      if (myntDag !== G.dag) myntT[i] = A.t;   // ny dag: maskinens mynt för dagen
+      const mt = A.t - (myntT[i] ?? -9);
+      if (mt >= 0 && mt < 0.9) { const my = cy + 36 - Math.round(mt * 26); rect(cx + 11, my, 3, 3, 0xffd23f); rect(cx + 11, my, 1, 1, 0xfff8ec); rect(cx + 13, my + 2, 1, 1, 0xb8861a); }
       if (valdMaskin === s.id) ram(cx - 2, cy - 2, 29, 54, F.guld);
       hit(cx - 2, cy - 2, 29, 60, { klick: () => { valdMaskin = valdMaskin === s.id ? null : s.id; }, namn: 'arkad-maskin-' + i });
     }
+    myntDag = G.dag;
     // under hallen: vad maskinerna tjänar, eller den valda maskinen
     const vm = M.find((m) => m.spel === valdMaskin), vs = vm && G.k.spel.find((x) => x.id === vm.spel);
     if (M.length) text(kapa($t`I DAG ${kr(arkadIdag(G))} · TOTALT ${kr(G.k.arkad.intakt)}`, 176), 9, 142, F.gron2);
