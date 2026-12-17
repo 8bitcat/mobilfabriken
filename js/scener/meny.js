@@ -13,6 +13,7 @@ import { $n, $t, LANG, LANGS, setLang } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
 import { butikFinns } from '../core/kop.js';
 import { betygsatt } from '../core/betyg.js';
+import { gcFinns, visaTopplistor } from '../core/gamecenter.js';
 
 const OM = {
   telefon: $t('STARTA ETT MOBILBOLAG I ETT GARAGE 2007. DESIGNA TELEFONER, LÅT TEAMET BYGGA DEM, LANSERA OCH SÄLJ, FORSKA FRAM NY TEKNIK ÅR FÖR ÅR OCH VÄX TILL ETT HUVUDKONTOR.'),
@@ -31,6 +32,8 @@ export function meny(A) {
       if (butikFinns()) knapp(300, 15, 76, 11, $t('BUTIK'), { stil: 'guld', klick: () => A.go('butik'), namn: 'meny-butik' });
       // BETYGSÄTT (appen): appens sida i App Store, «Skriv ett omdöme» (js/core/betyg.js)
       if (APPLAGE) knapp(218, 15, 76, 11, $t('BETYGSÄTT'), { stil: 'dim', klick: betygsatt, namn: 'meny-betygsatt' });
+      // 🏆 s2: TOPPLISTOR öppnar Game Center (bygge 1.4 och senare, inloggad)
+      if (gcFinns()) knapp(136, 15, 76, 11, $t('TOPPLISTOR'), { stil: 'bla', ikon: 'stjarna', klick: () => visaTopplistor(), namn: 'meny-topplistor' });
       panel(8, 28, 180, 168);
       text($t('INSTÄLLNINGAR'), 14, 33, F.text);
       // etiketten slutar före knappen (x 130), förklaringen ligger under knappen

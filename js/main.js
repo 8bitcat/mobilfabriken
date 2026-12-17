@@ -20,6 +20,7 @@ import { pushInit } from './core/pushnotis.js';
 import { rapporteraStatus, kollaRivaler } from './core/kompis.js';
 import { nyttSedan } from './data/nytt.js';
 import { dagensUtmaning } from './sim/utmaning.js';   // ⚡ dagens utmaning (0.14.0)
+import * as GC from './core/gamecenter.js';
 import { VERSION } from './version.js';   // 🔗 smartphoneempire://julhandel … (App Store-händelserna, appen 1.2)
 import { APPLAGE } from './core/applage.js';
 
@@ -257,6 +258,7 @@ function loop(nu) {
     }
     if (A.handelser.length > 60) A.handelser.splice(0, A.handelser.length - 60);
   }
+  if (G && !A.test) GC.kolla(G, A.t);   // 🏆 s2: topplistorna i Game Center (bara i bygge 1.4 och senare)
   uppdateraMusik(A);   // musiken följer epoken och skärmen (js/core/musik.js)
   uppdateraMiljo(A);   // kontorsslingan under musiken, oberoende av den (js/core/miljo.js)
   UI.borja(b, A.t);

@@ -1,0 +1,99 @@
+// 🏆 s2: Game Center i App Store Connect via API – slår på Game Center för appen och skapar topplistorna med namn på
+// spelets 16 språk. Spelets sida: js/core/gamecenter.js (samma id), pluginen app/plugins/game-center.
+// Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut.
+//   node asc-gamecenter.mjs lista          vad som finns (Game Center, topplistor, språk, förmågan på App ID:t)
+//   node asc-gamecenter.mjs allt           skapa det som saknas (förmågan GAME_CENTER, Game Center, topplistor, språk)
+//   node asc-gamecenter.mjs version <v>    koppla Game Center till appversionen <v> (inför inskicket av bygget)
+//   --app konsol = Console Empire
+import fs from 'fs';
+import crypto from 'crypto';
+
+const KONSOL = process.argv.includes('--app') && process.argv[process.argv.indexOf('--app') + 1] === 'konsol';
+const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = KONSOL ? '6839358453' : '6839119728';
+const BUNDLE = KONSOL ? 'io.eightbitcat.consoleempire' : 'io.eightbitcat.mobilfabriken';
+const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
+const key = fs.readFileSync(KEYFILE, 'utf8');
+const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
+function jwt() {
+  const now = Math.floor(Date.now() / 1000);
+  const h = b64({ alg: 'ES256', kid: KID, typ: 'JWT' }), p = b64({ iss: ISS, iat: now - 60, exp: now + 1140, aud: 'appstoreconnect-v1' });
+  return `${h}.${p}.${crypto.sign('sha256', Buffer.from(`${h}.${p}`), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
+}
+const API = 'https://api.appstoreconnect.apple.com';
+async function call(method, path, body, forsok = 0) {
+  const r = await fetch(path.startsWith('http') ? path : API + path, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const txt = await r.text();
+  // nyckeln delas med andra sessioner: vid 429 väntar vi (30 s, 60 s, 90 s …) och försöker igen, högst 6 gånger
+  if (r.status === 429 && forsok < 6) { console.log(`  (Apple: för många anrop – väntar ${30 * (forsok + 1)} s)`); await new Promise((ok) => setTimeout(ok, 30_000 * (forsok + 1))); return call(method, path, body, forsok + 1); }
+  let j = null; try { j = JSON.parse(txt); } catch { /* tomt svar */ }
+  if (!r.ok) { const e = new Error(`${method} ${path} → ${r.status}: ${txt.slice(0, 700)}`); e.status = r.status; throw e; }
+  return j;
+}
+async function alla(path) { const out = []; let next = path; while (next) { const j = await call('GET', next); out.push(...(j.data || [])); next = j.links?.next || null; } return out; }
+const tyst404 = (p) => p.catch((e) => { if (e.status === 404) return null; throw e; });
+const rel = (type, id) => ({ data: { type, id } });
+
+const PREFIX = BUNDLE + '.';
+// namn ≤ 32 tecken. hk: speldagar, lägst vinner (suffix «dagar»).
+const LISTOR = [
+  { id: PREFIX + 'topp.betyg', ref: 'Bästa betyg', format: 'DECIMAL_POINT_1_PLACE', sort: 'DESC', namn: {
+    'en-US': 'Best review score', sv: 'Bästa betyg', 'es-ES': 'Mejor nota', 'de-DE': 'Beste Wertung', 'fr-FR': 'Meilleure note', pl: 'Najlepsza ocena', it: 'Voto migliore',
+    'pt-BR': 'Melhor nota', 'pt-PT': 'Melhor nota', 'nl-NL': 'Beste score', no: 'Beste karakter', da: 'Bedste karakter', id: 'Nilai terbaik', tr: 'En iyi puan', vi: 'Điểm cao nhất', 'ar-SA': 'أفضل تقييم' } },
+  { id: PREFIX + 'topp.salda', ref: KONSOL ? 'Sålda konsoler och telefoner' : 'Sålda telefoner', format: 'INTEGER', sort: 'DESC', namn: KONSOL ? {
+    'en-US': 'Units sold', sv: 'Sålda totalt', 'es-ES': 'Unidades vendidas', 'de-DE': 'Verkaufte Geräte', 'fr-FR': 'Unités vendues', pl: 'Sprzedane sztuki', it: 'Unità vendute',
+    'pt-BR': 'Unidades vendidas', 'pt-PT': 'Unidades vendidas', 'nl-NL': 'Verkochte apparaten', no: 'Solgt totalt', da: 'Solgt i alt', id: 'Unit terjual', tr: 'Satılan cihaz', vi: 'Số máy đã bán', 'ar-SA': 'الوحدات المباعة' } : {
+    'en-US': 'Phones sold', sv: 'Sålda telefoner', 'es-ES': 'Teléfonos vendidos', 'de-DE': 'Verkaufte Handys', 'fr-FR': 'Téléphones vendus', pl: 'Sprzedane telefony', it: 'Telefoni venduti',
+    'pt-BR': 'Celulares vendidos', 'pt-PT': 'Telemóveis vendidos', 'nl-NL': 'Verkochte telefoons', no: 'Solgte telefoner', da: 'Solgte telefoner', id: 'Ponsel terjual', tr: 'Satılan telefon', vi: 'Điện thoại đã bán', 'ar-SA': 'الهواتف المباعة' } },
+  { id: PREFIX + 'topp.hk', ref: 'Snabbast till huvudkontoret', format: 'INTEGER', sort: 'ASC', namn: {
+    'en-US': 'Fastest to headquarters', sv: 'Snabbast till huvudkontoret', 'es-ES': 'Más rápido a la sede', 'de-DE': 'Am schnellsten zur Zentrale', 'fr-FR': 'Siège le plus rapide', pl: 'Najszybciej do centrali',
+    it: 'Più veloce alla sede', 'pt-BR': 'Mais rápido à sede', 'pt-PT': 'Mais rápido à sede', 'nl-NL': 'Snelst naar het hoofdkantoor', no: 'Raskest til hovedkontoret', da: 'Hurtigst til hovedkontoret',
+    id: 'Tercepat ke kantor pusat', tr: 'Genel merkeze en hızlı', vi: 'Nhanh nhất đến trụ sở', 'ar-SA': 'الأسرع إلى المقر' },
+    suffix: { 'en-US': [' days', ' day'], sv: [' dagar', ' dag'], 'es-ES': [' días', ' día'], 'de-DE': [' Tage', ' Tag'], 'fr-FR': [' jours', ' jour'], pl: [' dni', ' dzień'], it: [' giorni', ' giorno'],
+      'pt-BR': [' dias', ' dia'], 'pt-PT': [' dias', ' dia'], 'nl-NL': [' dagen', ' dag'], no: [' dager', ' dag'], da: [' dage', ' dag'], id: [' hari', ' hari'], tr: [' gün', ' gün'], vi: [' ngày', ' ngày'], 'ar-SA': [' يوم', ' يوم'] } },
+];
+
+async function detalj() { return (await tyst404(call('GET', `/v1/apps/${APP}/gameCenterDetail`)))?.data || null; }
+async function formagan(skapa) {
+  const bid = (await call('GET', `/v1/bundleIds?filter[identifier]=${BUNDLE}&limit=5`)).data.find((b) => b.attributes.identifier === BUNDLE);
+  if (!bid) throw new Error('hittade inte App ID ' + BUNDLE);
+  const caps = await alla(`/v1/bundleIds/${bid.id}/bundleIdCapabilities`);
+  const har = caps.some((c) => c.attributes.capabilityType === 'GAME_CENTER');
+  console.log(`App ID ${BUNDLE}: GAME_CENTER ${har ? 'finns' : 'saknas'}`);
+  if (!har && skapa) { await call('POST', '/v1/bundleIdCapabilities', { data: { type: 'bundleIdCapabilities', attributes: { capabilityType: 'GAME_CENTER' }, relationships: { bundleId: rel('bundleIds', bid.id) } } }); console.log('  + GAME_CENTER på App ID:t (profilen görs om vid nästa bygge)'); }
+}
+
+const cmd = process.argv[2] || 'lista';
+if (cmd === 'lista' || cmd === 'allt') {
+  await formagan(cmd === 'allt');
+  let gd = await detalj();
+  if (!gd && cmd === 'allt') { gd = (await call('POST', '/v1/gameCenterDetails', { data: { type: 'gameCenterDetails', relationships: { app: rel('apps', APP) } } })).data; console.log(`+ Game Center påslaget (${gd.id})`); }
+  if (!gd) { console.log('Game Center är inte påslaget för appen'); process.exit(0); }
+  const finns = await alla(`/v1/gameCenterDetails/${gd.id}/gameCenterLeaderboards?limit=50`);
+  for (const L of LISTOR) {
+    let lb = finns.find((x) => x.attributes.vendorIdentifier === L.id);
+    if (!lb && cmd === 'allt') {
+      lb = (await call('POST', '/v1/gameCenterLeaderboards', { data: { type: 'gameCenterLeaderboards', attributes: { referenceName: L.ref, vendorIdentifier: L.id, defaultFormatter: L.format, submissionType: 'BEST_SCORE', scoreSortType: L.sort }, relationships: { gameCenterDetail: rel('gameCenterDetails', gd.id) } } })).data;
+      console.log(`+ topplista ${L.id} (${lb.id})`);
+    }
+    if (!lb) { console.log(`- saknas: ${L.id}`); continue; }
+    const loc = await alla(`/v1/gameCenterLeaderboards/${lb.id}/localizations?limit=50`);
+    if (cmd === 'allt') for (const [locale, name] of Object.entries(L.namn)) {
+      if (loc.some((x) => x.attributes.locale === locale)) continue;
+      const [suf, suf1] = L.suffix?.[locale] || [];
+      try {
+        await call('POST', '/v1/gameCenterLeaderboardLocalizations', { data: { type: 'gameCenterLeaderboardLocalizations', attributes: { locale, name, ...(suf ? { formatterSuffix: suf, formatterSuffixSingular: suf1 } : {}) }, relationships: { gameCenterLeaderboard: rel('gameCenterLeaderboards', lb.id) } } });
+        console.log(`  + ${locale}: ${name}`);
+      } catch (e) { console.log(`  ✗ ${locale}: ${e.message.slice(0, 200)}`); }
+    }
+    const nu = cmd === 'allt' ? await alla(`/v1/gameCenterLeaderboards/${lb.id}/localizations?limit=50`) : loc;
+    console.log(`${L.id}: ${lb.attributes.defaultFormatter} ${lb.attributes.scoreSortType} · ${nu.length} språk · ${lb.attributes.archived ? 'arkiverad' : 'aktiv'}`);
+  }
+}
+if (cmd === 'version') {
+  const v = process.argv[3]; if (!v) throw new Error('version <v>');
+  const ver = (await call('GET', `/v1/apps/${APP}/appStoreVersions?filter[versionString]=${v}&filter[platform]=IOS&limit=5`)).data[0];
+  if (!ver) throw new Error('ingen appversion ' + v);
+  const har = await tyst404(call('GET', `/v1/appStoreVersions/${ver.id}/gameCenterAppVersion`));
+  if (har?.data) console.log(`Game Center är redan kopplat till ${v} (${har.data.id})`);
+  else { const r = await call('POST', '/v1/gameCenterAppVersions', { data: { type: 'gameCenterAppVersions', relationships: { appStoreVersion: rel('appStoreVersions', ver.id) } } }); console.log(`+ Game Center kopplat till ${v} (${r.data.id})`); }
+}

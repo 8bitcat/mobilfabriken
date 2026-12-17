@@ -47,7 +47,19 @@ for p in @capacitor-community/in-app-review @capacitor/app @capacitor/local-noti
   done
 done
 
+# 🏆 s2: vår egen Game Center-plugin (inget npm-paket)
+rsync -a "$APP/plugins/game-center/" "$UT/plugins/game-center/"
+
 mkdir -p "$UT/res"
 rsync -a "$IOS/public" "$IOS/capacitor.config.json" "$IOS/config.xml" "$UT/res/"
+# cap sync känner inte till den egna pluginen: lägg den i packageClassList, annars hittar Capacitor den inte
+python3 - "$UT/res/capacitor.config.json" <<'PY'
+import json, sys
+p = sys.argv[1]; c = json.load(open(p))
+l = c.setdefault('packageClassList', [])
+if 'GameCenterPlugin' not in l: l.append('GameCenterPlugin')
+json.dump(c, open(p, 'w'), indent='\t')
+PY
+grep -q GameCenterPlugin "$UT/res/capacitor.config.json" || { echo "GameCenterPlugin saknas i capacitor.config.json"; exit 1; }
 for l in en sv es de fr pl it pt nl nb da id tr vi ar; do rsync -a "$IOS/$l.lproj" "$UT/res/"; done
 echo "klart: $UT ($NAMN, $BUNDLE, version $VERSION, bygge $BUILD)"

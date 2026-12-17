@@ -4,6 +4,7 @@
 //   node asc-iap.mjs lista              vad som finns: produkter, språk, pris, tillgänglighet, bild
 //   node asc-iap.mjs prispunkter        Apples prispunkter i SEK för första produkten (nära våra priser)
 //   node asc-iap.mjs allt               skapa det som saknas: produkter, språk, pris, länder, bild, Review Notes
+//   node asc-iap.mjs skicka             skicka köp som är READY_TO_SUBMIT till granskning (inte det första köpet)
 import fs from 'fs';
 import crypto from 'crypto';
 import path from 'path';
@@ -129,6 +130,15 @@ if (cmd === 'prispunkter') {
   const pts = await alla(`/v2/inAppPurchases/${list[0].id}/pricePoints?filter[territory]=SWE&limit=200`);
   const pr = pts.map((p) => +p.attributes.customerPrice).sort((a, b) => a - b);
   console.log(`${pr.length} prispunkter i SEK för ${list[0].attributes.productId}. De under 150 kr:`, pr.filter((x) => x <= 150).join(', '));
+}
+// skicka: köp som är READY_TO_SUBMIT skickas till granskning för sig. Det går när appen redan har godkända köp; det
+// allra första köpet måste i stället med i appversionens inskick (asc-app.mjs).
+if (cmd === 'skicka') {
+  for (const iap of await befintliga()) {
+    if (iap.attributes.state !== 'READY_TO_SUBMIT') continue;
+    try { await call('POST', '/v1/inAppPurchaseSubmissions', { data: { type: 'inAppPurchaseSubmissions', relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: iap.id } } } } }); console.log(`✓ skickat till granskning: ${iap.attributes.productId}`); }
+    catch (e) { console.log(`✗ ${iap.attributes.productId}: ${e.message}`); }
+  }
 }
 if (cmd === 'allt') {
   const list = await befintliga();
