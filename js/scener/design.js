@@ -366,18 +366,19 @@ export function design(A, o = {}) {
         textB(st.rubrik, RX, 38, F.guld);
         let y = 48; for (const r of radbryt(st.hjalp, RW)) { text(r, RX, y, F.dim); y += 7; }
         UI_STEG[st.id](y + 2);
-        if (fel) text(kapa(fel, RW), RX, 168, F.rod2);
-        if (steg > 0) knapp(RX, 176, 46, 10, $t('TILLBAKA'), { stil: 'morkt', klick: () => sattSteg(steg - 1) });
-        if (steg < SISTA) { knapp(RX + (steg > 0 ? 52 : 0), 176, steg > 0 ? 48 : RW, 10, $t('FORTSÄTT'), { stil: 'bla', klick: () => sattSteg(steg + 1), namn: 'design-fortsatt' }); knapp(RX, 188, RW, 10, $t('HOPPA TILL GRANSKNING'), { stil: 'dim', klick: () => sattSteg(SISTA), namn: 'design-hoppa' }); }
+        // Carls val 17 dec (rapporten u2): knapparna nederst är 16 bildpunkter höga (var 10)
+        if (fel) text(kapa(fel, RW), RX, 157, F.rod2);
+        if (steg > 0) knapp(RX, 166, 46, 16, $t('TILLBAKA'), { stil: 'morkt', klick: () => sattSteg(steg - 1) });
+        if (steg < SISTA) { knapp(RX + (steg > 0 ? 52 : 0), 166, steg > 0 ? 48 : RW, 16, $t('FORTSÄTT'), { stil: 'bla', klick: () => sattSteg(steg + 1), namn: 'design-fortsatt' }); knapp(RX, 184, RW, 16, $t('HOPPA TILL GRANSKNING'), { stil: 'dim', klick: () => sattSteg(SISTA), namn: 'design-hoppa' }); }
         else {
           // konsolen: ett spel i lådan som konsolen inte klarar (delar bytta efteråt) stoppar också starten
           let k = kanStarta(G, d); if (k.ok && konsol) k = konsolKontroll(d);
-          knapp(RX + 52, 176, 48, 10, $t('SPARA'), { stil: 'morkt', klick: () => {
+          knapp(RX + 52, 166, 48, 16, $t('SPARA'), { stil: 'morkt', klick: () => {
             const alla = [JSON.parse(JSON.stringify(d)), ...G.koncept.filter((c) => c.id !== d.id)];
             G.koncept = alla.slice(0, KONCEPT_TAK);
             fel = alla.length > KONCEPT_TAK ? $t('SPARAD, ÄLDSTA FÖLL BORT') : $t('SPARAD PÅ KONCEPTHYLLAN');
           } });
-          knapp(RX, 188, RW, 10, k.ok ? $t('STARTA UTVECKLING') : kapa(k.fel, RW - 6), { stil: 'gron', av: !k.ok, namn: 'design-starta', klick: () => {
+          knapp(RX, 184, RW, 16, k.ok ? $t('STARTA UTVECKLING') : kapa(k.fel, RW - 6), { stil: 'gron', av: !k.ok, namn: 'design-starta', klick: () => {
             const r = startaUtveckling(G, d); if (!r.ok) { fel = r.fel; A.ljud('fel'); return; }
             G.utkast = null; G.designSteg = 0; A.ljud('klar'); A.spelaTid(); A.go('kontor');
           } });

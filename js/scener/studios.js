@@ -39,6 +39,8 @@ export function studios(A, o = {}) {
   const bud = {};   // förhandlingsreglaget per förfrågan (licensandel)
   const skF = { v: 0 }, skK = { v: 0 }, skB = { v: 0 }, skE = { v: 0 }, skL = { v: 0 }, skR = { v: 0 }, skT = { v: 0 };
   const meddela = (s, farg = F.gron) => { medd = { text: s, farg, t: A.t }; fel = ''; };
+  // Carls val 17 dec (rapporten a4): ett avtal firas med ett kort (spelets bild, studion och ett handslag), inte en textrad
+  const firaAvtal = (f, s, text) => { fel = ''; medd = null; G.ko.push({ typ: 'avtal', spel: s.id, studio: f.studio, konsol: f.konsol, text, ljud: 'klar' }); };
   const gjort = (r, ok) => { if (!r.ok) { fel = r.fel || $t('GICK INTE'); medd = null; A.ljud('fel'); } else { fel = ''; if (ok) ok(r); } };
   return {
     tid: true,
@@ -50,9 +52,10 @@ export function studios(A, o = {}) {
       let fx = 4;
       for (const [id, n] of FLIKAR) {
         const antal = id === 'forfragningar' ? G.k.forfragningar.length : id === 'bibliotek' ? G.k.spel.length : 0, e = antal ? `${n} (${antal})` : n;
-        const w = knapp(fx, 27, tw(e) + 10, 10, e, { stil: 'dim', aktiv: flik === id, klick: () => { flik = id; fel = ''; medd = null; bekrNej = null; }, namn: 'studios-flik-' + id });
+        const w = knapp(fx, 25, tw(e) + 10, 15, e,   // Carls val 17 dec (rapporten u5): flikarna 15 bildpunkter höga
+           { stil: 'dim', aktiv: flik === id, klick: () => { flik = id; fel = ''; medd = null; bekrNej = null; }, namn: 'studios-flik-' + id });
         // en blinkande prick när studios väntar på svar
-        if (id === 'forfragningar' && antal && flik !== id && Math.floor(A.t * 2) % 2) rect(fx + w - 3, 26, 3, 3, F.rod2);
+        if (id === 'forfragningar' && antal && flik !== id && Math.floor(A.t * 2) % 2) rect(fx + w - 3, 24, 3, 3, F.rod2);
         fx += w + 3;
       }
       panel(2, 40, 378, 160);
@@ -97,8 +100,8 @@ export function studios(A, o = {}) {
     text($t('UTVECKLINGSKIT'), ix, y + 35, F.dim); text('+' + kr(f.devkit), ix + iw, y + 35, F.gron2, { just: 'h' });
     // knapparnas förklaring när pekaren står på en av dem, annars tiden och relationen
     const ax = x + 244, tips = [
-      [ax, y + 5, 60, 12, $t`STANDARDAVTAL: ${proc(LICENS)} AV VARJE SÅLT SPEL TILL DIG.`],
-      [ax + 64, y + 5, 58, 12, s.stj >= 3 ? $t('SPELET GÅR TILL EN RIVAL. STUDION BLIR SUR.') : $t('SPELET GÅR TILL EN RIVAL.')],
+      [ax, y + 4, 60, 16, $t`STANDARDAVTAL: ${proc(LICENS)} AV VARJE SÅLT SPEL TILL DIG.`],
+      [ax + 64, y + 4, 58, 16, s.stj >= 3 ? $t('SPELET GÅR TILL EN RIVAL. STUDION BLIR SUR.') : $t('SPELET GÅR TILL EN RIVAL.')],
       [ax, y + 19, 122, 32, $t('STÖRRE ANDEL – MEN ÄR DU FÖR GIRIG GÅR STUDION TILL EN RIVAL.')],
       [ax, y + 55, 122, 12, $t('DU BETALAR. SPELET KOMMER BARA TILL DIG OCH DRAR 50 % MER.')],
     ].find(([tx, ty, tw_, th]) => inne(tx, ty, tw_, th));
@@ -112,10 +115,10 @@ export function studios(A, o = {}) {
     text(svaraInom(dagar), ix + 10, y + 62, dagar <= 10 ? F.orange2 : F.dim);
     // svaren
     rect(x + 240, y + 3, 128, 68, F.panel);
-    knapp(ax, y + 5, 60, 12, $t`JA · ${proc(LICENS)}`, { stil: 'gron', namn: 'studios-ja-' + i, klick: () => gjort(svara(G, f.id, 'ja'), () => { A.ljud('mynt'); meddela($t`AVTAL! ${titel} KOMMER OM CA ${Math.round(utvecklingsdagar(s.stj) / 30)} MÅNADER.`); }) });
+    knapp(ax, y + 4, 60, 16, $t`JA · ${proc(LICENS)}`   /* u5: JA och NEJ 16 bildpunkter */, { stil: 'gron', namn: 'studios-ja-' + i, klick: () => gjort(svara(G, f.id, 'ja'), () => { A.ljud('mynt'); firaAvtal(f, s, $t`AVTAL! ${titel} KOMMER OM CA ${Math.round(utvecklingsdagar(s.stj) / 30)} MÅNADER.`); }) });
     // NEJ frågar en gång till (spelet går till en rival); bekräftelsen gäller i tre sekunder
     const saker = () => !!bekrNej && bekrNej.id === f.id && A.t - bekrNej.t < 3;
-    knapp(ax + 64, y + 5, 58, 12, saker() ? $t('SÄKER?') : $t('NEJ'), { stil: saker() ? 'rod' : 'dim', namn: 'studios-nej-' + i, klick: () => {
+    knapp(ax + 64, y + 4, 58, 16, saker() ? $t('SÄKER?') : $t('NEJ'), { stil: saker() ? 'rod' : 'dim', namn: 'studios-nej-' + i, klick: () => {
       if (!saker()) { bekrNej = { id: f.id, t: A.t }; return; }
       bekrNej = null; gjort(svara(G, f.id, 'nej'), () => meddela($t`${titel} GÅR TILL EN RIVAL.`, F.orange));
     } });
@@ -125,9 +128,9 @@ export function studios(A, o = {}) {
     text($t`${proc(chans)} CHANS ATT DE SÄGER JA`, ax, y + 32, chans >= 0.75 ? F.gron2 : chans >= 0.45 ? F.guld : F.rod2);
     knapp(ax, y + 40, 122, 11, $t`FÖRHANDLA · ${proc(licens)}`, { stil: 'bla', namn: 'studios-forhandla-' + i, klick: () => gjort(svara(G, f.id, 'forhandla', { licens }), (r) => {
       if (r.nej) { A.ljud('fel'); meddela($t`${snamn} SA NEJ – ${titel} GÅR TILL EN RIVAL.`, F.rod); }
-      else { A.ljud('mynt'); meddela($t`AVTAL PÅ ${proc(licens)}! ${titel} KOMMER OM CA ${Math.round(utvecklingsdagar(s.stj) / 30)} MÅNADER.`); }
+      else { A.ljud('mynt'); firaAvtal(f, s, $t`AVTAL PÅ ${proc(licens)}! ${titel} KOMMER OM CA ${Math.round(utvecklingsdagar(s.stj) / 30)} MÅNADER.`); }
     }) });
-    knapp(ax, y + 55, 122, 12, $t`EXKLUSIVT · ${kr(ex, true)}`, { stil: 'lila', av: G.bolag.kassa < ex, namn: 'studios-exklusivt-' + i, klick: () => gjort(svara(G, f.id, 'exklusivt'), () => { A.ljud('mynt'); meddela($t`EXKLUSIVT! ${titel} KOMMER BARA TILL DINA KONSOLER.`); }) });
+    knapp(ax, y + 55, 122, 12, $t`EXKLUSIVT · ${kr(ex, true)}`, { stil: 'lila', av: G.bolag.kassa < ex, namn: 'studios-exklusivt-' + i, klick: () => gjort(svara(G, f.id, 'exklusivt'), () => { A.ljud('mynt'); firaAvtal(f, s, $t`EXKLUSIVT! ${titel} KOMMER BARA TILL DINA KONSOLER.`); }) });
   }
   // inga förfrågningar: vad studiorna kräver och när de hör av sig
   function tomt() {

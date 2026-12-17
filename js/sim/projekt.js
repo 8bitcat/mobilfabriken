@@ -79,7 +79,7 @@ function startaBuggjakt(G, pr) {
   pr.fas = 'buggjakt'; pr.hittade = n; pr.buggar += n; pr.jaktDag = 0; pr.jaktStart = pr.buggar;
   if (!pr.buggar) { blirKlar(G, pr); return; }
   nyhet(G, 'DU', $t`TESTARNA HITTADE ${n} BUGGAR I ${pr.design.namn}. NU BÖRJAR BUGGJAKTEN.`);
-  signal(G, 'toast', { text: $t`BUGGJAKT! ${pr.buggar} BUGGAR I ${pr.design.namn}`, farg: 'rod' });
+  signal(G, 'toast', { text: $t`BUGGJAKT! ${pr.buggar} BUGGAR I ${pr.design.namn}`, farg: 'rod', projekt: pr.id, bugg: true });
 }
 function dagligBuggjakt(G, pr) {
   const v = kontorsVarden(G), mf = moralFaktor(G), test = verktygF(G, 'test');

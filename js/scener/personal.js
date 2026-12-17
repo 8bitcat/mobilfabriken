@@ -95,14 +95,15 @@ export function personal(A) {
         else text($t`ALLA ${v.platser} BORD I HUVUDKONTORET ÄR UPPTAGNA`, 199, y0, F.rod2);
         y0 += 10;
       }
-      lista(196, y0, 182, 198 - y0, G.kandidater.length, 26, (i, y) => {
+      // Carls val 17 dec (rapporten u2): ANSTÄLL är 16 bildpunkter hög, så raden är 30 i stället för 24
+      lista(196, y0, 182, 198 - y0, G.kandidater.length, 32, (i, y) => {
         const p = G.kandidater[i], roll = ROLLER[p.roll];
-        rect(198, y, 176, 24, F.panel2); rect(198, y, 2, 24, roll.farg);
+        rect(198, y, 176, 30, F.panel2); rect(198, y, 2, 30, roll.farg);
         byst(ctx, p.look, 202, y + 1);
         person(p, roll, 229, y);
         stjarnor(229, y + 16, p.stjarnor, 5);
         text($t`${kr(p.lon)}/MÅN`, 372, y + 3, F.dim, { just: 'h' });
-        knapp(330, y + 13, 42, 9, $t('ANSTÄLL'), { stil: 'gron', klick: () => gjort(anstall(G, p.id)), av: !lediga, namn: 'anstall-' + i });
+        knapp(326, y + 12, 46, 16, $t('ANSTÄLL'), { stil: 'gron', klick: () => gjort(anstall(G, p.id)), av: !lediga, namn: 'anstall-' + i });
       }, skK);
       if (fel) { rect(0, 192, W, 9, F.rod); text(fel, W / 2, 194, F.text, { just: 'c' }); }
       hud(A); flikrad(A, 'personal');

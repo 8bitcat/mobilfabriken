@@ -93,6 +93,8 @@ export function valChans(G, s, m) {
 export function manadsForfragningar(G) {
   const eff = aktivaEffekter(G), malen = mal(G);
   if (!malen.length) return;
+  // u8 (Carls val 17 dec): medan guiden pågår knackar ingen studio på förrän kapitlet STUDIOS har börjat
+  const h = G.handledning; if (h && !h.klar && !h.av && h.steg > 0 && !G.flaggor?.studioKap) return;
   // gamla förfrågningar som ingen svarade på: spelet går till en rival
   for (const f of [...G.k.forfragningar]) if (G.dag >= f.slutDag) { G.k.forfragningar = G.k.forfragningar.filter((x) => x !== f); tillRival(G, spelAv(f.spel), 'SVARADE ALDRIG'); andraRelation(G, f.studio, -1); }
   const kandidater = ledigaSpel(G).filter((s) => relation(G, s.studio) > -2).sort((a, b) => b.ar - a.ar || b.stj - a.stj);

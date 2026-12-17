@@ -79,20 +79,25 @@ export function lansering(A, o = {}) {
       else text($t('INGEN REKLAM'), RX + 249, 78, F.dim, { just: 'h' });
       if (G.inventarie.influencer) { knapp(RX + 160, 86, 89, 9, influencer ? $t('INFLUENCER: PÅ') : $t('ANVÄND INFLUENCER'), { stil: influencer ? 'rosa' : 'dim', klick: () => { influencer = !influencer; } }); }
       // 3. produktion
-      const rub = $t('3. PRODUKTION'), rw = text(rub, RX, 113, F.text);
-      text(konsol ? $t`FÖRSTA PARTIET: ${FORSTA_PARTI} KONSOLER · ${kr(k.parti)}` : $t`FÖRSTA PARTIET: ${FORSTA_PARTI} ST · ${kr(k.parti)}`, RX, 121, F.text);   // ST: enheten kan vara en laptop eller hörlurar
-      // 🏭 s7 (0.14.0): leverantören, från den andra lanseringen (guiden har bara BRA)
+      const rub = $t('3. PRODUKTION'), rw = text(rub, RX, 113, F.text) || tw(rub);
+      const parti = konsol ? $t`FÖRSTA PARTIET: ${FORSTA_PARTI} KONSOLER · ${kr(k.parti)}` : $t`FÖRSTA PARTIET: ${FORSTA_PARTI} ST · ${kr(k.parti)}`;   // ST: enheten kan vara en laptop eller hörlurar
+      const forklaring = lev === 'billig' ? [$t('15 % BILLIGARE · RISK: SEN LEVERANS ELLER ÅTERKALLELSE'), F.orange2] : lev === 'premium' ? [$t('15 % DYRARE · +0,1 I BETYG · INGA RISKER'), F.guld] : [$t('NYA PARTIER BESTÄLLS AUTOMATISKT NÄR LAGRET TAR SLUT.'), F.dim];
+      let dy = 0;
+      // 🏭 s7 (0.14.0): leverantören, från den andra lanseringen (guiden har bara BRA). Carls val 17 dec (rapporten u3):
+      // en egen rad med knappar som är 16 bildpunkter höga och har procenten på sig; första partiet står bredvid rubriken.
       if (G.bolag.lanseringar >= 1) {
-        text(kapa($t('LEVERANTÖR'), 96 - (rw || tw(rub)) - 6), RX + 96, 113, F.dim, { just: 'h' });
-        LEVERANTORER.forEach((l, i) => knapp(RX + 100 + i * 52, 111, 50, 9, l.namn, { stil: lev === l.id ? (l.id === 'billig' ? 'orange' : l.id === 'premium' ? 'guld' : 'bla') : 'dim', namn: 'lansering-lev-' + l.id, klick: () => { lev = l.id; } }));
+        text(kapa(parti, 254 - rw - 8), RX + rw + 8, 113, F.dim);
+        LEVERANTORER.forEach((l, i) => knapp(RX + i * 86, 121, 82, 16, l.namn + ({ billig: ' -15 %', premium: ' +15 %' }[l.id] || ''), { stil: lev === l.id ? (l.id === 'billig' ? 'orange' : l.id === 'premium' ? 'guld' : 'bla') : 'dim', namn: 'lansering-lev-' + l.id, klick: () => { lev = l.id; } }));
+        // förklaringen får plats när inget lån eller fel ska visas längre ner
+        if (k.kvar >= 0 && !fel) { text(kapa(forklaring[0], 254), RX, 140, forklaring[1]); dy = 8; }
+      } else {
+        text(parti, RX, 121, F.text);
+        text(kapa(forklaring[0], 254), RX, 129, forklaring[1]);
       }
-      if (lev === 'billig') text(kapa($t('15 % BILLIGARE · RISK: SEN LEVERANS ELLER ÅTERKALLELSE'), 254), RX, 129, F.orange2);
-      else if (lev === 'premium') text(kapa($t('15 % DYRARE · +0,1 I BETYG · INGA RISKER'), 254), RX, 129, F.guld);
-      else text($t('NYA PARTIER BESTÄLLS AUTOMATISKT NÄR LAGRET TAR SLUT.'), RX, 129, F.dim);
       // summa
-      text($t`FABRIK ${kr(k.fabrik, true)}  +  REKLAM ${kr(k.kamp.pris, true)}  +  FÖRSTA PARTIET ${kr(k.parti, true)}`, RX, 141, F.dim);
-      textB($t`LANSERING TOTALT: ${kr(k.total)}`, RX, 150, F.text);
-      text($t`DU HAR ${kr(G.bolag.kassa)} · ${kr(k.kvar)} KVAR EFTER LANSERINGEN`, RX, 162, k.kvar < 0 ? F.rod2 : F.dim);
+      text($t`FABRIK ${kr(k.fabrik, true)}  +  REKLAM ${kr(k.kamp.pris, true)}  +  FÖRSTA PARTIET ${kr(k.parti, true)}`, RX, 141 + dy, F.dim);
+      textB($t`LANSERING TOTALT: ${kr(k.total)}`, RX, 150 + dy, F.text);
+      text($t`DU HAR ${kr(G.bolag.kassa)} · ${kr(k.kvar)} KVAR EFTER LANSERINGEN`, RX, 162 + dy, k.kvar < 0 ? F.rod2 : F.dim);
       // räcker inte pengarna ens utan reklam kommer inget nödlån (kassan går aldrig under noll) – banken
       // erbjuder lånet här i stället, lika mycket som behövs (hela 500 000), 10 % ränta som nödlånet
       const k0 = kamp === 'ingen' ? k : k.kvar < 0 ? lanseringsKalkyl(G, pr.id, 'ingen') : null;

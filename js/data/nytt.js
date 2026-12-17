@@ -6,6 +6,13 @@ import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
 
 export const NYTT = [
+  // 0.15.0 (Carls val i Console Empires apprapport 17 dec): knapparna, lapparna och guiden (u1–u5, m5–m23, a1–a4)
+  { v: '0.15.0', rubrik: $t('TYDLIGARE GUIDE OCH STÖRRE KNAPPAR'), rader: [
+    APPLAGE === 'konsol' ? $t('STÖRRE KNAPPAR I BYGG, PERSONAL, DESIGNERN OCH STUDIOS') : $t('STÖRRE KNAPPAR I BYGG, PERSONAL OCH DESIGNERN'),
+    $t('LEVERANTÖREN HAR EGNA KNAPPAR PÅ LANSERINGSDAGEN'),
+    $t('LAPPARNA KOMMER EN I TAGET OCH LÄGGER SIG ALDRIG ÖVER MIO'),
+    ...(APPLAGE === 'konsol' ? [$t('KONSOLEN ÅKER UPP PÅ SCENEN I SHOWEN'), $t('AVTALEN MED STUDIORNA FIRAS, OCH GUIDEN SLUTAR MED ETT FIRANDE')] : []),
+  ] },
   // miljöslingorna gäller bara konsolspelet (telefonspelets kontorsslinga väntar på Carls OK). Självuppdateringen har
   // bara verkstaden (CC0); kontorets slingor (Sonniss) kommer med nästa App Store-bygge, så de nämns inte här.
   ...(APPLAGE === 'konsol' ? [{ v: '0.14.1', rubrik: $t('MILJÖLJUD'), rader: [

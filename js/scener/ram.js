@@ -7,6 +7,7 @@ import { $t, LANG_INFO } from '../core/i18n.js';
 import { arSupporter } from '../core/kop.js';
 import { butikSyns, tillButiken } from '../core/butikslank.js';
 
+let fartRutaVisad = false;   // rutan «16× FART MED SUPPORTER» högst en gång per spelpass (u1)
 export const INNEHALL = { y: 14, h: 188 };   // ytan mellan HUD och flikrad
 export const FLIKAR = [
   { id: 'kontor', namn: $t('KONTOR'), ikon: 'hus' },
@@ -98,7 +99,9 @@ function hudRita(A) {
   ikon('spela', fx + 3, 7, pausad ? F.dim : F.text);
   text(visa >= 16 ? '16×' : visa + '×', fx + 18, 9, pausad ? F.dim : F.text, { just: 'c' });
   hit(fx, 0, fw, H_, { klick: () => {
-    if (!sup && G.fart === 8 && butikSyns()) G.ko.push({ typ: 'brist', vad: 'fart', dag: G.dag });
+    // Carls val 17 dec (rapporten u1): ingen Supporter-ruta under guiden och högst en per spelpass
+    const h = G.handledning, guide = !!(h && !h.klar && !h.av && h.steg > 0);
+    if (!sup && G.fart === 8 && butikSyns() && !guide && !fartRutaVisad) { fartRutaVisad = true; G.ko.push({ typ: 'brist', vad: 'fart', dag: G.dag }); }
     A.sattFart(nastaFart(G, sup));
   }, namn: 'fart' });
   // handledningen och robotarna pekar på fartknappen med fart-1 … fart-8 (den stegar dit)

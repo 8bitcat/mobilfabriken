@@ -7,7 +7,7 @@
 import { U, F, W, H, CH, markS, rect, ram, text, textB, knapp, panel, ikon, hit, inne, stycke, radbryt, kapa, morkna, mixa, ljusa, tw, BIG } from '../core/ui.js';
 import { personSprite } from '../core/people.js';
 import * as Vy3d from '../telefon/vy3d.js';
-import { LICENS } from '../sim/konsol.js';
+import { LICENS, manadsForfragningar } from '../sim/konsol.js';
 import { datumText, forstaIManaden } from '../sim/bas.js';
 import { $t, $n } from '../core/i18n.js';
 import { dolda } from './ram.js';
@@ -59,7 +59,7 @@ export const K_STEG = [
   null,
   STEG[1], STEG[2], STEG[3], STEG[4],
   { kap: 'TEAM', rubrik: $n('ANSTÄLL 2 PERSONER'), text: $t('VERA ÄR FORSKARE – HON GÖR KONSOLERNA BÄTTRE. LYKKE ÄR SPELUTVECKLARE – HON GÖR SPELET PANG! ANSTÄLL BÅDA.'), mal: anstallMal, klar: (A) => A.G.personal.length >= 2 },
-  { kap: 'DESIGN', rubrik: $n('DAGS ATT RITA'), text: $t('KLICKA PÅ DESIGN.'), texter: { kontor: $t('TRYCK PÅ DESIGNA TELEFON.') }, mal: () => stor('flik-design'), klar: (A) => A.scenNamn === 'design' || A.G.projekt.length > 0 },
+  { kap: 'DESIGN', rubrik: $n('DAGS ATT RITA'), text: $t('KLICKA PÅ DESIGN.'), texter: { kontor: $t('TRYCK PÅ DESIGNA KONSOL.') }, mal: () => stor('flik-design'), klar: (A) => A.scenNamn === 'design' || A.G.projekt.length > 0 },
   { kap: 'DESIGN', rubrik: $n('DIN FÖRSTA KONSOL'), text: $t('BLÄDDRA MED FORTSÄTT ELLER HOPPA TILL GRANSKNINGEN, OCH TRYCK STARTA UTVECKLING. PANG! FÖLJER MED I LÅDAN.'), mal: () => (markS('design-starta') ? 'design-starta' : 'design-hoppa'), bygge: 'design', klar: (A) => A.G.projekt.length > 0 || A.G.produkter.length > 0 },
   { kap: 'LANSERA', rubrik: $n('SPOLA FRAM TIDEN'), text: (A) => (kBygge(A.G)?.design.packin ? $t`FÖRST BYGGS HÅRDVARAN, SEDAN GÖR ${utvecklare(A.G)} SPELET ${mening(kBygge(A.G).design.packin.titel)} TRYCK PÅ FARTKNAPPEN TILLS DET STÅR 4×.` : $t('TEAMET BYGGER NU KONSOLEN. TRYCK PÅ FARTKNAPPEN TILLS DET STÅR 4×.')),
     mal: 'fart-4', bygge: true, klar: (A) => (A.G.fart >= 4 && A.G.projekt.length > 0) || A.G.projekt.some((p) => p.status === 'klar') || A.G.produkter.length > 0 },
@@ -130,6 +130,9 @@ export function ritaHandledning(A, dt) {
   if (kb && !G.projekt.length && !G.produkter.length && !(kb === 'design' && A.scenNamn === 'design')) h.steg = K_RITA;
   let s = lista[h.steg];
   if (!s) { h.klar = true; return; }
+  // Carls val 17 dec (rapporten u8): studiorna knackar på först när kapitlet STUDIOS börjar (sim/konsol.js väntar på
+  // flaggan). Då frågar de direkt, så att barnet inte behöver vänta en månad på första kortet.
+  if (konsol && h.steg >= K_STUDIOS && !G.flaggor.studioKap) { G.flaggor.studioKap = true; if (!G.k.forfragningar.length) manadsForfragningar(G); }
   if (s.klar(A)) {
     h.steg++; A.ljud('klick');
     // 📊 statistiken (js/stats8.js): kapitlen BYGG, TEAM och DESIGN klara, och hela handledningen = intro_klar
@@ -137,7 +140,8 @@ export function ritaHandledning(A, dt) {
     if (h.steg >= lista.length) {
       h.klar = true; G.flaggor.handledningKlar = true; globalThis.stats8?.h('intro_klar');
       // 0.13.0 (apprapporten m16): guiden slutar med ett firande i stället för att tyst ta slut
-      if (!konsol) G.ko.push({ typ: 'firande', ljud: 'klar', konfetti: true });
+      // Carls val 17 dec (rapporten m20): också i Console Empire, med första avtalet
+      G.ko.push({ typ: 'firande', ljud: 'klar', konfetti: true });
     }
     return;
   }

@@ -181,6 +181,9 @@ try {
   await mio(vart); await vanta(300); await bild('studios');
   ok((await steg()) === 'SÄG JA!', 'Mio säger SÄG JA! i STUDIOS');
   await mio('studios-ja-0'); await vanta(400); await bild('avtal');
+  // 0.15.0 (rapporten a4): avtalet firas med ett kort – KUL! stänger det
+  ok(await page.evaluate(() => !!window.__U.mark['stor-ok']), 'avtalet firas med ett kort (KUL!)');
+  await klicka('stor-ok'); await vanta(200);
   L = await lage();
   ok(L.avtal >= 1 && L.studiospel.length >= 1, `första avtalet: ${L.studiospel.join(', ')}`);
   ok(L.rubrik === 'UPPFINN NY TEKNIK', 'nästa kapitel: VÄX');

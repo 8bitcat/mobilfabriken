@@ -10,6 +10,7 @@ import { KATEGORIER, KATALOG, MOBEL } from '../data/katalog.js';
 import { kontorAv } from '../data/varld.js';
 import { kontorsVarden, placera, taBort, lastOk } from '../sim/kontor.js';
 import { kr, dec, proc } from '../sim/bas.js';
+import { kollaMal } from '../sim/mal.js';
 import { $t } from '../core/i18n.js';
 
 const TUMMAR = new Map();
@@ -39,7 +40,7 @@ export function bygg(A, o = {}) {
   const G = A.G;
   let kat = o.kategori || 'bord', vald = null, valdPlats = o.plats || null, sk = 0, fel = '', kamera = 0, kameraY = 0, drag = null;
   if (o.plats && o.plats.typ === 'bord') kat = 'bord';
-  const gjort = (r) => { if (!r || !r.ok) { fel = r?.fel || $t('GICK INTE'); A.ljud('fel'); return false; } fel = ''; A.ljud('mynt'); return true; };
+  const gjort = (r) => { if (!r || !r.ok) { fel = r?.fel || $t('GICK INTE'); A.ljud('fel'); return false; } fel = ''; A.ljud('mynt'); kollaMal(G); return true; };   // u6: MÅL 1 (2 BORD) bockas av direkt, inte först när tiden går
   function platsKlick(p) {
     if (vald) {
       const m = MOBEL[vald];
@@ -87,19 +88,20 @@ export function bygg(A, o = {}) {
         }
       }
       // paletten
-      const py = 148;
-      rect(0, py, W, 54, 0x0a0d1a); rect(0, py, W, 1, F.orange);
+      // Carls val 17 dec (rapporten u2): kategorierna och KLAR är 16 bildpunkter höga, så paletten börjar 7 högre upp
+      const py = 141, KH = 16, ky = py + 20;
+      rect(0, py, W, 61, 0x0a0d1a); rect(0, py, W, 1, F.orange);
       // förrådet har en egen knapp längst till vänster (i kategoriraden fick den aldrig plats)
-      knapp(1, py + 2, 49, 9, $t`FÖRRÅD ${G.kontor.forrad.length}`, { stil: 'orange', aktiv: kat === 'forrad', klick: () => { kat = 'forrad'; sk = 0; vald = null; }, namn: 'bygg-forrad' });
+      knapp(1, py + 2, 49, KH, $t`FÖRRÅD ${G.kontor.forrad.length}`, { stil: 'orange', aktiv: kat === 'forrad', klick: () => { kat = 'forrad'; sk = 0; vald = null; }, namn: 'bygg-forrad' });
       let cx = 54;
-      for (const c of KATEGORIER) { const cn = $t(c.namn), w = tw(cn) + 6; if (cx + w > W - 30) break; knapp(cx, py + 2, w, 9, cn, { stil: 'dim', aktiv: kat === c.id, klick: () => { kat = c.id; sk = 0; vald = null; }, namn: 'bygg-kat-' + c.id }); cx += w + 2; }
-      knapp(W - 28, py + 2, 26, 9, $t('KLAR'), { stil: 'gron', klick: () => A.go('kontor'), namn: 'bygg-klar' });
+      for (const c of KATEGORIER) { const cn = $t(c.namn), w = tw(cn) + 6; if (cx + w > W - 30) break; knapp(cx, py + 2, w, KH, cn, { stil: 'dim', aktiv: kat === c.id, klick: () => { kat = c.id; sk = 0; vald = null; }, namn: 'bygg-kat-' + c.id }); cx += w + 2; }
+      knapp(W - 30, py + 2, 28, KH, $t('KLAR'), { stil: 'gron', klick: () => A.go('kontor'), namn: 'bygg-klar' });
       const varor = kat === 'forrad' ? [...new Set(G.kontor.forrad)].map((id) => MOBEL[id]).filter(Boolean) : KATALOG.filter((m) => m.kat === kat);
       const kw = 48, maxSk = Math.max(0, varor.length * kw - (W - 8));
       sk = Math.max(0, Math.min(maxSk, sk));
-      ctx.save(); ctx.beginPath(); ctx.rect(4, py + 13, W - 8, 40); ctx.clip();
+      ctx.save(); ctx.beginPath(); ctx.rect(4, ky, W - 8, 40); ctx.clip();
       varor.forEach((m, i) => {
-        const x = 4 + i * kw - sk, y = py + 13;
+        const x = 4 + i * kw - sk, y = ky;
         if (x > W || x + kw < 0) return;
         const las = !lastOk(G, m), iForrad = G.kontor.forrad.includes(m.id), rad = iForrad || G.bolag.kassa >= m.pris;
         const aktiv = (G.kontor.golvtyp === m.id || G.kontor.vaggtyp === m.id);
@@ -116,11 +118,11 @@ export function bygg(A, o = {}) {
         else text(iForrad ? $t('I FÖRRÅDET') : m.pris ? kr(m.pris, true) : $t('GRATIS'), x + 2, y + 34, iForrad ? F.bla2 : !m.pris ? F.gron2 : rad ? F.text : F.rod2);
       });
       ctx.restore();
-      if (kat === 'forrad' && !varor.length) stycke($t('FÖRRÅDET ÄR TOMT. HIT HAMNAR MÖBLER SOM DU LÄGGER UNDAN ELLER SOM INTE FÅR PLATS VID EN FLYTT.'), 8, py + 22, W - 16, F.dim);
-      if (maxSk > 0) hit(4, py + 13, W - 8, 40, { hjul: (dy) => { sk += dy * 2; }, block: false });
-      if (maxSk > 0) { knapp(0, py + 22, 6, 18, '<', { klick: () => { sk -= kw * 3; } }); knapp(W - 6, py + 22, 6, 18, '>', { klick: () => { sk += kw * 3; } }); }
-      if (vald) { const m = MOBEL[vald]; const t = { bord: $t('TRYCK PÅ EN GRÖN ARBETSPLATS'), dator: $t('TRYCK PÅ ETT BORD FÖR NY DATOR'), stol: $t('TRYCK PÅ ETT BORD FÖR NY STOL'), golv: $t('TRYCK PÅ EN GRÖN GOLVPLATS'), vagg: $t('TRYCK PÅ EN GRÖN PLATS PÅ VÄGGEN') }[m.plats]; rect(0, 136, W, 10, F.gron); text(t + ' · ' + $t(m.namn) + ' · ' + (m.pris ? kr(m.pris) : $t('GRATIS')), W / 2, 138, F.text, { just: 'c' }); }
-      if (fel) { rect(0, 126, W, 10, F.rod); text(fel, W / 2, 128, F.text, { just: 'c' }); }
+      if (kat === 'forrad' && !varor.length) stycke($t('FÖRRÅDET ÄR TOMT. HIT HAMNAR MÖBLER SOM DU LÄGGER UNDAN ELLER SOM INTE FÅR PLATS VID EN FLYTT.'), 8, ky + 9, W - 16, F.dim);
+      if (maxSk > 0) hit(4, ky, W - 8, 40, { hjul: (dy) => { sk += dy * 2; }, block: false });
+      if (maxSk > 0) { knapp(0, ky + 9, 6, 18, '<', { klick: () => { sk -= kw * 3; } }); knapp(W - 6, ky + 9, 6, 18, '>', { klick: () => { sk += kw * 3; } }); }
+      if (vald) { const m = MOBEL[vald]; const t = { bord: $t('TRYCK PÅ EN GRÖN ARBETSPLATS'), dator: $t('TRYCK PÅ ETT BORD FÖR NY DATOR'), stol: $t('TRYCK PÅ ETT BORD FÖR NY STOL'), golv: $t('TRYCK PÅ EN GRÖN GOLVPLATS'), vagg: $t('TRYCK PÅ EN GRÖN PLATS PÅ VÄGGEN') }[m.plats]; rect(0, py - 12, W, 10, F.gron); text(t + ' · ' + $t(m.namn) + ' · ' + (m.pris ? kr(m.pris) : $t('GRATIS')), W / 2, py - 10, F.text, { just: 'c' }); }
+      if (fel) { rect(0, py - 22, W, 10, F.rod); text(fel, W / 2, py - 20, F.text, { just: 'c' }); }
       hud(A); flikrad(A, 'bygg');
     },
   };

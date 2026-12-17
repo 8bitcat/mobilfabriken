@@ -102,7 +102,8 @@ export function show(A, o = {}) {
       t += dt;
       // 0.13.0 (apprapporten a3): telefonen saktar in från 4,4 s och står med framsidan mot publiken när betyget
       // landar (5,6 s) – yaw 0 är framsidan
-      if (t < 4.4 || konsol) spin += dt * (t < 3 ? 2.5 : 0.8);
+      // Carls val 17 dec (rapporten a3): också konsolen vrider sig mot publiken innan betyget landar
+      if (t < 4.4) spin += dt * (t < 3 ? 2.5 : 0.8);
       else {
         if (vrid == null) { const v = 2 * Math.PI, d0 = ((Math.ceil(spin / v) * v - spin) + v) % v; vrid = { fran: spin, d: d0 < 0.3 ? d0 + v : d0 }; }
         const f = Math.min(1, (t - 4.4) / 1.2); spin = vrid.fran + vrid.d * (1 - Math.pow(1 - f, 3));
@@ -122,7 +123,18 @@ export function show(A, o = {}) {
       textB(kapa(p.namn, 112), SX, 28, F.guld, { just: 'c', k: 2, skugga: 0x8a2a6a });
       // telefonen på podiet (en konsol är bredare och låg, och visar spelet i lådan under namnet)
       if (konsol) {
-        visaKonsol({ x: SX - 58, y: 75, w: 116, h: 76 }, p.design, { vy: 'auto', spin, pitch: 0.28, pixel: G.installningar.telefon === 'pixel', ctx });
+        // a3: konsolen åker upp på podiet medan ridån går upp, och strålkastarna träffar den när betyget landar (5,6 s)
+        const upp = Math.min(1, Math.max(0, (t - 1.4) / 1.6)), dy = Math.round((1 - (1 - Math.pow(1 - upp, 3))) * 46);
+        if (t > 5.6) {
+          const ljus = Math.min(1, (t - 5.6) / 0.3), puls = 1 + Math.sin((t - 5.6) * 3) * 0.08;
+          ctx.save(); ctx.globalAlpha = 0.16 * ljus * puls; ctx.fillStyle = '#fff1b8';
+          for (const kx of [8, 224]) { ctx.beginPath(); ctx.moveTo(kx, 0); ctx.lineTo(kx + 12, 0); ctx.lineTo(SX + 44, 150); ctx.lineTo(SX - 44, 150); ctx.closePath(); ctx.fill(); }
+          ctx.globalAlpha = 0.28 * ljus; ctx.beginPath(); ctx.ellipse(SX, 148, 56, 6, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, 151); ctx.clip();
+        visaKonsol({ x: SX - 58, y: 75 + dy, w: 116, h: 76 }, p.design, { vy: 'auto', spin, pitch: 0.28, pixel: G.installningar.telefon === 'pixel', ctx });
+        ctx.restore();
         if (p.packin) {
           const s = $t`MED ${kapa(p.packin.titel, 80)} I LÅDAN`, st = t > 5.8 ? '★'.repeat(p.packin.stj || 1) : '', sw = st ? tw(st) + 4 : 0, x0 = Math.round(SX - (tw(s) + sw) / 2);
           text(s, x0, 46, F.lila2); if (st) text(st, x0 + tw(s) + 4, 46, F.guld);
