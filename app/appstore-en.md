@@ -13,12 +13,12 @@ Smartphone Empire: Tycoon
 
 **Subtitle** (max 30)
 ```
-Design Phones, Run a Business
+Phone Business Simulator
 ```
 
 **Promotional Text** (max 170)
 ```
-Start a phone company in a garage in 2007, design smartphones in real 3D, launch them on stage and grow from a garage to a headquarters.
+New: a daily challenge with rewards every day and Game Center leaderboards. Start a phone company in a garage in 2007 and grow it into a tech empire by 2035.
 ```
 
 **Description** (max 4,000)
@@ -34,25 +34,28 @@ Your team builds the phone – blue dots of quality, red bugs to fix. Pick an ad
 SELL WEEK BY WEEK
 Watch sales, cut the price, go viral, release update 1.1 – and keep an eye on the rivals who launch new models every year. The holiday rush, the financial crisis and the chip shortage all hit.
 
-RESEARCH 2007–2026
-A technology tree with 144 inventions, year by year: touch screens, apps, selfie cameras, 5G, foldables. New devices too – tablets, laptops, smartwatches and earbuds.
+RESEARCH 2007–2035
+A technology tree with 189 inventions, year by year: touch screens, apps, selfie cameras, 5G, foldables – and then invented future tech like rollable screens, 6G, quantum chips and graphene batteries. New devices too – tablets, laptops, smartwatches and earbuds.
 
 GROW THE COMPANY
 Hire researchers and bug fixers, keep morale up and furnish the office with sixty pieces of furniture. Move from the garage to a small office, an office floor, a studio and a headquarters. Conquer Europe, America and Asia.
 
+NEW EVERY DAY
+The daily challenge pays out money and research points. Climb the Game Center leaderboards for best review score, phones sold and fastest to headquarters. Open your own stores in nine cities – a mall, a high street or a flagship store – and watch the queue on launch day. Pick a cheap, good or premium supplier, and meet rival CEOs who challenge you to a duel when you launch in the same week.
+
 Play in 15 languages: English, Swedish, Spanish, German, French, Polish, Italian, Portuguese, Dutch, Norwegian, Danish, Indonesian, Turkish, Vietnamese and Arabic.
 
-Pixel art, a guide named Mio who shows you the ropes, 28 goals, daily gifts and a museum of every phone you have made. No accounts and no ads. The game saves on your device and works offline. Optional purchases in the shop: investors, research packs, the Gold Pack and Supporter.
+Pixel art, a guide named Mio who shows you the ropes, 28 goals, daily gifts and a museum of every phone you have made. No accounts and no ads. The game saves on your device and works offline. Optional purchases in the shop: investors, research packs, the Gold Pack, Supporter and the Starter Pack.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
 ```
-mobile,cell,simulator,startup,company,manager,inventor,ceo,entrepreneur,tech,pixel,retro,strategy
+mobile,cell,startup,company,ceo,entrepreneur,inventor,tech,pixel,retro,strategy,manager,leaderboard
 ```
 
 **What's New** (max 500)
 ```
-Streaks: play several days in a row and your daily gifts grow, up to double. Friends: invite a friend with your code, compete company against company and see each other's launches. Notifications: a reminder when a gift is waiting, a heads-up when a friend launches and when the game gets new content. Clearer menus and a new shop that shows what helps your company right now.
+Game Center leaderboards: compete for the best review score, the most phones sold and the fastest trip to headquarters. Daily challenge: a new task every day with money and research points as reward. Open your own stores in nine cities, with a queue outside on launch day. Pick your supplier, face rival CEOs in duels and research all the way to 2035: rollable screens, 6G and quantum chips. Watch your phone's TV commercial after the show. Bigger buttons, a livelier office and a new Starter Pack.
 ```
 
 **Support URL**
@@ -77,7 +80,9 @@ New in 1.2: MORE GAMES (bottom of the start screen) lists our other apps and ope
 
 New in 1.3: shop entry points are clearer (a SHOP tab and gold + buttons next to cash and research points open the same shop as MENU → SHOP). Daily streaks make the daily gifts bigger. Notifications are optional: after the first product launch the game asks in its own dialog, and only a YES shows the iOS permission prompt. Local reminders (gift waiting, 3 and 7 days) are scheduled on the device. Push notifications are used only when a friend launches a product or a game update arrives; never for ads. Friends: COMPANY → FRIENDS shows a six-character code. INVITE A FRIEND shares a link (https://empire.8bitcat.io/k/CODE) that opens the app; ENTER A FRIEND'S CODE adds a rival manually. To test with two devices or one: enter any code shown on another device, or open smartphoneempire://kompis to reach the screen.
 
-The app has no accounts, no login and no ads. It sends anonymous usage statistics (a random app-generated ID, days used, game version and named game steps such as tutorial finished) to our own server stats.8bitcat.io (declared as Product Interaction and Device ID for Analytics, not linked to the user, no tracking). The game saves to local storage on the device and runs offline (three.js is bundled). Network use: StoreKit, an optional check for new game content on GitHub Pages, and our small server empire.8bitcat.io (Cloudflare) for the optional friends feature and push tokens. It stores only the in-game company name, a random code and in-game numbers; no names, e-mail, accounts or locations (declared as Gameplay Content, not linked to the user). All rival companies and products are invented names; no real logos or artwork are used.
+New in 1.4: Game Center leaderboards (best review score, phones sold, fastest to headquarters). The game asks to sign in to Game Center only after the first product launch; MENU → LEADERBOARDS then opens Game Center. Scores are sent with GameKit only; nothing else is shared. A new consumable, Starter Pack, is shown once as an offer card after the first launch show (tap TO THE OFFICE after the show) and for 48 hours as the top row in MENU → SHOP; the contents (cash, research points, the gold finish) are shown before purchase. Also new: a daily challenge (button above the office panel), own stores (COMPANY → STORES), a supplier choice on launch day, rival CEO duels and research up to 2035. The app does not use Game Center for multiplayer or chat.
+
+The app has no accounts of its own (Game Center is optional) and no ads. It sends anonymous usage statistics (a random app-generated ID, days used, game version and named game steps such as tutorial finished) to our own server stats.8bitcat.io (declared as Product Interaction and Device ID for Analytics, not linked to the user, no tracking). The game saves to local storage on the device and runs offline (three.js is bundled). Network use: StoreKit, an optional check for new game content on GitHub Pages, and our small server empire.8bitcat.io (Cloudflare) for the optional friends feature and push tokens. It stores only the in-game company name, a random code and in-game numbers; no names, e-mail, accounts or locations (declared as Gameplay Content, not linked to the user). All rival companies and products are invented names; no real logos or artwork are used.
 
 Contact: hello@8bitcat.io
 ```

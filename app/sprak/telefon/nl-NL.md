@@ -9,12 +9,12 @@ Smartphone Empire: Tycoon
 
 **Subtitle** (max 30)
 ```
-Bouw je eigen telefoonbedrijf
+Simulator: je telefoonbedrijf
 ```
 
 **Promotional Text** (max 170)
 ```
-Begin in 2007 een telefoonbedrijf in een garage, ontwerp smartphones in echt 3D, presenteer ze op het podium en groei van garage naar hoofdkantoor.
+Nieuw: elke dag een uitdaging met beloning en ranglijsten in Game Center. Begin in 2007 een telefoonbedrijf in een garage en bouw tot 2035 een tech-imperium.
 ```
 
 **Description** (max 4,000)
@@ -30,23 +30,26 @@ Je team bouwt de telefoon – blauwe stippen zijn kwaliteit, rode bugs moeten wo
 VERKOOP WEEK NA WEEK
 Volg de verkoop, verlaag de prijs, ga viraal, breng update 1.1 uit – en houd de concurrenten in de gaten, die elk jaar nieuwe modellen uitbrengen. De feestdagen, de financiële crisis en het chiptekort slaan toe.
 
-ONDERZOEK 2007–2026
-Een technologieboom met 144 uitvindingen, jaar na jaar: touchscreens, apps, selfiecamera's, 5G en vouwbare telefoons. En nieuwe apparaten – tablets, laptops, smartwatches en oordopjes.
+ONDERZOEK 2007–2035
+Een technologieboom met 189 uitvindingen, jaar na jaar: touchscreens, apps, selfiecamera's, 5G en vouwbare telefoons – en daarna verzonnen toekomsttechniek zoals oprolbare schermen, 6G, quantumchips en grafeenbatterijen. En nieuwe apparaten – tablets, laptops, smartwatches en oordopjes.
 
 LAAT HET BEDRIJF GROEIEN
 Neem onderzoekers en bugfixers aan, houd de moraal hoog en richt het kantoor in met zestig meubels. Verhuis van de garage naar een klein kantoor, een kantoorverdieping, een studio en een hoofdkantoor. Verover Europa, Amerika en Azië.
 
+ELKE DAG IETS NIEUWS
+De daguitdaging levert geld en onderzoekspunten op. Klim op de ranglijsten in Game Center: beste recensie, meeste verkochte telefoons en snelst naar het hoofdkantoor. Open eigen winkels in negen steden – winkelcentrum, winkelstraat of flagshipstore – en zie de rij op de lanceringsdag. Kies een goedkope, goede of premium leverancier en ontmoet de CEO's van je rivalen, die je uitdagen tot een duel als jullie in dezelfde week lanceren.
+
 Speel in 15 talen: Nederlands, Engels, Zweeds, Spaans, Duits, Frans, Pools, Italiaans, Portugees, Noors, Deens, Indonesisch, Turks, Vietnamees en Arabisch.
 
-Pixel art, een gids genaamd Mio die je op weg helpt, 28 doelen, dagelijkse cadeaus en een museum met elke telefoon die je hebt gemaakt. Geen accounts en geen advertenties. Het spel wordt op je apparaat bewaard en werkt offline. Optionele aankopen in de winkel: investeerders, onderzoekspakketten, het Goudpakket en Supporter.
+Pixel art, een gids genaamd Mio die je op weg helpt, 28 doelen, dagelijkse cadeaus en een museum met elke telefoon die je hebt gemaakt. Geen accounts en geen advertenties. Het spel wordt op je apparaat bewaard en werkt offline. Optionele aankopen in de winkel: investeerders, onderzoekspakketten, het Goudpakket, Supporter en het Startpakket.
 ```
 
 **Keywords** (max 100, commas without spaces)
 ```
-simulator,simulatie,telefoon,mobiel,bedrijf,ondernemer,business,pixel,retro,strategie,uitvinder
+simulatie,telefoon,mobiel,bedrijf,ondernemer,business,pixel,retro,strategie,uitvinder,ranglijst
 ```
 
 **What's New** (max 500)
 ```
-Reeksen: speel meerdere dagen achter elkaar en je dagelijkse cadeaus groeien, tot het dubbele. Vrienden: nodig een vriend uit met je code, strijd bedrijf tegen bedrijf en zie elkaars lanceringen. Meldingen: een herinnering als er een cadeau klaarligt, een seintje als een vriend lanceert en als het spel nieuwe inhoud krijgt. Duidelijkere menu's en een nieuwe winkel die laat zien wat je bedrijf nu helpt.
+Ranglijsten in Game Center: beste recensie, meeste verkochte telefoons en snelst naar het hoofdkantoor. Daguitdaging: elke dag een nieuwe opdracht met geld en onderzoekspunten als beloning. Eigen winkels in negen steden, met een rij op de lanceringsdag. Kies je leverancier, versla rivaliserende CEO's in duels en onderzoek door tot 2035: oprolbare schermen, 6G en quantumchips. Bekijk na de show de tv-reclame voor je telefoon. Grotere knoppen, een levendiger kantoor en een nieuw Startpakket.
 ```

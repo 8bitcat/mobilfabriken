@@ -1,0 +1,82 @@
+// 📈 p2: Product Page Optimization (PPO) för Smartphone Empire via App Store Connect API. Testet: samma fyra bilder
+// (app/store/ramar, ramar.mjs) men showen med betyget först i stället för 3D-designern. Hälften av besökarna i
+// en-US och sv ser varianten; övriga språk och iPad visar originalet. Apple granskar varianten innan testet kan starta.
+// Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut.
+//   node asc-ppo.mjs lista       testerna och deras läge
+//   node asc-ppo.mjs skapa       skapa testet «Showen först» med varianten och bilderna (om det inte finns)
+//   node asc-ppo.mjs starta      starta ett godkänt test (state READY_FOR_REVIEW → godkänt → started)
+import fs from 'fs';
+import path from 'path';
+import crypto from 'crypto';
+import { fileURLToPath } from 'url';
+
+const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6839119728';
+const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
+const RAMAR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'store', 'ramar');
+const NAMN = 'Showen först';
+const ORDNING = ['iphone-2-show.png', 'iphone-1-design-2020.png', 'iphone-3-kontor.png', 'iphone-4-forskning.png'];
+const LOKALER = { 'en-US': 'en', sv: '' };   // App Store-språk → mapp i app/store/ramar (svenskan i roten)
+const key = fs.readFileSync(KEYFILE, 'utf8');
+const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
+function jwt() {
+  const now = Math.floor(Date.now() / 1000);
+  const h = b64({ alg: 'ES256', kid: KID, typ: 'JWT' }), p = b64({ iss: ISS, iat: now - 60, exp: now + 1140, aud: 'appstoreconnect-v1' });
+  return `${h}.${p}.${crypto.sign('sha256', Buffer.from(`${h}.${p}`), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
+}
+const API = 'https://api.appstoreconnect.apple.com';
+async function call(method, p, body, forsok = 0) {
+  const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const txt = await r.text();
+  if (r.status === 429 && forsok < 6) { console.log(`  (Apple: för många anrop – väntar ${30 * (forsok + 1)} s)`); await new Promise((ok) => setTimeout(ok, 30_000 * (forsok + 1))); return call(method, p, body, forsok + 1); }
+  let j = null; try { j = JSON.parse(txt); } catch { /* tomt svar */ }
+  if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 700)}`); e.status = r.status; throw e; }
+  return j;
+}
+async function alla(p) { const out = []; let next = p; while (next) { const j = await call('GET', next); out.push(...(j.data || [])); next = j.links?.next || null; } return out; }
+const rel = (type, id) => ({ data: { type, id } });
+
+async function laddaUppBild(setId, fil) {
+  const buf = fs.readFileSync(fil), fileName = path.basename(fil);
+  const r = await call('POST', '/v1/appScreenshots', { data: { type: 'appScreenshots', attributes: { fileName, fileSize: buf.length }, relationships: { appScreenshotSet: rel('appScreenshotSets', setId) } } });
+  for (const op of r.data.attributes.uploadOperations) {
+    const h = {}; for (const x of op.requestHeaders) h[x.name] = x.value;
+    const u = await fetch(op.url, { method: op.method, headers: h, body: buf.subarray(op.offset, op.offset + op.length) });
+    if (!u.ok) throw new Error(`uppladdningen av ${fileName}: ${u.status} ${await u.text()}`);
+  }
+  await call('PATCH', `/v1/appScreenshots/${r.data.id}`, { data: { type: 'appScreenshots', id: r.data.id, attributes: { uploaded: true, sourceFileChecksum: crypto.createHash('md5').update(buf).digest('hex') } } });
+}
+const tester = () => alla(`/v1/apps/${APP}/appStoreVersionExperimentsV2?limit=50`);
+
+const cmd = process.argv[2] || 'lista';
+if (cmd === 'lista') for (const e of await tester()) console.log(`${e.attributes.name}: ${e.attributes.state} · ${e.attributes.trafficProportion} % · start ${e.attributes.startDate || '–'} (${e.id})`);
+if (cmd === 'skapa') {
+  let e = (await tester()).find((x) => x.attributes.name === NAMN);
+  if (!e) { e = (await call('POST', '/v2/appStoreVersionExperiments', { data: { type: 'appStoreVersionExperiments', attributes: { name: NAMN, platform: 'IOS', trafficProportion: 50 }, relationships: { app: rel('apps', APP) } } })).data; console.log(`+ test ${NAMN} (${e.id})`); }
+  const beh = await alla(`/v2/appStoreVersionExperiments/${e.id}/appStoreVersionExperimentTreatments`);
+  let t = beh[0];
+  if (!t) { t = (await call('POST', '/v1/appStoreVersionExperimentTreatments', { data: { type: 'appStoreVersionExperimentTreatments', attributes: { name: NAMN }, relationships: { appStoreVersionExperimentV2: rel('appStoreVersionExperiments', e.id) } } })).data; console.log(`+ variant (${t.id})`); }
+  const lok = await alla(`/v1/appStoreVersionExperimentTreatments/${t.id}/appStoreVersionExperimentTreatmentLocalizations`);
+  for (const [locale, mapp] of Object.entries(LOKALER)) {
+    let l = lok.find((x) => x.attributes.locale === locale);
+    if (!l) { l = (await call('POST', '/v1/appStoreVersionExperimentTreatmentLocalizations', { data: { type: 'appStoreVersionExperimentTreatmentLocalizations', attributes: { locale }, relationships: { appStoreVersionExperimentTreatment: rel('appStoreVersionExperimentTreatments', t.id) } } })).data; console.log(`  + ${locale}`); }
+    const set = (await alla(`/v1/appStoreVersionExperimentTreatmentLocalizations/${l.id}/appScreenshotSets`)).find((s) => s.attributes.screenshotDisplayType === 'APP_IPHONE_61')
+      || (await call('POST', '/v1/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: 'APP_IPHONE_61' }, relationships: { appStoreVersionExperimentTreatmentLocalization: rel('appStoreVersionExperimentTreatmentLocalizations', l.id) } } })).data;
+    const har = await alla(`/v1/appScreenshotSets/${set.id}/appScreenshots`);
+    if (har.length) {
+      // Apple kopierar originalets bilder in i varianten: sortera om dem (showen först) i stället för att ladda upp nya
+      const namn = (s) => s.attributes.fileName || '';
+      const ord = [...har].sort((a, b) => { const i = (s) => { const k = ORDNING.findIndex((f) => namn(s).includes(f.replace('.png', ''))); return k < 0 ? 99 : k; }; return i(a) - i(b); });
+      await call('PATCH', `/v1/appScreenshotSets/${set.id}/relationships/appScreenshots`, { data: ord.map((s) => ({ type: 'appScreenshots', id: s.id })) });
+      console.log(`  ${locale}: ordning ${ord.map(namn).join(', ')}`);
+      continue;
+    }
+    for (const f of ORDNING) { await laddaUppBild(set.id, path.join(RAMAR, mapp, f)); console.log(`  ${locale}: ${f}`); }
+  }
+  console.log('klart – varianten skickas till granskning med nästa inskick (reviewSubmissionItems → appStoreVersionExperimentV2)');
+}
+if (cmd === 'starta') {
+  const e = (await tester()).find((x) => x.attributes.name === NAMN);
+  if (!e) throw new Error('inget test ' + NAMN);
+  await call('PATCH', `/v2/appStoreVersionExperiments/${e.id}`, { data: { type: 'appStoreVersionExperiments', id: e.id, attributes: { started: true } } });
+  console.log(`✓ ${NAMN} startat`);
+}

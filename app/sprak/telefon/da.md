@@ -9,12 +9,12 @@ Smartphone Empire: Tycoon
 
 **Subtitle** (max 30)
 ```
-Byg dit eget mobilfirma
+Simulator: byg dit mobilfirma
 ```
 
 **Promotional Text** (max 170)
 ```
-Start et mobilfirma i en garage i 2007, design telefoner i ægte 3D, lancer dem på scenen og voks fra garage til hovedkontor.
+Nyt: dagens udfordring med belønning hver dag og toplister i Game Center. Start et mobilfirma i en garage i 2007, og byg et teknologiimperium frem til 2035.
 ```
 
 **Description** (max 4,000)
@@ -30,23 +30,26 @@ Dit team bygger telefonen – blå prikker er kvalitet, røde bugs skal rettes. 
 SÆLG UGE FOR UGE
 Følg salget, sæt prisen ned, gå viralt, udgiv opdatering 1.1 – og hold øje med konkurrenterne, der lancerer nye modeller hvert år. Julehandlen, finanskrisen og chipmanglen rammer alle.
 
-FORSK 2007–2026
-Et teknologitræ med 144 opfindelser, år for år: touchskærme, apps, selfiekameraer, 5G og foldbare telefoner. Og nye dimser – tablets, bærbare, smartwatches og høretelefoner.
+FORSK 2007–2035
+Et teknologitræ med 189 opfindelser, år for år: touchskærme, apps, selfiekameraer, 5G og foldbare telefoner – og derefter opdigtet fremtidsteknologi som rullbare skærme, 6G, kvantechips og grafenbatterier. Og nye dimser – tablets, bærbare, smartwatches og høretelefoner.
 
 VOKS MED FIRMAET
 Ansæt forskere og bugfixere, hold humøret oppe og indret kontoret med tres møbler. Flyt fra garagen til et lille kontor, en kontoretage, et studie og et hovedkontor. Erobr Europa, Amerika og Asien.
 
+NYT HVER DAG
+Dagens udfordring giver penge og forskningspoint. Klatr op ad toplisterne i Game Center: bedste anmeldelse, flest solgte telefoner og hurtigst til hovedkontoret. Åbn egne butikker i ni byer – storcenter, hovedgade eller flagskibsbutik – og se køen på lanceringsdagen. Vælg en billig, god eller premium leverandør, og mød rivalernes direktører, der udfordrer dig til duel, når I lancerer i samme uge.
+
 Spil på 15 sprog: dansk, engelsk, svensk, spansk, tysk, fransk, polsk, italiensk, portugisisk, nederlandsk, norsk, indonesisk, tyrkisk, vietnamesisk og arabisk.
 
-Pixelgrafik, guiden Mio, der viser dig vej, 28 mål, daglige gaver og et museum med alle de telefoner, du har lavet. Ingen konti og ingen reklamer. Spillet gemmes på din enhed og virker uden internet. Valgfrie køb i butikken: investorer, forskningspakker, Guldpakken og Supporter.
+Pixelgrafik, guiden Mio, der viser dig vej, 28 mål, daglige gaver og et museum med alle de telefoner, du har lavet. Ingen konti og ingen reklamer. Spillet gemmes på din enhed og virker uden internet. Valgfrie køb i butikken: investorer, forskningspakker, Guldpakken, Supporter og Startpakken.
 ```
 
 **Keywords** (max 100, commas without spaces)
 ```
-mobiltelefon,telefon,simulator,firma,virksomhed,erhverv,pixel,retro,strategi,opfinder,design,startup
+mobiltelefon,telefon,firma,virksomhed,erhverv,pixel,retro,strategi,opfinder,design,startup,topliste
 ```
 
 **What's New** (max 500)
 ```
-Stimer: spil flere dage i træk, og de daglige gaver vokser, op til det dobbelte. Venner: inviter en ven med din kode, konkurrer firma mod firma og se hinandens lanceringer. Notifikationer: en påmindelse når en gave venter, besked når en ven lancerer, og når spillet får nyt indhold. Tydeligere menuer og en ny butik, der viser, hvad der hjælper dit firma lige nu.
+Toplister i Game Center: kæmp om den bedste anmeldelse, flest solgte telefoner og hurtigst til hovedkontoret. Dagens udfordring: en ny opgave hver dag med penge og forskningspoint som belønning. Egne butikker i ni byer med kø udenfor på lanceringsdagen. Vælg leverandør, mød rivalernes direktører i dueller, og forsk helt frem til 2035: rullbare skærme, 6G og kvantechips. Se reklamefilmen for din telefon efter showet. Større knapper, et mere levende kontor og en ny Startpakke.
 ```

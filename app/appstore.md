@@ -36,7 +36,7 @@ Mobilfabriken: Tycoon
 
 **Subtitle** (högst 30)
 ```
-Designa mobiler – bygg bolaget
+Simulator – designa mobiler
 ```
 
 - **Primary Category:** Games → **Simulation** · **Secondary:** Games → **Strategy**
@@ -47,7 +47,7 @@ Designa mobiler – bygg bolaget
 
 ## Pricing and Availability
 
-Gratis, alla länder. (Inga köp i appen i 1.0.)
+Gratis, alla länder utom Kina. Köp i appen: investerare, forskningspaket, Guldpaketet, Supporter och Startpaket (app/tools/asc-iap.mjs).
 
 ## App Privacy
 
@@ -58,7 +58,7 @@ ingen nätverkstrafik alls i appen (three.js ligger lokalt, sparningen i appens 
 
 **Promotional Text** (högst 170 tecken)
 ```
-Starta ett mobilbolag i ett garage 2007, designa telefoner i riktig 3D, lansera dem på scen och väx från garage till huvudkontor.
+Nytt: dagens utmaning med belöning varje dag och topplistor i Game Center. Starta ett mobilbolag i ett garage 2007 och bygg ett teknikimperium fram till 2035.
 ```
 
 **Description** (högst 4 000 tecken)
@@ -74,25 +74,28 @@ Teamet bygger telefonen – blå prickar är kvalitet, röda buggar ska lagas. V
 SÄLJ VECKA FÖR VECKA
 Följ försäljningen, sänk priset, bli viral, släpp uppdatering 1.1 – och håll koll på konkurrenterna som släpper nya modeller varje år. Julhandeln, finanskrisen och chipbristen slår till.
 
-FORSKA 2007–2026
-Ett teknikträd med 144 uppfinningar, år för år: pekskärm, appar, selfiekamera, 5G och vikbara telefoner. Och nya prylar – surfplattor, laptops, smarta klockor och hörlurar.
+FORSKA 2007–2035
+Ett teknikträd med 189 uppfinningar, år för år: pekskärm, appar, selfiekamera, 5G och vikbara telefoner – och sedan påhittad framtidsteknik som rullbara skärmar, 6G, kvantchip och grafenbatterier. Och nya prylar – surfplattor, laptops, smarta klockor och hörlurar.
 
 VÄX MED BOLAGET
 Anställ forskare och buggfixare, håll moralen uppe och möblera kontoret med sextio möbler. Flytta från garaget till litet kontor, kontorsvåning, studio och huvudkontor. Erövra Europa, Amerika och Asien.
 
+NYTT VARJE DAG
+Dagens utmaning ger pengar och forskningspoäng. Klättra på topplistorna i Game Center: bästa betyget, flest sålda telefoner och snabbast till huvudkontoret. Öppna egna butiker i nio städer – galleria, storgatan eller flaggskeppsbutik – och se kön ringla på lanseringsdagen. Välj billig, bra eller premium leverantör, och möt rivalernas vd:ar som utmanar dig på duell när ni lanserar samma vecka.
+
 Spela på 15 språk: svenska, engelska, spanska, tyska, franska, polska, italienska, portugisiska, nederländska, norska, danska, indonesiska, turkiska, vietnamesiska och arabiska.
 
-Pixelgrafik, guiden Mio som visar vägen, 28 mål, gåvor varje dag och ett museum med alla dina telefoner. Inga konton och ingen reklam. Spelet sparas på din enhet och fungerar utan internet. Frivilliga köp i butiken: investerare, forskningspaket, Guldpaketet och Supporter.
+Pixelgrafik, guiden Mio som visar vägen, 28 mål, gåvor varje dag och ett museum med alla dina telefoner. Inga konton och ingen reklam. Spelet sparas på din enhet och fungerar utan internet. Frivilliga köp i butiken: investerare, forskningspaket, Guldpaketet, Supporter och Startpaketet.
 ```
 
 **Keywords** (högst 100 tecken, kommatecken utan mellanslag)
 ```
-mobiltelefon,smartphone,telefon,simulator,företag,ekonomi,startup,strategi,pixel,retro,uppfinnare
+mobiltelefon,smartphone,telefon,företag,ekonomi,startup,strategi,pixel,retro,uppfinnare,topplista
 ```
 
 **What's New** (högst 500 tecken)
 ```
-Streaks: spela flera dagar i rad så växer de dagliga gåvorna, upp till dubbelt så stora. Kompisar: bjud in en kompis med din kod, tävla bolag mot bolag och se varandras lanseringar. Notiser: en påminnelse när en gåva väntar, en notis när en kompis lanserar och när spelet får nytt innehåll. Tydligare menyer och en ny butik som visar vad som hjälper bolaget just nu.
+Topplistor i Game Center: tävla om bästa betyget, flest sålda telefoner och snabbast till huvudkontoret. Dagens utmaning: ett nytt uppdrag varje dag med pengar och forskningspoäng som belöning. Egna butiker i nio städer, med kö utanför på lanseringsdagen. Välj leverantör, möt rivalernas vd:ar i dueller och forska ända till 2035: rullbara skärmar, 6G och kvantchip. Se reklamfilmen för din telefon efter showen. Större knappar, ett livligare kontor och ett nytt Startpaket.
 ```
 
 **Support URL**
@@ -109,7 +112,7 @@ https://8bitcat.github.io/mobilfabriken/
 - iPhone 6,3" (2622 × 1206) – den enda iPhone-storleken App Store Connect kräver ("iPhone with Dynamic Island, medium display")
 - iPad 13" (2752 × 2064)
 
-**Game Center:** kryssa **inte** i.
+**Game Center:** på sedan 1.4 – tre topplistor (app/tools/asc-gamecenter.mjs), kopplas till versionen med `asc-gamecenter.mjs version <v>`.
 
 **Copyright**
 ```

@@ -14,7 +14,7 @@ Symulator firmy telefonicznej
 
 **Promotional Text** (max 170)
 ```
-Załóż firmę telefoniczną w garażu w 2007 roku, projektuj smartfony w prawdziwym 3D, prezentuj je na scenie i urośnij od garażu do wielkiej siedziby.
+Nowość: dzienne wyzwanie z nagrodą każdego dnia i rankingi w Game Center. Załóż firmę telefoniczną w garażu w 2007 roku i zbuduj technologiczne imperium do 2035 roku.
 ```
 
 **Description** (max 4,000)
@@ -30,23 +30,26 @@ Twój zespół buduje telefon – niebieskie kropki to jakość, czerwone bugi t
 SPRZEDAWAJ TYDZIEŃ PO TYGODNIU
 Śledź sprzedaż, obniżaj cenę, zrób viral, wydaj aktualizację 1.1 – i pilnuj konkurencji, która co roku wypuszcza nowe modele. Świąteczne zakupy, kryzys finansowy i niedobór chipów dotykają wszystkich.
 
-BADANIA 2007–2026
-Drzewko technologii ze 144 wynalazkami, rok po roku: ekrany dotykowe, aplikacje, aparaty do selfie, 5G i składane telefony. Do tego nowe urządzenia – tablety, laptopy, smartwatche i słuchawki.
+BADANIA 2007–2035
+Drzewko technologii ze 189 wynalazkami, rok po roku: ekrany dotykowe, aplikacje, aparaty do selfie, 5G i składane telefony, a potem wymyślona technologia przyszłości, jak zwijane ekrany, 6G, chipy kwantowe i baterie grafenowe. Do tego nowe urządzenia – tablety, laptopy, smartwatche i słuchawki.
 
 ROZWIJAJ FIRMĘ
 Zatrudniaj badaczy i łowców bugów, dbaj o morale i urządź biuro sześćdziesięcioma meblami. Przenieś się z garażu do małego biura, na piętro biurowca, do studia i do siedziby. Podbij Europę, Amerykę i Azję.
 
+CODZIENNIE COŚ NOWEGO
+Dzienne wyzwanie daje pieniądze i punkty badań. Wspinaj się w rankingach Game Center: najlepsza ocena, sprzedane telefony i najszybsza droga do siedziby. Otwieraj własne sklepy w dziewięciu miastach – w galerii, na deptaku lub jako sklep flagowy – i patrz na kolejkę w dniu premiery. Wybierz taniego, dobrego lub premium dostawcę i poznaj prezesów rywali, którzy wyzywają cię na pojedynek, gdy wydajecie telefon w tym samym tygodniu.
+
 Graj w 15 językach: polskim, angielskim, szwedzkim, hiszpańskim, niemieckim, francuskim, włoskim, portugalskim, niderlandzkim, norweskim, duńskim, indonezyjskim, tureckim, wietnamskim i arabskim.
 
-Grafika pikselowa, przewodnik Mio, który wszystko ci pokaże, 28 celów, codzienne prezenty i muzeum wszystkich twoich telefonów. Bez kont i bez reklam. Gra zapisuje się na urządzeniu i działa offline. Opcjonalne zakupy w sklepie: inwestorzy, pakiety badań, Złoty pakiet i Mecenas.
+Grafika pikselowa, przewodnik Mio, który wszystko ci pokaże, 28 celów, codzienne prezenty i muzeum wszystkich twoich telefonów. Bez kont i bez reklam. Gra zapisuje się na urządzeniu i działa offline. Opcjonalne zakupy w sklepie: inwestorzy, pakiety badań, Złoty pakiet, Mecenas i Pakiet startowy.
 ```
 
 **Keywords** (max 100, commas without spaces)
 ```
-telefon,smartfon,biznes,przedsiębiorca,pixel,retro,strategia,wynalazca,startup,magnat,symulacja
+telefon,smartfon,biznes,przedsiębiorca,pixel,retro,strategia,wynalazca,magnat,symulacja,ranking
 ```
 
 **What's New** (max 500)
 ```
-Serie: graj kilka dni z rzędu, a codzienne prezenty rosną, nawet dwukrotnie. Znajomi: zaproś znajomego swoim kodem, rywalizujcie firma na firmę i oglądajcie swoje premiery. Powiadomienia: przypomnienie, gdy czeka prezent, informacja, gdy znajomy coś wypuszcza i gdy gra dostaje nową zawartość. Czytelniejsze menu i nowy sklep, który pokazuje, co teraz pomoże twojej firmie.
+Rankingi w Game Center: najwyższa ocena krytyków, najwięcej sprzedanych telefonów i najszybsza droga do siedziby. Dzienne wyzwanie: codziennie nowe zadanie z nagrodą w pieniądzach i punktach badań. Własne sklepy w dziewięciu miastach, z kolejką w dniu premiery. Wybierz dostawcę, staczaj pojedynki z prezesami rywali i prowadź badania aż do 2035 roku: zwijane ekrany, 6G i chipy kwantowe. Po pokazie obejrzyj reklamę TV swojego telefonu. Większe przyciski, żywsze biuro i nowy Pakiet startowy.
 ```

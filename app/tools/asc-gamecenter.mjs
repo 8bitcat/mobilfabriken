@@ -96,4 +96,12 @@ if (cmd === 'version') {
   const har = await tyst404(call('GET', `/v1/appStoreVersions/${ver.id}/gameCenterAppVersion`));
   if (har?.data) console.log(`Game Center är redan kopplat till ${v} (${har.data.id})`);
   else { const r = await call('POST', '/v1/gameCenterAppVersions', { data: { type: 'gameCenterAppVersions', relationships: { appStoreVersion: rel('appStoreVersions', ver.id) } } }); console.log(`+ Game Center kopplat till ${v} (${r.data.id})`); }
+  // topplistorna: en «release» per lista (live: false) – de blir live när Apple godkänt versionen
+  const gd = await detalj();
+  for (const lb of gd ? await alla(`/v1/gameCenterDetails/${gd.id}/gameCenterLeaderboards?limit=50`) : []) {
+    const rs = await alla(`/v1/gameCenterLeaderboards/${lb.id}/releases`);
+    if (rs.length) { console.log(`  ${lb.attributes.vendorIdentifier}: release finns (live ${rs[0].attributes.live})`); continue; }
+    await call('POST', '/v1/gameCenterLeaderboardReleases', { data: { type: 'gameCenterLeaderboardReleases', relationships: { gameCenterDetail: rel('gameCenterDetails', gd.id), gameCenterLeaderboard: rel('gameCenterLeaderboards', lb.id) } } });
+    console.log(`  + release: ${lb.attributes.vendorIdentifier}`);
+  }
 }
