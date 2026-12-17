@@ -39,7 +39,10 @@ Cây công nghệ theo từng năm: 16-bit, CD, đồ họa 3D, cần analog, DV
 PHÁT TRIỂN CÔNG TY
 Tuyển nhà nghiên cứu và thợ săn bug, giữ tinh thần cả đội và sắm sửa văn phòng. Chuyển từ gara đến văn phòng nhỏ, một tầng văn phòng, một studio và trụ sở chính. Vượt qua cuộc khủng hoảng game lớn năm 1983, cuộc cách mạng CD, nạn băng lậu và cơn khan hiếm chip, và cạnh tranh với ba mươi máy đối thủ.
 
-Đồ họa pixel, hướng dẫn viên Mio chỉ đường cho bạn, 28 mục tiêu, quà mỗi ngày và một bảo tàng trưng bày mọi máy bạn từng làm. Không cần tài khoản và không có quảng cáo. Game lưu trên thiết bị của bạn và chơi được không cần mạng. Mua tùy chọn trong cửa hàng: nhà đầu tư, gói nghiên cứu, Gói Vàng và Người Ủng Hộ.
+ĐỐI THỦ, HỘI CHỢ VÀ KHU ARCADE
+Ra mắt cùng tuần với một đối thủ và CEO của họ sẽ song đấu với bạn. Tháng 6 hằng năm, Hội chợ Game cho bạn trưng bày máy tiếp theo hoặc một game của mình. Từ 1982 đến 1995, game của chính bạn kiếm xu trong khu arcade của bạn, và từ 2016 bạn có thể đưa một máy cũ trở lại thành bản MINI với những game hay nhất có sẵn bên trong. Leo lên bảng xếp hạng Game Center: Điểm cao nhất, Số máy đã bán và Nhanh nhất đến trụ sở.
+
+Đồ họa pixel, hướng dẫn viên Mio chỉ đường cho bạn, 28 mục tiêu, quà mỗi ngày và một bảo tàng trưng bày mọi máy bạn từng làm. Không cần tài khoản và không có quảng cáo. Game lưu trên thiết bị của bạn và chơi được không cần mạng. Mua tùy chọn trong cửa hàng: nhà đầu tư, gói nghiên cứu, Gói Khởi Đầu, Mối Quan Hệ Studio, Gói Vàng và Người Ủng Hộ.
 
 Chơi bằng 15 ngôn ngữ: tiếng Việt, tiếng Anh, tiếng Thụy Điển, tiếng Tây Ban Nha, tiếng Đức, tiếng Pháp, tiếng Ba Lan, tiếng Ý, tiếng Bồ Đào Nha, tiếng Hà Lan, tiếng Na Uy, tiếng Đan Mạch, tiếng Indonesia, tiếng Thổ Nhĩ Kỳ và tiếng Ả Rập.
 ```
@@ -51,7 +54,5 @@ tycoon,mô phỏng,kinh doanh,công ty,pixel,chiến thuật,studio,8-bit,điệ
 
 **What's New** (max 500)
 ```
-Chuỗi ngày: chơi nhiều ngày liên tiếp để quà mỗi ngày lớn dần, tới gấp đôi. Bạn bè: mời bạn bằng mã của bạn, thi đấu công ty với công ty và xem các lần ra mắt của nhau. Thông báo: nhắc khi có quà đang chờ, báo khi bạn bè ra mắt sản phẩm và khi game có nội dung mới. Menu rõ ràng hơn và cửa hàng mới cho thấy điều gì đang giúp công ty bạn lúc này.
-
-Nhánh nghiên cứu mới: phụ kiện – súng ánh sáng, thẻ nhớ, thảm nhảy và hơn nữa, mang lại thu nhập mỗi tháng.
+Chiến tranh console: ra mắt cùng tuần với một đối thủ và song đấu với CEO của họ. Hội chợ Game mỗi tháng 6: trưng bày máy tiếp theo hoặc một game của bạn. Khu arcade 1982–1995: đưa game của chính bạn vào máy arcade. Bản Retro: đưa một máy 15 năm tuổi trở lại thành bản MINI với mười game hay nhất có sẵn. Bảng xếp hạng Game Center, âm thanh văn phòng, nút to hơn và hướng dẫn rõ hơn.
 ```

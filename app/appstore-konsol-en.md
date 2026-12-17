@@ -11,7 +11,7 @@ Console Empire
 
 **Subtitle** (max 30)
 ```
-Game Console Tycoon
+Retro Game Console Tycoon
 ```
 
 **Promotional Text** (max 170)
@@ -41,21 +41,22 @@ A technology tree year by year: 16-bit, CD, 3D graphics, analog sticks, DVD, onl
 GROW THE COMPANY
 Hire researchers and bug fixers, keep morale up and furnish the office. Move from the garage to a small office, an office floor, a studio and a headquarters. Survive the great game crash of 1983, the CD revolution, piracy and the chip shortage, and compete with thirty rival consoles.
 
-Pixel art, a guide named Mio who shows you the ropes, 28 goals, daily gifts and a museum of every console you have made. No accounts and no ads. The game saves on your device and works offline. Optional purchases in the shop: investors, research packs, the Gold Pack and Supporter.
+RIVALS, FAIRS AND ARCADES
+Launch the same week as a rival and their CEO meets you in a duel. Every June the Game Expo lets you show your next console or one of your games. From 1982 to 1995 your own games earn coins in your arcade hall, and from 2016 you can bring an old console back as a MINI with its best games built in. Climb the Game Center leaderboards for best review score, units sold and fastest to headquarters.
+
+Pixel art, a guide named Mio who shows you the ropes, 28 goals, daily gifts and a museum of every console you have made. No accounts and no ads. The game saves on your device and works offline. Optional purchases in the shop: investors, research packs, the Starter Pack, Studio Contact, the Gold Pack and Supporter.
 
 Play in 15 languages: English, Swedish, Spanish, German, French, Polish, Italian, Portuguese, Dutch, Norwegian, Danish, Indonesian, Turkish, Vietnamese and Arabic.
 ```
 
 **Keywords** (max 100, commas without spaces)
 ```
-retro,video game,gaming,8-bit,arcade,studio,simulator,business,pixel,strategy,games,company,history
+dev,developer,arcade,studio,simulator,business,pixel,8-bit,idle,manager,maker,history,company
 ```
 
 **What's New** (max 500)
 ```
-Streaks: play several days in a row and your daily gifts grow, up to double. Friends: invite a friend with your code, compete company against company and see each other's launches. Notifications: a reminder when a gift is waiting, a heads-up when a friend launches and when the game gets new content. Clearer menus and a new shop that shows what helps your company right now.
-
-New research branch: accessories – light gun, memory card, dance mat and more, each earning money every month.
+Console Wars: launch the same week as a rival and face their CEO in a duel. The Game Expo every June: show your next console or one of your games. Arcade Hall 1982–1995: put your own games in arcade cabinets. Retro Edition: bring a 15-year-old console back as a MINI with its ten best games built in. Game Center leaderboards, office sounds, bigger buttons and a clearer guide.
 ```
 
 **Support URL**
@@ -70,6 +71,8 @@ https://8bitcat.github.io/mobilfabriken/
 
 **Notes** (App Review, English)
 ```
+Version 1.2 adds Game Center leaderboards (best review score, units sold, fastest to headquarters), office ambience sounds and new gameplay (rival duels, a yearly game fair, an arcade hall and retro editions). New optional consumable purchase: Studio Contact (io.eightbitcat.consoleempire.studiokontakt) – the next big studio picks your console and your current own game finishes faster. It appears in the shop and under STUDIOS after the guide.
+
 About the rejection of 1.0 (Guideline 2.3.10, submission e50551c1-f96e-4b74-b677-a33c84c80ee9): thank you for the clear feedback. We agree that the consoles looked too much like real machines, and we have redesigned every one of them. All 30 console models, both the real-time 3D models and the pixel-art versions, are now our own original designs with new shapes, colors, controllers and names. None of them is meant to resemble any real console, handheld or other non-Apple device. We also replaced an on-screen phrase borrowed from another game. This is a new binary (version 1.1), and all screenshots have been retaken with the new designs.
 
 Console Empire (Konsolimperiet in Swedish) is a single-player pixel-art tycoon game in 15 languages. You start a game console company in a garage in 1982, design consoles (shown in real-time 3D), sign game studios, release games and grow from a garage to a headquarters until 2026.

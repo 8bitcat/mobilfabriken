@@ -39,7 +39,10 @@ Et teknologitræ år for år: 16-bit, cd, 3D-grafik, analoge styrepinde, dvd, on
 VOKS MED FIRMAET
 Ansæt forskere og fejlrettere, hold moralen oppe og indret kontoret. Flyt fra garagen til et lille kontor, en kontoretage, et studie og et hovedkontor. Overlev det store spilkrak i 1983, cd-revolutionen, piratkopieringen og chipmanglen, og konkurrer mod tredive rivaliserende konsoller.
 
-Pixelkunst, guiden Mio, der viser dig vej, 28 mål, daglige gaver og et museum med alle de konsoller, du har lavet. Ingen konti og ingen reklamer. Spillet gemmes på din enhed og virker uden internet. Frivillige køb i butikken: investorer, forskningspakker, Guldpakken og Supporter.
+RIVALER, MESSER OG SPILLEHALLER
+Lancerer du samme uge som en rival, møder deres direktør dig i en duel. Hver juni kan du vise din næste konsol eller et af dine spil på Spilmessen. Fra 1982 til 1995 tjener dine egne spil mønter i din spillehal, og fra 2016 kan du genudgive en gammel konsol som MINI med dens bedste spil indbygget. Klatr op ad toplisterne i Game Center: Bedste karakter, Solgt i alt og Hurtigst til hovedkontoret.
+
+Pixelkunst, guiden Mio, der viser dig vej, 28 mål, daglige gaver og et museum med alle de konsoller, du har lavet. Ingen konti og ingen reklamer. Spillet gemmes på din enhed og virker uden internet. Frivillige køb i butikken: investorer, forskningspakker, Startpakke, Studiekontakt, Guldpakken og Supporter.
 
 Spil på 15 sprog: dansk, engelsk, svensk, spansk, tysk, fransk, polsk, italiensk, portugisisk, nederlandsk, norsk, indonesisk, tyrkisk, vietnamesisk og arabisk.
 ```
@@ -51,7 +54,5 @@ retro,tv-spil,computerspil,simulator,firma,pixel,strategi,spilstudie,8-bit,arkad
 
 **What's New** (max 500)
 ```
-Stimer: spil flere dage i træk, og de daglige gaver vokser, op til det dobbelte. Venner: inviter en ven med din kode, konkurrer firma mod firma og se hinandens lanceringer. Notifikationer: en påmindelse når en gave venter, besked når en ven lancerer, og når spillet får nyt indhold. Tydeligere menuer og en ny butik, der viser, hvad der hjælper dit firma lige nu.
-
-Ny forskningsgren: tilbehør – lyspistol, hukommelseskort, dansemåtte og mere, som giver indtægter hver måned.
+Konsolkrigen: lancer samme uge som en rival, og mød deres direktør i en duel. Spilmessen hver juni: vis din næste konsol eller et af dine spil. Spillehallen 1982–1995: sæt dine egne spil i arkademaskiner. Retroudgave: genudgiv en 15 år gammel konsol som MINI med dens ti bedste spil indbygget. Toplister i Game Center, kontorlyde, større knapper og en tydeligere guide.
 ```

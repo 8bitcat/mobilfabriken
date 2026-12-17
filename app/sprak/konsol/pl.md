@@ -39,7 +39,10 @@ Drzewko technologii rok po roku: 16 bitów, CD, grafika 3D, gałki analogowe, DV
 ROZWIJAJ FIRMĘ
 Zatrudniaj badaczy i łowców bugów, dbaj o morale i urządzaj biuro. Przenieś się z garażu do małego biura, na piętro biurowca, do studia i do siedziby głównej. Przetrwaj wielki krach gier wideo z 1983 roku, rewolucję CD, piractwo i niedobór chipów, i rywalizuj z trzydziestoma konkurencyjnymi konsolami.
 
-Pixel art, przewodnik Mio, który pokaże ci, co i jak, 28 celów, codzienne prezenty i muzeum wszystkich twoich konsol. Bez kont i bez reklam. Gra zapisuje się na twoim urządzeniu i działa offline. Opcjonalne zakupy w sklepie: inwestorzy, pakiety badań, Złoty Pakiet i Mecenas.
+RYWALE, TARGI I SALONY GIER
+Wypuść konsolę w tym samym tygodniu co rywal, a jego prezes wyzwie cię na pojedynek. Co czerwiec na Targach Gier pokażesz swoją następną konsolę lub jedną ze swoich gier. W latach 1982–1995 twoje własne gry zarabiają monety w twoim salonie gier, a od 2016 roku możesz wskrzesić starą konsolę jako MINI z jej najlepszymi grami w środku. Wspinaj się w rankingach Game Center: Najlepsza ocena, Sprzedane sztuki i Najszybciej do centrali.
+
+Pixel art, przewodnik Mio, który pokaże ci, co i jak, 28 celów, codzienne prezenty i muzeum wszystkich twoich konsol. Bez kont i bez reklam. Gra zapisuje się na twoim urządzeniu i działa offline. Opcjonalne zakupy w sklepie: inwestorzy, pakiety badań, Pakiet Startowy, Kontakt ze Studiem, Złoty Pakiet i Mecenas.
 
 Graj w 15 językach: polskim, angielskim, szwedzkim, hiszpańskim, niemieckim, francuskim, włoskim, portugalskim, niderlandzkim, norweskim, duńskim, indonezyjskim, tureckim, wietnamskim i arabskim.
 ```
@@ -51,7 +54,5 @@ symulator,biznes,firma,gry wideo,piksele,strategia,studio,8-bit,arcade,ekonomia,
 
 **What's New** (max 500)
 ```
-Serie: graj kilka dni z rzędu, a codzienne prezenty rosną, nawet dwukrotnie. Znajomi: zaproś znajomego swoim kodem, rywalizujcie firma na firmę i oglądajcie swoje premiery. Powiadomienia: przypomnienie, gdy czeka prezent, informacja, gdy znajomy coś wypuszcza i gdy gra dostaje nową zawartość. Czytelniejsze menu i nowy sklep, który pokazuje, co teraz pomoże twojej firmie.
-
-Nowa gałąź badań: akcesoria – pistolet świetlny, karta pamięci, mata taneczna i więcej, z przychodem co miesiąc.
+Wojna konsol: wypuść konsolę w tym samym tygodniu co rywal i zmierz się z jego prezesem w pojedynku. Targi Gier co czerwiec: pokaż swoją następną konsolę lub jedną ze swoich gier. Salon gier 1982–1995: wstaw swoje gry do automatów. Edycja retro: wskrześ 15-letnią konsolę jako MINI z dziesięcioma najlepszymi grami w środku. Rankingi Game Center, dźwięki biura, większe przyciski i jaśniejszy przewodnik.
 ```

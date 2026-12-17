@@ -39,7 +39,10 @@ Un árbol tecnológico año a año: 16 bits, CD, gráficos 3D, sticks analógico
 HAZ CRECER LA EMPRESA
 Contrata investigadores y cazadores de bugs, mantén alta la moral y amuebla la oficina. Pasa del garaje a una pequeña oficina, una planta de oficinas, un estudio y una sede central. Sobrevive a la gran crisis del videojuego de 1983, la revolución del CD, la piratería y la escasez de chips, y compite con treinta consolas rivales.
 
-Pixel art, Mio, una guía que te enseña cómo funciona todo, 28 objetivos, regalos diarios y un museo con todas las consolas que has creado. Sin cuentas y sin anuncios. El juego se guarda en tu dispositivo y funciona sin conexión. Compras opcionales en la tienda: inversores, paquetes de investigación, el Pack de Oro y Mecenas.
+RIVALES, FERIAS Y SALONES RECREATIVOS
+Lanza la misma semana que un rival y su CEO te reta a un duelo. Cada junio, la Feria de Juegos te deja mostrar tu próxima consola o uno de tus juegos. De 1982 a 1995, tus propios juegos ganan monedas en tu salón recreativo, y desde 2016 puedes recuperar una consola antigua como MINI con sus mejores juegos incluidos. Escala en las clasificaciones de Game Center: Mejor nota, Unidades vendidas y Más rápido a la sede.
+
+Pixel art, Mio, una guía que te enseña cómo funciona todo, 28 objetivos, regalos diarios y un museo con todas las consolas que has creado. Sin cuentas y sin anuncios. El juego se guarda en tu dispositivo y funciona sin conexión. Compras opcionales en la tienda: inversores, paquetes de investigación, el Pack de Inicio, Contacto de Estudio, el Pack de Oro y Mecenas.
 
 Juega en 15 idiomas: español, inglés, sueco, alemán, francés, polaco, italiano, portugués, neerlandés, noruego, danés, indonesio, turco, vietnamita y árabe.
 ```
@@ -51,7 +54,5 @@ tycoon,videojuegos,simulador,empresa,negocios,retro,pixel,estrategia,estudio,8 b
 
 **What's New** (max 500)
 ```
-Rachas: juega varios días seguidos y tus regalos diarios crecen, hasta el doble. Amigos: invita a un amigo con tu código, competid empresa contra empresa y ved los lanzamientos del otro. Notificaciones: un aviso cuando te espera un regalo, cuando un amigo lanza algo y cuando el juego recibe contenido nuevo.
-
-Nueva rama de investigación: accesorios – pistola de luz, tarjeta de memoria, alfombra de baile y más, con ingresos cada mes.
+Guerra de consolas: lanza la misma semana que un rival y enfréntate a su CEO en un duelo. La Feria de Juegos cada junio: muestra tu próxima consola o uno de tus juegos. Salón recreativo 1982–1995: pon tus propios juegos en máquinas recreativas. Edición retro: recupera una consola de 15 años como MINI con sus diez mejores juegos incluidos. Clasificaciones de Game Center, sonidos de oficina, botones más grandes y una guía más clara.
 ```

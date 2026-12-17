@@ -39,7 +39,10 @@ Un arbre technologique année après année : 16 bits, CD, graphismes 3D, sticks
 FAIS GRANDIR L'ENTREPRISE
 Embauche des chercheurs et des correcteurs de bugs, garde le moral au beau fixe et aménage le bureau. Passe du garage à un petit bureau, un plateau de bureaux, un studio et un siège social. Survis au grand krach du jeu vidéo de 1983, à la révolution du CD, au piratage et à la pénurie de puces, et affronte trente consoles rivales.
 
-Du pixel art, Mio, un guide qui te montre les ficelles, 28 objectifs, des cadeaux quotidiens et un musée de toutes tes consoles. Pas de compte et pas de pub. Le jeu s'enregistre sur ton appareil et fonctionne hors ligne. Achats facultatifs dans la boutique : investisseurs, packs de recherche, le Pack Or et Supporter.
+RIVAUX, SALONS ET SALLES D'ARCADE
+Sors une console la même semaine qu'un rival et son PDG t'affronte en duel. Chaque juin, le Salon du jeu te permet de montrer ta prochaine console ou l'un de tes jeux. De 1982 à 1995, tes propres jeux rapportent des pièces dans ta salle d'arcade, et dès 2016 tu peux ressortir une vieille console en MINI avec ses meilleurs jeux intégrés. Grimpe dans les classements Game Center : Meilleure note, Unités vendues et Siège le plus rapide.
+
+Du pixel art, Mio, un guide qui te montre les ficelles, 28 objectifs, des cadeaux quotidiens et un musée de toutes tes consoles. Pas de compte et pas de pub. Le jeu s'enregistre sur ton appareil et fonctionne hors ligne. Achats facultatifs dans la boutique : investisseurs, packs de recherche, le Pack de Départ, Contact Studio, le Pack Or et Supporter.
 
 Disponible en 15 langues : français, anglais, suédois, espagnol, allemand, polonais, italien, portugais, néerlandais, norvégien, danois, indonésien, turc, vietnamien et arabe.
 ```
@@ -51,7 +54,5 @@ tycoon,jeu vidéo,simulation,gestion,entreprise,rétro,pixel,stratégie,studio,8
 
 **What's New** (max 500)
 ```
-Séries : joue plusieurs jours d'affilée et tes cadeaux quotidiens grandissent, jusqu'au double. Amis : invite un ami avec ton code, affrontez-vous entreprise contre entreprise et voyez vos lancements. Notifications : un rappel quand un cadeau t'attend, une alerte quand un ami lance un produit et quand le jeu reçoit du nouveau contenu.
-
-Nouvelle branche de recherche : accessoires – pistolet optique, carte mémoire, tapis de danse et plus, avec des revenus chaque mois.
+Guerre des consoles : sors une console la même semaine qu'un rival et affronte son PDG en duel. Le Salon du jeu chaque juin : montre ta prochaine console ou l'un de tes jeux. Salle d'arcade 1982–1995 : mets tes propres jeux dans des bornes d'arcade. Édition rétro : ressors une console de 15 ans en MINI avec ses dix meilleurs jeux intégrés. Classements Game Center, sons de bureau, boutons plus grands et un guide plus clair.
 ```

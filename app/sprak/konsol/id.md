@@ -39,7 +39,10 @@ Pohon teknologi tahun demi tahun: 16-bit, CD, grafis 3D, stik analog, DVD, toko 
 BESARKAN PERUSAHAAN
 Rekrut peneliti dan pemburu bug, jaga semangat tim, dan isi kantormu dengan perabot. Pindah dari garasi ke kantor kecil, satu lantai kantor, studio, lalu kantor pusat. Bertahanlah melewati krisis besar video game 1983, revolusi CD, pembajakan, dan kelangkaan chip, dan bersainglah dengan tiga puluh konsol saingan.
 
-Pixel art, pemandu bernama Mio yang menunjukkan caranya, 28 target, hadiah harian, dan museum berisi semua konsol buatanmu. Tanpa akun dan tanpa iklan. Game tersimpan di perangkatmu dan bisa dimainkan offline. Pembelian opsional di toko: investor, paket riset, Paket Emas, dan Supporter.
+RIVAL, PAMERAN, DAN BALAI ARKADE
+Rilis di minggu yang sama dengan rival, dan CEO mereka akan menantangmu duel. Setiap Juni, Pameran Game memberimu kesempatan memamerkan konsol berikutnya atau salah satu game-mu. Dari 1982 sampai 1995, game buatanmu menghasilkan koin di balai arkademu, dan sejak 2016 kamu bisa menghidupkan lagi konsol lama sebagai MINI dengan game terbaiknya terpasang. Naiki peringkat Game Center: Nilai terbaik, Unit terjual, dan Tercepat ke kantor pusat.
+
+Pixel art, pemandu bernama Mio yang menunjukkan caranya, 28 target, hadiah harian, dan museum berisi semua konsol buatanmu. Tanpa akun dan tanpa iklan. Game tersimpan di perangkatmu dan bisa dimainkan offline. Pembelian opsional di toko: investor, paket riset, Paket Pemula, Kontak Studio, Paket Emas, dan Supporter.
 
 Mainkan dalam 15 bahasa: Indonesia, Inggris, Swedia, Spanyol, Jerman, Prancis, Polandia, Italia, Portugis, Belanda, Norwegia, Denmark, Turki, Vietnam, dan Arab.
 ```
@@ -51,7 +54,5 @@ simulasi,retro,pixel,strategi,perusahaan,usaha,pengusaha,manajemen,studio,8-bit,
 
 **What's New** (max 500)
 ```
-Beruntun: main beberapa hari berturut-turut dan hadiah harianmu bertambah, hingga dua kali lipat. Teman: undang teman dengan kodemu, bersaing perusahaan lawan perusahaan dan lihat peluncuran masing-masing. Notifikasi: pengingat saat ada hadiah, kabar saat teman meluncurkan produk dan saat game mendapat konten baru.
-
-Cabang riset baru: aksesori – pistol cahaya, kartu memori, matras dansa dan lainnya, yang menghasilkan uang setiap bulan.
+Perang Konsol: rilis di minggu yang sama dengan rival dan hadapi CEO mereka dalam duel. Pameran Game setiap Juni: pamerkan konsol berikutnya atau salah satu game-mu. Balai Arkade 1982–1995: pasang game buatanmu di mesin arkade. Edisi Retro: hidupkan lagi konsol berusia 15 tahun sebagai MINI dengan sepuluh game terbaiknya terpasang. Peringkat Game Center, suara kantor, tombol lebih besar, dan panduan yang lebih jelas.
 ```

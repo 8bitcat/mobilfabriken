@@ -39,7 +39,10 @@ Ein Technologiebaum Jahr für Jahr: 16 Bit, CD, 3D-Grafik, Analogsticks, DVD, On
 LASS DIE FIRMA WACHSEN
 Stell Forscher und Bugfixer ein, halte die Moral hoch und richte das Büro ein. Zieh von der Garage in ein kleines Büro, eine Büroetage, ein Studio und eine Firmenzentrale. Überstehe den großen Videospiel-Crash von 1983, die CD-Revolution, Raubkopien und den Chipmangel, und tritt gegen dreißig Rivalenkonsolen an.
 
-Pixelgrafik, Guide Mio, der dir alles zeigt, 28 Ziele, tägliche Geschenke und ein Museum mit allen deinen Konsolen. Keine Konten und keine Werbung. Das Spiel speichert auf deinem Gerät und läuft offline. Optionale Käufe im Shop: Investoren, Forschungspakete, das Goldpaket und Supporter.
+RIVALEN, MESSEN UND SPIELHALLEN
+Startest du in derselben Woche wie ein Rivale, fordert dich dessen Chef zum Duell. Jeden Juni zeigst du auf der Spielemesse deine nächste Konsole oder eines deiner Spiele. Von 1982 bis 1995 bringen deine eigenen Spiele Münzen in deiner Spielhalle, und ab 2016 kannst du eine alte Konsole als MINI mit ihren besten Spielen eingebaut zurückbringen. Kletter in den Game-Center-Bestenlisten nach oben: Beste Wertung, Verkaufte Geräte und Am schnellsten zur Zentrale.
+
+Pixelgrafik, Guide Mio, der dir alles zeigt, 28 Ziele, tägliche Geschenke und ein Museum mit allen deinen Konsolen. Keine Konten und keine Werbung. Das Spiel speichert auf deinem Gerät und läuft offline. Optionale Käufe im Shop: Investoren, Forschungspakete, das Startpaket, Studiokontakt, das Goldpaket und Supporter.
 
 Spielbar in 15 Sprachen: Deutsch, Englisch, Schwedisch, Spanisch, Französisch, Polnisch, Italienisch, Portugiesisch, Niederländisch, Norwegisch, Dänisch, Indonesisch, Türkisch, Vietnamesisch und Arabisch.
 ```
@@ -51,7 +54,5 @@ Wirtschaftssimulation,Retro,Videospiele,Manager,Firma,Pixel,Strategie,Spielestud
 
 **What's New** (max 500)
 ```
-Serien: Spiele mehrere Tage hintereinander und deine täglichen Geschenke wachsen, bis aufs Doppelte. Freunde: Lade einen Freund mit deinem Code ein, tretet Firma gegen Firma an und seht eure Launches. Mitteilungen: eine Erinnerung, wenn ein Geschenk wartet, ein Hinweis, wenn ein Freund launcht und wenn das Spiel neue Inhalte bekommt.
-
-Neuer Forschungszweig: Zubehör – Lichtpistole, Memory Card, Tanzmatte und mehr, mit Einnahmen jeden Monat.
+Konsolenkrieg: Starte in derselben Woche wie ein Rivale und tritt im Duell gegen dessen Chef an. Die Spielemesse jeden Juni: Zeig deine nächste Konsole oder eines deiner Spiele. Spielhalle 1982–1995: Stell deine eigenen Spiele als Automaten auf. Retro-Edition: Bring eine 15 Jahre alte Konsole als MINI mit ihren zehn besten Spielen eingebaut zurück. Game-Center-Bestenlisten, Bürogeräusche, größere Knöpfe und eine klarere Anleitung.
 ```

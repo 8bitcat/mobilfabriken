@@ -40,7 +40,10 @@ Uma árvore tecnológica ano a ano: 16 bits, CD, gráficos 3D, analógicos, DVD,
 FAÇA A EMPRESA CRESCER
 Contrate pesquisadores e caçadores de bugs, mantenha o moral alto e mobilie o escritório. Saia da garagem para um escritório pequeno, um andar comercial, um estúdio e uma sede. Sobreviva à grande crise dos videogames de 1983, à revolução do CD, à pirataria e à falta de chips, e enfrente trinta consoles rivais.
 
-Pixel art, Mio, um guia que mostra como tudo funciona, 28 metas, presentes diários e um museu com todos os consoles que você criou. Sem contas e sem anúncios. O jogo fica salvo no seu aparelho e funciona offline. Compras opcionais na loja: investidores, pacotes de pesquisa, o Pacote Ouro e Apoiador.
+RIVAIS, FEIRAS E FLIPERAMAS
+Lance na mesma semana que um rival e o CEO dele desafia você para um duelo. Todo junho, a Feira de Jogos deixa você mostrar seu próximo console ou um dos seus jogos. De 1982 a 1995, seus próprios jogos rendem moedas no seu fliperama, e a partir de 2016 você pode trazer um console antigo de volta como MINI, com os melhores jogos embutidos. Suba nos rankings do Game Center: Melhor nota, Unidades vendidas e Mais rápido à sede.
+
+Pixel art, Mio, um guia que mostra como tudo funciona, 28 metas, presentes diários e um museu com todos os consoles que você criou. Sem contas e sem anúncios. O jogo fica salvo no seu aparelho e funciona offline. Compras opcionais na loja: investidores, pacotes de pesquisa, o Pacote Inicial, Contato de Estúdio, o Pacote Ouro e Apoiador.
 
 Jogue em 15 idiomas: português, inglês, sueco, espanhol, alemão, francês, polonês, italiano, holandês, norueguês, dinamarquês, indonésio, turco, vietnamita e árabe.
 ```
@@ -52,7 +55,5 @@ tycoon,simulador,empresa,negócios,jogos,pixel,estratégia,estúdio,8 bits,arcad
 
 **What's New** (max 500)
 ```
-Sequências: jogue vários dias seguidos e seus presentes diários crescem, até o dobro. Amigos: convide um amigo com seu código, disputem empresa contra empresa e vejam os lançamentos um do outro. Notificações: um lembrete quando um presente espera, um aviso quando um amigo lança algo e quando o jogo ganha conteúdo novo.
-
-Novo ramo de pesquisa: acessórios – pistola de luz, cartão de memória, tapete de dança e mais, com renda todo mês.
+Guerra de consoles: lance na mesma semana que um rival e enfrente o CEO dele em um duelo. A Feira de Jogos todo junho: mostre seu próximo console ou um dos seus jogos. Fliperama 1982–1995: coloque seus próprios jogos em máquinas de fliperama. Edição Retrô: traga um console de 15 anos de volta como MINI, com os dez melhores jogos embutidos. Rankings do Game Center, sons de escritório, botões maiores e um guia mais claro.
 ```

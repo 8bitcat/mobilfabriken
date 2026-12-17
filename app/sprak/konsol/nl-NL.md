@@ -39,7 +39,10 @@ Een technologieboom jaar voor jaar: 16-bit, cd, 3D-graphics, analoge sticks, dvd
 LAAT JE BEDRIJF GROEIEN
 Neem onderzoekers en bugfixers aan, houd het moreel hoog en richt het kantoor in. Verhuis van de garage naar een klein kantoor, een kantoorverdieping, een studio en een hoofdkantoor. Overleef de grote gamecrash van 1983, de cd-revolutie, piraterij en het chiptekort, en neem het op tegen dertig rivaliserende consoles.
 
-Pixel art, gids Mio die je de weg wijst, 28 doelen, dagelijkse cadeaus en een museum met al je consoles. Geen accounts en geen reclame. Het spel wordt op je apparaat opgeslagen en werkt offline. Optionele aankopen in de winkel: investeerders, onderzoekspakketten, het Goudpakket en Supporter.
+RIVALEN, BEURZEN EN SPEELHALLEN
+Lanceer in dezelfde week als een rivaal en hun CEO daagt je uit voor een duel. Elke juni laat je op de Gamebeurs je volgende console of een van je spellen zien. Van 1982 tot 1995 verdienen je eigen spellen munten in je speelhal, en vanaf 2016 breng je een oude console terug als MINI met de beste spellen ingebouwd. Klim in de ranglijsten van Game Center: Beste score, Verkochte apparaten en Snelst naar het hoofdkantoor.
+
+Pixel art, gids Mio die je de weg wijst, 28 doelen, dagelijkse cadeaus en een museum met al je consoles. Geen accounts en geen reclame. Het spel wordt op je apparaat opgeslagen en werkt offline. Optionele aankopen in de winkel: investeerders, onderzoekspakketten, het Startpakket, Studiocontact, het Goudpakket en Supporter.
 
 Speel in 15 talen: Nederlands, Engels, Zweeds, Spaans, Duits, Frans, Pools, Italiaans, Portugees, Noors, Deens, Indonesisch, Turks, Vietnamees en Arabisch.
 ```
@@ -51,7 +54,5 @@ simulatie,games,videogames,bedrijf,pixel,strategie,studio,8-bit,arcade,spellen,o
 
 **What's New** (max 500)
 ```
-Reeksen: speel meerdere dagen achter elkaar en je dagelijkse cadeaus groeien, tot het dubbele. Vrienden: nodig een vriend uit met je code, strijd bedrijf tegen bedrijf en zie elkaars lanceringen. Meldingen: een herinnering als er een cadeau klaarligt, een seintje als een vriend lanceert en als het spel nieuwe inhoud krijgt.
-
-Nieuwe onderzoekstak: accessoires – lichtpistool, geheugenkaart, dansmat en meer, met elke maand inkomsten.
+Consoleoorlog: lanceer in dezelfde week als een rivaal en neem het in een duel op tegen hun CEO. De Gamebeurs elke juni: laat je volgende console of een van je spellen zien. Speelhal 1982–1995: zet je eigen spellen in arcadekasten. Retro-editie: breng een console van 15 jaar oud terug als MINI met de tien beste spellen ingebouwd. Ranglijsten in Game Center, kantoorgeluiden, grotere knoppen en een duidelijkere gids.
 ```

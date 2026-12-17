@@ -39,7 +39,10 @@ Un albero tecnologico anno per anno: 16 bit, CD, grafica 3D, levette analogiche,
 FAI CRESCERE L'AZIENDA
 Assumi ricercatori e cacciatori di bug, tieni alto il morale e arreda l'ufficio. Passa dal garage a un piccolo ufficio, un piano di uffici, uno studio e una sede centrale. Sopravvivi al grande crollo dei videogiochi del 1983, alla rivoluzione del CD, alla pirateria e alla crisi dei chip, e sfida trenta console rivali.
 
-Pixel art, Mio, la guida che ti spiega tutto, 28 obiettivi, regali quotidiani e un museo con tutte le console che hai creato. Niente account e niente pubblicità. Il gioco si salva sul tuo dispositivo e funziona offline. Acquisti facoltativi nel negozio: investitori, pacchetti ricerca, il Pacchetto Oro e Sostenitore.
+RIVALI, FIERE E SALE GIOCHI
+Lancia nella stessa settimana di un rivale e il suo CEO ti sfida a duello. Ogni giugno la Fiera dei Giochi ti permette di mostrare la tua prossima console o uno dei tuoi giochi. Dal 1982 al 1995 i tuoi giochi guadagnano monete nella tua sala giochi, e dal 2016 puoi riportare in vita una vecchia console come MINI con i suoi giochi migliori inclusi. Scala le classifiche di Game Center: Voto migliore, Unità vendute e Più veloce alla sede.
+
+Pixel art, Mio, la guida che ti spiega tutto, 28 obiettivi, regali quotidiani e un museo con tutte le console che hai creato. Niente account e niente pubblicità. Il gioco si salva sul tuo dispositivo e funziona offline. Acquisti facoltativi nel negozio: investitori, pacchetti ricerca, il Pacchetto Iniziale, Contatto Studio, il Pacchetto Oro e Sostenitore.
 
 Gioca in 15 lingue: italiano, inglese, svedese, spagnolo, tedesco, francese, polacco, portoghese, olandese, norvegese, danese, indonesiano, turco, vietnamita e arabo.
 ```
@@ -51,7 +54,5 @@ gestionale,simulatore,azienda,pixel,strategia,studio,8 bit,arcade,giochi,storia,
 
 **What's New** (max 500)
 ```
-Serie: gioca più giorni di fila e i regali giornalieri crescono, fino al doppio. Amici: invita un amico con il tuo codice, sfidatevi azienda contro azienda e vedete i rispettivi lanci. Notifiche: un promemoria quando ti aspetta un regalo, un avviso quando un amico lancia qualcosa e quando il gioco riceve nuovi contenuti.
-
-Nuovo ramo di ricerca: accessori – pistola ottica, memory card, tappetino da ballo e altro, con entrate ogni mese.
+Guerra delle console: lancia nella stessa settimana di un rivale e affronta il suo CEO in un duello. La Fiera dei Giochi ogni giugno: mostra la tua prossima console o uno dei tuoi giochi. Sala giochi 1982–1995: metti i tuoi giochi nei cabinati. Edizione retrò: riporta in vita una console di 15 anni come MINI con i suoi dieci giochi migliori inclusi. Classifiche di Game Center, suoni dell'ufficio, pulsanti più grandi e una guida più chiara.
 ```

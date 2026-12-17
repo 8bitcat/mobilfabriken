@@ -9,7 +9,7 @@ Konsolimperiet
 
 **Subtitle** (högst 30)
 ```
-Bygg ett konsolimperium
+Retro tycoon med spelkonsoler
 ```
 
 **Promotional Text** (högst 170)
@@ -39,21 +39,22 @@ Ett teknikträd år för år: 16 bitar, cd, 3D-grafik, analoga spakar, dvd, nät
 VÄX MED BOLAGET
 Anställ forskare och buggfixare, håll moralen uppe och möblera kontoret. Flytta från garaget till litet kontor, kontorsvåning, studio och huvudkontor. Överlev spelkraschen 1983, cd-revolutionen, piratkopieringen och chipbristen, och tävla mot trettio rivalkonsoler.
 
-Pixelgrafik, guiden Mio som visar vägen, 28 mål, gåvor varje dag och ett museum med alla dina konsoler. Inga konton och ingen reklam. Spelet sparas på din enhet och fungerar utan internet. Frivilliga köp i butiken: investerare, forskningspaket, Guldpaketet och Supporter.
+RIVALER, MÄSSOR OCH ARKADER
+Lansera samma vecka som en rival så möter deras vd dig i en duell. Varje juni kan du visa nästa konsol eller ett av dina spel på spelmässan. Från 1982 till 1995 drar dina egna spel in mynt i arkadhallen, och från 2016 kan du släppa en gammal konsol igen som MINI med de bästa spelen inbyggda. Klättra på topplistorna i Game Center: bästa betyg, sålda och snabbast till huvudkontoret.
+
+Pixelgrafik, guiden Mio som visar vägen, 28 mål, gåvor varje dag och ett museum med alla dina konsoler. Inga konton och ingen reklam. Spelet sparas på din enhet och fungerar utan internet. Frivilliga köp i butiken: investerare, forskningspaket, Startpaketet, Studiokontakt, Guldpaketet och Supporter.
 
 Spela på 15 språk: svenska, engelska, spanska, tyska, franska, polska, italienska, portugisiska, nederländska, norska, danska, indonesiska, turkiska, vietnamesiska och arabiska.
 ```
 
 **Keywords** (högst 100)
 ```
-tycoon,spelkonsol,tv-spel,retro,80-tal,spelstudio,simulering,pixel,strategi,företag,arkad,spel
+spelkonsol,tv-spel,80-tal,spelstudio,simulering,pixel,strategi,företag,arkad,spel,spelutveckling
 ```
 
 **What's New** (högst 500)
 ```
-Streaks: spela flera dagar i rad så växer de dagliga gåvorna, upp till dubbelt så stora. Kompisar: bjud in en kompis med din kod, tävla bolag mot bolag och se varandras lanseringar. Notiser: en påminnelse när en gåva väntar, en notis när en kompis lanserar och när spelet får nytt innehåll. Tydligare menyer och en ny butik som visar vad som hjälper bolaget just nu.
-
-Ny forskningsgren: tillbehör – ljuspistol, minneskort, dansmatta med mera, som ger intäkter varje månad.
+Konsolkriget: lansera samma vecka som en rival och möt deras vd i en duell. Spelmässan varje juni: visa nästa konsol eller ett av dina spel. Arkadhallen 1982–1995: ställ ut egna spel som arkadmaskiner. Retroutgåvan: släpp en 15 år gammal konsol som MINI med de tio bästa spelen inbyggda. Topplistor i Game Center, ljud i kontoret, större knappar och en tydligare guide.
 ```
 
 **Support URL**

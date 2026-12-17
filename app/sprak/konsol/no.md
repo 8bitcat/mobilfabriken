@@ -39,7 +39,10 @@ Et teknologitre år for år: 16-bit, CD, 3D-grafikk, analoge styrespaker, DVD, n
 VOKS MED SELSKAPET
 Ansett forskere og feilfiksere, hold moralen oppe og møbler kontoret. Flytt fra garasjen til et lite kontor, en kontoretasje, et studio og et hovedkontor. Overlev det store spillkrakket i 1983, CD-revolusjonen, piratkopieringen og chipmangelen, og konkurrer mot tretti rivaliserende konsoller.
 
-Pikselkunst, guiden Mio som viser deg veien, 28 mål, daglige gaver og et museum med alle konsollene du har laget. Ingen kontoer og ingen reklame. Spillet lagres på enheten din og fungerer uten nett. Frivillige kjøp i butikken: investorer, forskningspakker, Gullpakken og Supporter.
+RIVALER, MESSER OG SPILLEHALLER
+Lanserer du samme uke som en rival, møter sjefen deres deg i en duell. Hver juni kan du vise den neste konsollen din eller et av spillene dine på Spillmessen. Fra 1982 til 1995 tjener dine egne spill mynter i spillehallen din, og fra 2016 kan du gi ut en gammel konsoll på nytt som MINI med de beste spillene innebygd. Klatre på topplistene i Game Center: Beste karakter, Solgt totalt og Raskest til hovedkontoret.
+
+Pikselkunst, guiden Mio som viser deg veien, 28 mål, daglige gaver og et museum med alle konsollene du har laget. Ingen kontoer og ingen reklame. Spillet lagres på enheten din og fungerer uten nett. Frivillige kjøp i butikken: investorer, forskningspakker, Startpakke, Studiokontakt, Gullpakken og Supporter.
 
 Spill på 15 språk: norsk, engelsk, svensk, spansk, tysk, fransk, polsk, italiensk, portugisisk, nederlandsk, dansk, indonesisk, tyrkisk, vietnamesisk og arabisk.
 ```
@@ -51,7 +54,5 @@ simulator,retro,tv-spill,videospill,pikselkunst,strategi,firma,bedrift,spillstud
 
 **What's New** (max 500)
 ```
-Rekker: spill flere dager på rad, så vokser de daglige gavene, opptil det dobbelte. Venner: inviter en venn med koden din, konkurrer selskap mot selskap og se hverandres lanseringer. Varsler: en påminnelse når en gave venter, beskjed når en venn lanserer og når spillet får nytt innhold. Tydeligere menyer og en ny butikk som viser hva som hjelper selskapet ditt akkurat nå.
-
-Ny forskningsgren: tilbehør – lyspistol, minnekort, dansematte og mer, som gir inntekter hver måned.
+Konsollkrigen: lanser samme uke som en rival og møt sjefen deres i en duell. Spillmessen hver juni: vis den neste konsollen din eller et av spillene dine. Spillehallen 1982–1995: sett dine egne spill i arkademaskiner. Retroutgave: gi ut en 15 år gammel konsoll på nytt som MINI med de ti beste spillene innebygd. Topplister i Game Center, kontorlyder, større knapper og en tydeligere guide.
 ```
