@@ -1,5 +1,20 @@
 # Nyheter i Mobilfabriken
 
+## 0.17.0 – Vägar in (2026-12-17)
+
+Carls val i Console Empires andra apprapport (17 dec kl. 14), UX-delen. Allt gäller Console Empire.
+
+- **Studiokontakt där en studio fattas (u101):** när en stor studio väljer rivalen eller tycker att du är girig kommer
+  ett kort med STUDIOKONTAKT (högst en gång per spelår), en rad med knappen i STUDIOS och köpet överst i butiken i 60 dagar.
+- **Arkadhallen (u102):** kortet för ett eget spel har STÄLL UT I ARKADEN och vad en maskin ger. Pricken på ARKAD är större.
+- **Retroutgåvan (u103):** RETROVÅGEN! har TILL MUSEET, MUSEET en guldprick och SLÄPP ÄNDÅ är orange när minin inte lönar sig.
+- **Butiken (u104):** guldpaketets text ryms ovanför knappen och raden överst säger det inte två gånger.
+- **Veckorapporten (u105, m101):** en rad längst ner i detaljrutan i KONSOLER (+N MER öppnar allt). Studiokortet väntar tills den är stängd.
+- **Större flikar och knappar (u106):** TILL SALU och MUSEET 15 bildpunkter, OK och KUL! i duell-, avtals- och mässkorten 16.
+- **Guiden (m102):** Mios ruta i SÄG JA! står till höger om tabellen «NÄR KNACKAR NÄSTA STUDIO PÅ?».
+- **+1 (a105)** landar inte längre på bygglådans rad. Avtalskortet pausar tiden medan det visas.
+- **Mätning (p101):** händelser för duell, mässa, arkadmaskin, retroutgåva, studioavtal, eget spel och Studiokontakt.
+
 ## 0.16.0 – Konsolkriget (2026-12-17)
 
 Carls val i Console Empires apprapport (17 dec), fortsättning: s3–s6 och p4. Allt nytt gäller Console Empire.

@@ -6,6 +6,13 @@ import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
 
 export const NYTT = [
+  // 0.17.0 (Carls val i Console Empires andra apprapport 17 dec, u101–u106, m101–m102, a105, p101): bara konsolspelet
+  ...(APPLAGE === 'konsol' ? [{ v: '0.17.0', rubrik: $t('TYDLIGARE VÄGAR TILL DET NYA'), rader: [
+    $t('STUDIOKONTAKT NÄR EN STUDIO SÄGER NEJ, OCH ÖVERST I BUTIKEN'),
+    $t('STÄLL UT ETT NYTT EGET SPEL I ARKADEN DIREKT FRÅN KORTET'),
+    $t('VECKORAPPORTEN ÄR EN RAD I KONSOLER, OCH ETT KORT I TAGET'),
+    $t('STÖRRE FLIKAR OCH KNAPPAR, OCH TILL MUSEET FRÅN RETROVÅGEN'),
+  ] }] : []),
   // 0.16.0 (Carls val i Console Empires apprapport 17 dec, s3–s6 och p4): bara konsolspelet
   ...(APPLAGE === 'konsol' ? [{ v: '0.16.0', rubrik: $t('KONSOLKRIGET, SPELMÄSSAN OCH ARKADHALLEN'), rader: [
     $t('DUELL MOT RIVALENS VD NÄR NI LANSERAR SAMMA VECKA'),
