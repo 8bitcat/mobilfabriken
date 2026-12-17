@@ -1,6 +1,13 @@
-# HANDOVER – Smartphone Empire / Console Empire (mobilfabriken), 17 dec kväll
+# HANDOVER – Smartphone Empire / Console Empire (mobilfabriken), 17 dec kväll (uppdaterad ~20:40)
 
 Sessionen mobilfabriken-konsol-ad, worktree `C:\GamesProjects\mobilfabriken-konsol` (branch konsol-egna, pushad till main).
+
+## Senaste väckningen (17 dec ~20:30)
+- Tornet väckte samma 23 val igen (`start-1797535725401.txt`, från knappen «Skicka alla» i rapporten). Allt var redan
+  byggt och ute, så inget byggdes om. En rad i BESLUT.md (commit 2f2c51d, lokal på konsol-egna, inte pushad).
+- Kollat två gånger ~20:35: Console Empire 1.2 bygge 7 står fortfarande **WAITING_FOR_REVIEW**, så p103 kan inte starta än.
+  Version.json på Pages = 0.18.0. Ingen vakt, loop eller bakgrundsjobb körs.
+- **Vid nästa väckning:** är CE 1.2 godkänd, kör p103 enligt steg 1 under «Nästa steg» nedan. Annars finns inget att göra före 24 dec (p102).
 
 ## Läget nu
 - **Spelversion (OTA) ute:** 0.18.0 «Galan» (d1b8675, tagg v0.18.0), före den 0.17.0 «Vägar in» (933c26e, tagg v0.17.0).
