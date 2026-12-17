@@ -13,8 +13,18 @@ import { rimligtPris } from '../sim/marknad.js';
 import { kr, dec, tal } from '../sim/bas.js';
 import { K_TIDNINGAR } from '../data/konsol-varld.js';
 import { $t } from '../core/i18n.js';
-import { betygOgonblick } from '../core/betyg.js';   // ⭐ Apples betygsruta efter ett riktigt bra betyg (appen 1.2)
+import { betygOgonblick } from '../core/betyg.js';
+import { startKanVisas, startVisad } from '../core/kop.js';   // ⭐ Apples betygsruta efter ett riktigt bra betyg (appen 1.2)
 
+// 💰 p4 (0.14.0): tillbaka från showen föreslår butiken FORSKNINGSPAKET («nästa telefon bättre?») – en gång per bolag,
+// inte medan guiden pågår (då väntar förslaget till nästa show)
+// 🎁 p5: första gången (guiden klar, Apple har ett pris) kommer i stället erbjudandet om STARTPAKET – en gång per enhet
+function erbjudFp(G) {
+  const h = G.handledning; if (h && !h.klar && !h.av && h.steg > 0) return;
+  if (startKanVisas()) { startVisad(); G.ko.push({ typ: 'startpaket', dag: G.dag, ljud: 'butik' }); return; }
+  if (G.flaggor.erbjudFp) return;
+  G.flaggor.erbjudFp = true; G.ko.push({ typ: 'brist', vad: 'show', dag: G.dag });
+}
 let SCEN = null;
 const SX = 116;   // scenens mitt (betygskortet står till höger)
 function scenBild() {
@@ -99,7 +109,12 @@ export function show(A, o = {}) {
       }
       if (ljudSteg === 0) { A.ljud('trumvirvel'); ljudSteg = 1; }
       if (ljudSteg === 1 && t > 1.6) { A.ljud('fanfar'); ljudSteg = 2; }
-      if (ljudSteg === 2 && t > 5.6) { if (p.betyg >= 7) { konfetti(120); A.ljud('mal'); betygOgonblick('show', { ny: G.produkter.length < 2 }); } else if (p.betyg < 5) A.ljud('tomat'); else A.ljud('kaching'); ljudSteg = 3; }
+      if (ljudSteg === 2 && t > 5.6) {
+        if (p.betyg >= 7) { konfetti(120); A.ljud('mal'); } else if (p.betyg < 5) A.ljud('tomat'); else A.ljud('kaching');
+        // ⭐ p3 (0.14.0): Apples betygsruta redan efter första showen med betyg 6 eller mer (appen hade 0 betyg i 43 länder)
+        if (p.betyg >= 6) betygOgonblick('show');
+        ljudSteg = 3;
+      }
       ctx.drawImage(scenBild(), 0, 0);
       // titeln
       text($t('PRESENTERAR'), SX, 20, F.lila2, { just: 'c' });
@@ -147,12 +162,14 @@ export function show(A, o = {}) {
       if (t < 8.5) knapp(W - 64, H - 14, 60, 10, $t('HOPPA ÖVER'), { stil: 'morkt', klick: hoppa });
       else if (konsol) {
         // tre knappar ryms till vänster om betygskortet (x 236)
-        knapp(8, H - 16, 70, 12, $t('TILL KONTORET'), { stil: 'gron', klick: () => { A.spelaTid(); A.go('kontor'); }, namn: 'show-klar' });
+        knapp(8, H - 16, 70, 12, $t('TILL KONTORET'), { stil: 'gron', klick: () => { A.spelaTid(); A.go('kontor'); erbjudFp(G); }, namn: 'show-klar' });
         knapp(82, H - 16, 70, 12, $t('SE KONSOLEN'), { stil: 'morkt', klick: () => { A.spelaTid(); A.go('telefoner', { produkt: p.id }); } });
         knapp(156, H - 16, 74, 12, $t('SE REKLAMFILMEN'), { stil: 'lila', klick: reklam, namn: 'show-reklam' });
       } else {
-        knapp(8, H - 16, 100, 12, $t('TILL KONTORET'), { stil: 'gron', klick: () => { A.spelaTid(); A.go('kontor'); }, namn: 'show-klar' });
-        knapp(112, H - 16, 100, 12, p.design?.linje === 'konsol' ? $t('SE KONSOLEN') : $t('SE TELEFONEN'), { stil: 'morkt', klick: () => { A.spelaTid(); A.go('telefoner', { produkt: p.id }); } });
+        // 📱 s3 (0.14.0): telefonen har också en reklamfilm (js/scener/reklam.js, { telefon: id })
+        knapp(8, H - 16, 70, 12, $t('TILL KONTORET'), { stil: 'gron', klick: () => { A.spelaTid(); A.go('kontor'); erbjudFp(G); }, namn: 'show-klar' });
+        knapp(82, H - 16, 70, 12, p.design?.linje === 'konsol' ? $t('SE KONSOLEN') : $t('SE TELEFONEN'), { stil: 'morkt', klick: () => { A.spelaTid(); A.go('telefoner', { produkt: p.id }); } });
+        if (p.design?.linje !== 'konsol') knapp(156, H - 16, 74, 12, $t('SE REKLAMFILMEN'), { stil: 'lila', klick: () => { A.spelaTid(); A.go('reklam', { telefon: p.id, tillbaka: 'kontor' }); }, namn: 'show-reklam' });
       }
       rect(0, 0, W, 14, 0x0a0d1a);
       text($t`LANSERINGEN · ${G.bolag.namn}`, 4, 4, F.dim);

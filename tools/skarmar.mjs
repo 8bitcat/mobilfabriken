@@ -28,7 +28,7 @@ await ctx.route('**/*', (r) => (new URL(r.request().url()).hostname === '127.0.0
 const page = await ctx.newPage();
 const fel = [];
 page.on('pageerror', (e) => fel.push(String(e.message)));
-await page.goto(`http://127.0.0.1:${PORT}/index.html?test&butiktest&applage=telefon&lang=sv`);
+await page.goto(`http://127.0.0.1:${PORT}/index.html?test&butiktest&applage=telefon&lang=${process.env.SPRAK || "sv"}`);
 await page.waitForFunction(() => window.__A && window.__A.scen, null, { timeout: 30000 });
 await page.addStyleTag({ content: 'body { padding-bottom: 21px !important; }' }); await page.evaluate(() => dispatchEvent(new Event('resize')));
 await page.waitForTimeout(800);
@@ -146,6 +146,83 @@ try {
     await kor(`const N = await import('/js/core/notiser.js'); N.rensa(); A.G.ko = []; A.go('telefoner');`); await vanta(400);
     await kor(`A.G.bolag.kassa += 3e6; A.G.bolag.fp += 40;`); await vanta(150); await bild('a-kassa-blink', false);
     await kor(`A.go('bolaget');`); await vanta(60); await bild('a-glid', false);
+  }
+  if (VAL === 'utm') {
+    // ⚡ dagens utmaning (0.14.0): ny för dagen, knappen i kontoret, varje mall och klar-kortet
+    await kor(`nyttTestspel({ namn: 'MIKROVÅG MOBIL' }); forstaTelefonen(); tillKlar(); proj.lansera(A.G, A.G.projekt[0].id, 'ingen'); dagar(20); const N = await import('/js/core/notiser.js'); N.rensa(); A.G.ko = []; A.G.fart = 0; A.go('kontor');`);
+    for (const typ of ['billig', 'rekord', 'salj', 'forska', 'kampanj', 'anstall']) {
+      await kor(`const U = await import('/js/sim/utmaning.js'), S = await import('/js/core/streak.js'), N = await import('/js/core/notiser.js'); N.rensa(); A.G.ko = []; A.G.utmaning = null; U.dagensUtmaning(A.G, S.datumAv()); const u = A.G.utmaning; u.typ = '${typ}'; u.p = { billig: { b: 7, pris: 1500 }, rekord: { b: 7.4 }, salj: { n: 1500 }, forska: { n: 2 }, kampanj: {}, anstall: {} }['${typ}']; A.G.ko.push({ typ: 'utmaning', ny: true });`);
+      await vanta(400); await bild('u-kort-' + typ);
+    }
+    await kor(`const N = await import('/js/core/notiser.js'); N.rensa(); A.G.ko = [];`); await vanta(300); await bild('u-kontor-knapp');
+    await klicka('kontor-utmaning'); await vanta(300); await bild('u-oppnad');
+    await klicka('utmaning-ok'); await vanta(200);
+    await kor(`const U = await import('/js/sim/utmaning.js'); A.G.utmaning.start.personal = A.G.personal.length - 1; U.kollaUtmaning(A.G);`);
+    await vanta(500); await bild('u-klar');
+    await klicka('utmaning-ok'); await vanta(300); await bild('u-kontor-klar');
+    // 💰 p4: köpförslagen efter showen och vid första månaden med minus
+    await kor(`const N = await import('/js/core/notiser.js'); N.rensa(); A.G.ko.push({ typ: 'brist', vad: 'show', dag: A.G.dag });`); await vanta(500); await bild('p4-show');
+    await kor(`const N = await import('/js/core/notiser.js'); N.rensa(); A.G.ko.push({ typ: 'brist', vad: 'manad', dag: A.G.dag });`); await vanta(500); await bild('p4-manad');
+    await klicka('brist-butik'); await vanta(500); await bild('p4-butik');
+    // 🎁 p5: startpaketets erbjudande och raden i butiken
+    await kor(`const N = await import('/js/core/notiser.js'); N.rensa(); localStorage.removeItem('mobilfabriken.start'); A.go('kontor'); const K = await import('/js/core/kop.js'); if (K.startKanVisas()) { K.startVisad(); A.G.ko.push({ typ: 'startpaket' }); }`); await vanta(500); await bild('p5-kort');
+    await klicka('start-nej'); await vanta(200);
+    await kor(`A.go('butik', { tillbaka: 'kontor' });`); await vanta(500); await bild('p5-butik');
+  }
+  if (VAL === 'reklam') {
+    // 📱 s3: telefonens reklamfilm (vardagsrummet, pratbubblan, slutbilden)
+    await kor(`nyttTestspel({ namn: 'MIKROVÅG MOBIL' }); forstaTelefonen(); tillKlar(); proj.lansera(A.G, A.G.projekt[0].id, 'ingen'); const N = await import('/js/core/notiser.js'); N.rensa(); A.G.ko = []; A.G.fart = 0; A.go('show', { produkt: A.G.produkter[0].id });`);
+    await vanta(9500); await bild('r-show');
+    await klicka('show-reklam');
+    for (const ms of [600, 900, 1200, 1400, 1200]) { await vanta(ms); await bild('r-film-' + ms, false); }
+  }
+  if (VAL === 'vd') {
+    // 👔 s4: vd-lappen när en rival lanserar och duellkorten (vinst och förlust)
+    await kor(`nyttTestspel({ namn: 'MIKROVÅG MOBIL' }); forstaTelefonen(); tillKlar(); proj.lansera(A.G, A.G.projekt[0].id, 'ingen'); dagar(20); const N = await import('/js/core/notiser.js'); N.rensa(); A.G.ko = []; A.G.fart = 0; A.go('kontor'); A.G.ko.push({ typ: 'vd', id: 'pear', bolag: 'KVITTEN', modell: 'KVITTEN ONE 2', gen: 2, betyg: 7.4 });`);
+    await vanta(700); await bild('vd-lapp');
+    await kor(`const N = await import('/js/core/notiser.js'); N.rensa(); A.G.ko.push({ typ: 'duell', id: 'motorolla', bolag: 'VEKTOR', modell: 'SLIM X 2', deras: 6.1, du: 'PIXELFON 2', duBetyg: 7.2, vinst: true });`);
+    await vanta(600); await bild('vd-duell-vinst');
+    await klicka('duell-ok');
+    await kor(`A.G.ko.push({ typ: 'duell', id: 'samsong', bolag: 'SAMBA', modell: 'COSMOS A 2', deras: 7.9, du: 'PIXELFON 2', duBetyg: 7.2, vinst: false });`);
+    await vanta(600); await bild('vd-duell-forlust');
+    await klicka('duell-ok');
+    // riktig duell i simuleringen: en rival lanserar inom 7 dagar efter din telefon nummer 2
+    await kor(`forstaTelefonen(); tillKlar(); proj.lansera(A.G, A.G.projekt[0].id, 'ingen'); const r = A.G.marknad.rivaler[0]; r.nastaDag = A.G.dag + 2; dagar(3); window.__duell = A.G.ko.filter((h) => h.typ === 'duell').length + ':' + A.G.produkter.map((p) => p.duell || '-').join(',');`);
+    console.log('  duell i simuleringen:', await page.evaluate(() => window.__duell));
+  }
+  if (VAL === 'framtid') {
+    // 🚀 s5: forskningen och designern 2031 med den påhittade tekniken
+    await kor(`nyttTestspel({ namn: 'MIKROVÅG MOBIL' }); await ERA(2031); const N = await import('/js/core/notiser.js'); N.rensa(); A.G.ko = []; A.G.fart = 0; A.go('forskning');`);
+    await vanta(600); await bild('f-forskning');
+    for (const st of [1, 3, 5, 6]) { await kor(`A.G.utkast = null; A.go('design', { ny: true, steg: ${st} });`); await vanta(500); await bild('f-design-' + st); }
+  }
+  if (VAL === 'butik') {
+    // 🏬 s6: BOLAGET → BUTIKER, öppna två butiker, kön vid lanseringen · 🏭 s7: leverantören, sen leverans, återkallelse
+    await kor(`nyttTestspel({ namn: 'MIKROVÅG MOBIL' }); forstaTelefonen(); tillKlar(); proj.lansera(A.G, A.G.projekt[0].id, 'ingen'); dagar(20); A.G.bolag.kassa = 2e7; A.G.marknad.regioner.push('europa'); const N = await import('/js/core/notiser.js'); N.rensa(); A.G.ko = []; A.G.fart = 0; A.go('bolaget', { flik: 'butiker' });`);
+    await vanta(500); await bild('b-butiker-tom');
+    await klicka('bolag-butik-stockholm-galleria'); await klicka('bolag-butik-london-torg');
+    await vanta(400); await bild('b-butiker-tva');
+    {
+      const r = await page.evaluate(async () => { const M = await import('/js/sim/marknad.js'); const G = window.__A.G; return { butiker: G.butiker, f: +M.butikF(G).toFixed(3), hyra: M.butikHyra(G) }; });
+      console.log('  butiker:', JSON.stringify(r));
+    }
+    // nästa telefon: lanseringsdagen med leverantörerna
+    await kor(`const N = await import('/js/core/notiser.js'); N.rensa(); A.G.ko = []; forstaTelefonen(); tillKlar(); N.rensa(); A.G.ko = []; A.go('lansering', { projekt: A.G.projekt[0].id });`);
+    await vanta(600); await bild('b-lansering-bra');
+    await klicka('lansering-lev-billig'); await vanta(300); await bild('b-lansering-billig');
+    await klicka('lansering-lev-premium'); await vanta(300); await bild('b-lansering-premium');
+    // lansera med BRA och visa kön (kortet köas till efter showen – här direkt i kontoret)
+    await kor(`const N = await import('/js/core/notiser.js'); const r = proj.lansera(A.G, A.G.projekt[0].id, 'ingen', 'bra'); N.rensa(); A.G.ko = A.G.ko.filter((h) => h.typ === 'ko'); window.__ko = JSON.stringify(A.G.ko); A.go('kontor');`);
+    console.log('  kö:', await page.evaluate(() => window.__ko));
+    await vanta(900); await bild('b-ko');
+    await vanta(700); await bild('b-ko-2', false);
+    await klicka('ko-ok');
+    await kor(`A.G.ko.push({ typ: 'ko', stad: 'LONDON', lage: 'torg', antal: 0, modell: 'PIXELFON 3', bolag: A.G.bolag.namn });`);
+    await vanta(500); await bild('b-ko-tom'); await klicka('ko-ok');
+    // billig leverantör: tvinga fram sen leverans och återkallelse (slumpen) och se nyheterna
+    await kor(`const N = await import('/js/core/notiser.js'); forstaTelefonen(); tillKlar(); let r; const P = proj.LEVERANTORER.find((l) => l.id === 'billig'); const fore = { sen: P.sen, a: P.aterkall }; P.sen = 1; P.aterkall = 1; r = proj.lansera(A.G, A.G.projekt[0].id, 'ingen', 'billig'); P.sen = fore.sen; P.aterkall = fore.a; const p = r.produkt; const k0 = A.G.bolag.kassa, ry0 = A.G.bolag.rykte, lag0 = p.lager; dagar(95); window.__lev = JSON.stringify({ lev: p.lev, sen: p.sen, lag0, lager: p.lager, salda: p.salda, aterkallDag: p.aterkallDag, rykte: [ry0, A.G.bolag.rykte], nyheter: A.G.nyheter.slice(0, 40).map((n) => n.text).filter((t) => /LEVERANTÖR|ÅTERKALL/.test(t)) }); N.rensa(); A.G.ko = []; A.go('nyheter');`);
+    console.log('  billig lev:', await page.evaluate(() => window.__lev));
+    await vanta(500); await bild('b-nyheter');
   }
   if (VAL === 'vand') {
     await bild('vand', false);

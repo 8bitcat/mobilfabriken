@@ -5,9 +5,9 @@
 import { U, F, W, rect, ram, text, textB, knapp, panel, kort, ikon, hit, tw, kapa, matare, stycke, lista, stjarnor, ljusa, mixa, BIG } from '../core/ui.js';
 import { butikSyns, tillButiken } from '../core/butikslank.js';
 import { hud, flikrad } from './ram.js';
-import { REGIONER, KONTOR, kontorAv } from '../data/varld.js';
+import { REGIONER, KONTOR, kontorAv, BUTIKSSTADER, BUTIKSLAGEN } from '../data/varld.js';
 import { malLista, nastaMal, marknadsandel, utmarkelseLista, senasteVeckor } from '../sim/mal.js';
-import { tackning, regionPris } from '../sim/marknad.js';
+import { tackning, regionPris, butikPris, butikHyra, regionBonus, oppnaButik } from '../sim/marknad.js';
 import { kravUppfyllt, flytta, kontorKrav, flyttPris } from '../sim/kontor.js';
 import { betala, nyhet, signal, SALJ_AR, arKonsolSpel, startDag } from '../sim/spel.js';
 import { installeradBas, slapptaSpel } from '../sim/konsol.js';
@@ -18,8 +18,8 @@ import * as Spara from '../core/spara.js';
 import { rensaRum } from '../art/kontor-art.js';
 import { $t } from '../core/i18n.js';
 
-const FLIKAR = [['ekonomi', $t('EKONOMI')], ['mal', $t('MÅL')], ['marknader', $t('MARKNADER')], ['kontor', $t('KONTOR')], ['salj', $t('SÄLJ BOLAGET')]];
-const KAT = { forsaljning: $t('FÖRSÄLJNING'), mal: $t('MÅLBELÖNINGAR'), mobler: $t('MÖBLER'), loner: $t('LÖNER'), utveckling: $t('UTVECKLING'), tillverkning: $t('TILLVERKNING'), fabrik: $t('FABRIKER'), reklam: $t('REKLAM'), kontor: $t('KONTOR'), personal: $t('PERSONAL'), marknader: $t('MARKNADER'), ranta: $t('RÄNTA'), gavor: $t('GÅVOR'), lan: $t('LÅN'), spel: $t('SPEL') };
+const FLIKAR = [['ekonomi', $t('EKONOMI')], ['mal', $t('MÅL')], ['marknader', $t('MARKNADER')], ['butiker', $t('BUTIKER')], ['kontor', $t('KONTOR')], ['salj', $t('SÄLJ BOLAGET')]];
+const KAT = { forsaljning: $t('FÖRSÄLJNING'), mal: $t('MÅLBELÖNINGAR'), mobler: $t('MÖBLER'), loner: $t('LÖNER'), utveckling: $t('UTVECKLING'), tillverkning: $t('TILLVERKNING'), fabrik: $t('FABRIKER'), reklam: $t('REKLAM'), kontor: $t('KONTOR'), personal: $t('PERSONAL'), marknader: $t('MARKNADER'), butiker: $t('BUTIKER'), ranta: $t('RÄNTA'), gavor: $t('GÅVOR'), lan: $t('LÅN'), spel: $t('SPEL') };
 
 // SPELDESIGN §2.12: (kassa − lån + 10 × telefonernas vinst de senaste 52 kalenderveckorna) × rykte.
 // En nedlagd telefon räknas bara för de veckor av året då den fortfarande såldes.
@@ -48,9 +48,9 @@ export function bolaget(A, o = {}) {
       textB($t('BOLAGET'), 4, 16, F.guld); text($t`${G.bolag.namn} · GRUNDAT ${datumText(startDag(G))}`, 50, 18, F.dim);
       if (butikSyns()) knapp(300, 15, 76, 9, $t('BUTIK'), { stil: 'guld', klick: () => tillButiken(A), namn: 'bolag-butik' });   // 0.8.0
       let fx = 4;
-      for (const [id, n] of FLIKAR) fx += knapp(fx, 27, tw(n) + 10, 10, n, { stil: 'dim', aktiv: flik === id, klick: () => { flik = id; bekr = false; fel = ''; }, namn: 'bolag-flik-' + id }) + 3;
+      for (const [id, n] of FLIKAR) if (id !== 'butiker' || !arKonsolSpel(G)) fx += knapp(fx, 27, tw(n) + 10, 10, n, { stil: 'dim', aktiv: flik === id, klick: () => { flik = id; bekr = false; fel = ''; }, namn: 'bolag-flik-' + id }) + 3;
       panel(2, 40, 378, 160);
-      ({ ekonomi, mal: malVy, marknader, kontor: kontorVy, salj })[flik](ctx);
+      ({ ekonomi, mal: malVy, marknader, butiker: butikVy, kontor: kontorVy, salj })[flik](ctx);
       if (fel) { rect(2, 190, 378, 10, F.rod); text(fel, 191, 192, F.text, { just: 'c' }); }
       hud(A); flikrad(A, 'bolaget');
     },
@@ -143,6 +143,33 @@ export function bolaget(A, o = {}) {
           betala(G, pris, 'marknader'); G.marknad.regioner.push(r.id); nyhet(G, 'DU', $t`${G.bolag.namn} BÖRJAR SÄLJA I ${rNamn}!`); signal(G, 'toast', { text: $t`NY MARKNAD: ${rNamn}`, farg: 'gron' }); A.ljud('mal');
         } });
       }
+    });
+  }
+  // 🏬 s6 (0.14.0): egna butiker – nio städer, tre lägen. En butik får fler att köpa i sin marknad, och vid en
+  // lansering står det kö utanför den bästa.
+  function butikVy() {
+    const n = (G.butiker || []).length;
+    text($t('EGNA BUTIKER'), 8, 44, F.text);
+    if (n) text($t`${n} BUTIKER · HYRA ${kr(butikHyra(G), true)} I MÅNADEN`, 374, 44, F.dim, { just: 'h' });
+    else text($t('FLER KÖPER DÄR DU HAR EN BUTIK. VID LANSERINGEN STÅR DET KÖ UTANFÖR.'), 374, 44, F.dim2, { just: 'h' });
+    const CX = [130, 212, 294], CW = 78;
+    BUTIKSLAGEN.forEach((l, i) => {
+      text(l.namn, CX[i] + CW / 2, 53, F.text, { just: 'c' });
+      text($t`+${Math.round(l.bonus * 100)} % · ${kr(l.hyra, true)}/MÅN`, CX[i] + CW / 2, 60, F.dim, { just: 'c' });
+    });
+    BUTIKSSTADER.forEach((s, i) => {
+      const y = 69 + i * 13, har = (G.butiker || []).find((b) => b.stad === s.id), oppen = G.marknad.regioner.includes(s.region);
+      const R = REGIONER.find((r) => r.id === s.region), bonus = Math.round(regionBonus(G, s.region) * 100);
+      rect(6, y, 370, 12, har ? mixa(F.gron, F.panel, 0.75) : F.panel2);
+      ikon('hus', 10, y + 2, har ? F.gron2 : oppen ? F.dim : F.dim2);
+      text(kapa(s.namn, 62), 21, y + 3, har ? F.text : oppen ? F.text : F.dim2);
+      text(kapa(R?.namn || '', 40), 86, y + 3, F.dim2);
+      if (har) { const L = BUTIKSLAGEN.find((l) => l.id === har.lage); ikon('bock', CX[0] + 4, y + 2, F.gron2); text(kapa($t`${L.namn} · ${bonus} % FLER KÖPER I ${R?.namn || ''}`, CX[2] + CW - CX[0] - 18), CX[0] + 14, y + 3, F.gron2); return; }
+      if (!oppen) { text(kapa($t`ÖPPNA MARKNADEN ${R?.namn || ''} FÖRST`, 240), CX[0] + (CX[2] + CW - CX[0]) / 2, y + 3, F.dim2, { just: 'c' }); return; }
+      BUTIKSLAGEN.forEach((l, j) => {
+        const pris = butikPris(G, l.id);
+        knapp(CX[j], y + 1, CW, 10, kr(pris, true), { stil: 'gron', av: G.bolag.kassa < pris, namn: `bolag-butik-${s.id}-${l.id}`, klick: () => { const r = oppnaButik(G, s.id, l.id); gjort(r); if (r.ok) A.ljud('mal'); } });
+      });
     });
   }
   function kontorVy() {

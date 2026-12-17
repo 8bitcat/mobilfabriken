@@ -31,6 +31,26 @@ export const REGIONER = [
   { id: 'asien', namn: $t('ASIEN & ÖVRIGA'), andel: 0.2, pris: 20_000_000, rykteMin: 1.0 },
 ];
 
+// 🏬 s6 (0.14.0): egna butiker (BOLAGET → BUTIKER). En stad hör till en marknad, som måste vara öppen. Läget avgör priset,
+// hyran (dras varje dag, som lönerna) och hur många fler i marknaden som köper: +15 / +25 / +40 %. Flera butiker i samma
+// marknad läggs ihop avtagande (1 − Π(1 − bonus)). Vid en lansering står det kö utanför den bästa butiken.
+export const BUTIKSSTADER = [
+  { id: 'stockholm', namn: $t('STOCKHOLM'), region: 'norden' },
+  { id: 'oslo', namn: $t('OSLO'), region: 'norden' },
+  { id: 'london', namn: $t('LONDON'), region: 'europa' },
+  { id: 'berlin', namn: $t('BERLIN'), region: 'europa' },
+  { id: 'paris', namn: $t('PARIS'), region: 'europa' },
+  { id: 'newyork', namn: $t('NEW YORK'), region: 'amerika' },
+  { id: 'losangeles', namn: $t('LOS ANGELES'), region: 'amerika' },
+  { id: 'tokyo', namn: $t('TOKYO'), region: 'asien' },
+  { id: 'seoul', namn: $t('SEOUL'), region: 'asien' },
+];
+export const BUTIKSLAGEN = [
+  { id: 'galleria', namn: $t('GALLERIA'), pris: 400_000, hyra: 15_000, bonus: 0.15 },
+  { id: 'gata', namn: $t('STORGATAN'), pris: 1_200_000, hyra: 40_000, bonus: 0.25 },
+  { id: 'torg', namn: $t('FLAGGSKEPP'), pris: 3_500_000, hyra: 100_000, bonus: 0.4 },
+];
+
 // Kontorsnivåerna. tak = högsta stjärnnivå hos kandidaterna, labb = parallella forskningar/byggen.
 // De stora kontoren kostar mycket (Carl 2026-11-26: "aldrig behövt vänta"): man sparar ihop till flytten. Balanstestet
 // tools/sim-ai.mjs: våning ~2011–2014, studio ~2014–2019, huvudkontor ~2021–2026, ingen fastnar. Konsolspelet har kvar

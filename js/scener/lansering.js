@@ -7,7 +7,7 @@ import * as Vy3d from '../telefon/vy3d.js';
 import { visaKonsol } from '../konsol/konsol-vy.js';
 import { hud } from './ram.js';
 import { telAv } from '../sim/design.js';
-import { lanseringsKalkyl, lansera, kampanjer, FORSTA_PARTI } from '../sim/projekt.js';
+import { lanseringsKalkyl, lansera, kampanjer, FORSTA_PARTI, LEVERANTORER } from '../sim/projekt.js';
 import { tackning } from '../sim/marknad.js';
 import { kr, dec, tal, proc } from '../sim/bas.js';
 import { lana, NODLAN } from '../sim/spel.js';
@@ -24,7 +24,7 @@ const kortNamn = (c, maxW) => { const alt = K_KORTNAMN[c.id] || [c.namn]; return
 export function lansering(A, o = {}) {
   const G = A.G;
   const pr = G.projekt.find((p) => p.id === o.projekt) || G.projekt.find((p) => p.status === 'klar');
-  let kamp = 'ingen', spin = 0.4, fel = '', influencer = false;
+  let kamp = 'ingen', spin = 0.4, fel = '', influencer = false, lev = 'bra';
   if (!pr) return { tid: false, enter() { A.go('kontor'); }, rita() {} };
   const konsol = pr.design.linje === 'konsol';
   return {
@@ -32,7 +32,7 @@ export function lansering(A, o = {}) {
     rita(ctx, dt) {
       spin += dt * 0.7;
       G.flaggor.influencer = influencer;
-      const k = lanseringsKalkyl(G, pr.id, kamp), K = kampanjer(G, pr.design);
+      const k = lanseringsKalkyl(G, pr.id, kamp, lev), K = kampanjer(G, pr.design);
       rect(0, 14, W, H_ - 14, 0x0b0e1c);
       text($t('LANSERINGSDAG'), 6, 17, F.bla2);
       textB(kapa(pr.design.namn, 200), 6, 25, F.text, { skugga: F.skugga });
@@ -79,9 +79,16 @@ export function lansering(A, o = {}) {
       else text($t('INGEN REKLAM'), RX + 249, 78, F.dim, { just: 'h' });
       if (G.inventarie.influencer) { knapp(RX + 160, 86, 89, 9, influencer ? $t('INFLUENCER: PÅ') : $t('ANVÄND INFLUENCER'), { stil: influencer ? 'rosa' : 'dim', klick: () => { influencer = !influencer; } }); }
       // 3. produktion
-      text($t('3. PRODUKTION'), RX, 113, F.text);
+      const rub = $t('3. PRODUKTION'), rw = text(rub, RX, 113, F.text);
       text(konsol ? $t`FÖRSTA PARTIET: ${FORSTA_PARTI} KONSOLER · ${kr(k.parti)}` : $t`FÖRSTA PARTIET: ${FORSTA_PARTI} ST · ${kr(k.parti)}`, RX, 121, F.text);   // ST: enheten kan vara en laptop eller hörlurar
-      text($t('NYA PARTIER BESTÄLLS AUTOMATISKT NÄR LAGRET TAR SLUT.'), RX, 129, F.dim);
+      // 🏭 s7 (0.14.0): leverantören, från den andra lanseringen (guiden har bara BRA)
+      if (G.bolag.lanseringar >= 1) {
+        text(kapa($t('LEVERANTÖR'), 96 - (rw || tw(rub)) - 6), RX + 96, 113, F.dim, { just: 'h' });
+        LEVERANTORER.forEach((l, i) => knapp(RX + 100 + i * 52, 111, 50, 9, l.namn, { stil: lev === l.id ? (l.id === 'billig' ? 'orange' : l.id === 'premium' ? 'guld' : 'bla') : 'dim', namn: 'lansering-lev-' + l.id, klick: () => { lev = l.id; } }));
+      }
+      if (lev === 'billig') text(kapa($t('15 % BILLIGARE · RISK: SEN LEVERANS ELLER ÅTERKALLELSE'), 254), RX, 129, F.orange2);
+      else if (lev === 'premium') text(kapa($t('15 % DYRARE · +0,1 I BETYG · INGA RISKER'), 254), RX, 129, F.guld);
+      else text($t('NYA PARTIER BESTÄLLS AUTOMATISKT NÄR LAGRET TAR SLUT.'), RX, 129, F.dim);
       // summa
       text($t`FABRIK ${kr(k.fabrik, true)}  +  REKLAM ${kr(k.kamp.pris, true)}  +  FÖRSTA PARTIET ${kr(k.parti, true)}`, RX, 141, F.dim);
       textB($t`LANSERING TOTALT: ${kr(k.total)}`, RX, 150, F.text);
@@ -106,7 +113,7 @@ export function lansering(A, o = {}) {
       else if (fel) text(fel, RX, 172, F.rod2);
       knapp(RX, 180, 90, 18, $t('INTE ÄN'), { stil: 'morkt', klick: () => A.go('kontor') });
       knapp(RX + 96, 180, 158, 18, $t('LANSERA!'), { stil: 'gron', F: BIG, av: k.kvar < 0, klick: () => {
-        const r = lansera(G, pr.id, kamp); if (!r.ok) { fel = r.fel; A.ljud('fel'); return; }
+        const r = lansera(G, pr.id, kamp, lev); if (!r.ok) { fel = r.fel; A.ljud('fel'); return; }
         if (influencer) G.inventarie.influencer--;
         rapporteraLansering(G, r.produkt);   // kompisarna får en notis (0.10.0)
         if (G.produkter.length === 1) globalThis.stats8?.h('forsta_vinst');   // 📊 bolagets första lansering

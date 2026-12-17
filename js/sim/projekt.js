@@ -4,18 +4,18 @@
 //   Varje dag: forskare lägger en blå prick (p 0,22 × kraft × moral × forskning×), buggar uppstår
 //   (p (0,15 + 0,05 × delar över förväntan) / buggfix×), buggfixare lagar (p 0,10 × kraft × moral × buggfix×).
 //   +30 FP köper en prick (max halva målet), 30 FP lagar en bugg.
-import { KAMPANJER, kontorAv } from '../data/varld.js';
+import { KAMPANJER, REGIONER, kontorAv } from '../data/varld.js';
 // telefonbygget tar T_BYGG gånger längre (0.8.0, Carl: "gör spelet svårare så man tvingas tänka")
 export const T_BYGG = 1.4;
 import { K_KAMPANJER } from '../data/konsol-varld.js';
 import { linjeAv } from '../data/linjer.js';
-import { arAv, slump, slumpRund, klamp, kr, dec, datumText } from './bas.js';
+import { arAv, slump, slumpInt, slumpRund, klamp, kr, dec, datumText } from './bas.js';
 import { betala, intakt, signal, nyhet, NODLAN, arKonsolSpel, prisniva, K_TEMPO, verktygF, verktygN, brist } from './spel.js';
 import { HYPE_PER_EVENEMANG } from '../data/konsol-varld.js';
 import { styckkostnad, betyg as betygAv, kvalitetsMal, delarOver, minDjup } from './design.js';
 import { kontorsVarden } from './kontor.js';
 import { moralFaktor } from './personal.js';
-import { veckoEfterfragan, aktivaEffekter, snitt, rimligtPris } from './marknad.js';
+import { veckoEfterfragan, aktivaEffekter, snitt, rimligtPris, duellVidLansering, flaggButik, stadAv, tackning } from './marknad.js';
 import { packinDagar, dagligPackin, konsolLanserad, spelMal, egnaStjarnor, klararTitel, konsolAvbruten } from './konsol.js';
 import { egetSpelAv } from '../data/konsol-varld.js';
 import { $t } from '../core/i18n.js';
@@ -237,6 +237,17 @@ export const kampanjer = (G, d) => (d?.linje === 'konsol'
   ? K_KAMPANJER.filter((k) => !k.fran || k.fran <= arAv(G.dag)).map((k) => ({ ...k, pris: Math.round(k.pris * prisniva(G) / 10_000) * 10_000 }))
   : KAMPANJER);
 export const FORSTA_PARTI = 100;
+// 🏭 s7 (0.14.0): leverantören till delarna, vald på lanseringsdagen (från den andra lanseringen).
+// BILLIG: 15 % billigare att tillverka, men 30 % risk att första partiet kommer LEV_SEN dagar sent och 10 % risk för
+// en återkallelse vecka 4–12 (15 % av de sålda × styckkostnaden, rykte −0,05). PREMIUM: 15 % dyrare, +0,1 i betyg.
+// BRA är som förut (förval: guiden, robotarna och konsolerna som inte väljer).
+export const LEVERANTORER = [
+  { id: 'billig', namn: $t('BILLIG'), styck: 0.85, betyg: 0, sen: 0.3, aterkall: 0.1 },
+  { id: 'bra', namn: $t('BRA'), styck: 1, betyg: 0, sen: 0, aterkall: 0 },
+  { id: 'premium', namn: $t('PREMIUM'), styck: 1.15, betyg: 0.1, sen: 0, aterkall: 0 },
+];
+export const levAv = (id) => LEVERANTORER.find((l) => l.id === id) || LEVERANTORER[1];
+export const LEV_SEN = 10;
 // Prisets inverkan på betyget: kvoten pris / rimligt pris. Upp till 15 % över rimligt kostar inget; dyrare dras hårt
 // (−0,6 per 10 % över, högst −4); billigt ger plus (upp till +0,5 vid 80 % av rimligt). varde 0–1 är stapeln på showen.
 export function prisVarde(dag, betygUtanPris, pris, enhet) {
@@ -250,15 +261,15 @@ export function prisVarde(dag, betygUtanPris, pris, enhet) {
 // Kritikerna jämför med året som var högst ett halvår före lanseringen: ett bygge över nyår straffas inte,
 // men en färdig telefon som får ligga olanserad i åratal bedöms mot sin tid.
 export const betygsAr = (G, pr) => arAv(Math.max(pr.startDag ?? G.dag, G.dag - 180));
-export function lanseringsKalkyl(G, prId, kampanjId) {
+export function lanseringsKalkyl(G, prId, kampanjId, levId = 'bra') {
   const pr = G.projekt.find((p) => p.id === prId), K = kampanjer(G, pr.design), kamp = K.find((k) => k.id === kampanjId) || K[0];
-  const eff = aktivaEffekter(G), styck = styckkostnad(G, pr.design, eff);
+  const lev = levAv(levId), eff = aktivaEffekter(G), styck = Math.round(styckkostnad(G, pr.design, eff) * lev.styck);
   const fabrik = fabriksPris(G, pr.design), parti = FORSTA_PARTI * styck;
   const b0 = betygAv(G, pr.design, betygsAr(G, pr), pr.kvalitet, pr.kvalMal, pr.buggar, eff);
   // PRISET (Carl 2026-11-25: "pris som ett sätt att få betyg – value for price, om priset är för högt går betyget långt
   // ner"): kritikerna jämför priset med vad prylen är värd (rimligt pris för betyget utan priset).
   const v = prisVarde(G.dag, b0.betyg, pr.design.pris, pr.design.enhet);
-  const b = { ...b0, betyg: Math.round(klamp(b0.betyg + v.justering, 1, 10) * 10) / 10, varde: v.varde, prisJustering: v.justering };
+  const b = { ...b0, betyg: Math.round(klamp(b0.betyg + v.justering + lev.betyg, 1, 10) * 10) / 10, varde: v.varde, prisJustering: v.justering };
   const hype = kamp.hype + (G.flaggor.influencer ? 0.6 : 0) + HYPE_PER_EVENEMANG * verktygN(G, 'hype');   // evenemangen (0.6.0)
   const p = { id: '?' + pr.id, prognos: pr.id, packinStj: pr.packinStj, design: pr.design, betyg: b.betyg, pris: pr.design.pris, hype, lanseradDag: G.dag, aktiv: true };
   const ord = G.produkter; G.produkter = [...ord, p];
@@ -270,10 +281,10 @@ export function lanseringsKalkyl(G, prId, kampanjId) {
   const total = fabrik + parti + kamp.pris, kvar = G.bolag.kassa - total;
   // räcker inte kassan: så mycket banken behöver låna ut (hela 500 000) för att lanseringen ska gå (lana() i spel.js)
   const lanBehov = kvar < 0 ? Math.ceil(-kvar / NODLAN) * NODLAN : 0;
-  return { pr, kamp, styck, fabrik, parti, total, kvar, lanBehov, forstaVeckan: forsta, betyg: b, extraSalda: extra, reklamVinst };
+  return { pr, kamp, lev, styck, fabrik, parti, total, kvar, lanBehov, forstaVeckan: forsta, betyg: b, extraSalda: extra, reklamVinst };
 }
-export function lansera(G, prId, kampanjId) {
-  const k = lanseringsKalkyl(G, prId, kampanjId), pr = k.pr;
+export function lansera(G, prId, kampanjId, levId = 'bra') {
+  const k = lanseringsKalkyl(G, prId, kampanjId, levId), pr = k.pr, lev = k.lev;
   if (pr.status !== 'klar') return { ok: false, fel: $t('INTE KLAR ÄN') };
   if (k.kamp.tackningMin && G.marknad.regioner.length < 3) return { ok: false, fel: $t('GLOBAL LANSERING KRÄVER FLER MARKNADER') };
   if (k.kvar < 0) return brist(G, 'pengar');
@@ -284,7 +295,7 @@ export function lansera(G, prId, kampanjId) {
   const prod = {
     id: 't' + G.dag + '-' + G.produkter.length, design: d, namn: d.namn, lanseradDag: G.dag, ar: arAv(G.dag),
     betyg: k.betyg.betyg, staplar: { teknik: Math.min(1, k.betyg.teknik), design: k.betyg.design, puts: k.betyg.puts, varde: k.betyg.varde, prisJustering: k.betyg.prisJustering }, buggar: pr.buggar, kvalitet: pr.kvalitet,
-    pris: d.pris, styck: styckkostnad(G, d), kampanj: k.kamp.id, hype: k.kamp.hype + (G.flaggor.influencer ? 0.6 : 0) + HYPE_PER_EVENEMANG * verktygN(G, 'hype'),
+    pris: d.pris, styck: Math.round(styckkostnad(G, d) * lev.styck), lev: lev.id, kampanj: k.kamp.id, hype: k.kamp.hype + (G.flaggor.influencer ? 0.6 : 0) + HYPE_PER_EVENEMANG * verktygN(G, 'hype'),
     lager: FORSTA_PARTI, tillverkade: FORSTA_PARTI, bestallning: null, salda: 0, missade: 0, intakt: 0,
     kostnader: { fabrik: k.fabrik, utveckling: pr.kostnad, reklam: k.kamp.pris, tillverkning: k.parti },
     veckor: [], veckaNu: 0, forraVeckan: 0, aktiv: true, viralDag: null, prisDag: null, rimligt: Math.round(rimligtPris(G.dag, k.betyg.betyg - (k.betyg.prisJustering || 0), d.enhet)),   // värdet utan prisstraffet
@@ -296,6 +307,9 @@ export function lansera(G, prId, kampanjId) {
     if (pr.lanad) prod.lanad = pr.lanad.studio;
   }
   G.flaggor.influencer = false;
+  // 🏭 s7: den billiga leverantören kan vara sen (första partiet kommer om LEV_SEN dagar) och kan få en återkallelse
+  if (lev.sen && slump(G) < lev.sen) { prod.lager = 0; prod.tillverkade = 0; prod.bestallning = { antal: FORSTA_PARTI, levDag: G.dag + LEV_SEN }; prod.sen = true; }
+  if (lev.aterkall && slump(G) < lev.aterkall) prod.aterkallDag = G.dag + slumpInt(G, 28, 84);
   G.produkter.push(prod);
   G.projekt = G.projekt.filter((p) => p !== pr);
   if (d.linje === 'konsol') konsolLanserad(G, pr.id, prod);
@@ -304,11 +318,21 @@ export function lansera(G, prId, kampanjId) {
   G.bolag.rykte = Math.round(klamp(0.8 * G.bolag.rykte + 0.2 * (prod.betyg - 0.1 * pr.buggar) / s, 0.25, 3) * 100) / 100;
   G.bolag.lanseringar++;
   G.bolag.bastaBetyg = Math.max(G.bolag.bastaBetyg, prod.betyg);
+  if (G.bolag.lanseringar > 1) duellVidLansering(G, prod);   // 👔 s4: en rival som lanserat de senaste 7 dagarna
   if (!G.bolag.enhetstyper.includes(d.enhet)) G.bolag.enhetstyper.push(d.enhet);
   nyhet(G, 'DU', $t`${G.bolag.namn} LANSERAR ${d.namn}! KRITIKERNA: ${dec(prod.betyg)}/10.`);
   if (prod.betyg < 5) nyhet(G, 'DU', $t`FLOPP! ${d.namn} SÅGAS AV KRITIKERNA. FÖRSÄLJNINGEN HALVERAS DE FÖRSTA VECKORNA.`);
   if (prod.skandal) nyhet(G, 'DU', d.linje === 'konsol' ? $t`BUGGSKANDAL! ${d.namn} KOM UT MED ${pr.buggar} BUGGAR. SLÄPP UPPDATERING 1.1 I KONSOLER.`
     : $t`BUGGSKANDAL! ${d.namn} KOM UT MED ${pr.buggar} BUGGAR. SLÄPP UPPDATERING 1.1 I TELEFONER.`);
+  // 🏬 s6: kö utanför den bästa egna butiken (kortet visas när showen är slut). Kön = ungefär en tredjedel av
+  // första veckans köpare i butikens marknad.
+  const fb = d.linje !== 'konsol' && flaggButik(G);
+  if (fb) {
+    const st = stadAv(fb.stad), andel = (REGIONER.find((r) => r.id === st.region)?.andel || 0) / Math.max(0.01, tackning(G));
+    const antal = prod.sen ? 0 : Math.max(4, Math.round(k.forstaVeckan * andel * 0.35));
+    signal(G, 'ko', { stad: st.namn, lage: fb.lage, antal, modell: d.namn, bolag: G.bolag.namn, betyg: prod.betyg });
+  }
+  if (prod.sen) { nyhet(G, 'DU', $t`LEVERANTÖREN ÄR SEN! FÖRSTA PARTIET AV ${d.namn} KOMMER OM ${LEV_SEN} DAGAR.`); signal(G, 'banner', { text: $t`SEN LEVERANS: ${d.namn}`, farg: 'orange' }); }
   return { ok: true, produkt: prod };
 }
 
@@ -357,6 +381,15 @@ export const modellVinst = (p) => p.intakt - p.kostnader.fabrik - p.kostnader.ut
 export function dagligForsaljning(G) {
   for (const p of G.produkter) {
     if (!p.aktiv) continue;
+    // 🏭 s7: återkallelsen från en billig leverantör
+    if (p.aterkallDag != null && G.dag >= p.aterkallDag) {
+      p.aterkallDag = null;
+      const kost = Math.round(0.15 * p.salda * p.styck);
+      if (kost > 0) { betala(G, kost, 'tillverkning'); p.kostnader.tillverkning += kost; }
+      G.bolag.rykte = Math.round(Math.max(0.25, G.bolag.rykte - 0.05) * 100) / 100;
+      nyhet(G, 'DU', $t`ÅTERKALLELSE! BILLIGA DELAR I ${p.namn} GICK SÖNDER. LAGNINGEN KOSTAR ${kr(kost)} OCH RYKTET SJUNKER.`);
+      signal(G, 'banner', { text: $t`ÅTERKALLELSE: ${p.namn}`, farg: 'rod' });
+    }
     // leverans
     if (p.bestallning && G.dag >= p.bestallning.levDag) { p.lager += p.bestallning.antal; p.tillverkade += p.bestallning.antal; p.bestallning = null; }
     let vecka = veckoEfterfragan(G, p);

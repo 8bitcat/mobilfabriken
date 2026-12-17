@@ -8,13 +8,13 @@
 //   BAS = 60 × 1,09^(år − 1982) · rimligt = 1 990 kr × 1,03^(år − 1982) × (1 + 0,25 × (betyg − snitt))
 //   snitt = 6,2 → 7,4 (1982 → 2012) · BUZZ klingar av 0,7 % i veckan (en konsol säljer i åratal)
 //   × BIBLIOTEK = 0,5 + spelens dragkraft (tak 3): utan spel säljer konsolen hälften
-import { RIVALER, REGIONER, HANDELSER } from '../data/varld.js';
+import { RIVALER, REGIONER, HANDELSER, BUTIKSSTADER, BUTIKSLAGEN } from '../data/varld.js';
 import { K_HANDELSER } from '../data/konsol-varld.js';
 import { enhetAv } from '../data/delar.js';
 import { kEnhetAv, kNivaAv } from '../data/konsol.js';
 import { arKonsolEnhet } from '../data/linjer.js';
 import { arsdel, arAv, dagForAr, dagIAret, slump, slumpInt, klamp, kr, dec, datumAv } from './bas.js';
-import { nyhet, signal, arKonsolSpel, prisniva, verktygF } from './spel.js';
+import { nyhet, signal, betala, arKonsolSpel, prisniva, verktygF } from './spel.js';
 import { $t } from '../core/i18n.js';
 
 const tSnitt = (dag) => 6.2 + klamp((arsdel(dag) - 2007) / 13, 0, 1) * 1.0;
@@ -49,6 +49,36 @@ export const tackning = (G) => G.marknad.regioner.reduce((s, id) => s + (REGIONE
 export const prisFaktor = (rimligt, pris) => { const f = Math.pow(Math.max(0, rimligt) / Math.max(1, pris), 1.5); return Number.isFinite(f) ? klamp(f, 0.15, 2.5) : 0.15; };
 // vad en ny marknad kostar (BOLAGET → MARKNADER): i konsolspelet lägre innan 2007
 export const regionPris = (G, r) => Math.round(r.pris * prisniva(G) / 10_000) * 10_000;
+
+// ---------- 🏬 egna butiker (s6, 0.14.0) ----------
+export const stadAv = (id) => BUTIKSSTADER.find((s) => s.id === id);
+export const lageAv = (id) => BUTIKSLAGEN.find((l) => l.id === id) || BUTIKSLAGEN[0];
+export const butikPris = (G, lage) => Math.round(lageAv(lage).pris * prisniva(G) / 10_000) * 10_000;
+// hyran per månad för alla butiker (dras som lönerna, en trettiondel om dagen)
+export const butikHyra = (G) => (G.butiker || []).reduce((s, b) => s + lageAv(b.lage).hyra * prisniva(G), 0);
+// hur många fler som köper i en marknad tack vare butikerna där (0 = inga butiker)
+export const regionBonus = (G, region) => 1 - (G.butiker || []).filter((b) => stadAv(b.stad)?.region === region).reduce((p, b) => p * (1 - lageAv(b.lage).bonus), 1);
+// hela världens faktor: marknadernas andelar viktade med butikernas bonus (1 utan butiker)
+export function butikF(G) {
+  if (!G.butiker?.length) return 1;
+  const t = tackning(G); if (!t) return 1;
+  return G.marknad.regioner.reduce((s, id) => s + (REGIONER.find((r) => r.id === id)?.andel || 0) * (1 + regionBonus(G, id)), 0) / t;
+}
+export function oppnaButik(G, stadId, lageId) {
+  const s = stadAv(stadId), l = lageAv(lageId), pris = butikPris(G, l.id);
+  if (!s) return { ok: false };
+  if (!G.marknad.regioner.includes(s.region)) return { ok: false, fel: $t('ÖPPNA MARKNADEN FÖRST') };
+  if ((G.butiker || []).some((b) => b.stad === s.id)) return { ok: false, fel: $t('DU HAR REDAN EN BUTIK HÄR') };
+  if (G.bolag.kassa < pris) return { ok: false, fel: $t('FÖR LITE PENGAR') };
+  betala(G, pris, 'butiker');
+  (G.butiker ||= []).push({ stad: s.id, lage: l.id, dag: G.dag });
+  nyhet(G, 'DU', $t`${G.bolag.namn} ÖPPNAR EN EGEN BUTIK I ${s.namn} (${l.namn})!`);
+  signal(G, 'toast', { text: $t`NY BUTIK: ${s.namn}`, farg: 'gron' });
+  globalThis.stats8?.h('butik_ny:' + l.id);
+  return { ok: true };
+}
+// den butik som köas utanför vid en lansering: den med störst bonus (först öppnad vid lika)
+export const flaggButik = (G) => [...(G.butiker || [])].filter((b) => G.marknad.regioner.includes(stadAv(b.stad)?.region)).sort((a, b) => lageAv(b.lage).bonus - lageAv(a.lage).bonus)[0] || null;
 
 // Händelserna som kan inträffa: telefonspelet har sina, konsolspelet sina – och telefonernas (utom jul och
 // komponentbrist, som konsolerna redan har) när telefonavdelningen är öppen.
@@ -95,7 +125,8 @@ export function veckoEfterfragan(G, p, dag = G.dag, pris = p.pris) {
   const flopp = p.betyg < 5 && veckaAv(p, dag) <= 8 ? 0.5 : 1;
   const skandal = p.skandal && veckaAv(p, dag) >= 2 && veckaAv(p, dag) <= 4 && !p.uppdaterad ? 0.8 : 1;
   return bas(dag, G) * tackning(G) * enhet.bas * Math.pow(2, (p.betyg - snitt(dag)) / 2) * prisFaktor(rimligtPris(dag, p.betyg, enhet.id), pris)
-    * G.bolag.rykte * buzz(p, dag) * delning * h * flopp * skandal * verktygF(G, 'salj');   // FÖRETAGET: varumärket (0.8.0)
+    * G.bolag.rykte * buzz(p, dag) * delning * h * flopp * skandal * verktygF(G, 'salj')   // FÖRETAGET: varumärket (0.8.0)
+    * butikF(G);   // 🏬 s6: egna butiker
 }
 
 // ---------- konsolerna ----------
@@ -162,7 +193,28 @@ export function rivalerDag(G) {
     const bolag = R.bolag, modell = R.modell;
     nyhet(G, 'RIVAL', $t`${bolag} SLÄPPER ${modell} ${r.gen}. KRITIKERNA GER DEN ${dec(r.betyg)}/10.`);
     signal(G, 'ticker', { text: $t`${bolag} SLÄPPER ${modell} ${r.gen} – ${dec(r.betyg)}/10` });
+    // 👔 s4 (0.14.0): rivalens vd säger något (gränssnittet visar ansiktet), och en egen telefon från de senaste 7 dagarna
+    // blir en duell
+    const egen = G.bolag.lanseringar > 1 && G.produkter.filter((p) => p.design?.linje !== 'konsol' && !p.duell && G.dag - p.lanseradDag <= DUELL_DAGAR).pop();
+    if (egen) duell(G, egen, r);
+    else if (G.bolag.lanseringar >= 1) signal(G, 'vd', { id: r.egen ? null : r.id, bolag, modell: `${modell} ${r.gen}`, gen: r.gen, betyg: r.betyg });
   }
+}
+// ---------- duellen (s4): spelaren och en rival lanserar inom 7 dagar från varandra ----------
+// Högst betyg vinner (lika = spelaren). Vinnaren får surr: +0,3 hype på telefonen. En duell per telefon.
+export const DUELL_DAGAR = 7;
+export function duell(G, prod, r) {
+  const R = rivalDef(r), vinst = prod.betyg >= r.betyg;
+  prod.duell = r.id;
+  if (vinst) prod.hype = (prod.hype || 0) + 0.3;
+  nyhet(G, 'RIVAL', vinst ? $t`DUELL! ${prod.namn} (${dec(prod.betyg)}) SLÅR ${R.modell} ${r.gen} (${dec(r.betyg)}).` : $t`DUELL! ${R.modell} ${r.gen} (${dec(r.betyg)}) SLÅR ${prod.namn} (${dec(prod.betyg)}).`);
+  signal(G, 'duell', { id: r.egen ? null : r.id, bolag: R.bolag, modell: `${R.modell} ${r.gen}`, deras: r.betyg, du: prod.namn, duBetyg: prod.betyg, vinst, ljud: vinst ? 'mal' : 'rival', konfetti: vinst });
+}
+// en nylanserad egen telefon: har en rival lanserat de senaste 7 dagarna blir det en duell (projekt.js lansera)
+export function duellVidLansering(G, prod) {
+  if (prod.design?.linje === 'konsol') return;
+  const r = G.marknad.rivaler.filter((x) => x.lanseradDag <= G.dag && G.dag - x.lanseradDag <= DUELL_DAGAR && x.gen > 1).sort((a, b) => b.lanseradDag - a.lanseradDag)[0];
+  if (r) duell(G, prod, r);
 }
 export const rivalModell = (r) => { const R = rivalDef(r); return { ...R, ...r, namn: `${R.modell} ${r.gen}` }; };
 

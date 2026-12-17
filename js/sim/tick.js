@@ -7,11 +7,12 @@ import { betala, intakt, signal, nyhet, lana, NODLAN, SALJ_AR, startDag, startAr
 import { T_PASS_KR_PER_KUND } from '../data/varld.js';
 import { konsolDag } from './konsol.js';
 import { egetSpelAv, titelNod, nyttRivalId } from '../data/konsol-varld.js';
-import { handelserDag, rivalerDag, snitt, rimligtPris } from './marknad.js';
+import { handelserDag, rivalerDag, snitt, rimligtPris, butikHyra } from './marknad.js';
 import { dagligForskning } from './forskning.js';
 import { dagligaFP, lonPerManad, dagligMoral, manadsKandidater } from './personal.js';
 import { dagligtBygge, dagligForsaljning } from './projekt.js';
 import { kollaMal, kollaUtmarkelser } from './mal.js';
+import { kollaUtmaning } from './utmaning.js';
 import { $t } from '../core/i18n.js';
 
 export { NODLAN };
@@ -24,6 +25,7 @@ export function dagTick(G) {
   dagligForskning(G);
   dagligaFP(G);
   if (G.personal.length) betala(G, lonPerManad(G) / 30, 'loner');
+  if (G.butiker?.length) betala(G, butikHyra(G) / 30, 'butiker');   // 🏬 s6: butikernas hyra
   dagligtBygge(G);
   dagligForsaljning(G);
   if (G.k) konsolDag(G, forstaIManaden(G.dag), nyarsdag(G.dag));
@@ -33,6 +35,7 @@ export function dagTick(G) {
   if (nyarsdag(G.dag)) nyar(G);
   kollaMal(G);
   kollaUtmarkelser(G);
+  kollaUtmaning(G);
   if (G.dag % 7 === 0) { G.stat.kassa.push([G.dag, Math.round(G.bolag.kassa)]); if (G.stat.kassa.length > 1100) G.stat.kassa.shift(); }
   if (G.bolag.kassa < 0) nodlan(G);
 }
@@ -106,6 +109,8 @@ function manad(G) {
   const fabrik = res < 0 ? G.produkter.filter((p) => p.lanseradDag > G.dag - 32 && p.lanseradDag <= G.dag).reduce((sum, p) => sum + (p.kostnader?.fabrik || 0), 0) : 0;
   const forklaring = fabrik > 0 && fabrik >= -res * 0.5 ? $t`FABRIKEN (${kr(fabrik)}) BETALAS EN GÅNG. FÖRSÄLJNINGEN TAR IGEN DET.` : undefined;
   if (G.dag > startDag(G) + 1 && (m.intakt || m.kostnad)) signal(G, 'toast', { text: `${manadText(G.dag - 1)}: ${res >= 0 ? '+' : ''}${kr(res)}`, farg: m.intakt >= m.kostnad ? 'gron' : 'rod', ljud: 'mynt', forklaring });
+  // 💰 p4 (0.14.0): första månaden med minus föreslår butiken INVESTERARE – en gång per bolag (bara där butiken finns)
+  if (G.dag > startDag(G) + 1 && res < 0 && !G.flaggor.erbjudInv) { G.flaggor.erbjudInv = true; signal(G, 'brist', { vad: 'manad' }); }
 }
 
 function nyar(G) {
@@ -116,6 +121,8 @@ function nyar(G) {
   G.flaggor.nyarsrapport = { ar: a, intakt: s.intakt, kostnad: s.kostnad, vinst: s.intakt - s.kostnad, basta: basta ? { namn: basta.namn, betyg: basta.betyg } : null, snitt: snitt(G.dag, arKonsolSpel(G) ? 'konsol' : 'telefon'), salj };
   nyhet(G, 'VÄRLD', $t`GOTT NYTT ${a + 1}! KRITIKERNA HÖJER KRAVEN – SNITTET ÄR NU ${dec(snitt(G.dag, arKonsolSpel(G) ? 'konsol' : 'telefon'))}.`);
   if (salj) nyhet(G, 'DU', $t`${SALJ_AR - startAr(G)} ÅR I BRANSCHEN! NU KAN DU SÄLJA ${G.bolag.namn} (BOLAGET > SÄLJ BOLAGET) ELLER SPELA VIDARE.`);
+  // 🚀 s5 (0.14.0): efter 2026 fortsätter spelet med påhittad teknik (data/delar.js) – fram till 2035
+  if (salj && !arKonsolSpel(G)) { nyhet(G, 'VÄRLD', $t('FRAMTIDEN ÄR HÄR! LABBET KAN NU FORSKA FRAM PÅHITTAD TEKNIK: RULLBARA SKÄRMAR, 6G, KVANTCHIP …')); signal(G, 'banner', { text: $t('FRAMTIDEN 2027–2035: NY TEKNIK I FORSKNINGEN'), farg: 'lila' }); }
   signal(G, 'nyar', { ar: a + 1, paus: true });
 }
 
