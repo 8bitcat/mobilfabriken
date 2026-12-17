@@ -257,6 +257,9 @@ export function rita(A, dt) {
   if (s.knapp === 'lansera') {
     knapp(x + 10, by, 96, 11, $t('SENARE'), { stil: 'morkt', klick: () => stang(A), namn: 'stor-senare' });
     knapp(x + w - 106, by, 96, 11, $t('TILL LANSERINGEN'), { stil: 'gron', klick: () => { stang(A); A.go('lansering', { projekt: s.projekt }); }, namn: 'stor-lansera' });
+  } else if (s.knapp === 'museet') {   // u103: RETROVÅGEN! leder till museet, där minin görs
+    knapp(x + 10, by, 80, 11, $t('OK'), { stil: 'morkt', klick: () => stang(A), namn: 'stor-ok' });
+    knapp(x + w - 106, by, 96, 11, $t('TILL MUSEET'), { stil: 'guld', klick: () => { stang(A); A.go('telefoner', { lage: 'museum' }); }, namn: 'stor-museet' });
   } else knapp(x + w / 2 - 40, by, 80, 11, $t('OK'), { stil: 'bla', klick: () => stang(A), namn: 'stor-ok' });
 }
 // NYTT I SPELET (0.10.0): versionernas rader, nyast först (js/data/nytt.js)

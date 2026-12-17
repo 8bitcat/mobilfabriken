@@ -75,6 +75,8 @@ export function telefoner(A, o = {}) {
       }
       knapp(W - 128, 15, 60, 9, $t('TILL SALU'), { stil: 'dim', aktiv: lage === 'salu', klick: () => { lage = 'salu'; }, namn: 'telefoner-salu' });
       knapp(W - 64, 15, 60, 9, $t`MUSEET (${mina().length})`, { stil: 'dim', aktiv: lage === 'museum', klick: () => { lage = 'museum'; }, namn: 'telefoner-museet' });
+      // u103: en guldprick på MUSEET så länge en konsol kan bli en mini
+      if (konsolSpel && lage !== 'museum' && retroLediga(G).length && Math.floor(A.t * 2) % 2) { rect(W - 9, 13, 6, 6, F.blak); rect(W - 8, 14, 4, 4, F.guld); }
       if (lage === 'museum') { if (linje === 'konsol') museumK(ctx); else museum(ctx); hud(A); flikrad(A, 'telefoner'); return; }
       if (linje === 'konsol') { konsoler(ctx); felruta(); hud(A); flikrad(A, 'telefoner'); return; }
       // vänster: dina enheter + konkurrenterna
@@ -292,7 +294,8 @@ export function telefoner(A, o = {}) {
     text(kapa(K.spel.slice(0, 4).map((s) => $t(s.titel)).join(' · ') || $t('INGA SPEL I BIBLIOTEKET – FÅ KÖPER DEN'), 250), 8, y + 28, F.dim);
     const lonar = K.kopare * K.styck > pris;
     text(kapa(lonar ? $t`CA ${kr(K.kopare * K.styck, true)} PÅ ETT ÅR` : $t`CA ${kr(K.kopare * K.styck, true)} PÅ ETT ÅR – TÄCKER INTE KOSTNADEN`, 250), 8, y + 38, lonar ? F.gron2 : F.orange2);
-    knapp(264, y + 30, 110, 16, kapa(K.spel.length ? $t`SLÄPP MINI · ${kr(pris, true)}` : $t('INGA SPEL ATT BYGGA IN'), 106), { stil: 'gron', av: !K.spel.length, namn: 'retro-slapp', klick: () => { const r = slappRetro(G, p.id); if (!r.ok) { fel = r.fel || $t('GICK INTE'); A.ljud('fel'); } else { fel = ''; A.ljud('mynt'); valdRetro = null; } } });
+    // u103: knappen blir orange och säger SLÄPP ÄNDÅ när minin inte täcker kostnaden
+    knapp(264, y + 30, 110, 16, kapa(!K.spel.length ? $t('INGA SPEL ATT BYGGA IN') : lonar ? $t`SLÄPP MINI · ${kr(pris, true)}` : $t`SLÄPP ÄNDÅ · ${kr(pris, true)}`, 106), { stil: lonar ? 'gron' : 'orange', av: !K.spel.length, namn: 'retro-slapp', klick: () => { const r = slappRetro(G, p.id); if (!r.ok) { fel = r.fel || $t('GICK INTE'); A.ljud('fel'); } else { fel = ''; A.ljud('mynt'); valdRetro = null; } } });
     if (fel) { rect(264, y + 18, 110, 9, F.rod); text(kapa(fel, 106), 266, y + 20, F.text); }
   }
   function museum(ctx) {

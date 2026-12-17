@@ -540,7 +540,7 @@ function retroDag(G) {
   // nyåret 2016: retrovågen – ett kort som pekar på museet, en gång
   if (ar === RETRO_AR && d.getUTCMonth() === 0 && d.getUTCDate() === 1 && !G.k.retroVag && retroLediga(G).length) {
     G.k.retroVag = true;
-    signal(G, 'stor', { rubrik: $t('RETROVÅGEN!'), text: $t('GAMLA KONSOLER ÄR HETA IGEN. GÖR EN MINIUTGÅVA MED DE BÄSTA SPELEN INBYGGDA – DU HITTAR DEN I MUSEET UNDER KONSOLER.'), paus: true, ljud: 'mal' });
+    signal(G, 'stor', { rubrik: $t('RETROVÅGEN!'), text: $t('GAMLA KONSOLER ÄR HETA IGEN. GÖR EN MINIUTGÅVA MED DE BÄSTA SPELEN INBYGGDA – DU HITTAR DEN I MUSEET UNDER KONSOLER.'), paus: true, ljud: 'mal', knapp: 'museet' });   // u103: kortet har TILL MUSEET
   }
   const T = 90, norm = 1 - Math.exp(-RETRO_DAGAR / T);
   for (const p of egnaKonsoler(G)) {
