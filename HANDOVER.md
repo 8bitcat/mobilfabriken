@@ -1,5 +1,23 @@
 # HANDOVER – Smartphone Empire / Console Empire (mobilfabriken)
 
+## Miljöslingor i Console Empire (17 dec, Carls «Ja, lägg in» 16 dec 22:18)
+
+- **Koden:** `js/core/miljo.js` – platsen styr slingan (`konsolOnskat`): designern smaverkstad-1, garaget
+  kontor_tangentbord, litet kontor och uppåt kontor_datorer, + elektronik_brum ovanpå när en konsol byggs. Nivåer i
+  `MILJO_VOL`, mätta i spelet med `node tools/miljo-konsol-mix.mjs`. Provet: `node tools/miljo-konsol-test.mjs`.
+- **Sonniss-regeln:** tangentbord, datorer och brum finns INTE i repot (publikt, GitHub Pages) och inte i OTA-zip:en.
+  Listan står i `app/app-slingor.json`. `node app/build.mjs` (App Store-bygget, även via `ios-linux/bygg.sh` och
+  `npm run build`) kopierar dem ur `D:\GamesProjects\ljudbibliotek` (eller `LJUDBIBLIOTEK`) och stoppar om de saknas.
+  `app/paket.mjs` bygger med `--ota` och vägrar ladda upp ett paket med dem. Appen sparar dem i IndexedDB första gången
+  App Store-paketet körs, så de finns kvar efter självuppdateringar. På webben spelas bara verkstaden.
+- **Släppt:** OTA 0.14.1 «Miljöljud» = verkstaden i designern + knappen MENY → MILJÖLJUD (se nedan om pushen).
+- **Nästa:** kontorets tre slingor når spelarna med **nästa App Store-bygge av Console Empire** (1.2). Inget mer behövs i
+  koden: `wsl.exe -d Ubuntu -- bash /mnt/d/GamesProjects/mobilfabriken/ios-linux/bygg.sh konsol 1.2` tar med dem
+  (raden «3 miljöslingor bara för App Store» i byggloggen). Kolla i ipa:n att `public/audio/miljo/` har fyra filer. Sedan
+  TestFlight (`asc-testflight.mjs`, Carl ACCEPTED/INSTALLED) och inskick med AFTER_APPROVAL. «Nytt i spelet» för den
+  versionen kan nämna kontoret och labbet.
+- Smartphone Empire är oförändrat: kontor-1/2 väntar fortfarande på Carls OK (`MILJO_FILER = []`).
+
 ## Ljudval 16 dec (Carl 11:04 «Skicka till fixning»): lugn musik + kontorsslinga
 
 - **Musiken:** Smartphone Empire spelar tre lugna ACE-Step-låtar från `audio/music/` (tema, arbete, fest) lågt
