@@ -38,11 +38,11 @@ export const svaraInom = (d) => (d <= 0 ? $t('SISTA DAGEN ATT SVARA!') : d === 1
 export function studios(A, o = {}) {
   const G = A.G;
   if (!G?.k) return { tid: true, rita() { rect(0, 14, W, 11, 0x0a0d1a); textB($t('STUDIOS'), 4, 16, F.guld); text($t('FINNS BARA I KONSOLSPELET'), 6, 40, F.dim); hud(A); flikrad(A, 'studios'); } };
-  let flik = o.flik || 'forfragningar', fel = '', medd = null, bekrNej = null, spin = 0.4;
+  let flik = o.flik || 'forfragningar', fel = '', medd = null, bekrNej = null, spin = 0.4, visadKontakt = false;
   let valdKonsol = o.konsol || null, valtEget = null, egenKonsol = null, valtBygge = null, valdMaskin = null, valtArkad = o.arkadSpel || null;
   const bud = {};   // förhandlingsreglaget per förfrågan (licensandel)
   const skF = { v: 0 }, skK = { v: 0 }, skB = { v: 0 }, skE = { v: 0 }, skL = { v: 0 }, skR = { v: 0 }, skT = { v: 0 }, skA = { v: 0 };
-  const meddela = (s, farg = F.gron, kontakt = false) => { medd = { text: s, farg, t: A.t, kontakt }; fel = ''; };
+  const meddela = (s, farg = F.gron, kontakt = false) => { medd = { text: s, farg, t: A.t, kontakt }; fel = ''; if (kontakt) globalThis.stats8?.h('kontakt_visad:nej'); };
   // 🤝 u101: Studiokontakt syns där studion fattas – bara där butiken finns, efter guiden och när ingen kontakt väntar
   const kontaktSyns = () => { const h = G.handledning; return butikSyns() && (!h || h.klar || h.av) && !(G.k.kontakt > 0); };
   // Carls val 17 dec (rapporten a4): ett avtal firas med ett kort (spelets bild, studion och ett handslag), inte en textrad
@@ -157,6 +157,7 @@ export function studios(A, o = {}) {
     // 🤝 p4: STUDIOKONTAKT i butiken – bara där butiken finns och när guiden är klar
     const h = G.handledning;
     if (butikSyns() && (!h || h.klar || h.av)) {
+      if (!visadKontakt) { visadKontakt = true; globalThis.stats8?.h('kontakt_visad:tom'); }   // p101: en gång per besök
       knapp(8, 124, 90, 16, $t('STUDIOKONTAKT'), { stil: 'lila', ikon: 'kassett', namn: 'studios-kontakt', klick: () => tillButiken(A, 'studio') });
       stycke($t('NÄSTA STORA STUDIO VÄLJER DIG'), 8, 144, 90, F.dim2);
     }

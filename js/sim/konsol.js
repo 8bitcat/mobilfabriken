@@ -21,6 +21,8 @@ import { kontorsVarden } from './kontor.js';
 import { moralFaktor } from './personal.js';
 import { $t } from '../core/i18n.js';
 
+// 📊 p101: en händelse till spelets mätning (finns inte i provsviten eller på servern – då händer inget)
+const mat = (h) => { try { globalThis.stats8?.h(h); } catch {} };
 export const LICENS = 0.12;
 export const LICENS_MAX = 0.25;
 const ATTACH = [0, 0.1, 0.15, 0.25, 0.35, 0.5];        // andel av ägarna som till slut köper spelet
@@ -168,6 +170,8 @@ export function svara(G, fId, svar, { licens = LICENS } = {}) {
     salda: 0, intakt: 0, veckaNu: 0, veckor: [], glimt: s.id, final: !!s.final,
   });
   G.flaggor.avtal = (G.flaggor.avtal || 0) + 1;
+  // 📊 p101: de nya delarna skickar händelser (stats.8bitcat.io), så att vi ser vad spelarna använder
+  mat('studio_avtal:' + (exklusiv ? 'exklusivt' : svar) + ':' + s.stj);
   const stNamn = st.namn, titel = s.titel, kit = kr(f.devkit);
   nyhet(G, 'STUDIO', exklusiv ? $t`AVTAL! ${stNamn} BÖRJAR GÖRA ${titel} – BARA TILL DINA KONSOLER. DE KÖPER ETT UTVECKLINGSKIT FÖR ${kit}.`
     : $t`AVTAL! ${stNamn} BÖRJAR GÖRA ${titel}. DE KÖPER ETT UTVECKLINGSKIT FÖR ${kit}.`);
@@ -304,6 +308,7 @@ export function startaEgetSpel(G, egetId, konsolId) {
     startDag: G.dag, dagar, dagNu: 0, kval: remaster ? Math.floor(mal_ / 2) : 0, mal: mal_, licens: 0, salda: 0, intakt: 0, veckaNu: 0, veckor: [], glimt: E.glimt || null,
     ...(remaster ? { remaster: true, remasterAv: E.remasterAv } : {}) });
   nyhet(G, 'DU', $t`SPELUTVECKLARNA BÖRJAR GÖRA ${E.titel}. BERÄKNAD TID: ${dagar} DAGAR.`);
+  mat('eget_spel:' + (remaster ? 'remaster' : 'nytt'));
   return { ok: true };
 }
 // ett konsolbygge las på hyllan: egna spel till det flyttas till den nyaste konsolen som säljs (ett klart spel släpps där)
@@ -399,6 +404,7 @@ const DUELL_DAGAR = 7;
 export const konsolVdId = (R) => 'k-' + (K_RIVALER.find((x) => x.id === R?.id)?.vd || 'okand');
 function konsolDuell(G, prod, r) {
   const R = rivalKonsol(r), vinst = prod.betyg >= r.betyg;
+  mat('duell:' + (vinst ? 'vinst' : 'forlust'));
   prod.duell = r.id; r.duell = prod.id;
   if (vinst) prod.hype = (prod.hype || 0) + 0.3;
   nyhet(G, 'RIVAL', vinst ? $t`DUELL! ${prod.namn} (${dec(prod.betyg)}) SLÅR ${R.namn} (${dec(r.betyg)}).` : $t`DUELL! ${R.namn} (${dec(r.betyg)}) SLÅR ${prod.namn} (${dec(prod.betyg)}).`);
@@ -450,6 +456,7 @@ function massaDag(G) {
 export function paMassan(G, val) {
   const pris = massaPris(G), namn = G.bolag.namn;
   if (val === 'titta') {
+    mat('massa:titta');
     const fp = Math.max(5, Math.round(10 * (1 + (arAv(G.dag) - 1982) / 10)));
     G.bolag.fp += fp;
     return { ok: true, text: $t`DU GÅR RUNT PÅ MÄSSAN OCH FÅR IDÉER: +${fp} FP.` };
@@ -457,6 +464,7 @@ export function paMassan(G, val) {
   const pr = val === 'konsol' ? massaBygge(G) : null, sp = val === 'spel' ? massaSpel(G) : null;
   if (!pr && !sp) return { ok: false, fel: $t('GICK INTE') };
   if (G.bolag.kassa < pris) return brist(G, 'pengar');
+  mat('massa:' + val);
   betala(G, pris, 'reklam');
   G.bolag.rykte = Math.round(Math.min(3, G.bolag.rykte + 0.03) * 100) / 100;
   let text;
@@ -493,6 +501,7 @@ export function stallUt(G, spelId) {
   betala(G, pris, 'utveckling');
   G.k.arkad ||= { maskiner: [], intakt: 0 };
   G.k.arkad.maskiner.push({ spel: s.id, dag: G.dag, intakt: 0 });
+  mat('arkad_maskin:' + G.k.arkad.maskiner.length);
   nyhet(G, 'DU', $t`${$t(s.titel)} STÅR NU SOM ARKADMASKIN I PIXELSTADS ARKADHALL!`);
   return { ok: true };
 }
@@ -530,6 +539,7 @@ export function slappRetro(G, prodId) {
   const K = retroKalkyl(G, p);
   betala(G, pris, 'utveckling');
   p.retro = { dag: G.dag, kopare: K.kopare, styck: K.styck, salda: 0, intakt: 0, spel: K.spel.map((s) => s.titel) };
+  mat('retro_slapp:' + K.spel.length);
   G.bolag.rykte = Math.round(Math.min(3, G.bolag.rykte + 0.02) * 100) / 100;
   nyhet(G, 'DU', $t`${p.namn} MINI ÄR UTE – MED ${K.spel.length} KLASSIKER INBYGGDA!`);
   signal(G, 'retro', { prod: p.id, namn: p.namn, spel: K.spel.map((s) => s.titel), glimt: K.spel[0]?.glimt || null, kopare: K.kopare, paus: true, ljud: 'klar', konfetti: true });

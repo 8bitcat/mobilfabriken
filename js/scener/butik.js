@@ -22,6 +22,7 @@ export function butik(A, o = {}) {
   const nu = hjalperNu(G, o.vad);
   // 📊 p1 (0.14.0): varifrån butiken öppnades (skärmen och vad som fattades)
   globalThis.stats8?.h('butik_oppnad:' + String(o.tillbaka || 'meny').slice(0, 12) + (o.vad ? ':' + o.vad : ''));
+  if (nu.id === 'studiokontakt') globalThis.stats8?.h('kontakt_visad:butik');   // p101
   const visa = (t, ok = true) => { besked = t || ''; beskedFarg = ok ? F.gron2 : F.rod2; };
   hamtaPriser().catch(() => { prisFel = true; });
   const effekt = (p) => (p.typ === 'pengar' ? $t`+${kr(pengarFor(G, p), true)} I KASSAN` : p.typ === 'fp' ? $t`+${fpFor(G)} FP` : p.typ === 'start' ? $t`+${kr(pengarFor(G, p), true)} · +${startFp(G)} FP · GULDYTAN` : p.text);
