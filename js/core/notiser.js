@@ -231,7 +231,8 @@ export function rita(A, dt) {
   egen3d = false;   // sätts av klar-kortet när det själv visar telefonen i 3D
   const s = N.stora[0]; if (!s || vilar()) return;
   // m101: studiokortet väntar tills veckorapporten i KONSOLER är stängd – ett kort i taget
-  if (s.typ === 'studio' && N.rapport && A.scenNamn === 'telefoner') return;
+  // (bara när raden syns och guiden är klar – annars kunde kortet vänta på en rapport som själv väntar på Mio)
+  if (s.typ === 'studio' && N.rapport?.syns && A.scenNamn === 'telefoner' && !guidenPagar(A.G)) return;
   morkna(0, -U.oy, W, CH, 0.55);
   hitBlock();
   if (s.typ === 'nyar') return nyarsKort(A, s);
@@ -637,7 +638,9 @@ function rapport(A, dt) {
   // u105: i konsolspelet är rapporten en rad längst ner i detaljrutan (BETYG, SÅLDA och prisknapparna syns). MER visar allt.
   if (G.lage === 'konsol' && !R.mer && R.rader.length) {
     const x = 146, y = 185, w = 232, hh = 13, plats = { x, y, w, h: hh };
-    if (HINDER.some((h) => h.vikt >= 50 && ror(plats, h))) { R.t -= dt; return; }
+    R.syns = !HINDER.some((h) => h.vikt >= 50 && ror(plats, h));   // under Mio: raden väntar inte, den går efter 12 s ändå
+    if (R.t > 12) { N.rapport = null; return; }
+    if (!R.syns) return;
     const forsta = R.rader[0], fler = R.rader.length - 1;
     rect(x, y, w, hh, 0x10142a); ram(x, y, w, hh, F.bla2); rect(x + 1, y + 1, 2, hh - 2, forsta.farg);
     Vy3d.skymma({ x, y, w: w + 2, h: hh + 2 });
