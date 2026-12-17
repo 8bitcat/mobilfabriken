@@ -6,6 +6,14 @@ import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
 
 export const NYTT = [
+  // 0.16.0 (Carls val i Console Empires apprapport 17 dec, s3–s6 och p4): bara konsolspelet
+  ...(APPLAGE === 'konsol' ? [{ v: '0.16.0', rubrik: $t('KONSOLKRIGET, SPELMÄSSAN OCH ARKADHALLEN'), rader: [
+    $t('DUELL MOT RIVALENS VD NÄR NI LANSERAR SAMMA VECKA'),
+    $t('SPELMÄSSAN VARJE JUNI: VISA KONSOLEN ELLER ETT EGET SPEL'),
+    $t('ARKADHALLEN 1982–1995: DINA SPEL SOM ARKADMASKINER, I STUDIOS UNDER ARKAD'),
+    $t('RETROUTGÅVAN FRÅN 2016: GAMLA KONSOLER SOM MINI, I MUSEET'),
+    $t('KÖPET STUDIOKONTAKT: NÄSTA STORA STUDIO VÄLJER DIG'),
+  ] }] : []),
   // 0.15.0 (Carls val i Console Empires apprapport 17 dec): knapparna, lapparna och guiden (u1–u5, m5–m23, a1–a4)
   { v: '0.15.0', rubrik: $t('TYDLIGARE GUIDE OCH STÖRRE KNAPPAR'), rader: [
     APPLAGE === 'konsol' ? $t('STÖRRE KNAPPAR I BYGG, PERSONAL, DESIGNERN OCH STUDIOS') : $t('STÖRRE KNAPPAR I BYGG, PERSONAL OCH DESIGNERN'),

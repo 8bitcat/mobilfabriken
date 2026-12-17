@@ -1,5 +1,21 @@
 # Nyheter i Mobilfabriken
 
+## 0.16.0 – Konsolkriget (2026-12-17)
+
+Carls val i Console Empires apprapport (17 dec), fortsättning: s3–s6 och p4. Allt nytt gäller Console Empire.
+
+- **Konsolkriget (s3):** lanserar du och en rival en konsol inom 7 dagar blir det duell. Rivalens vd (nio nya
+  konsolbolag med egna vd:ar och repliker) visar sig på duellkortet. Vinst ger konsolen extra surr.
+- **Spelmässan (s4):** varje 10 juni från 1983. Visa nästa konsol (fler köper vid lanseringen), ett eget spel
+  (säljer 25 % mer) eller bara titta (FP). Montern ger rykte och nya förfrågningar.
+- **Arkadhallen (s5):** 1982–1995 kan egna spel ställas ut som arkadmaskiner, i en ny flik ARKAD under STUDIOS.
+  Sex platser och mynt varje dag efter stjärnor och ålder. Från 1993 spelar folk hellre hemma.
+- **Retroutgåvan (s6):** från 2016 kan en konsol som är minst 15 år släppas som MINI med de tio bästa spelen
+  inbyggda, från museet under KONSOLER. Den säljs i ett år och firas med ett eget kort.
+- **Köpet Studiokontakt (p4):** nästa stora studio väljer din konsol och det egna spelet blir klart på halva tiden
+  som är kvar. Syns i STUDIOS och överst i butiken.
+- Det vanliga stora kortet ritas på hela bildpunkter, så att text på tre rader inte tappar pixlar.
+
 ## 0.15.0 – Tydligare guide (2026-12-17)
 
 Carls val i Console Empires apprapport (17 dec): de femton förslag som går som självuppdatering.
