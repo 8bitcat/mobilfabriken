@@ -1,0 +1,37 @@
+// 👔 RIVALERNAS VD (0.14.0, apprapporten s4: «rivalerna får ansikten och repliker, och ibland en duell»).
+// Varje rival i RIVALER (data/varld.js) har en påhittad vd med ett ansikte (people.js, samma frö varje gång) och
+// repliker som följer bolagets karaktär: när de lanserar, när de vinner en duell och när de förlorar.
+// En duell = rivalen och spelaren lanserar inom 7 dagar från varandra (sim/marknad.js rivalerDag, sim/projekt.js lansera).
+// Sålda bolag från arvet (r.egen) och okända rivaler får den allmänna vd:n (ALLMAN).
+import { $t } from '../core/i18n.js';
+import { makeLook, portrait } from '../core/people.js';
+
+export const VD = {
+  lj: { namn: 'VERA LJUNG', fro: 101, lans: [$t('FÖRST UT, SOM VANLIGT!'), $t('VÅREN ÄR VÅR.')], vinst: $t('TIDIGT SLÅR BRA.'), forlust: $t('NÄSTA ÅR KOMMER VI ÄNNU TIDIGARE.') },
+  sonee: { namn: 'KENJI HOSHI', fro: 202, lans: [$t('LYSSNA PÅ DEN HÄR!'), $t('MUSIK FÖRST, SEDAN ALLT ANNAT.')], vinst: $t('DIN TELEFON SPELAR FALSKT.'), forlust: $t('VI SPELAR OM REFRÄNGEN.') },
+  blueberry: { namn: 'GORDON BRAMBLE', fro: 303, lans: [$t('RIKTIGA KNAPPAR FÖR RIKTIGA CHEFER.'), $t('SKRIV SNABBARE MED OSS.')], vinst: $t('TANGENTERNA VANN.'), forlust: $t('VI SKRIVER ETT ARGT MEJL.') },
+  palmtree: { namn: 'ISLA PALM', fro: 404, lans: [$t('SMART KOSTAR.'), $t('VÅR NYA ÄR DYR. OCH BRA.')], vinst: $t('KVALITET LÖNAR SIG.'), forlust: $t('DYRT, MEN INTE TILLRÄCKLIGT.') },
+  pear: { namn: 'STEFAN KVIST', fro: 505, lans: [$t('VÅR TELEFON ÄR INTE DYR. DEN ÄR VÄRD DET.'), $t('OCH EN SAK TILL …')], vinst: $t('SOM JAG SA: VI ÄR BÄST.'), forlust: $t('VI HADE SNYGGARE LÅDA.') },
+  samsong: { namn: 'JUN SAMBA', fro: 606, lans: [$t('DEN LIKNAR DIN. FAST STÖRRE.'), $t('VI GÖR SAMMA SAK, FAST FLER.')], vinst: $t('TACK FÖR IDÉN!'), forlust: $t('VI KOPIERAR BÄTTRE NÄSTA GÅNG.') },
+  nokio: { namn: 'ARVO NORD', fro: 707, lans: [$t('DEN TÅL ALLT. ÄVEN TRÅKIGHET.'), $t('TAPPA DEN. DEN KLARAR SIG.')], vinst: $t('TÅLIGT VINNER ALLTID.'), forlust: $t('VI TOG DET LUGNT I ÅR.') },
+  htk: { namn: 'MEI HIKO', fro: 808, lans: [$t('INTE BÄST, INTE SÄMST. LAGOM.'), $t('LAGOM ÄR BÄST.')], vinst: $t('LAGOM RÄCKTE.'), forlust: $t('LITE FÖR LAGOM, KANSKE.') },
+  motorolla: { namn: 'RITA VEKTOR', fro: 909, lans: [$t('TUNNARE OCH BILLIGARE ÄN DIN!'), $t('PRISET ÄR VÅRT VAPEN.')], vinst: $t('BILLIGT VANN IGEN.'), forlust: $t('DÅ SÄNKER VI PRISET.') },
+};
+const ALLMAN = { namn: '', fro: 999, lans: [$t('NU ÄR DET VI SOM LEDER.'), $t('VÄNTA BARA, NU KOMMER VI.')], vinst: $t('DEN HÄR GÅNGEN VANN VI.'), forlust: $t('GRATTIS. NÄSTA GÅNG ÄR DET VÅR TUR.') };
+
+export const vdAv = (id) => VD[id] || ALLMAN;
+// en replik som byter med generationen (samma lansering ger alltid samma replik)
+export const lansReplik = (id, gen = 1) => { const v = vdAv(id); return v.lans[gen % v.lans.length]; };
+
+// ansiktet: en vuxen (aldrig barn) med samma utseende varje gång, porträttet ritas en gång
+const rng = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+const PORTRATT = new Map();
+export function vdPortratt(id) {
+  if (PORTRATT.has(id)) return PORTRATT.get(id);
+  const L = { ...makeLook(rng(vdAv(id).fro)), kid: false, bag: null, phones: false };
+  if (L.build === 4) L.build = 5;
+  let c = null;
+  try { c = portrait(L, '#2a2c48'); } catch { c = null; }
+  PORTRATT.set(id, c);
+  return c;
+}
