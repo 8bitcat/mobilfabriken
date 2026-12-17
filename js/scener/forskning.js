@@ -16,7 +16,7 @@ import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
 import { butikSyns, tillButiken } from '../core/butikslank.js';
 
-const AR1 = 2026, KOLW = 50, RADH = 17, VX = 188, VY = 38, VW = W - VX - 2, VH = 202 - VY - 2;
+const KOLW = 50, RADH = 17, VX = 188, VY = 38, VW = W - VX - 2, VH = 202 - VY - 2;
 const KX = 122;   // kategorikolumnen
 const MOBIL = 'k-mobil', MOBIL_W = 92;   // TELEFONAVDELNINGEN: en bred nod (namnet + FP och kronor)
 const bredd = (n) => (n.id === MOBIL ? MOBIL_W : 44);
@@ -38,7 +38,8 @@ const TRAD = {
   telefon: { noder: NODER, rader: RADER, ar0: 2007 },
   konsol: { noder: K_NODER, rader: K_RADER, ar0: 1982 },
 };
-for (const t of Object.values(TRAD)) t.plats = platser(t.noder, t.rader, t.ar0);
+// 🚀 s5 (0.14.0): tidslinjen slutar vid trädets sista år (telefonerna har påhittad teknik fram till 2035)
+for (const t of Object.values(TRAD)) { t.plats = platser(t.noder, t.rader, t.ar0); t.ar1 = Math.max(2026, ...t.noder.map((n) => n.ar)); }
 
 export function forskning(A, o = {}) {
   const G = A.G, konsolSpel = arKonsolSpel(G);
@@ -51,7 +52,7 @@ export function forskning(A, o = {}) {
   const skR = { v: 0 };
   let maxX = 0, maxY = 0;
   // konsolspelet: sista raden (TELEFONAVDELNINGEN) går att dra upp ovanför detaljrutan
-  const matt = () => { maxX = (AR1 - T.ar0 + 1) * KOLW - VW + 50; maxY = T.rader.length * RADH - VH + (konsolSpel ? 80 : 30); };
+  const matt = () => { maxX = (T.ar1 - T.ar0 + 1) * KOLW - VW + 50; maxY = T.rader.length * RADH - VH + (konsolSpel ? 80 : 30); };
   const klampa = () => { kx = Math.max(0, Math.min(maxX, kx)); ky = Math.max(0, Math.min(maxY, ky)); };
   matt(); klampa();   // 2025–26 hamnar annars förbi trädets slut (nästan tom vy)
   const byt = (f) => { if (f === flik) return; flik = f; T = TRAD[f]; matt(); kx = iDag(); ky = 0; klampa(); };
@@ -104,7 +105,7 @@ export function forskning(A, o = {}) {
       hit(KX, VY, W - KX - 2, VH, { hjul: (dy) => { ky += dy; klampa(); } });
       // årsrubriker
       ctx.save(); ctx.beginPath(); ctx.rect(VX, 27, VW, 175); ctx.clip();
-      for (let a = T.ar0; a <= AR1; a++) {
+      for (let a = T.ar0; a <= T.ar1; a++) {
         const x = VX + (a - T.ar0) * KOLW - kx;
         if (x < VX - KOLW || x > W) continue;
         rect(x, VY, 1, VH, 0x141a30);

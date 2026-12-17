@@ -22,34 +22,43 @@ export const GRUPPER = [
 
 const D = (id, namn, ar, kostnad, fp = 0, extra = {}) => ({ id, namn, ar, kostnad, fp, ...extra });
 
+// 🚀 s5 (0.14.0, apprapporten: «spelet fortsätter efter Slutgalan med påhittad teknik»): varje grupp har påhittade delar
+// 2027–2035, så att tekniken fortsätter att räknas mot marknaden när spelaren spelar vidare efter 2026.
 export const DELAR = {
   upplosning: [D('240p', $t('240P'), 2007, 60), D('320p', $t('320P'), 2007, 140), D('480p', $t('480P'), 2009, 220, 95), D('540p', $t('540P'), 2011, 300, 276),
-    D('720p', $t('720P'), 2012, 380, 403), D('1080p', $t('1080P'), 2013, 480, 556), D('1440p', $t('1440P'), 2015, 600, 798), D('4k', $t('4K'), 2017, 760, 1100)],
-  frekvens: [D('30hz', $t('30 HZ'), 2007, 20), D('60hz', $t('60 HZ'), 2007, 60, 62), D('90hz', $t('90 HZ'), 2018, 110, 520), D('120hz', $t('120 HZ'), 2020, 160, 690), D('144hz', $t('144 HZ'), 2022, 210, 900)],
+    D('720p', $t('720P'), 2012, 380, 403), D('1080p', $t('1080P'), 2013, 480, 556), D('1440p', $t('1440P'), 2015, 600, 798), D('4k', $t('4K'), 2017, 760, 1100),
+    D('8k', $t('8K'), 2028, 900, 2600)],
+  frekvens: [D('30hz', $t('30 HZ'), 2007, 20), D('60hz', $t('60 HZ'), 2007, 60, 62), D('90hz', $t('90 HZ'), 2018, 110, 520), D('120hz', $t('120 HZ'), 2020, 160, 690), D('144hz', $t('144 HZ'), 2022, 210, 900), D('240hz', $t('240 HZ'), 2029, 260, 2700)],
   skarmteknik: [D('tn', $t('TN LCD'), 2007, 40), D('ips', $t('IPS LCD'), 2010, 90, 120), D('oled', $t('OLED'), 2012, 180, 219), D('amoled', $t('AMOLED'), 2015, 260, 408),
-    D('ltpo', $t('LTPO OLED'), 2021, 360, 820)],
+    D('ltpo', $t('LTPO OLED'), 2021, 360, 820), D('rullbar', $t('RULLBAR OLED'), 2028, 460, 2500), D('holo', $t('HOLOGRAFISK SKÄRM'), 2033, 620, 3800)],
   selfie: [D('03mp', $t('0,3 MP'), 2007, 10), D('2mp', $t('2 MP'), 2010, 40, 110), D('5mp', $t('5 MP'), 2012, 70, 219), D('8mp', $t('8 MP'), 2014, 110, 375),
-    D('12mp', $t('12 MP'), 2018, 160, 560), D('32mp', $t('32 MP'), 2022, 220, 900)],
+    D('12mp', $t('12 MP'), 2018, 160, 560), D('32mp', $t('32 MP'), 2022, 220, 900), D('64mp', $t('64 MP'), 2029, 280, 2700)],
   bakkamera: [D('13mp', $t('1,3 MP'), 2007, 20), D('2mp', $t('2 MP'), 2007, 60), D('5mp', $t('5 MP'), 2008, 110, 75), D('8mp', $t('8 MP'), 2011, 170, 276),
-    D('12mp', $t('12 MP'), 2014, 240, 490), D('48mp', $t('48 MP'), 2019, 340, 760), D('108mp', $t('108 MP'), 2022, 460, 980), D('200mp', $t('200 MP'), 2024, 580, 1180)],
+    D('12mp', $t('12 MP'), 2014, 240, 490), D('48mp', $t('48 MP'), 2019, 340, 760), D('108mp', $t('108 MP'), 2022, 460, 980), D('200mp', $t('200 MP'), 2024, 580, 1180),
+    D('400mp', $t('400 MP'), 2028, 700, 2500), D('ljusfalt', $t('LJUSFÄLTSKAMERA'), 2032, 860, 3500)],
   chip: [D('400', $t('1 KÄRNA 400 MHZ'), 2007, 120), D('1ghz', $t('1 KÄRNA 1 GHZ'), 2008, 200, 80), D('dual', $t('DUBBELKÄRNA'), 2011, 300, 195),
     D('quad', $t('FYRKÄRNA'), 2013, 420, 342), D('octa', $t('ÅTTAKÄRNA'), 2015, 560, 533), D('octaai', $t('ÅTTAKÄRNA + AI'), 2018, 720, 824),
-    D('3nm', $t('3 NM FLAGGSKEPP'), 2022, 950, 1250), D('2nm', $t('2 NM FLAGGSKEPP'), 2025, 1150, 1500)],
+    D('3nm', $t('3 NM FLAGGSKEPP'), 2022, 950, 1250), D('2nm', $t('2 NM FLAGGSKEPP'), 2025, 1150, 1500),
+    D('1nm', $t('1 NM FLAGGSKEPP'), 2028, 1350, 2500), D('kvant', $t('KVANTCHIP'), 2033, 1700, 3800)],
   ram: [D('128', $t('128 MB'), 2007, 40), D('256', $t('256 MB'), 2007, 80, 62), D('512', $t('512 MB'), 2010, 130, 172), D('1g', $t('1 GB'), 2012, 190, 309),
     D('2g', $t('2 GB'), 2014, 260, 490), D('4g', $t('4 GB'), 2016, 340, 717), D('8g', $t('8 GB'), 2019, 430, 1057), D('12g', $t('12 GB'), 2021, 520, 1392),
-    D('16g', $t('16 GB'), 2023, 620, 1778)],
+    D('16g', $t('16 GB'), 2023, 620, 1778), D('24g', $t('24 GB'), 2027, 720, 2300), D('32g', $t('32 GB'), 2030, 840, 3000)],
   lagring: [D('2g', $t('2 GB'), 2007, 30), D('4g', $t('4 GB'), 2007, 60), D('8g', $t('8 GB'), 2008, 100, 70), D('16g', $t('16 GB'), 2011, 150, 276),
     D('32g', $t('32 GB'), 2013, 210, 447), D('64g', $t('64 GB'), 2015, 280, 663), D('128g', $t('128 GB'), 2017, 360, 927), D('256g', $t('256 GB'), 2019, 450, 1240),
-    D('512g', $t('512 GB'), 2021, 560, 1603), D('1t', $t('1 TB'), 2023, 700, 2018), D('2t', $t('2 TB'), 2026, 880, 2400)],
+    D('512g', $t('512 GB'), 2021, 560, 1603), D('1t', $t('1 TB'), 2023, 700, 2018), D('2t', $t('2 TB'), 2026, 880, 2400),
+    D('4t', $t('4 TB'), 2029, 1050, 2800), D('8t', $t('8 TB'), 2032, 1250, 3500)],
   batteri: [D('1000', $t('1 000 MAH'), 2007, 30, 0, { mah: 1000 }), D('1500', $t('1 500 MAH'), 2007, 60, 62, { mah: 1500 }), D('2000', $t('2 000 MAH'), 2009, 90, 148, { mah: 2000 }),
     D('3000', $t('3 000 MAH'), 2013, 140, 342, { mah: 3000 }), D('4000', $t('4 000 MAH'), 2016, 200, 576, { mah: 4000 }), D('5000', $t('5 000 MAH'), 2019, 270, 878, { mah: 5000 }),
-    D('6000', $t('6 000 MAH SI-C'), 2023, 360, 1315, { mah: 6000 })],
-  nat: [D('2g', $t('2G'), 2007, 30), D('3g', $t('3G'), 2007, 70, 62), D('4g', $t('4G LTE'), 2012, 150, 219), D('5g', $t('5G'), 2019, 280, 540), D('5ga', $t('5G ADVANCED'), 2024, 360, 1100)],
+    D('6000', $t('6 000 MAH SI-C'), 2023, 360, 1315, { mah: 6000 }), D('7500', $t('7 500 MAH SI-C'), 2027, 430, 2300, { mah: 7500 }),
+    D('grafen', $t('GRAFENBATTERI'), 2031, 560, 3300, { mah: 9000 })],
+  nat: [D('2g', $t('2G'), 2007, 30), D('3g', $t('3G'), 2007, 70, 62), D('4g', $t('4G LTE'), 2012, 150, 219), D('5g', $t('5G'), 2019, 280, 540), D('5ga', $t('5G ADVANCED'), 2024, 360, 1100), D('6g', $t('6G'), 2030, 460, 3000),
+    D('6gsat', $t('6G + SATELLIT'), 2034, 560, 4000)],
   os: [D('enkel', $t('ENKELT OS'), 2007, 20), D('robo', $t('ROBOOS (LICENS)'), 2007, 90, 62), D('roboapp', $t('ROBOOS + APPBUTIK'), 2009, 140, 148),
-    D('eget', $t('EGET OS'), 2014, 200, 375), D('egetai', $t('EGET OS + AI'), 2022, 300, 835)],
-  port: [D('mini', $t('MINI USB'), 2007, 5), D('micro', $t('MICRO USB'), 2007, 15, 62), D('usbc', $t('USB-C'), 2016, 40, 312), D('usbc32', $t('USB-C 3.2'), 2020, 70, 573), D('usb4', $t('USB4'), 2025, 100, 900)],
+    D('eget', $t('EGET OS'), 2014, 200, 375), D('egetai', $t('EGET OS + AI'), 2022, 300, 835), D('agent', $t('EGET OS + AI-AGENT'), 2028, 380, 2500)],
+  port: [D('mini', $t('MINI USB'), 2007, 5), D('micro', $t('MICRO USB'), 2007, 15, 62), D('usbc', $t('USB-C'), 2016, 40, 312), D('usbc32', $t('USB-C 3.2'), 2020, 70, 573), D('usb4', $t('USB4'), 2025, 100, 900), D('tradlos', $t('BARA TRÅDLÖST'), 2030, 140, 3000)],
   material: [D('plast', $t('PLAST'), 2007, 30, 0, { kval: 0.3, glans: 'plast' }), D('poly', $t('POLYKARBONAT'), 2008, 50, 70, { kval: 0.45 }),
-    D('alu', $t('ALUMINIUM'), 2012, 110, 219, { kval: 0.65 }), D('glas', $t('GLAS & METALL'), 2015, 180, 408, { kval: 0.85 }), D('titan', $t('TITAN'), 2022, 300, 835, { kval: 1.0 })],
+    D('alu', $t('ALUMINIUM'), 2012, 110, 219, { kval: 0.65 }), D('glas', $t('GLAS & METALL'), 2015, 180, 408, { kval: 0.85 }), D('titan', $t('TITAN'), 2022, 300, 835, { kval: 1.0 }),
+    D('kolfiber', $t('KOLFIBER'), 2028, 380, 2500, { kval: 1.0 }), D('lakande', $t('SJÄLVLÄKANDE GLAS'), 2032, 460, 3500, { kval: 1.0 })],
 };
 
 // Karosser = årets mode. Fräschheten sjunker 16 % per år efter att karossen uppfanns.
@@ -71,6 +80,11 @@ export const KAROSSER = [
   D('keramisk', $t('KERAMISK SLIM'), 2023, 170, 803, { radie: 0.12, info: $t('KERAMIK, 7 MM') }),
   D('lufttunn', $t('LUFTTUNN'), 2024, 185, 1011, { radie: 0.11, info: $t('TUNNAST NÅGONSIN') }),
   D('somlos', $t('SÖMLÖST GLAS'), 2025, 200, 1056, { radie: 0.14, info: $t('INGA SKARVAR ALLS') }),
+  // 🚀 s5 (0.14.0): framtiden 2027–2035, påhittade former
+  D('rullkant', $t('RULLKANT'), 2027, 215, 2300, { radie: 0.16, info: $t('SKÄRMEN RULLAR UT UR KANTEN') }),
+  D('safir', $t('SAFIRSKAL'), 2029, 235, 2700, { radie: 0.12, info: $t('REPFRITT SAFIRGLAS RUNT OM') }),
+  D('flytglas', $t('FLYTGLAS'), 2031, 255, 3300, { radie: 0.15, info: $t('GENOMSKINLIG KANT') }),
+  D('nano', $t('NANOSKAL'), 2033, 275, 3800, { radie: 0.13, info: $t('TUNNARE ÄN ETT KORT') }),
 ];
 
 // Ytor (färg & märke). kval = designvärde i betyget. Legendariska ytor kommer ur gåvor/bedrifter.

@@ -87,7 +87,7 @@ export function start(A, o = {}) {
       textB(titel, tx, 30, F.guld, { k: 3 });
       text(APPLAGE === 'konsol' ? $t('EN KONSOLTYCOON I PIXELSTAD · FRÅN GARAGE TILL HUVUDKONTOR') : $t('EN MOBILTYCOON I PIXELSTAD · FRÅN GARAGE TILL HUVUDKONTOR'), tx, 58, F.dim);
       // KONSOLER 1982 → MOBILER 2007. BYGG ETT IMPERIUM.
-      if (APPLAGE === 'telefon') text($t('DESIGNA TELEFONER 2007–2026. BYGG ETT IMPERIUM.'), tx, 66, F.cyan);
+      if (APPLAGE === 'telefon') text($t('DESIGNA TELEFONER 2007–2035. BYGG ETT IMPERIUM.'), tx, 66, F.cyan);
       else if (APPLAGE === 'konsol') text($t('BYGG SPELKONSOLER 1982–2026. BYGG ETT IMPERIUM.'), tx, 66, F.cyan);
       else { let ux = tx + text($t('KONSOLER 1982'), tx, 66, F.cyan) + 3; pil(ux, 66, F.cyan); ux += 9; text($t('MOBILER 2007. BYGG ETT IMPERIUM.'), ux, 66, F.cyan); }
       // prylen till höger: startvalets kort (det man pekar på, annars det valda) eller hjältetelefonen
