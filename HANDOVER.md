@@ -1,8 +1,11 @@
 # HANDOVER – Smartphone Empire / Console Empire (mobilfabriken), 17 dec
 
 ## Läget nu
-- **Spelversion (OTA) ute:** 0.16.0 «Konsolkriget» (eb2c87c, tagg v0.16.0), med 0.15.0 inbakad: Console Empires
-  rapportval 1–21. Pages version.json = 0.16.0.
+- **Spelversion (OTA) ute:** 0.18.0 «Galan» (d1b8675, tagg v0.18.0; main = 6cefa3c), före den 0.17.0 «Vägar in»
+  (933c26e). Console Empires andra apprapport: 21/23 i tornet (u101–u106, m101–m102, a101–a106, s101–s105, p101).
+  Kvar: p102 tratten 24 dec, p103 PPO efter 1.2, p104 Search Ads kräver Carls ja. Pages version.json = 0.18.0.
+  Detaljer: BESLUT.md (rapportvalen ur andra rapporten), minnet project_release_0-17-0.md.
+- Tidigare: 0.16.0 «Konsolkriget» (eb2c87c), Console Empires första rapportval 1–21.
 - **Console Empire 1.2 bygge 7:** inskick `59fcf731`, AFTER_APPROVAL. Innehåller Sonniss-slingorna i appskalet
   (MiljoPlugin), Game Center och nya undertitlar och nyckelord. TestFlight: IN_BETA_TESTING ✓, Carl INSTALLED ✓.
 - **Console Empire, inskickat för sig:** händelsen Console Wars 1982 (6848556170, 19 dec–18 jan, inskick `aff5b66e`)
