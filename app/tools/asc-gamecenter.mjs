@@ -96,12 +96,27 @@ if (cmd === 'version') {
   const har = await tyst404(call('GET', `/v1/appStoreVersions/${ver.id}/gameCenterAppVersion`));
   if (har?.data) console.log(`Game Center är redan kopplat till ${v} (${har.data.id})`);
   else { const r = await call('POST', '/v1/gameCenterAppVersions', { data: { type: 'gameCenterAppVersions', relationships: { appStoreVersion: rel('appStoreVersions', ver.id) } } }); console.log(`+ Game Center kopplat till ${v} (${r.data.id})`); }
-  // topplistorna: en «release» per lista (live: false) – de blir live när Apple godkänt versionen
+  // Topplistorna granskas som v2-versioner i appens inskick (asc-app.mjs skicka). De gamla v1-«releaserna» stoppar
+  // inskicket med 409 «You have non-live Leaderboard releases» (Smartphone Empire 1.4, 17 dec) – de tas bort här.
   const gd = await detalj();
   for (const lb of gd ? await alla(`/v1/gameCenterDetails/${gd.id}/gameCenterLeaderboards?limit=50`) : []) {
-    const rs = await alla(`/v1/gameCenterLeaderboards/${lb.id}/releases`);
-    if (rs.length) { console.log(`  ${lb.attributes.vendorIdentifier}: release finns (live ${rs[0].attributes.live})`); continue; }
-    await call('POST', '/v1/gameCenterLeaderboardReleases', { data: { type: 'gameCenterLeaderboardReleases', relationships: { gameCenterDetail: rel('gameCenterDetails', gd.id), gameCenterLeaderboard: rel('gameCenterLeaderboards', lb.id) } } });
-    console.log(`  + release: ${lb.attributes.vendorIdentifier}`);
+    for (const r of await alla(`/v1/gameCenterLeaderboards/${lb.id}/releases`)) {
+      if (r.attributes.live) continue;
+      await call('DELETE', `/v1/gameCenterLeaderboardReleases/${r.id}`);
+      console.log(`  - release borttagen (inte live): ${lb.attributes.vendorIdentifier}`);
+    }
+  }
+}
+// topplistornas versioner (v2) i ett inskick: `skicka <reviewSubmissionId>`, eller `skicka` för att bara visa läget.
+// Nya topplistor granskas med appversionen (förlaga eat-a-brainrot/app/tools/asc-gamecenter.mjs, 15 dec).
+if (cmd === 'skicka') {
+  const sub = process.argv[3], gd = await detalj();
+  for (const lb of gd ? await alla(`/v1/gameCenterDetails/${gd.id}/gameCenterLeaderboardsV2?limit=200`) : []) {
+    const vs = await alla(`/v2/gameCenterLeaderboards/${lb.id}/versions?limit=50`);
+    const v = vs.sort((a, b) => (b.attributes.version || 0) - (a.attributes.version || 0))[0];
+    console.log(`  ${lb.attributes.vendorIdentifier}: version ${v?.attributes.version} ${v?.attributes.state}`);
+    if (!sub || !v || !['PREPARE_FOR_SUBMISSION', 'READY_FOR_REVIEW', 'DEVELOPER_REJECTED', 'REJECTED'].includes(v.attributes.state)) continue;
+    try { await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', sub), gameCenterLeaderboardVersion: rel('gameCenterLeaderboardVersions', v.id) } } }); console.log('  + i inskicket'); }
+    catch (e) { console.log(`  ! ${e.message.replace(/\s+/g, ' ').slice(0, 250)}`); }
   }
 }

@@ -4,6 +4,8 @@
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut.
 //   node asc-ppo.mjs lista       testerna och deras läge
 //   node asc-ppo.mjs skapa       skapa testet «Showen först» med varianten och bilderna (om det inte finns)
+//   node asc-ppo.mjs skicka      skicka testet till granskning i ett EGET inskick (Apple tillåter inte test och appversion
+//                               i samma reviewSubmission: 409 «Only one of appStoreVersion or appStoreVersionExperimentV2»)
 //   node asc-ppo.mjs starta      starta ett godkänt test (state READY_FOR_REVIEW → godkänt → started)
 import fs from 'fs';
 import path from 'path';
@@ -72,11 +74,25 @@ if (cmd === 'skapa') {
     }
     for (const f of ORDNING) { await laddaUppBild(set.id, path.join(RAMAR, mapp, f)); console.log(`  ${locale}: ${f}`); }
   }
-  console.log('klart – varianten skickas till granskning med nästa inskick (reviewSubmissionItems → appStoreVersionExperimentV2)');
+  console.log('klart – skicka varianten till granskning med: node app/tools/asc-ppo.mjs skicka');
 }
 if (cmd === 'starta') {
   const e = (await tester()).find((x) => x.attributes.name === NAMN);
   if (!e) throw new Error('inget test ' + NAMN);
   await call('PATCH', `/v2/appStoreVersionExperiments/${e.id}`, { data: { type: 'appStoreVersionExperiments', id: e.id, attributes: { started: true } } });
   console.log(`✓ ${NAMN} startat`);
+}
+if (cmd === 'skicka') {
+  const e = (await tester()).find((x) => x.attributes.name === NAMN);
+  if (!e) throw new Error('inget test ' + NAMN);
+  if (e.attributes.state !== 'PREPARE_FOR_SUBMISSION') { console.log(`${NAMN}: ${e.attributes.state} – inget att skicka`); process.exit(0); }
+  const rs = (await call('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: rel('apps', APP) } } })).data;
+  try {
+    await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', rs.id), appStoreVersionExperimentV2: rel('appStoreVersionExperiments', e.id) } } });
+    await call('PATCH', `/v1/reviewSubmissions/${rs.id}`, { data: { type: 'reviewSubmissions', id: rs.id, attributes: { submitted: true } } });
+    console.log(`✓ ${NAMN} inskickat till granskning (${rs.id})`);
+  } catch (err) {
+    try { await call('PATCH', `/v1/reviewSubmissions/${rs.id}`, { data: { type: 'reviewSubmissions', id: rs.id, attributes: { canceled: true } } }); } catch { /* tomt utkast får ligga */ }
+    throw err;
+  }
 }

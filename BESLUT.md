@@ -40,3 +40,6 @@
   - **Commits:** delarna byggdes tillsammans i samma filer, så de delade filerna (notiser, tick, marknad, projekt, show) ligger i en gemensam commit. De rena delarna har egna commits.
 - 2026-12-17 · **p2 Produktsidan:** PPO-testet «Showen först» (50 %, en-US och sv, samma fyra bilder med showen och betyget först) är skapat via API och skickas in med 1.4. Nyckelord, undertitel, beskrivning och What's New för 1.4 skrivs om på 17 språk.
 - 2026-12-17 · **p6 Apple Search Ads är inte påbörjat:** det är en ny kostnad, och Carl behöver bestämma budgeten.
+- 2026-12-17 · **0.14.0 ute som självuppdatering** (d815f46, tag v0.14.0): s1, s3–s7 och p1, p3–p5. Startpaketet (29 kr) är inskickat för sig och väntar på granskning. Erbjudandet syns först när Apple godkänt köpet och StoreKit visar priset.
+- 2026-12-17 · **1.4 bygge 5 inskickat** (inskick cc379f2f, AFTER_APPROVAL), med de tre topplistorna i Game Center (s2). PPO-testet «Showen först» ligger i ett eget inskick (91321c73), eftersom Apple inte tillåter test och appversion i samma inskick. Testet startas med `asc-ppo.mjs starta` efter godkännandet.
+- 2026-12-17 · **Topplistorna granskas som v2-versioner:** de gamla v1-«releaserna» stoppade inskicket med 409, så `asc-gamecenter.mjs version` tar nu bort dem. `asc-app.mjs skicka` lägger själv topplistor och prestationer i appens inskick och försöker igen vid 429.

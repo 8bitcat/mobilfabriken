@@ -44,9 +44,11 @@ function jwt() {
   return `${h}.${p}.${crypto.sign('sha256', Buffer.from(`${h}.${p}`), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
 }
 const API = 'https://api.appstoreconnect.apple.com';
-async function call(method, p, body) {
+async function call(method, p, body, forsok = 0) {
   const r = await fetch(p.startsWith('http') ? p : API + p, { method, headers: { Authorization: `Bearer ${jwt()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
   const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch { /* tomt */ }
+  // 429: nyckeln delas av alla sessioner – vänta 30, 60, 90 … s och försök igen (högst 6 gånger)
+  if (r.status === 429 && forsok < 6) { await new Promise((ok) => setTimeout(ok, 30000 * (forsok + 1))); return call(method, p, body, forsok + 1); }
   if (!r.ok) { const e = new Error(`${method} ${p} → ${r.status}: ${txt.slice(0, 900)}`); e.status = r.status; throw e; }
   return j;
 }
@@ -312,6 +314,27 @@ async function skicka() {
     if (iInskick.has(iv.id)) { console.log(`✓ köp redan i inskicket: ${iap.attributes.productId}`); continue; }
     try { await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', rs.id), inAppPurchaseVersion: rel('inAppPurchaseVersions', iv.id) } } }); console.log(`✓ köp med i inskicket: ${iap.attributes.productId}`); }
     catch (e) { throw new Error(`köpet ${iap.attributes.productId} kunde inte läggas i inskicket – skickar INTE: ${e.message.replace(/\s+/g, ' ').slice(0, 400)}`); }
+  }
+  // 3b. produktsidetester (PPO) som väntar – de granskas i samma inskick (reviewSubmissionItems → appStoreVersionExperimentV2).
+  //     Ett test som inte går att lägga i stoppar inte appversionen (Smartphone Empire 1.4, 17 dec).
+  const eInskick = new Set(items.map((i) => i.relationships?.appStoreVersionExperimentV2?.data?.id).filter(Boolean));
+  for (const e of (await tyst404(alla(`/v1/apps/${app.id}/appStoreVersionExperimentsV2?limit=50`))) || []) {
+    if (e.attributes.state !== 'PREPARE_FOR_SUBMISSION' || eInskick.has(e.id)) continue;
+    try { await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', rs.id), appStoreVersionExperimentV2: rel('appStoreVersionExperiments', e.id) } } }); console.log(`✓ produktsidetest med i inskicket: ${e.attributes.name}`); }
+    catch (err) { console.log(`! produktsidetestet ${e.attributes.name} kom inte med: ${err.message.replace(/\s+/g, ' ').slice(0, 300)}`); }
+  }
+  // 3c. Game Center: nya topplistor och prestationer granskas med appversionen (v2-versioner i samma inskick).
+  //     Ett fel här stoppar inskicket, annars går appen ut med topplistor som inte finns (APPLE-FEL C, 15 dec).
+  const gd = (await tyst404(call('GET', `/v1/apps/${app.id}/gameCenterDetail`)))?.data;
+  const gInskick = new Set(items.flatMap((i) => [i.relationships?.gameCenterLeaderboardVersion?.data?.id, i.relationships?.gameCenterAchievementVersion?.data?.id]).filter(Boolean));
+  const vantar = ['PREPARE_FOR_SUBMISSION', 'READY_FOR_REVIEW', 'DEVELOPER_REJECTED', 'REJECTED'];
+  for (const [lista, sing] of gd ? [['Leaderboards', 'Leaderboard'], ['Achievements', 'Achievement']] : []) {
+    for (const x of await alla(`/v1/gameCenterDetails/${gd.id}/gameCenter${lista}V2?limit=200`)) {
+      const v = (await alla(`/v2/gameCenter${lista}/${x.id}/versions?limit=50`)).sort((a, b) => (b.attributes.version || 0) - (a.attributes.version || 0))[0];
+      if (!v || !vantar.includes(v.attributes.state) || gInskick.has(v.id)) continue;
+      await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', rs.id), [`gameCenter${sing}Version`]: rel(`gameCenter${sing}Versions`, v.id) } } });
+      console.log(`✓ Game Center med i inskicket: ${x.attributes.vendorIdentifier}`);
+    }
   }
   // 4. skicka
   await call('PATCH', `/v1/reviewSubmissions/${rs.id}`, { data: { type: 'reviewSubmissions', id: rs.id, attributes: { submitted: true } } });
