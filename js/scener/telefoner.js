@@ -73,8 +73,9 @@ export function telefoner(A, o = {}) {
           knapp(122, 15, 58, 9, $t('TELEFONER'), { stil: 'dim', ikon: 'telefon', aktiv: linje === 'telefon', klick: () => byt('telefon'), namn: 'linje-telefon' });
         } else text($t('DINA KONSOLER TILL SALU OCH HUR DE STÅR SIG'), 66, 18, F.dim);
       }
-      knapp(W - 128, 15, 60, 9, $t('TILL SALU'), { stil: 'dim', aktiv: lage === 'salu', klick: () => { lage = 'salu'; }, namn: 'telefoner-salu' });
-      knapp(W - 64, 15, 60, 9, $t`MUSEET (${mina().length})`, { stil: 'dim', aktiv: lage === 'museum', klick: () => { lage = 'museum'; }, namn: 'telefoner-museet' });
+      // u106: TILL SALU och MUSEET är 15 bildpunkter höga (24 pt) som flikarna i STUDIOS
+      knapp(W - 136, 13, 64, 15, $t('TILL SALU'), { stil: 'dim', aktiv: lage === 'salu', klick: () => { lage = 'salu'; }, namn: 'telefoner-salu' });
+      knapp(W - 68, 13, 64, 15, $t`MUSEET (${mina().length})`, { stil: 'dim', aktiv: lage === 'museum', klick: () => { lage = 'museum'; }, namn: 'telefoner-museet' });
       // u103: en guldprick på MUSEET så länge en konsol kan bli en mini
       if (konsolSpel && lage !== 'museum' && retroLediga(G).length && Math.floor(A.t * 2) % 2) { rect(W - 9, 13, 6, 6, F.blak); rect(W - 8, 14, 4, 4, F.guld); }
       if (lage === 'museum') { if (linje === 'konsol') museumK(ctx); else museum(ctx); hud(A); flikrad(A, 'telefoner'); return; }

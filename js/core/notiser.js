@@ -355,7 +355,7 @@ function utmaningKort(A, s) {
 }
 // 👔 DUELLEN (0.14.0, s4): din telefon mot rivalens, betygen, vem som vann och vad vd:n säger
 function duellKort(A, s) {
-  const G = A.G, V = vdAv(s.id), w = 268, h = 118, x = (W - w) / 2, y = Math.round((H - h) / 2);
+  const G = A.G, V = vdAv(s.id), w = 268, h = 124,   /* u106: OK en rad högre */ x = (W - w) / 2, y = Math.round((H - h) / 2);
   panel(x, y, w, h, { fyll: F.panel, kant: s.vinst ? F.guld : F.rod2 }); rect(x, y, w, 2, s.vinst ? F.guld : F.rod2);
   textB($t('DUELL!'), W / 2, y + 6, F.guld, { just: 'c' });
   text($t('SAMMA VECKA, SAMMA KUNDER'), W / 2, y + 17, F.dim, { just: 'c' });
@@ -371,7 +371,7 @@ function duellKort(A, s) {
   if (V.namn) text(V.namn, hx - 20, y + 79, F.dim2, { just: 'c' });
   text(s.vinst ? (s.konsol ? $t('DU VANN! KONSOLEN FÅR EXTRA SURR.') : $t('DU VANN! TELEFONEN FÅR EXTRA SURR.')) : $t`${s.bolag} VANN DEN HÄR GÅNGEN.`, W / 2, y + 88, s.vinst ? F.gron2 : F.rod2, { just: 'c' });
   text(kapa('«' + (s.vinst ? V.forlust : V.vinst) + '»', w - 20), W / 2, y + 97, F.dim, { just: 'c' });
-  knapp(x + w / 2 - 40, y + h - 14, 80, 11, $t('OK'), { stil: s.vinst ? 'gron' : 'bla', klick: () => stang(A), namn: 'duell-ok' });
+  knapp(x + w / 2 - 45, y + h - 20, 90, 16, $t('OK'), { stil: s.vinst ? 'gron' : 'bla', klick: () => stang(A), namn: 'duell-ok' });
 }
 // 🏬 KÖN UTANFÖR BUTIKEN (0.14.0, s6): lanseringen med en egen butik – folk köar till dörren och går in en i taget
 const KO_RNG = (n) => () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
@@ -535,7 +535,7 @@ function slappKort(A, s) {
 }
 // 🤝 AVTALET (Carls val 17 dec, rapporten a4): spelets bild, studion och ett handslag som skakar, i stället för en textrad
 function avtalKort(A, s, dt) {
-  const G = A.G, sp = spelAv(s.spel), st = studioAv(s.studio), w = 264, h = 104, x = (W - w) / 2, y = Math.round((H - h) / 2);
+  const G = A.G, sp = spelAv(s.spel), st = studioAv(s.studio), w = 264, h = 110, x = (W - w) / 2, y = Math.round((H - h) / 2);
   s.t = (s.t || 0) + dt;
   if (s.t < 0.05) konfetti(40);
   const titel = $t(sp?.titel || ''), studio = $t(st?.namn || '');
@@ -553,7 +553,7 @@ function avtalKort(A, s, dt) {
   rect(hx + 26, hy + 2, 12, 6, F.lila); rect(hx + 27, hy + 2, 10, 1, ljusa(F.lila, 0.3));
   rect(hx + 12, hy + 1, 14, 8, 0xe8b48a); rect(hx + 12, hy + 1, 14, 1, 0xf6d0ad); rect(hx + 12, hy + 8, 14, 1, 0xb9805a);
   for (let i = 0; i < 3; i++) rect(hx + 15 + i * 3, hy + 3, 1, 4, 0xb9805a);
-  knapp(x + w / 2 - 40, y + h - 16, 80, 12, $t('KUL!'), { stil: 'gron', klick: () => stang(A), namn: 'stor-ok' });
+  knapp(x + w / 2 - 45, y + h - 20, 90, 16, $t('KUL!'), { stil: 'gron', klick: () => stang(A), namn: 'stor-ok' });
 }
 // 📼 RETROUTGÅVAN (Carls val 17 dec, rapporten s6): konsolen i 3D som en liten mini, MINI-skylten och klassikerna
 function retroKort(A, s) {
@@ -596,7 +596,7 @@ function massaKort(A, s) {
   textB($t`SPELMÄSSAN ${s.ar}`, W / 2, y + 12, F.guld, { just: 'c' });
   if (s.resultat) {
     stycke(s.resultat, x + 14, y + 30, w - 28, s.ok ? F.gron2 : F.rod2);
-    knapp(x + w / 2 - 40, y + h - 16, 80, 12, $t('KUL!'), { stil: 'gron', klick: () => stang(A), namn: 'stor-ok' });
+    knapp(x + w / 2 - 45, y + h - 20, 90, 16, $t('KUL!'), { stil: 'gron', klick: () => stang(A), namn: 'stor-ok' });
     return;
   }
   stycke($t`VISA DIN NÄSTA KONSOL ELLER ETT EGET SPEL I MONTERN. MONTERN KOSTAR ${kr(pris)}.`, x + 14, y + 26, w - 28, F.text);
