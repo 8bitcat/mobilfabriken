@@ -13,6 +13,7 @@ import { LEGENDARISKA } from '../data/delar.js';
 import { vdAv, lansReplik, vdPortratt } from '../data/vd.js';
 import { begarLov, avstaLov } from './pushnotis.js';
 import { malLista } from '../sim/mal.js';
+import { massaPris, massaBygge, massaSpel, paMassan } from '../sim/konsol.js';
 import { telAv } from '../sim/design.js';
 import { visaKonsol } from '../konsol/konsol-vy.js';
 import { utmaningText, utmaningFramsteg } from '../sim/utmaning.js';
@@ -35,7 +36,7 @@ export function ta(h, A) {
     case 'mal': N.mal.push({ nr: h.nr, text: h.text, belopp: h.belopp, t: 0 }); break;
     case 'nyar': N.stora.push({ typ: 'nyar', ar: h.ar }); break;
     // konsolspelet: studions förfrågan och ett spelsläpp (ett ★★★★–★★★★★-spel får konfetti)
-    case 'studio': case 'avtal': N.stora.push({ ...h }); break;
+    case 'studio': case 'avtal': case 'massa': N.stora.push({ ...h }); break;
     // pengar eller FP fattas, nödlån, 16× (0.8.0): en ruta med vägen till butiken – bara där butiken finns
     case 'nytt': case 'notislov': case 'firande': case 'utmaning': case 'startpaket': N.stora.push({ ...h }); break;
     // 👔 s4: rivalens vd (en lapp med ansiktet i taget – kommer en ny medan en syns, hoppas den över) och duellen
@@ -230,6 +231,7 @@ export function rita(A, dt) {
   if (s.typ === 'studio') return studioKort(A, s);
   if (s.typ === 'spelslapp') return slappKort(A, s);
   if (s.typ === 'avtal') return avtalKort(A, s, dt);
+  if (s.typ === 'massa') return massaKort(A, s);
   if (s.typ === 'nytt') return nyttKort(A, s);
   if (s.typ === 'notislov') return lovKort(A, s);
   if (s.typ === 'firande') return firandeKort(A, s);
@@ -353,7 +355,7 @@ function duellKort(A, s) {
   text(kapa(s.bolag, 90), hx - 46, y + 30, F.rod2, { just: 'h' }); text(kapa(s.modell, 90), hx - 46, y + 38, F.text, { just: 'h' });
   textB(dec(s.deras), hx - 46, y + 50, s.vinst ? F.dim : F.gron2, { F: BIG, k: 2, just: 'h' });
   if (V.namn) text(V.namn, hx - 20, y + 79, F.dim2, { just: 'c' });
-  text(s.vinst ? $t('DU VANN! TELEFONEN FÅR EXTRA SURR.') : $t`${s.bolag} VANN DEN HÄR GÅNGEN.`, W / 2, y + 88, s.vinst ? F.gron2 : F.rod2, { just: 'c' });
+  text(s.vinst ? (s.konsol ? $t('DU VANN! KONSOLEN FÅR EXTRA SURR.') : $t('DU VANN! TELEFONEN FÅR EXTRA SURR.')) : $t`${s.bolag} VANN DEN HÄR GÅNGEN.`, W / 2, y + 88, s.vinst ? F.gron2 : F.rod2, { just: 'c' });
   text(kapa('«' + (s.vinst ? V.forlust : V.vinst) + '»', w - 20), W / 2, y + 97, F.dim, { just: 'c' });
   knapp(x + w / 2 - 40, y + h - 14, 80, 11, $t('OK'), { stil: s.vinst ? 'gron' : 'bla', klick: () => stang(A), namn: 'duell-ok' });
 }
@@ -531,6 +533,24 @@ function avtalKort(A, s, dt) {
   rect(hx + 12, hy + 1, 14, 8, 0xe8b48a); rect(hx + 12, hy + 1, 14, 1, 0xf6d0ad); rect(hx + 12, hy + 8, 14, 1, 0xb9805a);
   for (let i = 0; i < 3; i++) rect(hx + 15 + i * 3, hy + 3, 1, 4, 0xb9805a);
   knapp(x + w / 2 - 40, y + h - 16, 80, 12, $t('KUL!'), { stil: 'gron', klick: () => stang(A), namn: 'stor-ok' });
+}
+// 🎪 SPELMÄSSAN (Carls val 17 dec, rapporten s4): välj vad montern visar – nästa konsol, ett eget spel eller bara titta
+function massaKort(A, s) {
+  const G = A.G, w = 268, h = 104, x = (W - w) / 2, y = Math.round((H - h) / 2), pris = massaPris(G);
+  panel(x, y, w, h, { fyll: F.panel, kant: F.guld2 }); rect(x, y, w, 2, F.guld);
+  // flaggspel över montern
+  for (let i = 0; i < 22; i++) { const fx = x + 8 + i * 12, c = [F.rod2, F.guld, F.bla2, F.gron2, F.lila2][i % 5]; rect(fx, y + 4 + (i % 2), 6, 4, c); }
+  textB($t`SPELMÄSSAN ${s.ar}`, W / 2, y + 12, F.guld, { just: 'c' });
+  if (s.resultat) {
+    stycke(s.resultat, x + 14, y + 30, w - 28, s.ok ? F.gron2 : F.rod2);
+    knapp(x + w / 2 - 40, y + h - 16, 80, 12, $t('KUL!'), { stil: 'gron', klick: () => stang(A), namn: 'stor-ok' });
+    return;
+  }
+  stycke($t`VISA DIN NÄSTA KONSOL ELLER ETT EGET SPEL I MONTERN. MONTERN KOSTAR ${kr(pris)}.`, x + 14, y + 26, w - 28, F.text);
+  const pr = massaBygge(G), sp = massaSpel(G), rad = (yy, txt, ok, val, stil) => knapp(x + 14, yy, w - 28, 14, txt, { stil: ok ? stil : 'dim', av: !ok, namn: 'massa-' + val, klick: () => { const r = paMassan(G, val); s.ok = r.ok; s.resultat = r.ok ? r.text : r.fel; A.ljud(r.ok ? 'mynt' : 'fel'); if (r.ok) konfetti(40); } });
+  rad(y + 46, pr ? kapa($t`VISA ${pr.design.namn}`, w - 40) : $t('INGEN KONSOL BYGGS'), !!pr, 'konsol', 'gron');
+  rad(y + 63, sp ? kapa($t`VISA ${$t(sp.titel)}`, w - 40) : $t('INGET EGET SPEL PÅGÅR'), !!sp, 'spel', 'lila');
+  rad(y + 80, $t('BARA TITTA'), true, 'titta', 'morkt');
 }
 function nyarsKort(A, s) {
   const r = A.G.flaggor.nyarsrapport || {};

@@ -16,7 +16,7 @@ import { styckkostnad, betyg as betygAv, kvalitetsMal, delarOver, minDjup } from
 import { kontorsVarden } from './kontor.js';
 import { moralFaktor } from './personal.js';
 import { veckoEfterfragan, aktivaEffekter, snitt, rimligtPris, duellVidLansering, flaggButik, stadAv, tackning } from './marknad.js';
-import { packinDagar, dagligPackin, konsolLanserad, spelMal, egnaStjarnor, klararTitel, konsolAvbruten } from './konsol.js';
+import { packinDagar, dagligPackin, konsolLanserad, spelMal, egnaStjarnor, klararTitel, konsolAvbruten, konsolDuellVidLansering } from './konsol.js';
 import { egetSpelAv } from '../data/konsol-varld.js';
 import { $t } from '../core/i18n.js';
 
@@ -270,7 +270,7 @@ export function lanseringsKalkyl(G, prId, kampanjId, levId = 'bra') {
   // ner"): kritikerna jämför priset med vad prylen är värd (rimligt pris för betyget utan priset).
   const v = prisVarde(G.dag, b0.betyg, pr.design.pris, pr.design.enhet);
   const b = { ...b0, betyg: Math.round(klamp(b0.betyg + v.justering + lev.betyg, 1, 10) * 10) / 10, varde: v.varde, prisJustering: v.justering };
-  const hype = kamp.hype + (G.flaggor.influencer ? 0.6 : 0) + HYPE_PER_EVENEMANG * verktygN(G, 'hype');   // evenemangen (0.6.0)
+  const hype = kamp.hype + (G.flaggor.influencer ? 0.6 : 0) + HYPE_PER_EVENEMANG * verktygN(G, 'hype') + (pr.massaHype || 0);   // evenemangen (0.6.0), 🎪 spelmässan (s4)
   const p = { id: '?' + pr.id, prognos: pr.id, packinStj: pr.packinStj, design: pr.design, betyg: b.betyg, pris: pr.design.pris, hype, lanseradDag: G.dag, aktiv: true };
   const ord = G.produkter; G.produkter = [...ord, p];
   const forsta = veckoEfterfragan(G, p);
@@ -295,7 +295,7 @@ export function lansera(G, prId, kampanjId, levId = 'bra') {
   const prod = {
     id: 't' + G.dag + '-' + G.produkter.length, design: d, namn: d.namn, lanseradDag: G.dag, ar: arAv(G.dag),
     betyg: k.betyg.betyg, staplar: { teknik: Math.min(1, k.betyg.teknik), design: k.betyg.design, puts: k.betyg.puts, varde: k.betyg.varde, prisJustering: k.betyg.prisJustering }, buggar: pr.buggar, kvalitet: pr.kvalitet,
-    pris: d.pris, styck: Math.round(styckkostnad(G, d) * lev.styck), lev: lev.id, kampanj: k.kamp.id, hype: k.kamp.hype + (G.flaggor.influencer ? 0.6 : 0) + HYPE_PER_EVENEMANG * verktygN(G, 'hype'),
+    pris: d.pris, styck: Math.round(styckkostnad(G, d) * lev.styck), lev: lev.id, kampanj: k.kamp.id, hype: k.kamp.hype + (G.flaggor.influencer ? 0.6 : 0) + HYPE_PER_EVENEMANG * verktygN(G, 'hype') + (pr.massaHype || 0),
     lager: FORSTA_PARTI, tillverkade: FORSTA_PARTI, bestallning: null, salda: 0, missade: 0, intakt: 0,
     kostnader: { fabrik: k.fabrik, utveckling: pr.kostnad, reklam: k.kamp.pris, tillverkning: k.parti },
     veckor: [], veckaNu: 0, forraVeckan: 0, aktiv: true, viralDag: null, prisDag: null, rimligt: Math.round(rimligtPris(G.dag, k.betyg.betyg - (k.betyg.prisJustering || 0), d.enhet)),   // värdet utan prisstraffet
@@ -318,7 +318,7 @@ export function lansera(G, prId, kampanjId, levId = 'bra') {
   G.bolag.rykte = Math.round(klamp(0.8 * G.bolag.rykte + 0.2 * (prod.betyg - 0.1 * pr.buggar) / s, 0.25, 3) * 100) / 100;
   G.bolag.lanseringar++;
   G.bolag.bastaBetyg = Math.max(G.bolag.bastaBetyg, prod.betyg);
-  if (G.bolag.lanseringar > 1) duellVidLansering(G, prod);   // 👔 s4: en rival som lanserat de senaste 7 dagarna
+  if (G.bolag.lanseringar > 1) { if (d.linje === 'konsol') konsolDuellVidLansering(G, prod); else duellVidLansering(G, prod); }   // 👔 s4 / ⚔️ s3: en rival som lanserat de senaste 7 dagarna
   if (!G.bolag.enhetstyper.includes(d.enhet)) G.bolag.enhetstyper.push(d.enhet);
   nyhet(G, 'DU', $t`${G.bolag.namn} LANSERAR ${d.namn}! KRITIKERNA: ${dec(prod.betyg)}/10.`);
   if (prod.betyg < 5) nyhet(G, 'DU', $t`FLOPP! ${d.namn} SÅGAS AV KRITIKERNA. FÖRSÄLJNINGEN HALVERAS DE FÖRSTA VECKORNA.`);

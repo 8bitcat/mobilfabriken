@@ -14,7 +14,7 @@
 //   RIVALSPEL: ett spel som ingen har tagit när året efter dess år är slut går till en rivalkonsol.
 import { SPEL, STUDIOS, K_RIVALER, EGNA_SPEL, SERIER, studioAv, spelAv, egetSpelAv, titelNod, PASS_KR_PER_KONSOL, TILLBEHOR_KR_PER_KONSOL } from '../data/konsol-varld.js';
 import { kNivaAv, kEnhetAv } from '../data/konsol.js';
-import { arAv, dagForAr, slump, slumpInt, slumpRund, klamp, kr, dec } from './bas.js';
+import { arAv, dagForAr, slump, slumpInt, slumpRund, klamp, kr, dec, datumAv } from './bas.js';
 import { betala, intakt, signal, nyhet, telefonRivaler, KONSOL_START, K_TEMPO, verktygF, verktygN, prisniva, brist } from './spel.js';
 import { kSnitt, kMarknadspris, aktivaEffekter } from './marknad.js';
 import { kontorsVarden } from './kontor.js';
@@ -211,7 +211,7 @@ export function dagligaSpel(G) {
     const p = G.produkter.find((x) => x.id === s.konsol);
     if (!p) continue;
     // Varje vecka köper 5 % av ägarna som ännu inte har spelet; nya ägare vill också ha det
-    const vill = (p.installerade || 0) * ATTACH[s.stj] * (s.packin ? 0 : 1) * (s.ss ? 1.2 : 1) * (s.exklusiv ? 1.2 : 1) * (s.remaster ? REMASTER_SALJ : 1);
+    const vill = (p.installerade || 0) * ATTACH[s.stj] * (s.packin ? 0 : 1) * (s.ss ? 1.2 : 1) * (s.exklusiv ? 1.2 : 1) * (s.remaster ? REMASTER_SALJ : 1) * (s.massa || 1);   // 🎪 s4: visat på mässan
     const vecka = Math.max(0, vill - s.salda) * 0.05 * eff.spelsalj;
     const salda = slumpRund(G, vecka / 7);
     if (salda > 0) {
@@ -368,11 +368,35 @@ function rivalLanserar(G, R, tyst = false) {
   const dag = Math.min(G.dag, dagForAr(R.ar) + R.dag);
   const betyg = Math.round(klamp(kSnitt(dag) + R.offset + (tyst ? 0 : (slump(G) - 0.5) * 0.6), 1, 9.8) * 10) / 10;
   const pris = Math.round(kMarknadspris(dag) * Math.max(0.15, 1 + 0.25 * (betyg - kSnitt(dag))) * kEnhetAv(R.enhet).pris * R.prisF / 10) * 10;
-  G.k.rivaler.push({ id: R.id, lanseradDag: dag, betyg, pris, slutDag: dag + R.liv * 365, slut: false });
+  const r = { id: R.id, lanseradDag: dag, betyg, pris, slutDag: dag + R.liv * 365, slut: false };
+  G.k.rivaler.push(r);
   if (!tyst) {
     nyhet(G, 'RIVAL', $t`${R.bolag} SLÄPPER ${R.namn}. KRITIKERNA GER DEN ${dec(betyg)}/10.`);
     signal(G, 'ticker', { text: `${R.namn} – ${dec(betyg)}/10` });
+    duellVidRival(G, r);
   }
+}
+// ⚔️ KONSOLKRIGET (Carls val 17 dec, rapporten s3): lanserar en rival och du inom 7 dagar från varandra blir det en
+// duell med rivalens vd, som i telefonspelet (notiser.js duellKort). Aldrig din första konsol (guiden).
+const DUELL_DAGAR = 7;
+export const konsolVdId = (R) => 'k-' + (K_RIVALER.find((x) => x.id === R?.id)?.vd || 'okand');
+function konsolDuell(G, prod, r) {
+  const R = rivalKonsol(r), vinst = prod.betyg >= r.betyg;
+  prod.duell = r.id; r.duell = prod.id;
+  if (vinst) prod.hype = (prod.hype || 0) + 0.3;
+  nyhet(G, 'RIVAL', vinst ? $t`DUELL! ${prod.namn} (${dec(prod.betyg)}) SLÅR ${R.namn} (${dec(r.betyg)}).` : $t`DUELL! ${R.namn} (${dec(r.betyg)}) SLÅR ${prod.namn} (${dec(prod.betyg)}).`);
+  signal(G, 'duell', { id: konsolVdId(R), bolag: R.bolag, modell: R.namn, deras: r.betyg, du: prod.namn, duBetyg: prod.betyg, vinst, konsol: true, ljud: vinst ? 'mal' : 'rival', konfetti: vinst });
+}
+// din nya konsol: har en rival lanserat de senaste 7 dagarna? (projekt.js lansera)
+export function konsolDuellVidLansering(G, prod) {
+  const r = G.k.rivaler.filter((x) => !x.duell && x.lanseradDag <= G.dag && G.dag - x.lanseradDag <= DUELL_DAGAR).sort((a, b) => b.lanseradDag - a.lanseradDag)[0];
+  if (r) konsolDuell(G, prod, r);
+}
+// rivalen lanserar: har du lanserat en konsol de senaste 7 dagarna?
+function duellVidRival(G, r) {
+  if ((G.bolag.lanseringar || 0) < 2) return;
+  const p = G.produkter.filter((x) => x.design?.linje === 'konsol' && !x.duell && G.dag - x.lanseradDag <= DUELL_DAGAR).sort((a, b) => b.lanseradDag - a.lanseradDag)[0];
+  if (p) konsolDuell(G, p, r);
 }
 function rivalKonsolerDag(G) {
   for (const R of K_RIVALER) if (G.dag === dagForAr(R.ar) + R.dag) rivalLanserar(G, R);
@@ -394,9 +418,41 @@ export function oppnaMobil(G) {
 // ---------- varje dag ----------
 // installerad bas: 8 % av ägarna slutar spela varje år
 const BORT = 1 - 0.08 / 365;
+// 🎪 SPELMÄSSAN (Carls val 17 dec, rapporten s4): varje år den 10 juni från 1983, när guiden är klar. Visa nästa konsol
+// (mer surr vid lanseringen) eller ett eget spel (säljer 25 % mer); båda ger rykte och nya förfrågningar. Eller bara titta.
+export const massaPris = (G) => Math.round((40_000 * prisniva(G)) / 1000) * 1000;
+export const massaBygge = (G) => G.projekt.find((p) => p.design?.linje === 'konsol' && p.status === 'bygger') || null;
+export const massaSpel = (G) => G.k?.spel.find((x) => x.egen && x.status === 'utvecklas' && !x.massa) || null;
+function massaDag(G) {
+  const d = datumAv(G.dag), ar = arAv(G.dag), h = G.handledning;
+  if (d.getUTCMonth() !== 5 || d.getUTCDate() !== 10 || ar < 1983 || G.k.massa === ar) return;
+  if (h && !h.klar && !h.av) return;
+  G.k.massa = ar;
+  signal(G, 'massa', { ar, paus: true, ljud: 'mal' });
+}
+export function paMassan(G, val) {
+  const pris = massaPris(G), namn = G.bolag.namn;
+  if (val === 'titta') {
+    const fp = Math.max(5, Math.round(10 * (1 + (arAv(G.dag) - 1982) / 10)));
+    G.bolag.fp += fp;
+    return { ok: true, text: $t`DU GÅR RUNT PÅ MÄSSAN OCH FÅR IDÉER: +${fp} FP.` };
+  }
+  const pr = val === 'konsol' ? massaBygge(G) : null, sp = val === 'spel' ? massaSpel(G) : null;
+  if (!pr && !sp) return { ok: false, fel: $t('GICK INTE') };
+  if (G.bolag.kassa < pris) return brist(G, 'pengar');
+  betala(G, pris, 'reklam');
+  G.bolag.rykte = Math.round(Math.min(3, G.bolag.rykte + 0.03) * 100) / 100;
+  let text;
+  if (pr) { pr.massaHype = (pr.massaHype || 0) + 0.5; text = $t`${pr.design.namn} VISAS PÅ SPELMÄSSAN! FLER KÖPER DEN VID LANSERINGEN, OCH STUDIORNA HAR SETT DIG.`; }
+  else { sp.massa = 1.25; text = $t`${$t(sp.titel)} VISAS PÅ SPELMÄSSAN! SPELET SÄLJER 25 % MER, OCH STUDIORNA HAR SETT DIG.`; }
+  nyhet(G, 'DU', $t`SPELMÄSSAN ${arAv(G.dag)}: ${namn} VISAR ${pr ? pr.design.namn : $t(sp.titel)}.`);
+  manadsForfragningar(G);   // studiorna har sett montern
+  return { ok: true, text };
+}
 export function konsolDag(G, forsta, nyar) {
   if (!G.k) return;
   rivalKonsolerDag(G);
+  massaDag(G);
   for (const p of egnaKonsoler(G)) p.installerade = (p.installerade || 0) * BORT;
   dagligaSpel(G);
   dagligtEgetSpel(G);

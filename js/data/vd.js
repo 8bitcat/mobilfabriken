@@ -17,9 +17,22 @@ export const VD = {
   htk: { namn: 'MEI HIKO', fro: 808, lans: [$t('INTE BÄST, INTE SÄMST. LAGOM.'), $t('LAGOM ÄR BÄST.')], vinst: $t('LAGOM RÄCKTE.'), forlust: $t('LITE FÖR LAGOM, KANSKE.') },
   motorolla: { namn: 'RITA VEKTOR', fro: 909, lans: [$t('TUNNARE OCH BILLIGARE ÄN DIN!'), $t('PRISET ÄR VÅRT VAPEN.')], vinst: $t('BILLIGT VANN IGEN.'), forlust: $t('DÅ SÄNKER VI PRISET.') },
 };
+// ⚔️ konsolbolagens vd:ar (Carls val 17 dec, rapporten s3: dueller i Console Empire). Påhittade namn; repliken när de
+// vinner och när de förlorar en duell. Lanseringsrepliken lånas från den allmänna vd:n.
+Object.assign(VD, {
+  'k-orbitek': { namn: 'GRETA ORM', fro: 1101, vinst: $t('PIONJÄRERNA VINNER ALLTID.'), forlust: $t('VI VAR FÖRST. DET RÄCKER.') },
+  'k-datatron': { namn: 'IRIS KOD', fro: 1202, vinst: $t('EN RIKTIG DATOR SLÅR EN LEKSAK.'), forlust: $t('VÅRA KUNDER KAN ÅTMINSTONE PROGRAMMERA.') },
+  'k-luma': { namn: 'BO LUMEN', fro: 1303, vinst: $t('ARKADHALLEN HEMMA – HOS OSS.'), forlust: $t('VI HADE BÄTTRE REKLAM.') },
+  'k-tenko': { namn: 'HANA TENRI', fro: 1404, vinst: $t('ROLIGT SLÅR STARKT.'), forlust: $t('VI GÖR ETT NYTT SPEL OM DET HÄR.') },
+  'k-tora': { namn: 'KAI TORAMA', fro: 1505, vinst: $t('VI ÄR SNABBARE. OCH HÄFTIGARE.'), forlust: $t('VÄNTA TILL NÄSTA GENERATION.') },
+  'k-hoshi': { namn: 'REN HOSHIDA', fro: 1606, vinst: $t('BIOKÄNSLA SLÅR ALLT.'), forlust: $t('NÄSTA GÅNG MED SKIVA.') },
+  'k-axiom': { namn: 'MARA AXELSSON', fro: 1707, vinst: $t('VI HADE STÖRST BUDGET.'), forlust: $t('DÅ KÖPER VI EN STUDIO TILL.') },
+  'k-panorama': { namn: 'LIV VIDD', fro: 1808, vinst: $t('FRAMTIDEN FINNS RUNT DIG.'), forlust: $t('DU SÅG INTE HELA BILDEN.') },
+  'k-forge': { namn: 'OSKAR SMED', fro: 1909, vinst: $t('I FICKAN, MEN STARKARE.'), forlust: $t('VI SKRUVAR UPP FLÄKTEN.') },
+});
 const ALLMAN = { namn: '', fro: 999, lans: [$t('NU ÄR DET VI SOM LEDER.'), $t('VÄNTA BARA, NU KOMMER VI.')], vinst: $t('DEN HÄR GÅNGEN VANN VI.'), forlust: $t('GRATTIS. NÄSTA GÅNG ÄR DET VÅR TUR.') };
 
-export const vdAv = (id) => VD[id] || ALLMAN;
+export const vdAv = (id) => (VD[id] ? { lans: ALLMAN.lans, ...VD[id] } : ALLMAN);
 // en replik som byter med generationen (samma lansering ger alltid samma replik)
 export const lansReplik = (id, gen = 1) => { const v = vdAv(id); return v.lans[gen % v.lans.length]; };
 
