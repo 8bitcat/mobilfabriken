@@ -13,7 +13,7 @@ import { LEGENDARISKA } from '../data/delar.js';
 import { vdAv, lansReplik, vdPortratt } from '../data/vd.js';
 import { begarLov, avstaLov } from './pushnotis.js';
 import { malLista } from '../sim/mal.js';
-import { massaPris, massaBygge, massaSpel, paMassan } from '../sim/konsol.js';
+import { massaPris, massaBygge, massaSpel, paMassan, arkadOppen, arkadMaskiner, arkadLediga, arkadPerDag, arkadPris, ARKAD_PLATSER } from '../sim/konsol.js';
 import { telAv } from '../sim/design.js';
 import { visaKonsol } from '../konsol/konsol-vy.js';
 import { utmaningText, utmaningFramsteg } from '../sim/utmaning.js';
@@ -502,7 +502,10 @@ function studioKort(A, s) {
 // Ett spel är ute: spelet på tv:n, stjärnorna, konsolen och vad det ger. SE REKLAMFILMEN spelar filmen och
 // går sedan tillbaka till scenen man var på.
 function slappKort(A, s) {
-  const G = A.G, sp = G.k?.spel.find((x) => x.id === s.spel), w = 264, h = 108, x = (W - w) / 2, y = Math.round((H - h) / 2);
+  const G = A.G, sp = G.k?.spel.find((x) => x.id === s.spel);
+  // 🕹 u102: ett eget spel kan ställas ut i Arkadhallen (1982–1995, plats kvar) – kortet blir bredare och får en tredje knapp
+  const arkad = !!(sp?.egen && G.k && arkadOppen(G) && arkadMaskiner(G).length < ARKAD_PLATSER && arkadLediga(G).some((x) => x.id === sp.id));
+  const w = arkad ? 304 : 264, h = 108, x = (W - w) / 2, y = Math.round((H - h) / 2);
   const titel = sp?.titel || s.titel || '', stj = sp?.stj || 0, studio = sp ? (sp.egen ? G.bolag.namn : studioAv(sp.studio).namn) : '';
   panel(x, y, w, h, { fyll: F.panel, kant: F.guld2 });
   textB(kapa(s.rubrik || $t`${titel} ÄR UTE!`, w - 16, BIG), W / 2, y + 7, F.guld, { just: 'c' });
@@ -513,9 +516,13 @@ function slappKort(A, s) {
   text($t('NU TILL'), ix, y + 43, F.dim); text(kapa(konsolNamn(G, s.konsol ?? sp?.konsol), iw - 32), ix + 32, y + 43, F.text);
   if (sp?.egen) stycke($t('HELA INTÄKTEN ÄR DIN, MINUS TILLVERKNINGEN.'), ix, y + 53, iw, F.gron2);
   else if (sp) { const andel = Math.round((sp.licens || 0) * 100); stycke(sp.exklusiv ? $t`DU FÅR ${andel} % AV VARJE SÅLT SPEL. BARA HOS DIG!` : $t`DU FÅR ${andel} % AV VARJE SÅLT SPEL.`, ix, y + 53, iw, F.gron2); }
-  text($t('FLER KÖPER KONSOLEN NÄR'), ix, y + 70, F.dim); text($t('BIBLIOTEKET VÄXER.'), ix, y + 77, F.dim);
+  if (arkad) {   // vad en maskin ger, så att knappen nedanför betyder något
+    text($t('ARKADHALLEN:'), ix, y + 70, F.guld);
+    text($t`CA ${kr(arkadPerDag(G, { spel: sp.id, dag: G.dag }))} OM DAGEN · KOSTAR ${kr(arkadPris(G))}`, ix, y + 77, F.dim);
+  } else { text($t('FLER KÖPER KONSOLEN NÄR'), ix, y + 70, F.dim); text($t('BIBLIOTEKET VÄXER.'), ix, y + 77, F.dim); }
   const by = y + h - 16, tillbaka = ['show', 'lansering', 'reklam', 'start'].includes(A.scenNamn) ? 'kontor' : A.scenNamn;
-  knapp(x + 10, by, 80, 11, $t('OK'), { stil: 'bla', klick: () => stang(A), namn: 'stor-ok' });
+  knapp(x + 10, by, arkad ? 54 : 80, 11, $t('OK'), { stil: 'bla', klick: () => stang(A), namn: 'stor-ok' });
+  if (arkad) knapp(x + 70, by, 112, 11, $t('STÄLL UT I ARKADEN'), { stil: 'guld', namn: 'stor-arkad', klick: () => { stang(A); A.go('studios', { flik: 'arkad', arkadSpel: sp.id }); } });
   knapp(x + w - 118, by, 108, 11, $t('SE REKLAMFILMEN'), { stil: 'lila', namn: 'stor-reklam', klick: () => {
     stang(A); A.go('reklam', { spel: s.spel, glimt: s.glimt, titel: s.titel, konsol: s.konsol, tillbaka });
   } });

@@ -39,7 +39,7 @@ export function studios(A, o = {}) {
   const G = A.G;
   if (!G?.k) return { tid: true, rita() { rect(0, 14, W, 11, 0x0a0d1a); textB($t('STUDIOS'), 4, 16, F.guld); text($t('FINNS BARA I KONSOLSPELET'), 6, 40, F.dim); hud(A); flikrad(A, 'studios'); } };
   let flik = o.flik || 'forfragningar', fel = '', medd = null, bekrNej = null, spin = 0.4;
-  let valdKonsol = o.konsol || null, valtEget = null, egenKonsol = null, valtBygge = null, valdMaskin = null, valtArkad = null;
+  let valdKonsol = o.konsol || null, valtEget = null, egenKonsol = null, valtBygge = null, valdMaskin = null, valtArkad = o.arkadSpel || null;
   const bud = {};   // förhandlingsreglaget per förfrågan (licensandel)
   const skF = { v: 0 }, skK = { v: 0 }, skB = { v: 0 }, skE = { v: 0 }, skL = { v: 0 }, skR = { v: 0 }, skT = { v: 0 }, skA = { v: 0 };
   const meddela = (s, farg = F.gron, kontakt = false) => { medd = { text: s, farg, t: A.t, kontakt }; fel = ''; };
@@ -67,7 +67,8 @@ export function studios(A, o = {}) {
         // en blinkande prick när studios väntar på svar
         if (id === 'forfragningar' && antal && flik !== id && Math.floor(A.t * 2) % 2) rect(fx + w - 3, 24, 3, 3, F.rod2);
         // arkaden: en gul prick när hallen är tom och ett eget spel kan ställas ut
-        if (id === 'arkad' && flik !== id && !arkadMaskiner(G).length && arkadOppen(G) && arkadLediga(G).length && Math.floor(A.t * 2) % 2) rect(fx + w - 3, 24, 3, 3, F.guld);
+        // u102: pricken är 5 bildpunkter (förut 3) och syns så länge ett eget spel kan ställas ut och det finns plats
+        if (id === 'arkad' && flik !== id && arkadMaskiner(G).length < ARKAD_PLATSER && arkadOppen(G) && arkadLediga(G).length && Math.floor(A.t * 2) % 2) { rect(fx + w - 5, 23, 6, 6, F.blak); rect(fx + w - 4, 24, 4, 4, F.guld); }
         fx += w + 3;
       }
       panel(2, 40, 378, 160);
