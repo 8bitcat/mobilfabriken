@@ -58,7 +58,8 @@ export function kontor(A) {
         if (h.typ === 'prick') {
           const plats = h.bord != null ? L.bord[h.bord] : L.bord[Math.floor(Math.random() * L.bord.length)], mal = prickMal(G, h.farg);
           if (h.lanad) pr.push({ x: 14, y: 192, farg: h.farg, t: 0, mal, over: true });
-          else if (plats) pr.push({ x: plats.x + 46 - kx, y: plats.fy - 30 - ky, farg: h.farg, t: 0, mal, n: h.n || 1, over: mal[1] > 200 || h.farg === 'fp' });
+          // a105: bubblan +1 (FP) börjar aldrig nere i panelen – den ritas ovanpå och hamnade på raden BYGGER …
+          else if (plats) pr.push({ x: plats.x + 46 - kx, y: h.farg === 'fp' ? Math.min(plats.fy - 30 - ky, 140) : plats.fy - 30 - ky, farg: h.farg, t: 0, mal, n: h.n || 1, over: mal[1] > 200 || h.farg === 'fp' });
           if (h.farg === 'bla' || h.farg === 'rod') A.ljud(h.farg === 'bla' ? 'prick' : 'bugg');
         } else if (h.typ === 'ticker') { ticker = { text: String(h.text).replace(/−/g, '-'), x: W }; }
       }
