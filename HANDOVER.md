@@ -39,8 +39,7 @@ Sessionen mobilfabriken-konsol-ad, worktree `C:\GamesProjects\mobilfabriken-kons
    PPO-test för sig med `asc-ppo.mjs skicka`).
 
 ## Öppna frågor till Carl
-- **Apple Search Ads** (p104 andra rapporten / p5 första / p6 Smartphone Empire): ny kostnad, inget påbörjat förrän
-  Carl anger en budget.
+- **Apple Search Ads:** görs aldrig (Carl 18 dec: «inget apple ads»). p104, p5 och p6 är strukna, inte öppna frågor.
 - Smartphone Empires kontorsslinga (kontor-1/2) väntar på Carls OK (`MILJO_FILER = []` i js/core/miljo.js).
 - NAMNVAL.md nämner inte appen, så namnen behålls.
 
