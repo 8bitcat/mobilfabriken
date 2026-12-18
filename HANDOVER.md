@@ -15,6 +15,16 @@ Sessionen mobilfabriken-konsol-ad, worktree `C:\GamesProjects\mobilfabriken-kons
 - **Inget körs:** inget jobb, ingen vakt eller loop, inget i byggkön eller på grafikkortet. Den tillfälliga worktreen
   mf-orig i scratchpad är borttagen.
 
+## 18 dec: ljudjobbet job-000234 (Console Empire, 30 nya ljudeffekter)
+- Jobbet i grafikkortets kö blev klart kl. 09:30. Valsteget föll (sf.read på m4a) och är rättat av sessionen i
+  mobilfabriken-konsol (kingensdator-piped-glacier), som tar det hela vägen: kodning, prov och OTA 0.19.0.
+  Ljuden ligger i `C:\GamesProjects\mobilfabriken-konsol\audio\sfx-konsol\`, och vol.json/val.json i
+  `D:\GamesProjects\ai-ljud\ut-cek\sfx\`.
+- Kl. 10:00 stod Pages fortfarande på 0.18.0. Väcks mobilfabriken-sessionen för det här jobbet igen: kolla först om
+  0.19.0 är ute (`git log origin/main`, Pages version.json). Rör inte Console Empires ljud, kod, OTA eller inskick
+  medan den sessionen lever.
+- Mobilfabriken-sessionen har inget pågående arbete: ingen vakt, ingen loop och inget i bakgrunden.
+
 ## Nästa steg när tornet väcker
 1. **Console Empire 1.2 godkänd:** starta PPO-testet för Console Empire (p103 i andra rapporten): anpassa
    `app/tools/asc-ppo.mjs` för `--app konsol` och skicka det i ett eget inskick (inte med en appversion). Kör
