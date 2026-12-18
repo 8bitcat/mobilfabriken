@@ -3,7 +3,7 @@
 //   iphone  6,3" liggande 2622×1206 (874×402 @3x) – "iPhone with Dynamic Island (medium display)", den enda
 //           iPhone-storleken App Store Connect kräver (okt 2026)
 //   ipad    13"  liggande 2752×2064 (1376×1032 @2x)
-//   node app/tools/skarmbilder.mjs [iphone|ipad|alla] [--bara id,id] [--vanta ms] [--lang en]
+//   node app/tools/skarmbilder.mjs [iphone|ipad|alla] [--bara id,id] [--vanta ms] [--lang en] [--app konsol --ppo]
 //     → app/store/skarmbilder/<enhet>-<nr>-<id>.png
 // Scenerna sätts upp med samma hjälpare som tools/snap.mjs (nyttTestspel, forstaKonsolen, lanseraKonsolen …).
 // three.js renderas med SwiftShader (ingen GPU i Playwright) – därför väntetiden innan bilden tas.
@@ -93,8 +93,14 @@ const SCENER_KONSOL = [
   ['forskning', K + ERA(1994, 'konsol') + " A.go('forskning', { nod: 'kspel-blixtbollen' });"],
   ['konsoler', KLANS + " dagar(60); A.G.ko = []; A.go('telefoner');"],
 ];
+// Bilder som bara behövs i PPO-testet (--ppo, asc-ppo.mjs --app konsol), inte i butiksordningen: duellkortet mot
+// rivalens vd när din konsol vinner (konsol.js konsolDuell), ovanpå kontoret.
+const SCENER_PPO_KONSOL = [
+  ['duell', KLANS + " const KV = await import('/js/data/konsol-varld.js'), S = await import('/js/sim/spel.js'); const R = KV.K_RIVALER.find((x) => x.id === 'tango'), p = A.G.produkter[0]; dagar(1); A.G.ko = []; S.signal(A.G, 'duell', { id: kons.konsolVdId(R), bolag: R.bolag, modell: R.namn, deras: 7.1, du: p.namn, duBetyg: 8.6, vinst: true, konsol: true, ljud: 'mal', konfetti: false, t0: -99 }); A.go('kontor');"],
+];
+const PPO = args.includes('--ppo');
 const APPV = opt('app', 'telefon');   // telefon = Smartphone Empire, konsol = Console Empire, alla = webbens båda lägen
-const SCENER = APPV === 'telefon' ? SCENER_TELEFON : APPV === 'konsol' ? SCENER_KONSOL : SCENER_ALLA;
+const SCENER = PPO ? SCENER_PPO_KONSOL : APPV === 'telefon' ? SCENER_TELEFON : APPV === 'konsol' ? SCENER_KONSOL : SCENER_ALLA;
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.otf': 'font/otf', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const srv = http.createServer((req, res) => {
@@ -137,7 +143,7 @@ for (const [enhet, E] of Object.entries(ENHETER)) {
       return { ok: true, canvas: [document.getElementById('c').width, document.getElementById('c').height, document.getElementById('c').getBoundingClientRect().height] };
     }, kod);
     await page.waitForTimeout(VANTA);
-    const fil = path.join(OUT, `${enhet}-${nr}-${id}.png`);
+    const fil = path.join(OUT, PPO ? `${enhet}-ppo-${id}.png` : `${enhet}-${nr}-${id}.png`);
     await page.screenshot({ path: fil, fullPage: false });
     const alla = [...(r.fel ? [r.fel] : []), ...pagefel];
     if (alla.length) fel++;

@@ -7,16 +7,26 @@
 //   node asc-ppo.mjs skicka      skicka testet till granskning i ett EGET inskick (Apple tillåter inte test och appversion
 //                               i samma reviewSubmission: 409 «Only one of appStoreVersion or appStoreVersionExperimentV2»)
 //   node asc-ppo.mjs starta      starta ett godkänt test (state READY_FOR_REVIEW → godkänt → started)
+// --app konsol: Console Empire (p103 i andra apprapporten, 18 dec): «Reklamfilmen först» – reklamfilmen och duellen
+// först, sedan showen och resten av 1.2:s bilder (startskärmen utgår, högst tio). Duellbilden tas med
+// `node app/tools/skarmbilder.mjs iphone --app konsol --ppo [--lang en] --vanta 3000`. Varianten får alltid nya bilder
+// (Apples kopior av originalet tas bort), eftersom duellen inte finns bland originalets bilder.
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 
-const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = '6839119728';
+const KONSOL = process.argv.includes('--app') && process.argv[process.argv.indexOf('--app') + 1] === 'konsol';
+const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = KONSOL ? '6839358453' : '6839119728';
 const KEYFILE = 'C:/Users/palss/Downloads/AuthKey_94H7H2CY53.p8';
-const RAMAR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'store', 'ramar');
-const NAMN = 'Showen först';
-const ORDNING = ['iphone-2-show.png', 'iphone-1-design-2020.png', 'iphone-3-kontor.png', 'iphone-4-forskning.png'];
+// app/store ligger inte i git: en tillfällig utcheckning läser bilderna ur huvudmappen
+const STORE = ((d) => (fs.existsSync(path.join(d, KONSOL ? 'skarmbilder-konsol/iphone-8-reklam.png' : 'ramar/iphone-2-show.png')) ? d : 'D:/GamesProjects/mobilfabriken/app/store'))(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'store'));
+const RAMAR = path.join(STORE, KONSOL ? 'skarmbilder-konsol' : 'ramar');
+const NAMN = KONSOL ? 'Reklamfilmen först' : 'Showen först';
+const ORDNING = KONSOL
+  ? ['iphone-8-reklam.png', 'iphone-ppo-duell.png', 'iphone-4-show.png', 'iphone-2-design.png', 'iphone-3-design-1996.png', 'iphone-5-kontor.png', 'iphone-6-studios.png', 'iphone-7-design-2017.png', 'iphone-9-forskning.png', 'iphone-10-konsoler.png']
+  : ['iphone-2-show.png', 'iphone-1-design-2020.png', 'iphone-3-kontor.png', 'iphone-4-forskning.png'];
+const ERSATT = KONSOL;   // ladda alltid upp ORDNING (i stället för att sortera om Apples kopior)
 const LOKALER = { 'en-US': 'en', sv: '' };   // App Store-språk → mapp i app/store/ramar (svenskan i roten)
 const key = fs.readFileSync(KEYFILE, 'utf8');
 const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
@@ -49,7 +59,7 @@ async function laddaUppBild(setId, fil) {
 }
 const tester = () => alla(`/v1/apps/${APP}/appStoreVersionExperimentsV2?limit=50`);
 
-const cmd = process.argv[2] || 'lista';
+const cmd = process.argv.slice(2).find((a, i, l) => !a.startsWith('--') && l[i - 1] !== '--app') || 'lista';
 if (cmd === 'lista') for (const e of await tester()) console.log(`${e.attributes.name}: ${e.attributes.state} · ${e.attributes.trafficProportion} % · start ${e.attributes.startDate || '–'} (${e.id})`);
 if (cmd === 'skapa') {
   let e = (await tester()).find((x) => x.attributes.name === NAMN);
@@ -63,7 +73,18 @@ if (cmd === 'skapa') {
     if (!l) { l = (await call('POST', '/v1/appStoreVersionExperimentTreatmentLocalizations', { data: { type: 'appStoreVersionExperimentTreatmentLocalizations', attributes: { locale }, relationships: { appStoreVersionExperimentTreatment: rel('appStoreVersionExperimentTreatments', t.id) } } })).data; console.log(`  + ${locale}`); }
     const set = (await alla(`/v1/appStoreVersionExperimentTreatmentLocalizations/${l.id}/appScreenshotSets`)).find((s) => s.attributes.screenshotDisplayType === 'APP_IPHONE_61')
       || (await call('POST', '/v1/appScreenshotSets', { data: { type: 'appScreenshotSets', attributes: { screenshotDisplayType: 'APP_IPHONE_61' }, relationships: { appStoreVersionExperimentTreatmentLocalization: rel('appStoreVersionExperimentTreatmentLocalizations', l.id) } } })).data;
-    const har = await alla(`/v1/appScreenshotSets/${set.id}/appScreenshots`);
+    let har = await alla(`/v1/appScreenshotSets/${set.id}/appScreenshots`);
+    const ratt = har.length === ORDNING.length && har.every((s, i) => s.attributes.fileName === ORDNING[i]);
+    if (ERSATT && ratt) { console.log(`  ${locale}: redan rätt (${har.length} bilder)`); continue; }
+    // avbrutet förra varvet: början stämmer → ladda bara upp resten
+    const borjan = ERSATT && har.length < ORDNING.length && har.every((s, i) => s.attributes.fileName === ORDNING[i]);
+    if (borjan) { for (const f of ORDNING.slice(har.length)) { await laddaUppBild(set.id, path.join(RAMAR, mapp, f)); console.log(`  ${locale}: ${f}`); } continue; }
+    if (ERSATT && har.length) {
+      for (const s of har) await call('DELETE', `/v1/appScreenshots/${s.id}`);
+      // Apple räknar de borttagna en stund till (409 SCREENSHOT_TOO_MANY): vänta tills setet är tomt
+      for (let i = 0; i < 20 && (await alla(`/v1/appScreenshotSets/${set.id}/appScreenshots`)).length; i++) await new Promise((ok) => setTimeout(ok, 3000));
+      console.log(`  ${locale}: ${har.length} kopierade bilder borttagna`); har = [];
+    }
     if (har.length) {
       // Apple kopierar originalets bilder in i varianten: sortera om dem (showen först) i stället för att ladda upp nya
       const namn = (s) => s.attributes.fileName || '';
