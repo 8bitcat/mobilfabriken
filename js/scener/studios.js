@@ -47,7 +47,7 @@ export function studios(A, o = {}) {
   // 🤝 u101: Studiokontakt syns där studion fattas – bara där butiken finns, efter guiden och när ingen kontakt väntar
   const kontaktSyns = () => { const h = G.handledning; return butikSyns() && (!h || h.klar || h.av) && !(G.k.kontakt > 0); };
   // Carls val 17 dec (rapporten a4): ett avtal firas med ett kort (spelets bild, studion och ett handslag), inte en textrad
-  const firaAvtal = (f, s, text) => { fel = ''; medd = null; signal(G, 'avtal', { spel: s.id, studio: f.studio, konsol: f.konsol, text, ljud: 'klar', paus: true }); };   // tiden står still medan kortet visas
+  const firaAvtal = (f, s, text) => { fel = ''; medd = null; signal(G, 'avtal', { spel: s.id, studio: f.studio, konsol: f.konsol, text, ljud: 'avtal', paus: true }); };   // tiden står still medan kortet visas
   const gjort = (r, ok) => { if (!r.ok) { fel = r.fel || $t('GICK INTE'); medd = null; A.ljud('fel'); } else { fel = ''; if (ok) ok(r); } };
   return {
     tid: true,
@@ -407,7 +407,7 @@ export function studios(A, o = {}) {
     text(kapa($t`CA ${kr(arkadPerDag(G, { spel: E.id, dag: G.dag }))}/DAG I BÖRJAN`, 178), 196, 144, F.gron2);
     text($t`${M.length} AV ${ARKAD_PLATSER} PLATSER UPPTAGNA`, 196, 154, full ? F.orange2 : F.dim);
     knapp(196, 172, 178, 16, full ? $t('HALLEN ÄR FULL') : kapa($t`STÄLL UT · ${kr(pris)}`, 170, BIG), { stil: 'gron', F: full ? undefined : BIG, av: full, namn: 'arkad-stall-ut',
-      klick: () => gjort(stallUt(G, E.id), () => { A.ljud('mynt'); valdMaskin = E.id; meddela($t`${$t(E.titel)} STÅR NU I ARKADHALLEN!`); }) });
+      klick: () => gjort(stallUt(G, E.id), () => { A.ljud('arkad'); valdMaskin = E.id; meddela($t`${$t(E.titel)} STÅR NU I ARKADHALLEN!`); }) });
   }
 
   // ---------- LÅNA ----------

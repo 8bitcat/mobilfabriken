@@ -202,6 +202,7 @@ addEventListener('keydown', (e) => {
 addEventListener('pagehide', () => A.spara());
 document.addEventListener('visibilitychange', () => { if (document.hidden) A.spara(); });
 addEventListener('pointerdown', () => Ljud.lasUpp(), { once: true, capture: true });
+Ljud.kopplaLage(() => A.G?.lage === 'konsol');   // konsolspelet har egna ljud (audio/sfx-konsol, 0.19.0)
 
 // ---------- varje dag och varje ny version (0.10.0) ----------
 // Streaken räknas när man spelar ett bolag (en gång per kalenderdag, ruta från dag 2). En ny version visar rutan

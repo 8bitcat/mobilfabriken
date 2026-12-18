@@ -1,5 +1,6 @@
 // Ljuden: AI-gjorda ljudfiler (audio/sfx) med syntljud som reserv, via WebAudio. Startar först efter ett klick (webbläsarnas regel).
 // Ljuden går genom en egen volym (sfx) och musiken (js/core/musik.js) genom en annan, båda till högtalarna.
+import { APPLAGE } from './applage.js';
 let ac = null, pa = true, sfx = null, brus = null;
 export const ljudPa = () => pa;
 export const sattLjud = (v) => { pa = !!v; ljudlage(); };
@@ -63,6 +64,17 @@ const LJUD = {
   butik: () => { ton(1047, 0, 0.07, 'square', 0.03); ton(1568, 0.06, 0.1, 'triangle', 0.05); ton(2093, 0.13, 0.2, 'sine', 0.04); },   // butiksklockan
   flytt: () => { [392, 523, 659, 784, 1047, 1319].forEach((f, i) => ton(f, i * 0.07, 0.25, 'square', 0.04)); brusbit(0.4, 1.2, 0.04, 1500, 'bandpass', 0.7, 0.2); },     // nytt kontor
 };
+// 0.19.0: konsolspelets egna händelser (Carl 2026-12-18, «Gör om ljudeffekterna»). Bara som filer i audio/sfx-konsol;
+// syntljudet här är reserven och lånar de gamla.
+Object.assign(LJUD, {
+  avtal: () => { brusbit(0, 0.05, 0.1, 900, 'bandpass', 2, 0.002); LJUD.klar(); },   // handslag, avtalet klart
+  massa: () => LJUD.jubel(),          // spelmässan
+  gala: () => LJUD.fanfar(),          // årets gala, du vann
+  nat: () => { [1200, 2100, 1650, 2400].forEach((f, i) => ton(f, i * 0.12, 0.1, 'square', 0.025)); brusbit(0.5, 0.4, 0.02, 2500, 'bandpass', 1); },   // modemet ringer upp
+  arkad: () => { brusbit(0, 0.05, 0.06, 4000, 'bandpass', 3, 0.002); LJUD.mynt(); },   // myntet i arkadmaskinen
+  retro: () => LJUD.klar(),           // kassett i, retroutgåvan
+  slim: () => LJUD.nytt(),            // slim-modellen
+});
 // AI-ljuden (Carl 2026-12-12: «använda vår AI för att bygga allting, både ljud och musik»): Stable Audio Open lokalt
 // (ai-ljud/gen_ce_sfx.py), varianterna valda av Carl 2026-12-13, kodade av ai-ljud/ce_valj.py till audio/sfx/<namn>.m4a.
 // De laddas efter första klicket. Så länge en fil saknas (eller inte går att avkoda) spelas syntljudet ovan.
@@ -71,28 +83,50 @@ const LJUD = {
 const VOL = { klick: 0.26, fel: 0.19, kaching: 0.55, mynt: 0.12, mal: 0.22, forskning: 0.22, klar: 0.2, prick: 0.09, pip: 0.14,
   bugg: 0.13, trumvirvel: 0.14, fanfar: 0.16, tomat: 0.32, knack: 0.19, jubel: 0.2, jingel: 0.21, nyar: 1, banner: 0.22,
   eld: 0.22, rival: 0.22, nytt: 0.27, butik: 0.3, flytt: 0.23 };
-const FIL = {};
-let laddat = false;
-function laddaFiler() {
-  if (laddat || !ac || typeof fetch !== 'function') return;
-  laddat = true;
-  for (const n of Object.keys(VOL)) {
-    // Capacitors filserver på iPhone svarar ljudfiler med status 0 (ok = false) fast filen kom – godta det (LJUDFIX 16 dec)
-    fetch(`audio/sfx/${n}.m4a`).then((r) => ((r.ok || r.status === 0) ? r.arrayBuffer() : null))
-      .then((b) => b && b.byteLength > 0 && new Promise((ok, fel) => ac.decodeAudioData(b, ok, fel)))
-      .then((buf) => { if (buf) FIL[n] = buf; }).catch(() => { /* syntljudet tar över */ });
-  }
+// Console Empire (0.19.0, Carl 2026-12-18 «Gör om ljudeffekterna»): egna AI-ljud i konsolspelets värld (kassetter,
+// arkadhallar, mässor), Stable Audio lokalt med 3 tagningar per ljud, bästa vald av ai-ljud/cek_valj.py (CLAP-likhet med
+// beskrivningen, inget tal, längd) och kodad till audio/sfx-konsol/<namn>.m4a. VOL_K jämnar nivåerna: alla ljud når
+// samma högsta ljudstyrka i spelet (EBU R128, 400 ms) som de gamla ljudens median, små gränssnittsljud 3 dB lägre.
+// Konsolspelet spelar bara de här filerna; saknas en (eller går inte att avkoda) spelas syntljudet ovan.
+const VOL_K = {};
+const FIL = {}, FILK = {};
+let laddat = false, laddatK = false;
+let lageFn = () => false;
+export const kopplaLage = (fn) => { lageFn = fn; };   // main.js: true när spelet som är igång är konsolspelet
+const konsolLjud = () => APPLAGE === 'konsol' || !!lageFn();
+function hamta(url, ut, n) {
+  // Capacitors filserver på iPhone svarar ljudfiler med status 0 (ok = false) fast filen kom – godta det (LJUDFIX 16 dec)
+  fetch(url).then((r) => ((r.ok || r.status === 0) ? r.arrayBuffer() : null))
+    .then((b) => b && b.byteLength > 0 && new Promise((ok, fel) => ac.decodeAudioData(b, ok, fel)))
+    .then((buf) => { if (buf) ut[n] = buf; }).catch(() => { /* syntljudet tar över */ });
 }
-function spelaFil(namn) {
+function laddaFiler() {
+  if (!ac || typeof fetch !== 'function') return;
+  if (konsolLjud()) laddaKonsol();
+  if (laddat || APPLAGE === 'konsol') return;   // Console Empire hämtar aldrig telefonspelets ljud
+  laddat = true;
+  for (const n of Object.keys(VOL)) hamta(`audio/sfx/${n}.m4a`, FIL, n);
+}
+function laddaKonsol() {
+  if (laddatK || !ac || typeof fetch !== 'function') return;
+  laddatK = true;
+  for (const n of Object.keys(VOL_K)) hamta(`audio/sfx-konsol/${n}.m4a`, FILK, n);
+}
+function spelaFil(buf, vol, namn) {
   const s = ac.createBufferSource(), g = ac.createGain();
-  s.buffer = FIL[namn]; g.gain.value = VOL[namn] ?? 0.2;
+  s.buffer = buf; g.gain.value = vol ?? 0.2;
   if (namn === 'prick') s.playbackRate.value = 0.9 + Math.random() * 0.25;   // som förut: lite olika tonhöjd varje gång
   s.connect(g).connect(sfx); s.start();
 }
 export function spela(namn) {
   if (!pa || !ac || !LJUD[namn]) return;
-  try { if (FIL[namn]) spelaFil(namn); else LJUD[namn](); } catch { /* ok */ }
+  try {
+    if (konsolLjud()) { laddaKonsol(); if (FILK[namn]) spelaFil(FILK[namn], VOL_K[namn], namn); else LJUD[namn](); }
+    else if (FIL[namn]) spelaFil(FIL[namn], VOL[namn], namn); else LJUD[namn]();
+  } catch { /* ok */ }
 }
+// för proven (tools/ljud-konsol-test.mjs): vilka filer som är laddade
+export const ljudStatus = () => ({ konsol: konsolLjud(), telefon: Object.keys(FIL), konsolFiler: Object.keys(FILK) });
 // ljud för händelser som inte bär ett eget (sim-signalerna i G.ko)
 export const LJUD_FOR_TYP = { studio: 'knack', spelslapp: 'jingel', nyar: 'nyar', banner: 'banner' };
 

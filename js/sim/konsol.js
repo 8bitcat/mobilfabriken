@@ -464,7 +464,7 @@ function massaDag(G) {
   if (d.getUTCMonth() !== 5 || d.getUTCDate() !== 10 || ar < 1983 || G.k.massa === ar) return;
   if (h && !h.klar && !h.av) return;
   G.k.massa = ar;
-  signal(G, 'massa', { ar, paus: true, ljud: 'mal' });
+  signal(G, 'massa', { ar, paus: true, ljud: 'massa' });
 }
 export function paMassan(G, val) {
   const pris = massaPris(G), namn = G.bolag.namn;
@@ -555,7 +555,7 @@ export function slappRetro(G, prodId) {
   mat('retro_slapp:' + K.spel.length);
   G.bolag.rykte = Math.round(Math.min(3, G.bolag.rykte + 0.02) * 100) / 100;
   nyhet(G, 'DU', $t`${p.namn} MINI ÄR UTE – MED ${K.spel.length} KLASSIKER INBYGGDA!`);
-  signal(G, 'retro', { prod: p.id, namn: p.namn, spel: K.spel.map((s) => s.titel), glimt: K.spel[0]?.glimt || null, kopare: K.kopare, paus: true, ljud: 'klar', konfetti: true });
+  signal(G, 'retro', { prod: p.id, namn: p.namn, spel: K.spel.map((s) => s.titel), glimt: K.spel[0]?.glimt || null, kopare: K.kopare, paus: true, ljud: 'retro', konfetti: true });
   return { ok: true };
 }
 // 🌟 LEGENDARISKA UTVECKLARE (Carls val 17 dec, andra rapporten s105): ibland står en känd spelutvecklare i en monter på
@@ -622,7 +622,7 @@ function natDag(G) {   // 10 jan 2002: ett kort som berättar om nättjänsten, 
   const d = datumAv(G.dag), h = G.handledning;
   if (G.k.natKort || arAv(G.dag) < NAT_AR || (d.getUTCMonth() === 0 && d.getUTCDate() < 10) || !natMojlig(G) || (h && !h.klar && !h.av)) return;
   G.k.natKort = true;
-  signal(G, 'stor', { rubrik: $t('NÄTET ÄR HÄR!'), text: $t`FOLK KOPPLAR UPP SINA KONSOLER. STARTA EN NÄTTJÄNST FÖR ${kr(natPris(G), true)}: SPELARNA BETALAR ${kr(natAvgift(G))} I MÅNADEN OCH STUDIORNA KNACKAR PÅ OFTARE.`, paus: true, ljud: 'mal', knapp: 'nat' });
+  signal(G, 'stor', { rubrik: $t('NÄTET ÄR HÄR!'), text: $t`FOLK KOPPLAR UPP SINA KONSOLER. STARTA EN NÄTTJÄNST FÖR ${kr(natPris(G), true)}: SPELARNA BETALAR ${kr(natAvgift(G))} I MÅNADEN OCH STUDIORNA KNACKAR PÅ OFTARE.`, paus: true, ljud: 'nat', knapp: 'nat' });
 }
 // 🏆 ÅRETS GALA (Carls val 17 dec, andra rapporten s102): varje 15 december delar Pixelstad ut Årets konsol och Årets spel.
 // Årets konsoler (dina och rivalernas som kom ut i år) jämförs på betyg – lika betyg vinner du. Årets spel: ditt bästa spel
@@ -651,7 +651,7 @@ function galaDag(G) {
   if (r.konsol?.du) { const p = G.produkter.find((x) => x.id === r.konsol.prod); if (p) p.hype = (p.hype || 0) + 0.4; G.bolag.rykte = Math.round(Math.min(3, G.bolag.rykte + 0.05) * 100) / 100; nyhet(G, 'DU', $t`ÅRETS KONSOL ${ar}: ${r.konsol.namn}!`); }
   if (r.spel?.du) { const s = G.k.spel.find((x) => x.id === r.spel.spel); if (s) s.massa = Math.max(s.massa || 1, 1.2); G.bolag.rykte = Math.round(Math.min(3, G.bolag.rykte + 0.03) * 100) / 100; nyhet(G, 'DU', $t`ÅRETS SPEL ${ar}: ${$t(r.spel.titel)}!`); }
   mat('gala:' + (r.konsol?.du ? 'k' : '') + (r.spel?.du ? 's' : '') + (!r.konsol?.du && !r.spel?.du ? '0' : ''));
-  signal(G, 'gala', { ...r, paus: true, ljud: r.konsol?.du || r.spel?.du ? 'mal' : 'rival', konfetti: !!(r.konsol?.du || r.spel?.du) });
+  signal(G, 'gala', { ...r, paus: true, ljud: r.konsol?.du || r.spel?.du ? 'gala' : 'rival', konfetti: !!(r.konsol?.du || r.spel?.du) });
 }
 // 📦 SLIM-MODELLEN (Carls val 17 dec, andra rapporten s101): en konsol som sålt i ett år kan få en slim-version med samma
 // design. Ett kort bygge (30 dagar) i fabriken; sedan kostar den 30 % mindre att tillverka, priset sänks 15 % och den får
@@ -676,7 +676,7 @@ function slimDag(G) {
     s.klar = true; s.forePris = p.pris; s.foreStyck = p.styck;
     p.styck = Math.round(p.styck * 0.7); p.pris = Math.max(10, Math.round((p.pris * 0.85) / 10) * 10);
     nyhet(G, 'DU', $t`${p.namn} SLIM ÄR UTE: BILLIGARE ATT TILLVERKA, LÄGRE PRIS OCH NY FART I BUTIKERNA.`);
-    if (p.aktiv) signal(G, 'stor', { rubrik: $t`${p.namn} SLIM!`, text: $t`DEN NYA SLIM-MODELLEN ÄR UTE. TILLVERKNINGEN KOSTAR ${kr(p.styck)} (FÖRUT ${kr(s.foreStyck)}) OCH PRISET ÄR NU ${kr(p.pris)}. FLER KÖPER DEN DE NÄRMASTE MÅNADERNA.`, paus: true, ljud: 'klar', konfetti: true });
+    if (p.aktiv) signal(G, 'stor', { rubrik: $t`${p.namn} SLIM!`, text: $t`DEN NYA SLIM-MODELLEN ÄR UTE. TILLVERKNINGEN KOSTAR ${kr(p.styck)} (FÖRUT ${kr(s.foreStyck)}) OCH PRISET ÄR NU ${kr(p.pris)}. FLER KÖPER DEN DE NÄRMASTE MÅNADERNA.`, paus: true, ljud: 'slim', konfetti: true });
   }
 }
 function retroDag(G) {
@@ -684,7 +684,7 @@ function retroDag(G) {
   // nyåret 2016: retrovågen – ett kort som pekar på museet, en gång
   if (ar === RETRO_AR && d.getUTCMonth() === 0 && d.getUTCDate() === 1 && !G.k.retroVag && retroLediga(G).length) {
     G.k.retroVag = true;
-    signal(G, 'stor', { rubrik: $t('RETROVÅGEN!'), text: $t('GAMLA KONSOLER ÄR HETA IGEN. GÖR EN MINIUTGÅVA MED DE BÄSTA SPELEN INBYGGDA – DU HITTAR DEN I MUSEET UNDER KONSOLER.'), paus: true, ljud: 'mal', knapp: 'museet' });   // u103: kortet har TILL MUSEET
+    signal(G, 'stor', { rubrik: $t('RETROVÅGEN!'), text: $t('GAMLA KONSOLER ÄR HETA IGEN. GÖR EN MINIUTGÅVA MED DE BÄSTA SPELEN INBYGGDA – DU HITTAR DEN I MUSEET UNDER KONSOLER.'), paus: true, ljud: 'retro', knapp: 'museet' });   // u103: kortet har TILL MUSEET
   }
   const T = 90, norm = 1 - Math.exp(-RETRO_DAGAR / T);
   for (const p of egnaKonsoler(G)) {
