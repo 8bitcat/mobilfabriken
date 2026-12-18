@@ -3,7 +3,7 @@
 // (MENY → MILJÖLJUD, localStorage mobilfabriken.miljo), helt skild från musiken: musiken byter låt mellan skärmarna,
 // slingan går vidare. LJUD av stänger båda. Inte på startskärmen. Pausas när appen ligger i bakgrunden.
 //
-// • Smartphone Empire: en kontorsslinga (MILJO_FILER, väntar på Carls OK).
+// • Smartphone Empire: kontorsslingan kontor-1 (MILJO_FILER, Carls OK 18 dec).
 // • Console Empire (Carl 16 dec 22:18, «Ja, lägg in» på Slingor att godkänna): platsen styr slingan, mjuk övergång
 //   (1,5 s) när platsen byts –
 //     KONSOLDESIGNERN                       smaverkstad-1       (arbetsbänk, CC0, egen inspelning)
@@ -21,8 +21,9 @@ import { hamtaAc, ljudPa, startaSlinga, stoppaSlinga } from './ljud.js';
 import { APPLAGE } from './applage.js';
 
 // BARA slingor Carl har tryckt OK på (ljudsidan) får stå här och ligga i audio/miljo/ (Carl 16 dec: «får de nya filer
-// utan att jag godkänt?»). Väntar på Carls OK 16 dec: kontor-1, kontor-2. Tom lista = inget miljöljud i telefonspelet.
-export const MILJO_FILER = [];
+// utan att jag godkänt?»). Carl 18 dec: «Ja, lägg in kontor-1» (kontor-2 ligger kvar i biblioteket). kontor-1 är kortad
+// till 100 s med ny 2,5 s-söm och AAC 96 kbit/s (som smaverkstad-1), så att den avkodade bufferten blir ~35 MB, inte 74.
+export const MILJO_FILER = ['kontor-1'];
 // Konsolspelets slingor (godkända 16 dec 22:18). app: true = Sonniss, bara i App Store-bygget (se ovan).
 export const KONSOL_SLINGOR = {
   smaverkstad: { fil: 'smaverkstad-1' },
