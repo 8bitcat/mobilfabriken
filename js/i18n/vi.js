@@ -2434,4 +2434,7 @@ export default {
   "ÖPPNA · {0}": "MỞ · {0}",
   "ÖPPNA!": "MỞ!",
   "🔥 {0} dagar i rad! Dagens utmaning väntar – spela i dag så håller streaken.": "🔥 {0} ngày liên tiếp! Thử thách hôm nay đang chờ – chơi hôm nay để giữ chuỗi ngày.",
+  "NYA LJUDEFFEKTER": "HIỆU ỨNG ÂM THANH MỚI",
+  "ALLA LJUD ÄR NYA: KASSETTER, ARKADHALLAR OCH MÄSSOR": "MỌI ÂM THANH ĐỀU MỚI: BĂNG GAME, KHU ARCADE VÀ HỘI CHỢ",
+  "EGNA LJUD NÄR DU SLUTER AVTAL, VINNER GALAN OCH KOPPLAR UPP": "ÂM THANH RIÊNG KHI KÝ HỢP ĐỒNG, THẮNG GIẢI VÀ LÊN MẠNG",
 };

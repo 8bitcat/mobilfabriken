@@ -2434,4 +2434,7 @@ export default {
   "ÖPPNA · {0}": "OPENEN · {0}",
   "ÖPPNA!": "OPEN!",
   "🔥 {0} dagar i rad! Dagens utmaning väntar – spela i dag så håller streaken.": "🔥 {0} dagen op rij! De daguitdaging wacht – speel vandaag om je reeks te houden.",
+  "NYA LJUDEFFEKTER": "NIEUWE GELUIDSEFFECTEN",
+  "ALLA LJUD ÄR NYA: KASSETTER, ARKADHALLAR OCH MÄSSOR": "ALLE GELUIDEN ZIJN NIEUW: CARTRIDGES, SPEELHALLEN EN BEURZEN",
+  "EGNA LJUD NÄR DU SLUTER AVTAL, VINNER GALAN OCH KOPPLAR UPP": "EIGEN GELUIDEN BIJ DEALS, PRIJZEN EN ONLINE GAAN",
 };

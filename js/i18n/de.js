@@ -2434,4 +2434,7 @@ export default {
   "ÖPPNA · {0}": "ÖFFNEN · {0}",
   "ÖPPNA!": "AUF!",
   "🔥 {0} dagar i rad! Dagens utmaning väntar – spela i dag så håller streaken.": "🔥 {0} Tage in Folge! Die Tagesaufgabe wartet – spiel heute, dann hält die Serie.",
+  "NYA LJUDEFFEKTER": "NEUE SOUNDEFFEKTE",
+  "ALLA LJUD ÄR NYA: KASSETTER, ARKADHALLAR OCH MÄSSOR": "ALLE SOUNDS SIND NEU: MODULE, SPIELHALLEN UND MESSEN",
+  "EGNA LJUD NÄR DU SLUTER AVTAL, VINNER GALAN OCH KOPPLAR UPP": "EIGENE SOUNDS BEI VERTRÄGEN, PREISEN UND DEM WEG INS NETZ",
 };

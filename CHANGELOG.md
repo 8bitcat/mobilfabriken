@@ -1,5 +1,13 @@
 # Nyheter i Mobilfabriken
 
+## 0.19.0 – Nya ljud (2026-12-18)
+
+Carl via Kontrolltornet: «Gör om ljudeffekterna». Gäller Console Empire. Smartphone Empire och musiken är oförändrade.
+
+- **Alla ljudeffekter är nya:** 30 ljud gjorda med Stable Audio lokalt i konsolspelets värld (kassetter, arkadhallar, mässor), tre tagningar per ljud och den bästa vald. Syntljudet finns kvar som reserv om en fil inte laddas.
+- **Sju nya ljud:** avtalet (handslag), spelmässan, Årets gala, nättjänsten (modem), arkadmaskinen (mynt i springan), retroutgåvan (kassett) och slim-modellen.
+- **Jämna nivåer:** alla stora ljud når samma ljudstyrka i spelet, och klick och pip ligger lågt som förut. Se docs/ljud-konsol.md.
+
 ## 0.18.0 – Galan (2026-12-17)
 
 Carls val i Console Empires andra apprapport (17 dec kl. 14), animationerna och utbyggnaden. Allt gäller Console Empire.

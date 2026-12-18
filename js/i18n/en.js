@@ -2434,4 +2434,7 @@ export default {
   "ÖPPNA · {0}": "OPEN · {0}",
   "ÖPPNA!": "OPEN!",
   "🔥 {0} dagar i rad! Dagens utmaning väntar – spela i dag så håller streaken.": "🔥 {0} days in a row! Today's challenge is waiting – play today to keep your streak.",
+  "NYA LJUDEFFEKTER": "NEW SOUND EFFECTS",
+  "ALLA LJUD ÄR NYA: KASSETTER, ARKADHALLAR OCH MÄSSOR": "EVERY SOUND IS NEW: CARTRIDGES, ARCADES AND TRADE FAIRS",
+  "EGNA LJUD NÄR DU SLUTER AVTAL, VINNER GALAN OCH KOPPLAR UPP": "NEW SOUNDS WHEN YOU SIGN DEALS, WIN AWARDS AND GO ONLINE",
 };

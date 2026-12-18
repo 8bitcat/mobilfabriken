@@ -2434,4 +2434,7 @@ export default {
   "ÖPPNA · {0}": "افتح · {0}",
   "ÖPPNA!": "افتح!",
   "🔥 {0} dagar i rad! Dagens utmaning väntar – spela i dag så håller streaken.": "🔥 {0} أيام متتالية! تحدي اليوم بانتظارك – العب اليوم لتحافظ على سلسلتك.",
+  "NYA LJUDEFFEKTER": "مؤثرات صوتية جديدة",
+  "ALLA LJUD ÄR NYA: KASSETTER, ARKADHALLAR OCH MÄSSOR": "كل الأصوات جديدة: الخراطيش وصالات الألعاب والمعارض",
+  "EGNA LJUD NÄR DU SLUTER AVTAL, VINNER GALAN OCH KOPPLAR UPP": "أصوات خاصة عند توقيع العقود والفوز بالجوائز والاتصال بالإنترنت",
 };

@@ -6,6 +6,11 @@ import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
 
 export const NYTT = [
+  // 0.19.0 (Carl 18 dec via tornet, «Gör om ljudeffekterna»): bara konsolspelet
+  ...(APPLAGE === 'konsol' ? [{ v: '0.19.0', rubrik: $t('NYA LJUDEFFEKTER'), rader: [
+    $t('ALLA LJUD ÄR NYA: KASSETTER, ARKADHALLAR OCH MÄSSOR'),
+    $t('EGNA LJUD NÄR DU SLUTER AVTAL, VINNER GALAN OCH KOPPLAR UPP'),
+  ] }] : []),
   // 0.18.0 (Carls val i Console Empires andra apprapport 17 dec, a101–a104, a106, s101–s105): bara konsolspelet
   ...(APPLAGE === 'konsol' ? [{ v: '0.18.0', rubrik: $t('ÅRETS GALA, SLIM-MODELLER OCH NÄTET'), rader: [
     $t('ÅRETS GALA VARJE DECEMBER: ÅRETS KONSOL OCH ÅRETS SPEL'),

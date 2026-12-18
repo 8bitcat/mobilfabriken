@@ -2434,4 +2434,7 @@ export default {
   "ÖPPNA · {0}": "OTWÓRZ · {0}",
   "ÖPPNA!": "OTWÓRZ!",
   "🔥 {0} dagar i rad! Dagens utmaning väntar – spela i dag så håller streaken.": "🔥 {0} dni z rzędu! Dzienne wyzwanie czeka – zagraj dziś, a seria trwa dalej.",
+  "NYA LJUDEFFEKTER": "NOWE EFEKTY DŹWIĘKOWE",
+  "ALLA LJUD ÄR NYA: KASSETTER, ARKADHALLAR OCH MÄSSOR": "WSZYSTKIE DŹWIĘKI SĄ NOWE: KARTRIDŻE, SALONY GIER I TARGI",
+  "EGNA LJUD NÄR DU SLUTER AVTAL, VINNER GALAN OCH KOPPLAR UPP": "WŁASNE DŹWIĘKI PRZY UMOWACH, NAGRODACH I GRZE W SIECI",
 };

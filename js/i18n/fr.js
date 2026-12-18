@@ -2434,4 +2434,7 @@ export default {
   "ÖPPNA · {0}": "OUVRIR · {0}",
   "ÖPPNA!": "OUVRIR!",
   "🔥 {0} dagar i rad! Dagens utmaning väntar – spela i dag så håller streaken.": "🔥 {0} jours d’affilée ! Le défi du jour t’attend – joue aujourd’hui pour garder ta série.",
+  "NYA LJUDEFFEKTER": "NOUVEAUX EFFETS SONORES",
+  "ALLA LJUD ÄR NYA: KASSETTER, ARKADHALLAR OCH MÄSSOR": "TOUS LES SONS SONT NOUVEAUX : CARTOUCHES, ARCADES ET SALONS",
+  "EGNA LJUD NÄR DU SLUTER AVTAL, VINNER GALAN OCH KOPPLAR UPP": "DES SONS DÉDIÉS AUX CONTRATS, AUX PRIX ET AU JEU EN LIGNE",
 };

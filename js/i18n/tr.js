@@ -2434,4 +2434,7 @@ export default {
   "ÖPPNA · {0}": "AÇ · {0}",
   "ÖPPNA!": "AÇ!",
   "🔥 {0} dagar i rad! Dagens utmaning väntar – spela i dag så håller streaken.": "🔥 Üst üste {0} gün! Günlük görev seni bekliyor – bugün oyna, serin devam etsin.",
+  "NYA LJUDEFFEKTER": "YENİ SES EFEKTLERİ",
+  "ALLA LJUD ÄR NYA: KASSETTER, ARKADHALLAR OCH MÄSSOR": "TÜM SESLER YENİ: KARTUŞLAR, ATARİ SALONLARI VE FUARLAR",
+  "EGNA LJUD NÄR DU SLUTER AVTAL, VINNER GALAN OCH KOPPLAR UPP": "ANLAŞMA, ÖDÜL VE ÇEVRİM İÇİ İÇİN ÖZEL SESLER",
 };

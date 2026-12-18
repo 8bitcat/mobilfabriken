@@ -2434,4 +2434,7 @@ export default {
   "ÖPPNA · {0}": "BUKA · {0}",
   "ÖPPNA!": "BUKA!",
   "🔥 {0} dagar i rad! Dagens utmaning väntar – spela i dag så håller streaken.": "🔥 {0} hari berturut-turut! Tantangan harian menunggu – main hari ini agar streak tetap jalan.",
+  "NYA LJUDEFFEKTER": "EFEK SUARA BARU",
+  "ALLA LJUD ÄR NYA: KASSETTER, ARKADHALLAR OCH MÄSSOR": "SEMUA SUARA BARU: KASET, ARKADE, DAN PAMERAN",
+  "EGNA LJUD NÄR DU SLUTER AVTAL, VINNER GALAN OCH KOPPLAR UPP": "SUARA KHUSUS SAAT KONTRAK, PENGHARGAAN, DAN ONLINE",
 };
