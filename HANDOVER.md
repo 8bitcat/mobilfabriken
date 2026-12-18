@@ -1,4 +1,4 @@
-# HANDOVER – Smartphone Empire / Console Empire (mobilfabriken), 17 dec kväll (uppdaterad ~20:40)
+# HANDOVER – Smartphone Empire / Console Empire (mobilfabriken), 18 dec (OTA 0.19.0 «Nya ljud» ute)
 
 Sessionen mobilfabriken-konsol-ad, worktree `C:\GamesProjects\mobilfabriken-konsol` (branch konsol-egna, pushad till main).
 
@@ -10,8 +10,8 @@ Sessionen mobilfabriken-konsol-ad, worktree `C:\GamesProjects\mobilfabriken-kons
 - **Vid nästa väckning:** är CE 1.2 godkänd, kör p103 enligt steg 1 under «Nästa steg» nedan. Annars finns inget att göra före 24 dec (p102).
 
 ## Läget nu
-- **Spelversion (OTA) ute:** 0.18.0 «Galan» (d1b8675, tagg v0.18.0), före den 0.17.0 «Vägar in» (933c26e, tagg v0.17.0).
-  Pages version.json = 0.18.0, båda zip (vanlig + konsol) på releasen. main = 9da3e99.
+- **Spelversion (OTA) ute:** 0.19.0 «Nya ljud» (c88d121, tagg v0.19.0), före den 0.18.0 «Galan» och 0.17.0 «Vägar in».
+  Pages version.json = 0.19.0, båda zip (vanlig + konsol) på releasen.
 - **Console Empires andra apprapport:** 21/23 i tornet. Byggt: u101–u106, m101–m102, a101–a106, s101–s105, p101.
 - **Console Empires första apprapport:** 25/26 (0.15.0/0.16.0). p2 (tratten) väntar till 24 dec, p5 Search Ads är struket (Carl 18 dec: inga Apple Ads).
 - **Väntar på Apple:**
@@ -22,15 +22,16 @@ Sessionen mobilfabriken-konsol-ad, worktree `C:\GamesProjects\mobilfabriken-kons
 - **Inget körs:** inget jobb, ingen vakt eller loop, inget i byggkön eller på grafikkortet. Den tillfälliga worktreen
   mf-orig i scratchpad är borttagen.
 
-## 18 dec: ljudjobbet job-000234 (Console Empire, 30 nya ljudeffekter)
-- Jobbet i grafikkortets kö blev klart kl. 09:30. Valsteget föll (sf.read på m4a) och är rättat av sessionen i
-  mobilfabriken-konsol (kingensdator-piped-glacier), som tar det hela vägen: kodning, prov och OTA 0.19.0.
-  Ljuden ligger i `C:\GamesProjects\mobilfabriken-konsol\audio\sfx-konsol\`, och vol.json/val.json i
-  `D:\GamesProjects\ai-ljud\ut-cek\sfx\`.
-- Kl. 10:00 stod Pages fortfarande på 0.18.0. Väcks mobilfabriken-sessionen för det här jobbet igen: kolla först om
-  0.19.0 är ute (`git log origin/main`, Pages version.json). Rör inte Console Empires ljud, kod, OTA eller inskick
-  medan den sessionen lever.
-- Mobilfabriken-sessionen har inget pågående arbete: ingen vakt, ingen loop och inget i bakgrunden.
+## 18 dec: OTA 0.19.0 «Nya ljud» är ute (Console Empire, 30 nya ljudeffekter)
+- Alla ljudeffekter i Console Empire är omgjorda med Stable Audio Open (grafikkortets kö, job-000234, 90 tagningar,
+  3 per ljud). Bästa tagningen valdes med CLAP + AST (talstraff) + längd/tystnad: `D:\GamesProjects\ai-ljud\cek_valj.py`.
+  Tabell över val, poäng och prompter: `docs/ljud-konsol.md`. Beslut: BESLUT.md 2026-12-18.
+- Konsolen har en egen uppsättning, `audio/sfx-konsol/` (30 m4a, 428 kB). Smartphone Empire behåller `audio/sfx`.
+  Sju nya händelseljud: avtal, massa, gala, nat, arkad, retro, slim. Syntljudet i `js/core/ljud.js` är reserv.
+- Nivåerna är jämna: alla stora ljud ligger på −26,9 LUFS (förut 3,2 dB spridning), tickljuden lägre (VOL_K i ljud.js).
+- main = 9230aa3, tagg v0.19.0 på c88d121, båda zip på releasen, Pages version.json = 0.19.0. verify 71/71 gröna,
+  `tools/ljud-konsol-test.mjs` grön. Musiken är orörd. Inget nytt App Store-bygge behövdes (CE 1.2 bygge 7 väntar hos Apple).
+- Inget körs: ingen vakt, ingen loop, inget på grafikkortet.
 
 ## Nästa steg när tornet väcker
 1. **Console Empire 1.2 godkänd:** starta PPO-testet för Console Empire (p103 i andra rapporten): anpassa
