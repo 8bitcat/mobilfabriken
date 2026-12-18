@@ -6,7 +6,7 @@ Sessionen mobilfabriken-konsol-ad, worktree `C:\GamesProjects\mobilfabriken-kons
 - **Spelversion (OTA) ute:** 0.18.0 «Galan» (d1b8675, tagg v0.18.0), före den 0.17.0 «Vägar in» (933c26e, tagg v0.17.0).
   Pages version.json = 0.18.0, båda zip (vanlig + konsol) på releasen. main = 9da3e99.
 - **Console Empires andra apprapport:** 21/23 i tornet. Byggt: u101–u106, m101–m102, a101–a106, s101–s105, p101.
-- **Console Empires första apprapport:** 25/26 (0.15.0/0.16.0). p2 (tratten) väntar till 24 dec, p5 Search Ads kräver Carls ja.
+- **Console Empires första apprapport:** 25/26 (0.15.0/0.16.0). p2 (tratten) väntar till 24 dec, p5 Search Ads är struket (Carl 18 dec: inga Apple Ads).
 - **Väntar på Apple:**
   - Console Empire 1.2 bygge 7: inskick `59fcf731`, AFTER_APPROVAL. TestFlight IN_BETA_TESTING ✓, Carl INSTALLED ✓.
   - Console Empire, separata inskick: händelsen Console Wars 1982 (6848556170, inskick `aff5b66e`), köpet Studiokontakt 29 kr (6848551754).

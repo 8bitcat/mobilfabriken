@@ -86,3 +86,4 @@
   - **s105 Legender:** sex påhittade utvecklare (från 1985 till 2013). En står ibland i en monter när du har valt på mässan: 800 000 kr × prisnivå och 60 000 kr/mån. Varje eget spel blir en stjärna bättre och studiorna knackar på oftare (+10 % per legend, högst två). Kräver en spelutvecklare.
   - **p102** (läs tratten 24 dec) och **p103** (PPO-test efter 1.2) står kvar: de har inget att bygga nu. **p104 Apple Search Ads är inte påbörjat:** ny kostnad, Carl bestämmer.
   - NAMNVAL.md nämner inte Console Empire, så namnet står kvar.
+- 2026-12-18 · **Inga Apple Ads (Carl: «inget apple ads.. lägg det i reglerna»).** p6 i Smartphone Empires rapport och p5 i Console Empires stryks. Regeln står i ~/.claude/rules/appstore.md och rapport.md och gäller alla appar.
