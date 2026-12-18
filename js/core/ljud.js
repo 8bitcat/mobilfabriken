@@ -86,9 +86,13 @@ const VOL = { klick: 0.26, fel: 0.19, kaching: 0.55, mynt: 0.12, mal: 0.22, fors
 // Console Empire (0.19.0, Carl 2026-12-18 «Gör om ljudeffekterna»): egna AI-ljud i konsolspelets värld (kassetter,
 // arkadhallar, mässor), Stable Audio lokalt med 3 tagningar per ljud, bästa vald av ai-ljud/cek_valj.py (CLAP-likhet med
 // beskrivningen, inget tal, längd) och kodad till audio/sfx-konsol/<namn>.m4a. VOL_K jämnar nivåerna: alla ljud når
-// samma högsta ljudstyrka i spelet (EBU R128, 400 ms) som de gamla ljudens median, små gränssnittsljud 3 dB lägre.
+// samma högsta ljudstyrka i spelet (EBU R128, 400 ms): −26,9 LUFS som de gamla ljudens median (de gamla spred 3,2 dB),
+// tickljuden (klick, pip, prick, bugg) −38,3 som förut och mynt/fel −30,9. Uträknat av cek_valj.py vol.
 // Konsolspelet spelar bara de här filerna; saknas en (eller går inte att avkoda) spelas syntljudet ovan.
-const VOL_K = {};
+const VOL_K = { klick: 0.27, pip: 0.043, prick: 0.064, fel: 0.115, mynt: 0.061, kaching: 0.62, bugg: 0.189, klar: 0.122,
+  mal: 0.23, forskning: 0.22, trumvirvel: 0.345, fanfar: 0.217, tomat: 0.434, knack: 0.46, jubel: 0.179, jingel: 0.208,
+  nyar: 1, banner: 0.124, eld: 0.205, rival: 0.183, nytt: 0.205, butik: 0.163, flytt: 0.158,
+  avtal: 0.672, massa: 0.144, gala: 0.189, nat: 0.096, arkad: 0.382, retro: 0.29, slim: 0.173 };
 const FIL = {}, FILK = {};
 let laddat = false, laddatK = false;
 let lageFn = () => false;
