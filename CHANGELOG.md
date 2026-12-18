@@ -1,5 +1,13 @@
 # Nyheter i Mobilfabriken
 
+## 0.20.0 – Kontorsljud (2026-12-18)
+
+Carl 18 dec: «Ja, lägg in kontor-1». Gäller Smartphone Empire. Console Empire är oförändrat.
+
+- **Kontorsslingan:** tangentbord, telefoner långt bort och en skrivare hörs lågt i kontoret (kontor-1, CC0 från freesound, 13,5 dB under effekterna och 4,5 dB under musiken). Den spelar vidare när musiken byter låt och tystnar på startskärmen.
+- **Egen knapp:** MENY → MILJÖLJUD stänger av slingan utan att röra musiken. LJUD av stänger båda.
+- Slingan är kortad till 100 s med en ny söm, så att den tar ungefär 35 MB minne i stället för 74.
+
 ## 0.19.0 – Nya ljud (2026-12-18)
 
 Carl via Kontrolltornet: «Gör om ljudeffekterna». Gäller Console Empire. Smartphone Empire och musiken är oförändrade.

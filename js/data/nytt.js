@@ -6,6 +6,11 @@ import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
 
 export const NYTT = [
+  // 0.20.0 (Carl 18 dec: «Ja, lägg in kontor-1»): kontorsslingan i telefonspelet
+  ...(APPLAGE !== 'konsol' ? [{ v: '0.20.0', rubrik: $t('LJUD FRÅN KONTORET'), rader: [
+    $t('TANGENTBORD, TELEFONER OCH SKRIVARE HÖRS LÅGT I KONTORET'),
+    $t('STÄNG AV MED MENY → MILJÖLJUD'),
+  ] }] : []),
   // 0.19.0 (Carl 18 dec via tornet, «Gör om ljudeffekterna»): bara konsolspelet
   ...(APPLAGE === 'konsol' ? [{ v: '0.19.0', rubrik: $t('NYA LJUDEFFEKTER'), rader: [
     $t('ALLA LJUD ÄR NYA: KASSETTER, ARKADHALLAR OCH MÄSSOR'),
