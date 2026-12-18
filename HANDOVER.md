@@ -14,6 +14,14 @@ Sessionen i worktree `C:\GamesProjects\mobilfabriken-konsol` (branch konsol-egna
 - **Bevis:** verify 71/71 och `tools/ljud-konsol-test.mjs` grön (18 dec), `docs/ljud-konsol.md`, BESLUT.md 2026-12-18,
   release v0.19.0 på github.com/8bitcat/mobilfabriken.
 
+## Avslutande läge 19 dec (fönstret stängs av tornet)
+- **Inget körs:** ingen vakt, loop, bakgrundsskal, byggkö eller grafikkortsjobb.
+- **Väntar på Apple:** SE 1.4 (`cc379f2f`) och CE 1.2 (`59fcf731`), båda WAITING_FOR_REVIEW.
+- **Båda PPO-testen är APPROVED:** «Showen först» (SE) och «Reklamfilmen först» (CE, inskick `444fc0fb` COMPLETE).
+  De startas när respektive version är ute, se «Exakt vad som görs när tornet väcker» nedan (CE: testet är redan godkänt,
+  så bara villkoret «1.2 ute» återstår).
+- **Öppna frågor:** inga. **Bevis:** BESLUT.md 2026-12-18, verify 71/71 för 0.20.0, release v0.20.0.
+
 ## 18 dec eftermiddag: resten gjort i förväg (Carl: «ska vi ta och redan nu göra resten så vi kan släppa allt sen?»)
 - **OTA 0.20.0 «Kontorsljud» ute** (ca24b6c, tagg v0.20.0, Pages = 0.20.0): kontorsslingan kontor-1 i Smartphone Empire
   (Carl: «Ja, lägg in kontor-1»). verify 71/71, musik-test 19/19.
