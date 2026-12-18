@@ -14,6 +14,25 @@ Sessionen i worktree `C:\GamesProjects\mobilfabriken-konsol` (branch konsol-egna
 - **Bevis:** verify 71/71 och `tools/ljud-konsol-test.mjs` grön (18 dec), `docs/ljud-konsol.md`, BESLUT.md 2026-12-18,
   release v0.19.0 på github.com/8bitcat/mobilfabriken.
 
+## 18 dec eftermiddag: resten gjort i förväg (Carl: «ska vi ta och redan nu göra resten så vi kan släppa allt sen?»)
+- **OTA 0.20.0 «Kontorsljud» ute** (ca24b6c, tagg v0.20.0, Pages = 0.20.0): kontorsslingan kontor-1 i Smartphone Empire
+  (Carl: «Ja, lägg in kontor-1»). verify 71/71, musik-test 19/19.
+- **Console Empire p103 inskickat:** PPO-testet «Reklamfilmen först» (test 2f9f2855, eget inskick `444fc0fb`,
+  WAITING_FOR_REVIEW). Reklamfilmen, duellen (ny bild), showen och 1.2:s bilder; startskärmen utgår.
+- **SE:s PPO-test «Showen först» är APPROVED**, men startas inte förrän 1.4 är ute (ett test som körs slutar när en ny
+  version släpps).
+- **Hos Apple nu:** SE 1.4 (`cc379f2f`) och CE 1.2 (`59fcf731`) WAITING_FOR_REVIEW. Alla köp i båda apparna är godkända
+  (Startpaket och Studiokontakt). Händelsen Console Wars 1982 är klar.
+- **Inget körs.** Allt som går att göra före Apples beslut är gjort; p102 (tratten) väntar på data till 24 dec.
+
+### Exakt vad som görs när tornet väcker
+1. **SE 1.4 ute (READY_FOR_SALE):** `node app/tools/asc-gamecenter.mjs skicka` (topplistorna live), sedan
+   `node app/tools/asc-ppo.mjs starta`.
+2. **CE 1.2 ute och «Reklamfilmen först» godkänt:** `node app/tools/asc-ppo.mjs starta --app konsol`, sedan
+   `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --rapport mobilfabriken-konsol --klar p103`.
+3. **24 dec:** läs tratten (p102/p2), se «Nästa steg» nedan.
+4. **Avslag:** läs skälet, rätta, en rad i APPLE-FEL.md, skicka in igen (PPO-test för sig: `asc-ppo.mjs skicka [--app konsol]`).
+
 ## Smartphone Empire-sessionen (huvudmappen, avslutad 18 dec)
 - **Klart:** alla 36 val ur Smartphone Empires apprapport är byggda och ute: OTA 0.13.0 + 0.14.0 (d815f46), bygge 1.4 (5).
   p6 (Search Ads) är struket. Reglerna har fått «Inga Apple Ads» (appstore.md, rapport.md).
@@ -63,7 +82,7 @@ Sessionen i worktree `C:\GamesProjects\mobilfabriken-konsol` (branch konsol-egna
 
 ## Öppna frågor till Carl
 - **Apple Search Ads:** görs aldrig (Carl 18 dec: «inget apple ads»). p104, p5 och p6 är strukna, inte öppna frågor.
-- Smartphone Empires kontorsslinga (kontor-1/2) väntar på Carls OK (`MILJO_FILER = []` i js/core/miljo.js).
+- Kontorsslingan: kontor-1 är inlagd (0.20.0). kontor-2 ligger oanvänd i biblioteket.
 - NAMNVAL.md nämner inte appen, så namnen behålls.
 
 ## Bevis
