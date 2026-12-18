@@ -88,3 +88,11 @@
   - NAMNVAL.md nämner inte Console Empire, så namnet står kvar.
 - 2026-12-17 20:30 · **Tornet väckte samma 23 val igen (start-1797535725401).** Allt utom p102/p103 var redan byggt och ute i OTA 0.18.0 (version.json 0.18.0, tornet 21/23), så inget byggdes om. p103 väntar: Console Empire 1.2 bygge 7 står fortfarande WAITING_FOR_REVIEW. p102 läses 24 dec. p104 kräver fortfarande Carls ja.
 - 2026-12-18 · **Inga Apple Ads (Carl: «inget apple ads.. lägg det i reglerna»).** p6 i Smartphone Empires rapport och p5 i Console Empires stryks. Regeln står i ~/.claude/rules/appstore.md och rapport.md och gäller alla appar.
+- 2026-12-18 · **LJUDEFFEKTERNA GJORDA OM FÖR CONSOLE EMPIRE** (tornet, Carls klick «Gör om ljudeffekterna», start-1797577204000). Rekommenderade val, inga frågor:
+  - **Egen uppsättning bara för Console Empire:** `audio/sfx-konsol/` (30 filer, 428 kB). Smartphone Empire behåller `audio/sfx` (uppdraget gällde Console Empire). Konsolappen hämtar aldrig telefonljuden. På webben väljs uppsättning efter spelet som är igång (`G.lage`).
+  - **Reserven är syntljudet**, inte de gamla filerna (uppdraget: «behåll syntesen bara som reserv»).
+  - **Sju nya ljud** för konsolhändelser som lånade mal/klar: avtal, massa, gala, nat (modem), arkad (STÄLL UT I ARKADEN), retro (retroutgåvan och RETROVÅGEN!), slim. Duellen behåller mal/rival, och studion som knackar på behåller mal.
+  - **Generering:** Stable Audio Open lokalt, `ai-ljud/gen_cek_sfx.py`, 30 ljud × 3 tagningar i grafikkortets kö (gpu:70, 36 min).
+  - **Val av tagning:** `ai-ljud/cek_valj.py`: 6 × CLAP-likhet med beskrivningen − 4 × AST-sannolikhet för tal + längd/tystnad. Ljud i flera delar (avtal, retro, arkad, kaching, knack) klipps inte vid första pausen. **Avtal valdes för hand:** ingen tagning fick med pennan eller klangen, så det tydligaste handslaget valdes (tagning 3, andra slaget, CLAP 0,27).
+  - **Nivåer:** VOL_K ger samma högsta momentana ljudstyrka i spelet (EBU R128, 400 ms). Stora ljud −26,9 LUFS = de gamla ljudens median, så balansen mot musik och miljöslingor står kvar (de gamla spred 3,2 dB, de nya 0). Tickljuden (klick, pip, prick, bugg) −38,3 som förut. Mynt och fel, svar på köp och nekade val, −30,9.
+  - **Släpp:** självuppdatering 0.19.0 «Nya ljud», inget nytt bygge. CE 1.2 bygge 7 ligger kvar hos Apple och dras inte tillbaka.
