@@ -1,13 +1,18 @@
 # HANDOVER – Smartphone Empire / Console Empire (mobilfabriken), 18 dec (OTA 0.19.0 «Nya ljud» ute)
 
-Sessionen mobilfabriken-konsol-ad, worktree `C:\GamesProjects\mobilfabriken-konsol` (branch konsol-egna, pushad till main).
+Sessionen i worktree `C:\GamesProjects\mobilfabriken-konsol` (branch konsol-egna, pushad till main).
 
-## Senaste väckningen (17 dec ~20:30)
-- Tornet väckte samma 23 val igen (`start-1797535725401.txt`, från knappen «Skicka alla» i rapporten). Allt var redan
-  byggt och ute, så inget byggdes om. En rad i BESLUT.md (commit 2f2c51d, lokal på konsol-egna, inte pushad).
-- Kollat två gånger ~20:35: Console Empire 1.2 bygge 7 står fortfarande **WAITING_FOR_REVIEW**, så p103 kan inte starta än.
-  Version.json på Pages = 0.18.0. Ingen vakt, loop eller bakgrundsjobb körs.
-- **Vid nästa väckning:** är CE 1.2 godkänd, kör p103 enligt steg 1 under «Nästa steg» nedan. Annars finns inget att göra före 24 dec (p102).
+## Avslutande läge (18 dec, fönstret stängs av tornet)
+- **Klart:** OTA 0.19.0 «Nya ljud» är ute: alla 30 ljudeffekter i Console Empire är omgjorda med lokal AI, och nivåerna är jämna (se avsnittet 18 dec nedan).
+  Carl har fått notis i tornet (klart.mjs --typ ljud).
+- **Inget körs:** ingen vakt, ingen loop, inget bakgrundsskal, inget i byggkön eller på grafikkortet. Det tillfälliga arbetsträdet
+  mf-lf i scratchpad är borttaget.
+- **Väntar på Apple:** Console Empire 1.2 bygge 7 (inskick `59fcf731`, AFTER_APPROVAL) och de andra inskicken under «Läget nu».
+- **Vid nästa väckning:** är CE 1.2 godkänd, kör p103 enligt steg 1 under «Nästa steg» nedan. Annars finns inget att göra
+  före 24 dec (p102, läsa tratten).
+- **Öppna frågor:** inga. p104 (Apple Search Ads) är struket enligt Carl 18 dec.
+- **Bevis:** verify 71/71 och `tools/ljud-konsol-test.mjs` grön (18 dec), `docs/ljud-konsol.md`, BESLUT.md 2026-12-18,
+  release v0.19.0 på github.com/8bitcat/mobilfabriken.
 
 ## Läget nu
 - **Spelversion (OTA) ute:** 0.19.0 «Nya ljud» (c88d121, tagg v0.19.0), före den 0.18.0 «Galan» och 0.17.0 «Vägar in».
