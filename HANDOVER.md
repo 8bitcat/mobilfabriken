@@ -14,6 +14,16 @@ Sessionen i worktree `C:\GamesProjects\mobilfabriken-konsol` (branch konsol-egna
 - **Bevis:** verify 71/71 och `tools/ljud-konsol-test.mjs` grön (18 dec), `docs/ljud-konsol.md`, BESLUT.md 2026-12-18,
   release v0.19.0 på github.com/8bitcat/mobilfabriken.
 
+## Smartphone Empire-sessionen (huvudmappen, avslutad 18 dec)
+- **Klart:** alla 36 val ur Smartphone Empires apprapport är byggda och ute: OTA 0.13.0 + 0.14.0 (d815f46), bygge 1.4 (5).
+  p6 (Search Ads) är struket. Reglerna har fått «Inga Apple Ads» (appstore.md, rapport.md).
+- **Väntar på Apple:** SE 1.4 bygge 5 (inskick `cc379f2f`, AFTER_APPROVAL, tre topplistor v2), PPO «Showen först»
+  (eget inskick `91321c73`), Startpaket 29 kr (IAP 6848397211, WAITING_FOR_REVIEW).
+- **Vid väckning:** steg 3–5 under «Nästa steg» nedan. Verktygen klarar redan Game Center v2 och PPO i eget inskick
+  (asc-app.mjs steg 3b/3c, asc-gamecenter.mjs `skicka`, asc-ppo.mjs `skicka`, 429-omförsök; commit 0826b7f).
+- **Inget körs** från den sessionen: ingen vakt, loop eller bakgrundsjobb.
+- **Bevis:** BESLUT.md 2026-12-17/18, minnet `project_release_0.14.0.md`, verify 0.14.0 71/71 efter rättningarna.
+
 ## Läget nu
 - **Spelversion (OTA) ute:** 0.19.0 «Nya ljud» (c88d121, tagg v0.19.0), före den 0.18.0 «Galan» och 0.17.0 «Vägar in».
   Pages version.json = 0.19.0, båda zip (vanlig + konsol) på releasen.
