@@ -17,6 +17,7 @@ Sessionen i worktree `C:\GamesProjects\mobilfabriken-konsol` (branch konsol-egna
 ## Avslutande läge 19 dec (fönstret stängs av tornet)
 - **Inget körs:** ingen vakt, loop, bakgrundsskal, byggkö eller grafikkortsjobb.
 - **Väntar på Apple:** SE 1.4 (`cc379f2f`) och CE 1.2 (`59fcf731`), båda WAITING_FOR_REVIEW.
+  Kollat igen 19 dec vid tornets stängning (kontrolltornet-83): oförändrat, alla köp godkända, inget nytt att göra.
 - **Båda PPO-testen är APPROVED:** «Showen först» (SE) och «Reklamfilmen först» (CE, inskick `444fc0fb` COMPLETE).
   De startas när respektive version är ute, se «Exakt vad som görs när tornet väcker» nedan (CE: testet är redan godkänt,
   så bara villkoret «1.2 ute» återstår).
