@@ -11,7 +11,7 @@ Sessionen i worktree `C:\GamesProjects\mobilfabriken-aso` (branch aso → main).
   nio prestationer i Game Center (`asc-gamecenter.mjs prestationer`, texter `app/gc-prestationer.json`).
 - **Kvar i App Store Connect** (stoppat av Apples timkvot 429 för nyckeln 19 dec ~16:00):
   1. `node app/tools/asc-gamecenter.mjs prestationsbilder` (bilderna: `node app/tools/gc-bilder.mjs`).
-  2. `node app/tools/asc-event.mjs skapa framtid`, `bilder framtid`, `skicka framtid --carl-sa-ja`
+  2. ✅ Händelsen inskickad 19 dec 18:02 (`a1eac56c`). Om den behöver göras om: `node app/tools/asc-event.mjs skapa framtid`, `bilder framtid`, `skicka framtid --carl-sa-ja`
      (bilderna: `node tools/framtid-snap.mjs --lang <id>` per språk + `python app/tools/event-bilder-framtid.py`).
   3. Bygge 1.5: `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs kor bygg:239 -- wsl.exe -d Ubuntu -- bash
      /mnt/c/GamesProjects/mobilfabriken-aso/ios-linux/bygg.sh telefon 1.5` (MSYS_NO_PATHCONV=1), sedan
