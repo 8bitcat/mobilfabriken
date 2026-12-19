@@ -59,13 +59,14 @@ export function kolla(G, t) {
   if (!nya.length) return;
   const P = plugin();
   for (const [id, v] of nya) {
-    P.skickaPoang({ lista: LISTOR[id], poang: v }).then(() => { const x = lasBasta(); x[id] = v; sparaBasta(x); }).catch(() => { /* försöker igen nästa varv */ });
+    P.skickaPoang({ lista: LISTOR[id], poang: v }).then(() => { const x = lasBasta(); x[id] = v; sparaBasta(x); }).catch((e) => { if (e?.code === 'UNIMPLEMENTED' || /not implemented/i.test(String(e?.message || e))) utanPrestation = true; /* annars: försöker igen nästa varv */ });
   }
 }
 
 // skickar de prestationer som klarats och inte skickats (sparat per enhet). Kräver pluginens prestation() (bygge 1.5).
+let utanPrestation = false;   // äldre bygge (1.4): Capacitor svarar UNIMPLEMENTED – försök inte mer den här sessionen
 function kollaPrestationer(G) {
-  const P = plugin(); if (!P?.prestation || !PRESTATIONER.length) return;
+  const P = plugin(); if (!P?.prestation || !PRESTATIONER.length || utanPrestation) return;
   let sanda = []; try { sanda = JSON.parse(localStorage.getItem(NYCKEL_P) || '[]') || []; } catch { sanda = []; }
   for (const p of PRESTATIONER) {
     if (sanda.includes(p.id) || !p.klart(G)) continue;
