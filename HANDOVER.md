@@ -16,7 +16,9 @@ Sessionen i worktree `C:\GamesProjects\mobilfabriken-aso` (branch aso → main).
   3. Bygge 1.5: `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs kor bygg:239 -- wsl.exe -d Ubuntu -- bash
      /mnt/c/GamesProjects/mobilfabriken-aso/ios-linux/bygg.sh telefon 1.5` (MSYS_NO_PATHCONV=1), sedan
      `asc-testflight.mjs --bundle io.eightbitcat.mobilfabriken`.
-  4. När 1.4 är godkänd: `asc-app.mjs nyversion --version 1.5`, texter/bilder/bygge, `asc-gamecenter.mjs version 1.5`,
+  4. ✅ 1.4 ute 19 dec 18:13 → 1.5 bygge 6 inskickad 18:20 (`b7d83ed4`, AFTER_APPROVAL) med Framtidspaketet och nio prestationer.
+     **När 1.5 är ute:** `node app/tools/asc-ppo.mjs starta` (PPO «Showen först», väntat med flit, se BESLUT 18:20).
+     Tidigare plan: `asc-app.mjs nyversion --version 1.5`, texter/bilder/bygge, `asc-gamecenter.mjs version 1.5`,
      och skicka in 1.5 med Framtidspaketet och prestationerna i samma inskick (AFTER_APPROVAL).
 - **Push till spelare som slutat:** `node tools/empire-notis.mjs --app telefon --slutat 7 --skicka` (servern filtrerar på
   pushkodens senaste start, driftsatt 19 dec). Den vanliga släppnotisen till de aktiva: `--aktiva 7`.
