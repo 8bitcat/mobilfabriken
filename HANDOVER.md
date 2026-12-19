@@ -2,6 +2,25 @@
 
 Sessionen i worktree `C:\GamesProjects\mobilfabriken-konsol` (branch konsol-egna, pushad till main).
 
+## 19 dec: «Framtiden – kapitel 2» (tornets utbyggnad E1–E6, OTA 0.21.0 + app 1.5)
+Sessionen i worktree `C:\GamesProjects\mobilfabriken-aso` (branch aso → main). Allt beslutat står i BESLUT.md 2026-12-19.
+- **Spelet:** tio framtidsmål 2027–2035 (29–38), tre framtidsrivaler (NOVA AI, ORBITA, ZENIT), sex framtidshändelser,
+  sex funktioner i forskningen, fem verktyg, fem husdjur i BYGG → TRIVSEL, sex framtidsytor + PRISMA (samlarpris 1 G),
+  Framtidspaketet i butiken (`js/data/framtid.js`, `js/sim/framtid.js`). Prov: `node tools/sim-ai.mjs 3 --till 2035`.
+- **App Store Connect (klart):** köpet Framtidspaketet `6849559055` READY_TO_SUBMIT (39 kr, 16 språk, utan Kina),
+  nio prestationer i Game Center (`asc-gamecenter.mjs prestationer`, texter `app/gc-prestationer.json`).
+- **Kvar i App Store Connect** (stoppat av Apples timkvot 429 för nyckeln 19 dec ~16:00):
+  1. `node app/tools/asc-gamecenter.mjs prestationsbilder` (bilderna: `node app/tools/gc-bilder.mjs`).
+  2. `node app/tools/asc-event.mjs skapa framtid`, `bilder framtid`, `skicka framtid --carl-sa-ja`
+     (bilderna: `node tools/framtid-snap.mjs --lang <id>` per språk + `python app/tools/event-bilder-framtid.py`).
+  3. Bygge 1.5: `node D:/GamesProjects/kontrolltorn/app/jobb/jobb.mjs kor bygg:239 -- wsl.exe -d Ubuntu -- bash
+     /mnt/c/GamesProjects/mobilfabriken-aso/ios-linux/bygg.sh telefon 1.5` (MSYS_NO_PATHCONV=1), sedan
+     `asc-testflight.mjs --bundle io.eightbitcat.mobilfabriken`.
+  4. När 1.4 är godkänd: `asc-app.mjs nyversion --version 1.5`, texter/bilder/bygge, `asc-gamecenter.mjs version 1.5`,
+     och skicka in 1.5 med Framtidspaketet och prestationerna i samma inskick (AFTER_APPROVAL).
+- **Push till spelare som slutat:** `node tools/empire-notis.mjs --app telefon --slutat 7 --skicka` (servern filtrerar på
+  pushkodens senaste start, driftsatt 19 dec). Den vanliga släppnotisen till de aktiva: `--aktiva 7`.
+
 ## Avslutande läge (18 dec, fönstret stängs av tornet)
 - **Klart:** OTA 0.19.0 «Nya ljud» är ute: alla 30 ljudeffekter i Console Empire är omgjorda med lokal AI, och nivåerna är jämna (se avsnittet 18 dec nedan).
   Carl har fått notis i tornet (klart.mjs --typ ljud).

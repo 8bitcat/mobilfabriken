@@ -5,7 +5,7 @@
 // Nyckeln (Codemagic-nyckeln 94H7H2CY53, App Manager) läses bara för att signera anropen – skrivs aldrig ut.
 //   node app/tools/asc-event.mjs lage                  händelserna och deras läge
 //   node app/tools/asc-event.mjs skapa [id]            skapa/uppdatera händelsen, texterna och tiderna
-//   node app/tools/asc-event.mjs bilder <id>           kortet (1920×1080) och sidan (1080×1920) per språk ur app/store/event/<id>/
+//   node app/tools/asc-event.mjs bilder <id> [--sprak da,sv]   kortet (1920×1080) och sidan (1080×1920) per språk ur app/store/event/<id>/
 //   node app/tools/asc-event.mjs skicka <id>           skicka händelsen till App Review – BARA när Carl sagt till
 // Bilderna görs med app/tools/event-bilder.mjs. Apple: inga emojier i texterna.
 import fs from 'fs';
@@ -165,7 +165,9 @@ if (cmd === 'bilder') {
   const E = EVENTS[a1], mapp = path.join(APPMAPP, 'store', 'event', a1 || '');
   const ev = (await finns(appAv(E))).find((x) => x.attributes.referenceName === E?.ref);
   if (!ev) throw new Error('händelsen finns inte – kör skapa först');
-  const lok = await alla(`/v1/appEvents/${ev.id}/localizations?limit=50`);
+  // --sprak da,sv: bara de språken (en uppladdning som föll på ett tillfälligt fel hos Apple)
+  const bara = process.argv.includes('--sprak') ? process.argv[process.argv.indexOf('--sprak') + 1].split(',') : null;
+  const lok = (await alla(`/v1/appEvents/${ev.id}/localizations?limit=50`)).filter((l) => !bara || bara.includes(l.attributes.locale));
   for (const l of lok) {
     for (const [typ, fil] of [['EVENT_CARD', 'kort.jpg'], ['EVENT_DETAILS_PAGE', 'sida.jpg']]) {
       const loc = l.attributes.locale, f = path.join(mapp, BILDMAPP[loc] || 'en', fil);
