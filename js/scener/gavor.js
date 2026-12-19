@@ -8,6 +8,8 @@ import { hud, flikrad } from './ram.js';
 import { konfetti } from '../core/notiser.js';
 import { intakt, nyhet } from '../sim/spel.js';
 import { LEGENDARISKA } from '../data/delar.js';
+import { FRAMTIDSYTOR, PRISMA, framtidsytorAntal } from '../data/framtid.js';
+import { framtidKopFinns, tillButiken } from '../core/butikslank.js';
 import { kr } from '../sim/bas.js';
 import * as Spara from '../core/spara.js';
 import { $t } from '../core/i18n.js';
@@ -90,9 +92,19 @@ export function gavor(A) {
       text(G.flaggor.saljBonus ? $t('AKTIV!') : $t`${Math.min(5, lage.kort)} AV 5`, 10, 160, G.flaggor.saljBonus ? F.gron2 : F.guld);
       panel(194, 116, 186, 82, { fyll: mixa(F.guld2, F.panel, 0.8) });
       text($t('LEGENDARISKA YTOR'), 200, 121, F.guld);
-      textB($t`${G.legendariska.length} AV 6 SAMLADE`, 200, 130, F.text);
+      textB($t`${LEGENDARISKA.filter((l) => G.legendariska.includes(l.id)).length} AV 6 SAMLADE`, 200, 130, F.text);
       LEGENDARISKA.forEach((l, i) => { const x = 200 + i * 29, har = G.legendariska.includes(l.id); rect(x, 144, 26, 14, har ? parseInt(l.farg.slice(1), 16) : F.panel2); ram(x, 144, 26, 14, har ? F.guld : F.dim2); if (!har) ikon('las', x + 10, 147, F.dim2); text(l.namn, x + 13, 161, har ? F.text : F.dim2, { just: 'c' }); });
       text(oppnat ? $t`NY YTA: ${oppnat}! VÄLJ DEN I DESIGNERN.` : (konsol ? $t('ANVÄNDS I DESIGNERN (FÄRG & YTA).') : $t('ANVÄNDS I DESIGNERN (FÄRG & MÄRKE).')), 200, 172, oppnat ? F.guld : F.dim);
+      // 🚀 kapitel 2 (E3): framtidsytorna – framtidsmålen ger dem, alla sex ger samlarpriset (PRISMA). Ett tryck på raden
+      // öppnar butiken (Framtidspaketet) när köpet finns och samlingen inte är klar.
+      if (!konsol) {
+        const n = framtidsytorAntal(G), klar = n >= FRAMTIDSYTOR.length;
+        // rutorna längst till höger (den sjunde är den hemliga PRISMA när samlingen är klar), texten kapas framför dem
+        const rutor = klar ? [...FRAMTIDSYTOR, PRISMA] : FRAMTIDSYTOR, x0 = 377 - rutor.length * 10;
+        text(kapa($t`FRAMTIDSYTOR ${n} AV 6`, x0 - 204), 200, 183, klar ? F.lila2 : F.text);
+        rutor.forEach((y, i) => { const x = x0 + i * 10, har = G.legendariska.includes(y.id); rect(x, 181, 9, 9, har ? parseInt(y.farg.slice(1), 16) : F.panel2); ram(x, 181, 9, 9, har ? (y === PRISMA ? F.guld : F.lila2) : F.dim2); });
+        if (!klar && framtidKopFinns(G)) hit(198, 179, 180, 13, { klick: () => tillButiken(A, 'framtid'), namn: 'gavor-framtid' });
+      }
       hud(A); flikrad(A, 'kontor');
     },
   };

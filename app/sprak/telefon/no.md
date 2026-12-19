@@ -41,7 +41,7 @@ Dagens utfordring gir penger og forskningspoeng. Klatre på topplistene i Game C
 
 Spill på 15 språk: norsk, engelsk, svensk, spansk, tysk, fransk, polsk, italiensk, portugisisk, nederlandsk, dansk, indonesisk, tyrkisk, vietnamesisk og arabisk.
 
-Pikselgrafikk, guiden Mio som viser deg veien, 28 mål, daglige gaver og et museum med alle telefonene du har laget. Ingen kontoer og ingen reklame. Spillet lagres på enheten din og virker uten nett. Valgfrie kjøp i butikken: investorer, forskningspakker, Gullpakken, Supporter og Startpakken.
+Pikselgrafikk, guiden Mio som viser deg veien, 38 mål, daglige gaver og et museum med alle telefonene du har laget. Ingen kontoer og ingen reklame. Spillet lagres på enheten din og virker uten nett. Valgfrie kjøp i butikken: investorer, forskningspakker, Gullpakken, Supporter og Startpakken.
 ```
 
 **Keywords** (max 100, commas without spaces)
@@ -51,5 +51,12 @@ mobiltelefon,telefon,selskap,bedrift,business,pixel,retro,strategi,oppfinner,sta
 
 **What's New** (max 500)
 ```
-Topplister i Game Center: kjemp om beste anmeldelse, flest solgte telefoner og raskest til hovedkontoret. Dagens utfordring: en ny oppgave hver dag med penger og forskningspoeng som belønning. Egne butikker i ni byer, med kø utenfor på lanseringsdagen. Velg leverandør, møt rivalenes toppsjefer i dueller og forsk helt frem til 2035: rullbare skjermer, 6G og kvantebrikker. Se reklamefilmen for telefonen din etter showet. Større knapper, et livligere kontor og en ny Startpakke.
+FREMTIDEN – KAPITTEL 2
+• Ti nye fremtidsmål etter hovedkontoret, 2027–2035
+• Tre nye rivaler: NOVA AI, ORBITA og ZENIT
+• Seks fremtidslakker å samle – og en hemmelig
+• Kontordyr: katt, hund, akvarium, robothund og holokatt
+• Nye verdenshendelser, verktøy og funksjoner i forskningen
+• Prestasjoner i Game Center
+• Nytt kjøp: Fremtidspakken
 ```

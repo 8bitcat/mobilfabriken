@@ -41,7 +41,7 @@ Günlük görev para ve araştırma puanı kazandırır. Game Center sıralamala
 
 15 dilde oyna: Türkçe, İngilizce, İsveççe, İspanyolca, Almanca, Fransızca, Lehçe, İtalyanca, Portekizce, Hollandaca, Norveççe, Danca, Endonezce, Vietnamca ve Arapça.
 
-Piksel grafikler, sana yolu gösteren rehber Mio, 28 hedef, günlük hediyeler ve yaptığın tüm telefonların sergilendiği bir müze. Hesap yok, reklam yok. Oyun cihazına kaydedilir ve internetsiz çalışır. Mağazada isteğe bağlı satın alımlar: yatırımcılar, araştırma paketleri, Altın Paket, Destekçi ve Başlangıç paketi.
+Piksel grafikler, sana yolu gösteren rehber Mio, 38 hedef, günlük hediyeler ve yaptığın tüm telefonların sergilendiği bir müze. Hesap yok, reklam yok. Oyun cihazına kaydedilir ve internetsiz çalışır. Mağazada isteğe bağlı satın alımlar: yatırımcılar, araştırma paketleri, Altın Paket, Destekçi ve Başlangıç paketi.
 ```
 
 **Keywords** (max 100, commas without spaces)
@@ -51,5 +51,12 @@ simülasyon,simülatör,işletme,iş,akıllı,cep,patron,piksel,retro,strateji,m
 
 **What's New** (max 500)
 ```
-Game Center sıralamaları: en yüksek eleştirmen puanı, en çok satılan telefon ve genel merkeze en hızlı varış için yarış. Günlük görev: her gün para ve araştırma puanı ödüllü yeni bir görev. Dokuz şehirde kendi mağazaların, lansman gününde kapıda kuyruk. Tedarikçini seç, rakip CEO'larla düelloya gir ve 2035'e kadar araştır: rulo ekranlar, 6G ve kuantum çipler. Lansmandan sonra telefonunun TV reklamını izle. Daha büyük düğmeler, daha canlı bir ofis ve yeni Başlangıç paketi.
+GELECEK – BÖLÜM 2
+• Genel merkezden sonra on yeni gelecek hedefi, 2027–2035
+• Üç yeni rakip: NOVA AI, ORBITA ve ZENITH
+• Toplanacak altı gelecek yüzeyi – ve bir gizli yüzey
+• Ofis hayvanları: kedi, köpek, akvaryum, robot köpek ve holo kedi
+• Araştırmada yeni dünya olayları, araçlar ve özellikler
+• Game Center'da başarılar
+• Yeni satın alım: Gelecek Paketi
 ```

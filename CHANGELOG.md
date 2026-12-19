@@ -1,5 +1,18 @@
 # Nyheter i Mobilfabriken
 
+## 0.21.0 – Framtiden (2026-12-19)
+
+Carl via Kontrolltornet: «Bygg om och skicka in» med utbyggnaden E1–E6. Gäller Smartphone Empire (telefonspelet). Console Empire är oförändrat.
+
+- **Kapitel 2 – tio framtidsmål (mål 29–38):** efter huvudkontoret fortsätter målen 2027–2035: forska fram framtidsteknik, 6G, högre betyg än Nova AI och Zenit, fem egna butiker, 9,5 i betyg, kvantchipet, 20 miljoner sålda, holografisk skärm och framtidens fem verktyg. Belöningarna går från 150 miljoner till 3 miljarder.
+- **Tre nya rivaler:** NOVA AI (2027), ORBITA (2030) och ZENIT (2033), var och en starkare än förlagans nio, med egna vd:ar och repliker.
+- **Sex framtidshändelser** med stigande svårighet: AI-bubblan, chipkriget, rymdracet, klimatlagen, holofebern och stora kraschen 2034.
+- **Forskningen:** fem nya verktyg i FÖRETAGET (2027–2031) och sex nya funktioner (hologramsamtal, solcellsskal, kvantkryptering, AR-projektor, självlagande skal, tankestyrning).
+- **Framtidsytorna:** sex nya ytor (PLASMA, AURORA, OBSIDIAN, PÄRLEMOR, NEBULOSA, KVARTS) som framtidsmålen ger. Alla sex ger samlarpriset: den hemliga ytan PRISMA och en miljard. Samlingen syns i GÅVOR.
+- **Husdjur i kontoret:** kontorskatt, kontorshund, akvarium, robothund (2027) och holokatt (2031) under BYGG → TRIVSEL, med NY-märke.
+- **Köpet FRAMTIDSPAKETET** (app 1.5): alla sex framtidsytor i alla bolag. Visas från 2027 överst i butiken, på de låsta ytorna i designern och i GÅVOR.
+- **Utmärkelser och Game Center:** tre nya utmärkelser (Kontorsdjuret, Framtidens bolag, Framtidssamlaren) och nio prestationer i Game Center från app 1.5.
+
 ## 0.20.0 – Kontorsljud (2026-12-18)
 
 Carl 18 dec: «Ja, lägg in kontor-1». Gäller Smartphone Empire. Console Empire är oförändrat.

@@ -91,6 +91,31 @@ export const EVENTS = {
       'ar-SA': ['حرب أجهزة الألعاب 1982', 'أطلق جهازك في أسبوع إطلاق منافسك', 'أطلق جهازك خلال 7 أيام من منافس وواجه مديره في مبارزة. اربح بالتقييم ليحظى جهازك باهتمام إضافي.'],
     },
   },
+  // Framtiden – kapitel 2 (0.21.0, E5): efter huvudkontoret fortsätter spelet 2027–2035 med tio framtidsmål, tre nya rivaler,
+  // sex framtidsytor att samla och husdjur i kontoret. Innehållet kommer med självuppdateringen, så händelsen kräver inget
+  // nytt bygge. Länken öppnar kontoret i det senaste bolaget (appen 1.2+).
+  framtid: {
+    ref: 'The Future Chapter 2', lank: 'smartphoneempire://kontor', badge: 'MAJOR_UPDATE', purpose: 'APPROPRIATE_FOR_ALL_USERS', priority: 'HIGH',
+    publish: '2026-12-22T08:00:00Z', start: '2026-12-22T08:00:00Z', slut: '2027-01-21T08:00:00Z',
+    text: {
+      "en-US": ["The Future: Chapter 2", "Ten new goals, rivals and pets", "Play on after headquarters: ten future goals, three new rivals, six future finishes and office pets."],
+      sv: ["Framtiden: kapitel 2", "Tio nya mål, rivaler och husdjur", "Spela vidare efter huvudkontoret: tio framtidsmål, tre nya rivaler, sex framtidsytor och husdjur."],
+      "es-ES": ["El futuro: capítulo 2", "Diez objetivos nuevos, rivales y mascotas", "Sigue tras la sede central: diez objetivos de futuro, tres rivales nuevos, seis acabados del futuro y mascotas."],
+      "de-DE": ["Die Zukunft: Kapitel 2", "Zehn neue Ziele, Rivalen und Bürotiere", "Spiel weiter nach dem Hauptsitz: zehn Zukunftsziele, drei neue Rivalen, sechs Zukunfts-Looks und Bürotiere."],
+      "fr-FR": ["Le futur : chapitre 2", "Dix objectifs, rivaux et animaux inédits", "Continue après le siège : dix objectifs du futur, trois rivaux, six finitions du futur et des animaux de bureau."],
+      pl: ["Przyszłość: rozdział 2", "Dziesięć nowych celów, rywale i zwierzaki", "Graj dalej po siedzibie: dziesięć celów przyszłości, trzech nowych rywali, sześć powłok przyszłości i zwierzaki."],
+      it: ["Il futuro: capitolo 2", "Dieci nuovi traguardi, rivali e animali", "Continua dopo la sede centrale: dieci traguardi del futuro, tre nuovi rivali, sei finiture del futuro e animali."],
+      "pt-BR": ["O futuro: capítulo 2", "Dez novas metas, rivais e pets", "Continue depois da sede: dez metas do futuro, três novos rivais, seis acabamentos do futuro e pets no escritório."],
+      "pt-PT": ["O futuro: capítulo 2", "Dez novos objetivos, rivais e animais", "Continua depois da sede: dez objetivos do futuro, três novos rivais, seis acabamentos do futuro e animais."],
+      "nl-NL": ["De toekomst: hoofdstuk 2", "Tien nieuwe doelen, rivalen en huisdieren", "Speel door na het hoofdkantoor: tien toekomstdoelen, drie nieuwe rivalen, zes toekomstlakken en kantoordieren."],
+      no: ["Fremtiden: kapittel 2", "Ti nye mål, rivaler og kjæledyr", "Spill videre etter hovedkontoret: ti fremtidsmål, tre nye rivaler, seks fremtidslakker og kontordyr."],
+      da: ["Fremtiden: kapitel 2", "Ti nye mål, rivaler og kæledyr", "Spil videre efter hovedkontoret: ti fremtidsmål, tre nye rivaler, seks fremtidslakker og kontordyr."],
+      id: ["Masa Depan: Bab 2", "Sepuluh target, saingan, dan hewan baru", "Main terus setelah kantor pusat: sepuluh target masa depan, tiga saingan baru, enam finish masa depan, dan hewan kantor."],
+      tr: ["Gelecek: Bölüm 2", "On yeni hedef, rakipler ve evcil hayvanlar", "Genel merkezden sonra devam et: on gelecek hedefi, üç yeni rakip, altı gelecek yüzeyi ve ofis hayvanları."],
+      vi: ["Tương lai: Chương 2", "Mười mục tiêu, đối thủ và thú cưng mới", "Chơi tiếp sau trụ sở chính: mười mục tiêu tương lai, ba đối thủ mới, sáu bề mặt tương lai và thú cưng văn phòng."],
+      "ar-SA": ["المستقبل: الفصل 2", "عشرة أهداف ومنافسون وحيوانات أليفة جديدة", "واصل اللعب بعد المقر الرئيسي: عشرة أهداف مستقبلية، وثلاثة منافسين جدد، وستة طلاءات مستقبلية، وحيوانات أليفة."],
+    },
+  },
 };
 for (const [id, E] of Object.entries(EVENTS)) for (const [l, [n, k, lang]] of Object.entries(E.text)) {
   if ([...n].length > 30 || [...k].length > 50 || [...lang].length > 120) throw new Error(`${id} ${l}: ${[...n].length}/30 ${[...k].length}/50 ${[...lang].length}/120`);

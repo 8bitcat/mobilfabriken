@@ -42,7 +42,7 @@ O desafio do dia rende dinheiro e pontos de pesquisa. Suba nos rankings do Game 
 
 Jogue em 15 idiomas: português, inglês, sueco, espanhol, alemão, francês, polonês, italiano, holandês, norueguês, dinamarquês, indonésio, turco, vietnamita e árabe.
 
-Pixel art, um guia chamado Mio que mostra tudo para você, 28 metas, presentes diários e um museu com todos os celulares que você criou. Sem contas e sem anúncios. O jogo fica salvo no seu aparelho e funciona offline. Compras opcionais na loja: investidores, pacotes de pesquisa, o Pacote de ouro, Apoiador e o Pacote inicial.
+Pixel art, um guia chamado Mio que mostra tudo para você, 38 metas, presentes diários e um museu com todos os celulares que você criou. Sem contas e sem anúncios. O jogo fica salvo no seu aparelho e funciona offline. Compras opcionais na loja: investidores, pacotes de pesquisa, o Pacote de ouro, Apoiador e o Pacote inicial.
 ```
 
 **Keywords** (max 100, commas without spaces)
@@ -52,5 +52,12 @@ telefone,negócios,gestão,magnata,empreendedor,pixel,retro,estratégia,inventor
 
 **What's New** (max 500)
 ```
-Rankings no Game Center: dispute a melhor nota, mais celulares vendidos e a chegada mais rápida à sede. Desafio do dia: uma missão nova todo dia, com dinheiro e pontos de pesquisa de prêmio. Lojas próprias em nove cidades, com fila na porta no dia do lançamento. Escolha o fornecedor, enfrente os CEOs rivais em duelos e pesquise até 2035: telas enroláveis, 6G e chips quânticos. Veja o comercial do seu celular após o evento. Botões maiores, escritório mais animado e o novo Pacote inicial.
+O FUTURO – CAPÍTULO 2
+• Dez novas metas do futuro depois da sede, 2027–2035
+• Três novos rivais: NOVA AI, ORBITA e ZENITH
+• Seis acabamentos do futuro para colecionar – e um secreto
+• Pets no escritório: gato, cachorro, aquário, cachorro-robô e gato holográfico
+• Novos eventos mundiais, ferramentas e recursos na pesquisa
+• Conquistas no Game Center
+• Nova compra: Pacote do futuro
 ```

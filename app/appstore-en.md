@@ -45,7 +45,7 @@ The daily challenge pays out money and research points. Climb the Game Center le
 
 Play in 15 languages: English, Swedish, Spanish, German, French, Polish, Italian, Portuguese, Dutch, Norwegian, Danish, Indonesian, Turkish, Vietnamese and Arabic.
 
-Pixel art, a guide named Mio who shows you the ropes, 28 goals, daily gifts and a museum of every phone you have made. No accounts and no ads. The game saves on your device and works offline. Optional purchases in the shop: investors, research packs, the Gold Pack, Supporter and the Starter Pack.
+Pixel art, a guide named Mio who shows you the ropes, 38 goals, daily gifts and a museum of every phone you have made. No accounts and no ads. The game saves on your device and works offline. Optional purchases in the shop: investors, research packs, the Gold Pack, Supporter and the Starter Pack.
 ```
 
 **Keywords** (max 100, commas without spaces – words already in the name and subtitle are indexed anyway)
@@ -55,7 +55,14 @@ mobile,cell,startup,company,ceo,entrepreneur,inventor,tech,pixel,retro,strategy,
 
 **What's New** (max 500)
 ```
-Game Center leaderboards: compete for the best review score, the most phones sold and the fastest trip to headquarters. Daily challenge: a new task every day with money and research points as reward. Open your own stores in nine cities, with a queue outside on launch day. Pick your supplier, face rival CEOs in duels and research all the way to 2035: rollable screens, 6G and quantum chips. Watch your phone's TV commercial after the show. Bigger buttons, a livelier office and a new Starter Pack.
+THE FUTURE – CHAPTER 2
+• Ten new future goals after headquarters, 2027–2035
+• Three new rivals: NOVA AI, ORBITA and ZENITH
+• Six future finishes to collect – and a secret one
+• Office pets: cat, dog, aquarium, robot dog and holo cat
+• New world events, tools and features in research
+• Achievements in Game Center
+• New purchase: Future Pack
 ```
 
 **Support URL**

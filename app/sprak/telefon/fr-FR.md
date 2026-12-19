@@ -41,7 +41,7 @@ Le défi du jour rapporte de l'argent et des points de recherche. Grimpe dans le
 
 Disponible en 15 langues : français, anglais, suédois, espagnol, allemand, polonais, italien, portugais, néerlandais, norvégien, danois, indonésien, turc, vietnamien et arabe.
 
-Du pixel art, un guide nommé Mio qui te montre tout, 28 objectifs, des cadeaux chaque jour et un musée de tous les téléphones que tu as créés. Pas de compte et pas de pub. Le jeu s'enregistre sur ton appareil et fonctionne hors ligne. Achats facultatifs dans la boutique : investisseurs, packs recherche, le Pack or, Supporter et le Pack de départ.
+Du pixel art, un guide nommé Mio qui te montre tout, 38 objectifs, des cadeaux chaque jour et un musée de tous les téléphones que tu as créés. Pas de compte et pas de pub. Le jeu s'enregistre sur ton appareil et fonctionne hors ligne. Achats facultatifs dans la boutique : investisseurs, packs recherche, le Pack or, Supporter et le Pack de départ.
 ```
 
 **Keywords** (max 100, commas without spaces)
@@ -51,5 +51,12 @@ simulation,téléphone,portable,magnat,pixel,rétro,stratégie,inventeur,startup
 
 **What's New** (max 500)
 ```
-Classements Game Center : meilleure note, plus de téléphones vendus, siège atteint au plus vite. Défi du jour : chaque jour une mission, avec argent et points de recherche à la clé. Tes boutiques dans neuf villes, avec file d'attente au lancement. Choisis ton fournisseur, affronte les PDG rivaux en duel et pousse la recherche jusqu'en 2035 : écrans enroulables, 6G, puces quantiques. Le spot pub de ton téléphone après le salon. Boutons plus grands, bureau plus vivant et nouveau Pack de départ.
+LE FUTUR – CHAPITRE 2
+• Dix nouveaux objectifs du futur après le siège, 2027–2035
+• Trois nouveaux rivaux : NOVA AI, ORBITA et ZENITH
+• Six finitions du futur à collectionner – et une secrète
+• Animaux de bureau : chat, chien, aquarium, chien robot et chat holographique
+• Nouveaux événements mondiaux, outils et fonctions dans la recherche
+• Succès dans Game Center
+• Nouvel achat : Pack du futur
 ```

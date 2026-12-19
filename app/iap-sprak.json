@@ -27,6 +27,10 @@
     "studiokontakt": [
       "Studiekontakt",
       "Næste store studie vælger din konsol."
+    ],
+    "framtid": [
+      "Fremtidspakken",
+      "Seks fremtidsoverflader i alle firmaer."
     ]
   },
   "de-DE": {
@@ -57,6 +61,10 @@
     "studiokontakt": [
       "Studiokontakt",
       "Das nächste große Studio wählt deine Konsole."
+    ],
+    "framtid": [
+      "Zukunftspaket",
+      "Sechs Zukunftsoberflächen für jede Firma."
     ]
   },
   "es-ES": {
@@ -87,6 +95,10 @@
     "studiokontakt": [
       "Contacto de estudio",
       "El próximo gran estudio elige tu consola."
+    ],
+    "framtid": [
+      "Pack del futuro",
+      "Seis acabados del futuro en cada empresa."
     ]
   },
   "fr-FR": {
@@ -117,6 +129,10 @@
     "studiokontakt": [
       "Contact studio",
       "Le prochain grand studio choisit ta console."
+    ],
+    "framtid": [
+      "Pack du futur",
+      "Six finitions du futur pour chaque société."
     ]
   },
   "id": {
@@ -147,6 +163,10 @@
     "studiokontakt": [
       "Kontak studio",
       "Studio besar berikutnya memilih konsolmu."
+    ],
+    "framtid": [
+      "Paket Masa Depan",
+      "Enam lapisan masa depan di tiap perusahaan."
     ]
   },
   "it": {
@@ -177,6 +197,10 @@
     "studiokontakt": [
       "Contatto studio",
       "Il prossimo grande studio sceglie te."
+    ],
+    "framtid": [
+      "Pacchetto Futuro",
+      "Sei finiture del futuro in ogni azienda."
     ]
   },
   "nl-NL": {
@@ -207,6 +231,10 @@
     "studiokontakt": [
       "Studiocontact",
       "Het volgende grote studio kiest jouw console."
+    ],
+    "framtid": [
+      "Toekomstpakket",
+      "Zes toekomstafwerkingen in elk bedrijf."
     ]
   },
   "no": {
@@ -237,6 +265,10 @@
     "studiokontakt": [
       "Studiokontakt",
       "Neste store studio velger konsollen din."
+    ],
+    "framtid": [
+      "Fremtidspakken",
+      "Seks fremtidsoverflater i alle selskaper."
     ]
   },
   "pl": {
@@ -267,6 +299,10 @@
     "studiokontakt": [
       "Kontakt ze studiem",
       "Następne duże studio wybierze twoją konsolę."
+    ],
+    "framtid": [
+      "Pakiet przyszłości",
+      "Sześć wykończeń przyszłości w każdej firmie."
     ]
   },
   "pt-BR": {
@@ -297,6 +333,10 @@
     "studiokontakt": [
       "Contato de estúdio",
       "O próximo grande estúdio escolhe você."
+    ],
+    "framtid": [
+      "Pacote do Futuro",
+      "Seis acabamentos do futuro em cada empresa."
     ]
   },
   "pt-PT": {
@@ -327,6 +367,10 @@
     "studiokontakt": [
       "Contacto de estúdio",
       "O próximo grande estúdio escolhe-o a si."
+    ],
+    "framtid": [
+      "Pacote do Futuro",
+      "Seis acabamentos do futuro em cada empresa."
     ]
   },
   "tr": {
@@ -357,6 +401,10 @@
     "studiokontakt": [
       "Stüdyo bağlantısı",
       "Sıradaki büyük stüdyo konsolunu seçer."
+    ],
+    "framtid": [
+      "Gelecek Paketi",
+      "Her şirkette altı gelecek kaplaması."
     ]
   },
   "vi": {
@@ -387,6 +435,10 @@
     "studiokontakt": [
       "Mối quan hệ studio",
       "Studio lớn tiếp theo chọn console của bạn."
+    ],
+    "framtid": [
+      "Gói Tương Lai",
+      "Sáu lớp hoàn thiện tương lai cho mọi công ty."
     ]
   },
   "ar-SA": {
@@ -417,6 +469,10 @@
     "studiokontakt": [
       "علاقة باستوديو",
       "الاستوديو الكبير التالي يختار جهازك."
+    ],
+    "framtid": [
+      "حزمة المستقبل",
+      "ست تشطيبات مستقبلية في كل شركة."
     ]
   }
 }

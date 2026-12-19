@@ -41,7 +41,7 @@ Die Tagesaufgabe bringt Geld und Forschungspunkte. Klettere in den Bestenlisten 
 
 Spielbar in 15 Sprachen: Deutsch, Englisch, Schwedisch, Spanisch, Französisch, Polnisch, Italienisch, Portugiesisch, Niederländisch, Norwegisch, Dänisch, Indonesisch, Türkisch, Vietnamesisch und Arabisch.
 
-Pixelgrafik, ein Guide namens Mio, der dir alles zeigt, 28 Ziele, tägliche Geschenke und ein Museum mit jedem Handy, das du gebaut hast. Keine Konten und keine Werbung. Das Spiel speichert auf deinem Gerät und funktioniert offline. Optionale Käufe im Shop: Investoren, Forschungspakete, das Goldpaket, Supporter und das Startpaket.
+Pixelgrafik, ein Guide namens Mio, der dir alles zeigt, 38 Ziele, tägliche Geschenke und ein Museum mit jedem Handy, das du gebaut hast. Keine Konten und keine Werbung. Das Spiel speichert auf deinem Gerät und funktioniert offline. Optionale Käufe im Shop: Investoren, Forschungspakete, das Goldpaket, Supporter und das Startpaket.
 ```
 
 **Keywords** (max 100, commas without spaces)
@@ -51,5 +51,12 @@ Simulator,Simulation,Wirtschaft,Unternehmen,Firma,Telefon,Pixel,Retro,Strategie,
 
 **What's New** (max 500)
 ```
-Bestenlisten in Game Center: beste Kritikerwertung, meiste verkaufte Handys, schnellster Weg zum Hauptsitz. Tagesaufgabe: jeden Tag eine neue Aufgabe mit Geld und Forschungspunkten als Belohnung. Eigene Läden in neun Städten, mit Schlange vor der Tür am Launchtag. Wähle deinen Lieferanten, duelliere dich mit rivalisierenden CEOs und forsche bis 2035: rollbare Displays, 6G und Quantenchips. Nach der Show läuft der Werbespot deines Handys. Größere Buttons, lebendigeres Büro, neues Startpaket.
+DIE ZUKUNFT – KAPITEL 2
+• Zehn neue Zukunftsziele nach dem Hauptsitz, 2027–2035
+• Drei neue Rivalen: NOVA AI, ORBITA und ZENIT
+• Sechs Zukunfts-Looks zum Sammeln – und ein geheimer
+• Bürotiere: Katze, Hund, Aquarium, Roboterhund und Holokatze
+• Neue Weltereignisse, Werkzeuge und Funktionen in der Forschung
+• Erfolge in Game Center
+• Neuer Kauf: Zukunftspaket
 ```

@@ -30,6 +30,12 @@ Object.assign(VD, {
   'k-panorama': { namn: 'LIV VIDD', fro: 1808, vinst: $t('FRAMTIDEN FINNS RUNT DIG.'), forlust: $t('DU SÅG INTE HELA BILDEN.') },
   'k-forge': { namn: 'OSKAR SMED', fro: 1909, vinst: $t('I FICKAN, MEN STARKARE.'), forlust: $t('VI SKRUVAR UPP FLÄKTEN.') },
 });
+// 🚀 kapitel 2 (0.21.0): framtidens tre rivaler (data/framtid.js FRAMTIDSRIVALER)
+Object.assign(VD, {
+  nova: { namn: 'ADA NOVAK', fro: 2101, lans: [$t('VÅR AI DESIGNADE DEN. PÅ EN SEKUND.'), $t('DIN TELEFON ÄR SÅ 2026.')], vinst: $t('MASKINEN HADE RÄTT.'), forlust: $t('VI TRÄNAR OM MODELLEN.') },
+  orbita: { namn: 'YURI STARK', fro: 2202, lans: [$t('TÄCKNING ÖVERALLT. ÄVEN PÅ MÅNEN.'), $t('VI SIKTAR HÖGRE ÄN DU.')], vinst: $t('RYMDEN VANN.'), forlust: $t('VI SKJUTER UPP FLER SATELLITER.') },
+  zenit: { namn: 'LYRA ZENG', fro: 2303, lans: [$t('VI VAR HÄR I MORGON.'), $t('KVANT ÄR INTE FRAMTIDEN. DET ÄR NU.')], vinst: $t('SOM VÄNTAT.'), forlust: $t('DET HÄR VAR INTE I BERÄKNINGEN.') },
+});
 const ALLMAN = { namn: '', fro: 999, lans: [$t('NU ÄR DET VI SOM LEDER.'), $t('VÄNTA BARA, NU KOMMER VI.')], vinst: $t('DEN HÄR GÅNGEN VANN VI.'), forlust: $t('GRATTIS. NÄSTA GÅNG ÄR DET VÅR TUR.') };
 
 export const vdAv = (id) => (VD[id] ? { lans: ALLMAN.lans, ...VD[id] } : ALLMAN);

@@ -41,7 +41,7 @@ La sfida del giorno ti dà soldi e punti ricerca. Scala le classifiche Game Cent
 
 Gioca in 15 lingue: italiano, inglese, svedese, spagnolo, tedesco, francese, polacco, portoghese, olandese, norvegese, danese, indonesiano, turco, vietnamita e arabo.
 
-Pixel art, una guida di nome Mio che ti mostra tutto, 28 obiettivi, regali ogni giorno e un museo con tutti i telefoni che hai creato. Niente account e niente pubblicità. Il gioco si salva sul tuo dispositivo e funziona offline. Acquisti facoltativi nel negozio: investitori, pacchetti ricerca, il Pacco oro, Supporter e il Pacchetto iniziale.
+Pixel art, una guida di nome Mio che ti mostra tutto, 38 obiettivi, regali ogni giorno e un museo con tutti i telefoni che hai creato. Niente account e niente pubblicità. Il gioco si salva sul tuo dispositivo e funziona offline. Acquisti facoltativi nel negozio: investitori, pacchetti ricerca, il Pacco oro, Supporter e il Pacchetto iniziale.
 ```
 
 **Keywords** (max 100, commas without spaces)
@@ -51,5 +51,12 @@ simulatore,azienda,telefono,business,magnate,pixel,retro,strategia,inventore,sta
 
 **What's New** (max 500)
 ```
-Classifiche Game Center: voto più alto della critica, più telefoni venduti e sede centrale nel minor tempo. Sfida del giorno: una nuova missione ogni giorno con soldi e punti ricerca in premio. Negozi tuoi in nove città, con la coda il giorno del lancio. Scegli il fornitore, sfida a duello i CEO rivali e fai ricerca fino al 2035: schermi arrotolabili, 6G e chip quantistici. Guarda lo spot TV del tuo telefono dopo l'evento. Pulsanti più grandi, ufficio più vivace e nuovo Pacchetto iniziale.
+IL FUTURO – CAPITOLO 2
+• Dieci nuovi traguardi del futuro dopo la sede centrale, 2027–2035
+• Tre nuovi rivali: NOVA AI, ORBITA e ZENITH
+• Sei finiture del futuro da collezionare – e una segreta
+• Animali in ufficio: gatto, cane, acquario, cane robot e gatto olografico
+• Nuovi eventi mondiali, strumenti e funzioni nella ricerca
+• Obiettivi in Game Center
+• Nuovo acquisto: Pacchetto del futuro
 ```

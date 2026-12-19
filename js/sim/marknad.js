@@ -8,7 +8,8 @@
 //   BAS = 60 × 1,09^(år − 1982) · rimligt = 1 990 kr × 1,03^(år − 1982) × (1 + 0,25 × (betyg − snitt))
 //   snitt = 6,2 → 7,4 (1982 → 2012) · BUZZ klingar av 0,7 % i veckan (en konsol säljer i åratal)
 //   × BIBLIOTEK = 0,5 + spelens dragkraft (tak 3): utan spel säljer konsolen hälften
-import { RIVALER, REGIONER, HANDELSER, BUTIKSSTADER, BUTIKSLAGEN } from '../data/varld.js';
+import { RIVALER, ALLA_RIVALER, REGIONER, HANDELSER, BUTIKSSTADER, BUTIKSLAGEN } from '../data/varld.js';
+import { nivaAv } from '../data/delar.js';
 import { K_HANDELSER } from '../data/konsol-varld.js';
 import { enhetAv } from '../data/delar.js';
 import { kEnhetAv, kNivaAv } from '../data/konsol.js';
@@ -83,12 +84,12 @@ export const flaggButik = (G) => [...(G.butiker || [])].filter((b) => G.marknad.
 // Händelserna som kan inträffa: telefonspelet har sina, konsolspelet sina – och telefonernas (utom jul och
 // komponentbrist, som konsolerna redan har) när telefonavdelningen är öppen.
 export const handelseLista = (G) => (arKonsolSpel(G)
-  ? (G.flaggor.mobil ? [...K_HANDELSER, ...HANDELSER.filter((h) => !h.jul && h.id !== 'brist')] : K_HANDELSER)
+  ? (G.flaggor.mobil ? [...K_HANDELSER, ...HANDELSER.filter((h) => !h.jul && h.id !== 'brist' && !h.framtid)] : K_HANDELSER)
   : HANDELSER);
 const handelseAv = (id) => HANDELSER.find((x) => x.id === id) || K_HANDELSER.find((x) => x.id === id);
 
 export function aktivaEffekter(G) {
-  const e = { efterfragan: 1, styck: 1, vikt: {}, utanHemknapp: 1, natBonus: null, studios: 1, spelsalj: 1, media: null };
+  const e = { efterfragan: 1, styck: 1, vikt: {}, utanHemknapp: 1, natBonus: null, studios: 1, spelsalj: 1, media: null, delBonus: [] };
   for (const h of G.marknad.handelser) {
     const H = handelseAv(h.id); if (!H) continue;
     const f = H.effekt;
@@ -101,6 +102,7 @@ export function aktivaEffekter(G) {
     if (f.studios) e.studios *= f.studios;
     if (f.spelsalj) e.spelsalj *= f.spelsalj;
     if (f.mediaBonus) e.media = { min: f.mediaMin, faktor: f.mediaBonus };
+    if (f.delBonus) e.delBonus.push(f.delBonus);   // 🚀 kapitel 2: telefoner med minst en viss del säljer mer
   }
   return e;
 }
@@ -123,6 +125,7 @@ export function veckoEfterfragan(G, p, dag = G.dag, pris = p.pris) {
   let h = eff.efterfragan;
   if (!p.design.hemknapp) h *= eff.utanHemknapp;
   if (eff.natBonus && ['5g', '5ga'].includes(p.design.val.nat)) h *= eff.natBonus.faktor;
+  for (const b of eff.delBonus) if (nivaAv(b.grupp, p.design.val?.[b.grupp]) >= nivaAv(b.grupp, b.min)) h *= b.faktor;
   const flopp = p.betyg < 5 && veckaAv(p, dag) <= 8 ? 0.5 : 1;
   const skandal = p.skandal && veckaAv(p, dag) >= 2 && veckaAv(p, dag) <= 4 && !p.uppdaterad ? 0.8 : 1;
   return bas(dag, G) * tackning(G) * enhet.bas * Math.pow(2, (p.betyg - snitt(dag)) / 2) * prisFaktor(rimligtPris(dag, p.betyg, enhet.id), pris)
@@ -179,7 +182,7 @@ export function prognos(G, design, betyg, pris, hype = 0) {
 // ---------- rivalerna ----------
 // Förlagans nio står i RIVALER; ett sålt bolag från arvet bär sin egen definition i r.egen (se nyttSpel).
 // En rival som inte finns någonstans (gammal eller trasig sparning) blir en vanlig medelrival i stället för att krascha.
-const rivalDef = (r) => RIVALER.find((x) => x.id === r.id) || r.egen
+const rivalDef = (r) => ALLA_RIVALER.find((x) => x.id === r.id) || r.egen
   || { bolag: String(r.id || $t('RIVALEN')).toUpperCase().slice(0, 22), modell: $t('MODELL'), offset: 0, prisF: 1, dag: 180, farg: 0x8c93b4 };
 export function rivalerDag(G) {
   for (const r of G.marknad.rivaler) {
@@ -208,6 +211,7 @@ export function duell(G, prod, r) {
   const R = rivalDef(r), vinst = prod.betyg >= r.betyg;
   prod.duell = r.id;
   if (vinst) prod.hype = (prod.hype || 0) + 0.3;
+  if (vinst && !r.egen) (G.flaggor.duellVunna ||= {})[r.id] = true;   // 🚀 kapitel 2: framtidsmålen 31 och 38
   nyhet(G, 'RIVAL', vinst ? $t`DUELL! ${prod.namn} (${dec(prod.betyg)}) SLÅR ${R.modell} ${r.gen} (${dec(r.betyg)}).` : $t`DUELL! ${R.modell} ${r.gen} (${dec(r.betyg)}) SLÅR ${prod.namn} (${dec(prod.betyg)}).`);
   signal(G, 'duell', { id: r.egen ? null : r.id, bolag: R.bolag, modell: `${R.modell} ${r.gen}`, deras: r.betyg, du: prod.namn, duBetyg: prod.betyg, vinst, ljud: vinst ? 'mal' : 'rival', konfetti: vinst });
 }

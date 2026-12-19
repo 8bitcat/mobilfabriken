@@ -237,10 +237,12 @@ function panelen(A) {
   // inget bygge: nästa mål, labbet och stora knappen
   const m = nastaMal(G), antal = malLista(G).length;
   if (m) {
-    text($t`MÅL ${m.nr} AV ${antal}`, 8, y + 5, F.guld);
+    // 🚀 kapitel 2: framtidsmålen (29–38) räknas för sig, i lila
+    if (m.framtid) text($t`FRAMTIDSMÅL ${m.nr - 28} AV ${antal - 28}`, 8, y + 5, F.lila2);
+    else text($t`MÅL ${m.nr} AV ${Math.min(28, antal)}`, 8, y + 5, F.guld);
     textB(kapa($t(m.text), 160), 8, y + 13, F.text);
     text($t`BELÖNING ${kr(m.belopp)}`, 8, y + 25, F.gron2);
-    matare(8, y + 32, 120, 3, G.mal.klara.length / antal, F.guld2);
+    matare(8, y + 32, 120, 3, m.framtid ? (G.mal.klara.length - 28) / (antal - 28) : Math.min(1, G.mal.klara.length / Math.min(28, antal)), m.framtid ? F.lila : F.guld2);
   }
   // labbet – 0.13.0 (apprapporten m4): syns först när en forskare är anställd, så att garaget har en väg i taget
   const lx = 176;

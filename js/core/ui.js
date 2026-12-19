@@ -2,7 +2,7 @@
 // Widgetarna registrerar klickytor (hit) som pekaren testar mot den senast ritade bildrutan.
 // Text ritas med bitmapstypsnitten SMALL (3×5) och BIG (5×7) ur floor-pix.js och cachas per färg.
 import { SMALL, BIG, eachTextPixel, textW } from './floor-pix.js';
-import { LANG_INFO } from './i18n.js';
+import { LANG_INFO, $t } from './i18n.js';
 
 export const W = 384, H = 216;
 // 0.13.0 (apprapporten 17 dec, u1/u2): ritytan är 384×228. Toppraden är 22 bildpunkter (40 pt) och flikraden 18 (31 pt),
@@ -211,6 +211,8 @@ export function matare(x, y, w, h, andel, c, o = {}) {
   rect(x, y, fw, h, c); if (fw > 0 && h > 2) rect(x, y, fw, 1, ljusa(c, 0.35));
   if (o.segment) for (let i = 1; i < o.segment; i++) rect(x + Math.round((w * i) / o.segment), y, 1, h, o.bak ?? F.lo);
 }
+// «NY»-märket (kapitel 2, 0.21.0, E6): en liten rosa lapp med högerkanten i x – nya möbler, ytor och framtidens saker
+export function nyMarke(x, y) { const t = $t('NY'), w = tw(t) + 4; rect(x - w, y, w, 7, F.rosa); rect(x - w, y + 7, w, 1, 0x8a2a6a); text(t, x - w + 2, y + 1, 0xffffff); return w; }
 export function stjarnor(x, y, n, max = 5, c = F.guld) {
   for (let i = 0; i < max; i++) ikon('stjarna', x + i * 7, y, i < n ? c : F.dim2);
   return max * 7;

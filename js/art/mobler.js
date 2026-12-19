@@ -98,6 +98,59 @@ const GOLV = {
     bladverk(P, ax, ay - 19, [[-4, 0, 4], [3, -2, 4], [5, 2, 3]]); P.px(ax - 5, ay - 21, 0xf0a0c0); P.px(ax + 4, ay - 23, 0xf0a0c0);
   }],
   inomhustrad: [34, 52, (P, ax, ay) => { kruka(P, ax, ay, 16, 10, 0x2a2a34); P.rect(ax - 1, ay - 26, 3, 16, 0x6a4020); P.vl(ax - 1, ay - 26, 16, 0x8a5a30); bladverk(P, ax, ay - 34, [[0, -6, 8], [-8, 0, 7], [8, 0, 7], [0, 5, 7], [-5, -10, 5], [6, -9, 5]]); }],
+  // 🐾 husdjuren (kapitel 2, 0.21.0): sitter i profil åt höger, ljus från vänster uppe, färgad kontur, skugga på golvet
+  kontorskatt: [24, 20, (P, ax, ay) => {
+    const c = 0xe0904a, R = ramp(c), K = kant(c);
+    skugga(P, ax, ay, 9, 2);
+    P.line(ax - 6, ay - 2, ax - 10, ay - 3, K); P.line(ax - 10, ay - 3, ax - 11, ay - 8, K); P.line(ax - 6, ay - 3, ax - 9, ay - 4, R.base); P.line(ax - 9, ay - 4, ax - 10, ay - 8, R.base); P.px(ax - 10, ay - 9, R.lo);
+    djur(P, ax - 1, ay - 5, 7, 5, c); djur(P, ax + 5, ay - 11, 5, 4, c);
+    for (const ex of [ax + 2, ax + 7]) { P.px(ex, ay - 15, K); P.px(ex, ay - 16, K); P.px(ex + 1, ay - 15, K); P.px(ex, ay - 14, R.hi); }
+    for (const sx of [ax - 4, ax - 1, ax + 2]) { P.px(sx, ay - 9, R.lo); P.px(sx, ay - 8, R.lo); }
+    P.px(ax + 4, ay - 12, 0x2f5a2a); P.px(ax + 7, ay - 12, 0x2f5a2a); P.px(ax + 9, ay - 10, 0xd86a7a);
+    P.rect(ax + 1, ay - 1, 3, 1, R.hi); P.rect(ax + 5, ay - 1, 2, 1, R.hi);
+  }],
+  kontorshund: [26, 24, (P, ax, ay) => {
+    disc(P, ax, ay - 2, 11, 3, (x, y, t) => P.px(x, y, t > 0.75 ? 0x7a2a2a : 0xc9323a));
+    const c = 0xc8823a, R = ramp(c), K = kant(c);
+    djur(P, ax - 2, ay - 7, 7, 5, c); djur(P, ax + 5, ay - 14, 5, 5, c);
+    disc(P, ax - 1, ay - 7, 4, 3, (x, y) => P.px(x, y, 0xf4ead8));
+    P.rect(ax + 8, ay - 13, 4, 3, 0xf4ead8); P.box(ax + 8, ay - 13, 4, 3, K); P.px(ax + 11, ay - 13, 0x2a1a12);
+    P.rect(ax + 1, ay - 19, 3, 6, R.lo); P.vl(ax + 1, ay - 19, 6, K);
+    P.px(ax + 6, ay - 15, 0x2a1a12); P.px(ax + 10, ay - 10, 0xe86a8a); P.px(ax + 10, ay - 9, 0xe86a8a);
+    P.line(ax - 8, ay - 9, ax - 11, ay - 13, K); P.line(ax - 8, ay - 10, ax - 10, ay - 13, R.base);
+    P.rect(ax + 1, ay - 3, 3, 2, R.hi); P.rect(ax + 5, ay - 3, 2, 2, R.hi);
+  }],
+  akvarium: [32, 34, (P, ax, ay) => {
+    const x = ax - 14; lada(P, x, ay - 12, 28, 10, 2, 0x5a3a24);
+    P.rect(x, ay - 31, 28, 18, 0x2a6ab8); P.box(x - 1, ay - 32, 30, 20, 0x2a3a4a);
+    for (let j = 0; j < 18; j++) for (let i = 0; i < 28; i++) P.px(x + i, ay - 31 + j, qmix(0x6ac0f0, 0x1e4a8a, j / 18, x + i, j, 3));
+    P.hl(x, ay - 31, 28, 0xbfe8ff); P.rect(x, ay - 15, 28, 2, 0xd8c08a);
+    for (const [px, h] of [[3, 7], [6, 5], [22, 8], [25, 5]]) for (let j = 0; j < h; j++) P.px(x + px + (j % 2), ay - 15 - j, j % 3 ? 0x2f8f46 : 0x6fcf6a);
+    const fisk = (fx, fy, c) => { P.rect(fx, fy, 4, 2, c); P.px(fx - 1, fy, c); P.px(fx - 1, fy + 1, c); P.px(fx + 3, fy, 0x17151a); };
+    fisk(x + 9, ay - 25, 0xf08a2a); fisk(x + 16, ay - 20, 0xffd23f); fisk(x + 13, ay - 28, 0xf060b0);
+    for (const [bx, by] of [[20, -27], [21, -23], [19, -19]]) P.px(x + bx, ay + by, 0xe8f8ff);
+    glod(P, ax, ay - 22, 16, 11, 0x6ac0f0, 0.18, 3); golvSkugga(P, x, ay, 28, 2);
+  }],
+  robothund: [26, 24, (P, ax, ay) => {
+    skugga(P, ax, ay, 10, 2);
+    const c = 0xd8dce4, R = ramp(c);
+    for (const lx of [ax - 7, ax - 4, ax + 3, ax + 6]) { P.rect(lx, ay - 7, 2, 7, 0x6a6e7a); P.px(lx, ay - 1, 0x2a2a34); P.px(lx + 1, ay - 1, 0x2a2a34); }
+    lada(P, ax - 9, ay - 14, 18, 6, 2, c); P.hl(ax - 8, ay - 10, 16, 0x4ff0ff);
+    lada(P, ax + 6, ay - 20, 9, 6, 2, c);
+    P.rect(ax + 9, ay - 17, 5, 2, 0x17151a); P.hl(ax + 10, ay - 17, 3, 0x4ff0ff); glod(P, ax + 11, ay - 16, 5, 3, 0x4ff0ff, 0.3, 2);
+    P.vl(ax + 8, ay - 25, 4, 0x8a8e9a); P.px(ax + 8, ay - 26, 0xff4040);
+    P.line(ax - 9, ay - 13, ax - 12, ay - 17, 0x8a8e9a); P.px(ax - 12, ay - 18, R.hi);
+  }],
+  holokatt: [26, 32, (P, ax, ay) => {
+    disc(P, ax, ay - 3, 9, 3, (x, y, t) => P.px(x, y, t > 0.7 ? 0x1a1a22 : 0x3a3a48)); disc(P, ax, ay - 4, 4, 1.5, (x, y) => P.px(x, y, 0x4ff0ff));
+    glod(P, ax, ay - 16, 12, 14, 0x4ff0ff, 0.22, 3);
+    for (let j = 0; j < 4; j++) P.line(ax - 2 - j, ay - 5, ax - 7 - j, ay - 20, 0x4ff0ff, 0.12);
+    const holo = (cx, cy, rx, ry) => disc(P, cx, cy, rx, ry, (x, y, t) => P.px(x, y, t > 0.8 ? 0x2ab8d8 : (y % 2 ? 0x9af4ff : 0x5fe0f0), 0.85));
+    holo(ax - 1, ay - 11, 6, 5); holo(ax + 4, ay - 18, 4, 4);
+    for (const ex of [ax + 1, ax + 6]) { P.px(ex, ay - 22, 0x9af4ff); P.px(ex, ay - 23, 0x9af4ff); }
+    P.line(ax - 6, ay - 9, ax - 9, ay - 15, 0x9af4ff, 0.85);
+    P.px(ax + 3, ay - 19, 0xffffff); P.px(ax + 6, ay - 19, 0xffffff);
+  }],
   kristalltrad: [32, 50, (P, ax, ay) => {
     lada(P, ax - 8, ay - 6, 16, 5, 1, 0x3a3a48);
     glod(P, ax, ay - 26, 16, 20, 0xb8a0f0, 0.3, 3);
@@ -190,6 +243,12 @@ function kruka(P, ax, ay, w, h, c) {
   for (let j = 0; j < h; j++) { const ins = Math.floor(j / 4); for (let i = ins; i < w - ins; i++) P.px(x + i, ay - h + j, i === ins ? R.hi : i === w - ins - 1 ? R.lo : j === 0 ? R.hi : nz(R.base, x + i, j, 3, 0.05)); }
   P.rect(x - 1, ay - h - 2, w + 2, 2, mix(c, VARM, 0.1)); P.hl(x - 1, ay - h - 2, w + 2, R.hi); P.box(x - 2, ay - h - 3, w + 4, 4, kant(c));
   P.rect(x + 2, ay, w - 2, 2, DJUP, 0.22);
+}
+// ett djurs kropp eller huvud: kontur i en mörkare ton av pälsen, högdager uppe till vänster (husdjuren, kapitel 2)
+function djur(P, cx, cy, rx, ry, c) {
+  const R = ramp(c), K = kant(c);
+  disc(P, cx, cy, rx + 1, ry + 1, (x, y) => P.px(x, y, K));
+  disc(P, cx, cy, rx, ry, (x, y, t) => P.px(x, y, t > 0.82 ? R.lo : (x - cx) + (y - cy) < -2 ? R.hi : R.base));
 }
 function bladverk(P, ax, ay, klumpar) {
   for (const [dx, dy, r] of klumpar) disc(P, ax + dx, ay + dy, r, r - 1, (x, y, t) => P.px(x, y, t > 0.82 ? 0x1d5a2c : (x - ax - dx) + (y - ay - dy) < -1 ? 0x6fcf6a : hash(x, y, 9) > 0.8 ? 0x3aa050 : 0x2f8f46));

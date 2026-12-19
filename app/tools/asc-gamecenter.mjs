@@ -4,9 +4,14 @@
 //   node asc-gamecenter.mjs lista          vad som finns (Game Center, topplistor, språk, förmågan på App ID:t)
 //   node asc-gamecenter.mjs allt           skapa det som saknas (förmågan GAME_CENTER, Game Center, topplistor, språk)
 //   node asc-gamecenter.mjs version <v>    koppla Game Center till appversionen <v> (inför inskicket av bygget)
+//   node asc-gamecenter.mjs prestationer   🏅 kapitel 2 (app 1.5): skapa prestationerna och språken ur app/gc-prestationer.json
+//   node asc-gamecenter.mjs prestationsbilder [mapp] [--om]   bilden till varje språk (app/store/gamecenter/<id>.png, gc-bilder.mjs)
+//   (skicka <reviewSubmissionId> tar med både topplistornas och prestationernas v2-versioner)
 //   --app konsol = Console Empire
 import fs from 'fs';
 import crypto from 'crypto';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 const KONSOL = process.argv.includes('--app') && process.argv[process.argv.indexOf('--app') + 1] === 'konsol';
 const ISS = '08e19ca3-bbeb-4a09-8096-06f1e3eb6e4b', KID = '94H7H2CY53', APP = KONSOL ? '6839358453' : '6839119728';
@@ -52,6 +57,14 @@ const LISTOR = [
       'pt-BR': [' dias', ' dia'], 'pt-PT': [' dias', ' dia'], 'nl-NL': [' dagen', ' dag'], no: [' dager', ' dag'], da: [' dage', ' dag'], id: [' hari', ' hari'], tr: [' gün', ' gün'], vi: [' ngày', ' ngày'], 'ar-SA': [' يوم', ' يوم'] } },
 ];
 
+// 🏅 prestationerna (kapitel 2): id och poäng här och i js/core/gamecenter.js (PRESTATIONER), texterna i app/gc-prestationer.json
+// { "<id>": { "<locale>": [namn ≤ 40, beskrivning ≤ 100] } }. Summan av poängen får vara högst 1000.
+const APPDIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const POANG = { forsta: 10, miljon: 50, hk: 100, tia: 100, husdjur: 20, framtid: 50, nova: 75, samlare: 100, kapitel2: 100 };
+const REF = { forsta: 'Första telefonen', miljon: 'Miljonklubben', hk: 'Huvudkontoret', tia: 'Perfekt tia', husdjur: 'Kontorsdjuret', framtid: 'Första framtidsmålet', nova: 'Slå Nova AI', samlare: 'Framtidssamlaren', kapitel2: 'Kapitel 2 klart' };
+const PTEXT = fs.existsSync(path.join(APPDIR, 'gc-prestationer.json')) ? JSON.parse(fs.readFileSync(path.join(APPDIR, 'gc-prestationer.json'), 'utf8')) : {};
+const PRESTATIONER = KONSOL ? [] : Object.keys(POANG).map((id) => ({ id: PREFIX + 'pres.' + id, kort: id, poang: POANG[id], ref: REF[id], texter: PTEXT[id] || {} }));
+
 async function detalj() { return (await tyst404(call('GET', `/v1/apps/${APP}/gameCenterDetail`)))?.data || null; }
 async function formagan(skapa) {
   const bid = (await call('GET', `/v1/bundleIds?filter[identifier]=${BUNDLE}&limit=5`)).data.find((b) => b.attributes.identifier === BUNDLE);
@@ -89,6 +102,52 @@ if (cmd === 'lista' || cmd === 'allt') {
     console.log(`${L.id}: ${lb.attributes.defaultFormatter} ${lb.attributes.scoreSortType} · ${nu.length} språk · ${lb.attributes.archived ? 'arkiverad' : 'aktiv'}`);
   }
 }
+if (cmd === 'prestationer') {
+  const gd = await detalj(); if (!gd) throw new Error('Game Center är inte påslaget – kör allt först');
+  const finns = await alla(`/v1/gameCenterDetails/${gd.id}/gameCenterAchievements?limit=200`);
+  for (const p of PRESTATIONER) {
+    let a = finns.find((x) => x.attributes.vendorIdentifier === p.id);
+    if (!a) { a = (await call('POST', '/v1/gameCenterAchievements', { data: { type: 'gameCenterAchievements', attributes: { referenceName: p.ref, vendorIdentifier: p.id, points: p.poang, showBeforeEarned: true, repeatable: false }, relationships: { gameCenterDetail: rel('gameCenterDetails', gd.id) } } })).data; console.log(`+ prestation ${p.id} (${a.id})`); }
+    const loc = await alla(`/v1/gameCenterAchievements/${a.id}/localizations?limit=50`);
+    for (const [locale, [name, besk]] of Object.entries(p.texter)) {
+      if (name.length > 40 || besk.length > 100) { console.log(`  ✗ ${locale}: för lång text`); continue; }
+      const f = loc.find((x) => x.attributes.locale === locale), at = { name, beforeEarnedDescription: besk, afterEarnedDescription: besk };
+      try {
+        if (f) { if (f.attributes.name !== name || f.attributes.beforeEarnedDescription !== besk) { await call('PATCH', `/v1/gameCenterAchievementLocalizations/${f.id}`, { data: { type: 'gameCenterAchievementLocalizations', id: f.id, attributes: at } }); console.log(`  ~ ${locale}`); } continue; }
+        await call('POST', '/v1/gameCenterAchievementLocalizations', { data: { type: 'gameCenterAchievementLocalizations', attributes: { locale, ...at }, relationships: { gameCenterAchievement: rel('gameCenterAchievements', a.id) } } });
+        console.log(`  + ${locale}: ${name}`);
+      } catch (e) { console.log(`  ✗ ${locale}: ${e.message.slice(0, 200)}`); }
+    }
+    console.log(`${p.id}: ${p.poang} p · ${Object.keys(p.texter).length} språk`);
+  }
+}
+if (cmd === 'prestationsbilder') {
+  const mapp = process.argv[3] && !process.argv[3].startsWith('--') ? process.argv[3] : path.join(APPDIR, 'store', 'gamecenter'), OM = process.argv.includes('--om');
+  const gd = await detalj(); if (!gd) throw new Error('Game Center är inte påslaget');
+  const finns = await alla(`/v1/gameCenterDetails/${gd.id}/gameCenterAchievements?limit=200`);
+  let nya = 0, klara = 0;
+  for (const p of PRESTATIONER) {
+    const a = finns.find((x) => x.attributes.vendorIdentifier === p.id), fil = path.join(mapp, p.kort + '.png');
+    if (!a || !fs.existsSync(fil)) { console.log(`✗ ${p.id}: ${a ? 'bild saknas ' + fil : 'finns inte – kör prestationer'}`); process.exitCode = 1; continue; }
+    const buf = fs.readFileSync(fil);
+    for (const l of await alla(`/v1/gameCenterAchievements/${a.id}/localizations?limit=50`)) {
+      try {
+        const g = (await tyst404(call('GET', `/v1/gameCenterAchievementLocalizations/${l.id}/gameCenterAchievementImage`)))?.data;
+        if (g && !OM && ['COMPLETE', 'UPLOAD_COMPLETE'].includes(g.attributes?.assetDeliveryState?.state)) { klara++; continue; }
+        if (g) await call('DELETE', `/v1/gameCenterAchievementImages/${g.id}`);
+        const res = (await call('POST', '/v1/gameCenterAchievementImages', { data: { type: 'gameCenterAchievementImages', attributes: { fileName: path.basename(fil), fileSize: buf.length }, relationships: { gameCenterAchievementLocalization: rel('gameCenterAchievementLocalizations', l.id) } } })).data;
+        for (const op of res.attributes.uploadOperations) {
+          const r = await fetch(op.url, { method: op.method, headers: Object.fromEntries(op.requestHeaders.map((x) => [x.name, x.value])), body: buf.subarray(op.offset, op.offset + op.length) });
+          if (!r.ok) throw new Error(`uppladdning ${r.status}`);
+        }
+        await call('PATCH', `/v1/gameCenterAchievementImages/${res.id}`, { data: { type: 'gameCenterAchievementImages', id: res.id, attributes: { uploaded: true } } });
+        nya++;
+      } catch (e) { console.log(`  ✗ ${p.kort} ${l.attributes.locale}: ${e.message.slice(0, 200)}`); process.exitCode = 1; }
+    }
+    console.log(`${p.id}: bilder klara`);
+  }
+  console.log(`bilder: ${nya} uppladdade, ${klara} fanns redan`);
+}
 if (cmd === 'version') {
   const v = process.argv[3]; if (!v) throw new Error('version <v>');
   const ver = (await call('GET', `/v1/apps/${APP}/appStoreVersions?filter[versionString]=${v}&filter[platform]=IOS&limit=5`)).data[0];
@@ -117,6 +176,18 @@ if (cmd === 'skicka') {
     console.log(`  ${lb.attributes.vendorIdentifier}: version ${v?.attributes.version} ${v?.attributes.state}`);
     if (!sub || !v || !['PREPARE_FOR_SUBMISSION', 'READY_FOR_REVIEW', 'DEVELOPER_REJECTED', 'REJECTED'].includes(v.attributes.state)) continue;
     try { await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', sub), gameCenterLeaderboardVersion: rel('gameCenterLeaderboardVersions', v.id) } } }); console.log('  + i inskicket'); }
+    catch (e) { console.log(`  ! ${e.message.replace(/\s+/g, ' ').slice(0, 250)}`); }
+  }
+  // 🏅 prestationerna (kapitel 2) på samma sätt: deras v2-versioner i inskicket
+  let av2 = [];
+  try { av2 = gd ? await alla(`/v1/gameCenterDetails/${gd.id}/gameCenterAchievementsV2?limit=200`) : []; } catch (e) { console.log(`  (prestationer v2: ${e.message.slice(0, 160)})`); }
+  for (const a of av2) {
+    let vs = [];
+    try { vs = await alla(`/v2/gameCenterAchievements/${a.id}/versions?limit=50`); } catch (e) { console.log(`  ! ${a.attributes.vendorIdentifier}: ${e.message.slice(0, 160)}`); continue; }
+    const v = vs.sort((x, y) => (y.attributes.version || 0) - (x.attributes.version || 0))[0];
+    console.log(`  ${a.attributes.vendorIdentifier}: version ${v?.attributes.version} ${v?.attributes.state}`);
+    if (!sub || !v || !['PREPARE_FOR_SUBMISSION', 'READY_FOR_REVIEW', 'DEVELOPER_REJECTED', 'REJECTED'].includes(v.attributes.state)) continue;
+    try { await call('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: rel('reviewSubmissions', sub), gameCenterAchievementVersion: rel('gameCenterAchievementVersions', v.id) } } }); console.log('  + i inskicket'); }
     catch (e) { console.log(`  ! ${e.message.replace(/\s+/g, ' ').slice(0, 250)}`); }
   }
 }

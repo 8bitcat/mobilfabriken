@@ -7,6 +7,8 @@ import { intakt, signal, nyhet, arKonsolSpel } from './spel.js';
 import { kr } from './bas.js';
 import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
+import { F_VERKTYG, FRAMTIDSYTOR, framtidsytorAntal } from '../data/framtid.js';
+import { geFramtidsyta, slagit } from './framtid.js';
 
 const salda = (G) => G.bolag.totaltSalda;
 // en produkts sålda per vecka under de senaste n kalenderveckorna – en nedlagd telefon räknas bara
@@ -54,7 +56,19 @@ export const MAL = [
   { nr: 26, text: $t('SÄLJ I HELA VÄRLDEN'), belopp: 25_000_000, klart: (G) => G.marknad.regioner.length >= 4 },
   { nr: 27, text: $t('FORSKA FRAM 100 TEKNIKER'), belopp: 40_000_000, klart: (G) => G.forskning.klara.length >= 100 },
   { nr: 28, text: $t('FLYTTA TILL ETT HUVUDKONTOR'), belopp: 100_000_000, klart: (G) => G.kontor.niva === 'hk' },
+  // 🚀 KAPITEL 2 – FRAMTIDSMÅLEN (0.21.0): efter huvudkontoret, 2027–2035. yta = framtidsytan målet ger (data/framtid.js).
+  { nr: 29, framtid: true, text: $t('FORSKA FRAM EN FRAMTIDSTEKNIK'), belopp: 150_000_000, klart: (G) => G.forskning.klara.some((id) => (NOD[id]?.ar || 0) >= 2027 && NOD[id]?.linje === 'telefon') },
+  { nr: 30, framtid: true, text: $t('LANSERA EN TELEFON MED 6G'), belopp: 200_000_000, yta: 'plasma', klart: (G) => G.produkter.some((p) => ['6g', '6gsat'].includes(p.design?.val?.nat)) },
+  { nr: 31, framtid: true, text: $t('FÅ HÖGRE BETYG ÄN NOVA AI'), belopp: 250_000_000, klart: (G) => slagit(G, 'nova') },
+  { nr: 32, framtid: true, text: $t('HA 5 EGNA BUTIKER'), belopp: 300_000_000, yta: 'aurora', klart: (G) => (G.butiker || []).length >= 5 },
+  { nr: 33, framtid: true, text: $t('FÅ MINST 9,5 I BETYG'), belopp: 400_000_000, klart: (G) => G.bolag.bastaBetyg >= 9.5 },
+  { nr: 34, framtid: true, text: $t('FORSKA FRAM KVANTCHIPET'), belopp: 500_000_000, yta: 'obsidian', klart: (G) => G.forskning.klara.includes('del-chip-kvant') },
+  { nr: 35, framtid: true, text: $t('SÄLJ 20 MILJONER ENHETER'), belopp: 700_000_000, klart: (G) => salda(G) >= 20_000_000 },
+  { nr: 36, framtid: true, text: $t('LANSERA EN TELEFON MED HOLOGRAFISK SKÄRM'), belopp: 1_000_000_000, yta: 'parlemor', klart: (G) => G.produkter.some((p) => p.design?.val?.skarmteknik === 'holo') },
+  { nr: 37, framtid: true, text: $t('FORSKA FRAM FRAMTIDENS FEM VERKTYG'), belopp: 1_500_000_000, yta: 'nebulosa', klart: (G) => F_VERKTYG.every((v) => G.forskning.klara.includes('tverk-' + v.id)) },
+  { nr: 38, framtid: true, text: $t('FÅ HÖGRE BETYG ÄN ZENIT'), belopp: 3_000_000_000, yta: 'kvarts', klart: (G) => slagit(G, 'zenit') },
 ];
+export const GRUNDMAL = 28;   // mål 1–28 (förlagans trappa); telefonspelets 29–38 är kapitel 2
 // Konsolspelets 28 mål (1982 →): samma trappa som telefonernas, med studios, spel och telefonavdelningen.
 const konsoler = (G) => G.produkter.filter((p) => p.design.linje === 'konsol');
 const slappta = (G) => (G.k?.spel || []).filter((s) => s.status === 'ute' || s.status === 'slut');
@@ -101,10 +115,20 @@ export const marknadsandel = (G) => (arKonsolSpel(G) ? kAndel(G) : andel(G));
 
 // mål klaras i ordning (förlagan visar ett i taget) – men flera kan bockas av samma dag
 export function kollaMal(G) {
-  for (let i = 0; i < 28; i++) {
+  const ML = malLista(G);
+  for (let i = 0; i < ML.length; i++) {
     const m = nastaMal(G); if (!m || !m.klart(G)) return;
     G.mal.klara.push(m.nr);
     intakt(G, m.belopp, 'mal');
+    if (m.framtid) {
+      // 🚀 kapitel 2: framtidsmålet (29–38) – räknas för sig, och några ger en framtidsyta
+      const yta = m.yta ? geFramtidsyta(G, m.yta) : '';
+      nyhet(G, 'DU', $t`FRAMTIDSMÅL ${m.nr - GRUNDMAL} AV ${ML.length - GRUNDMAL} KLART: ${m.text}. BELÖNING ${kr(m.belopp)}.`);
+      signal(G, 'mal', { nr: m.nr, framtid: true, av: ML.length - GRUNDMAL, text: m.text, belopp: m.belopp, yta, konfetti: true, ljud: 'mal' });
+      globalThis.stats8?.h('f_mal:' + m.nr);
+      if (m.nr === ML[ML.length - 1].nr) signal(G, 'stor', { rubrik: $t('KAPITEL 2 KLART!'), text: $t('ALLA TIO FRAMTIDSMÅL ÄR KLARA. DITT BOLAG ÄGER FRAMTIDEN.'), konfetti: true, ljud: 'mal' });
+      continue;
+    }
     nyhet(G, 'DU', $t`MÅL ${m.nr} AV 28 KLART: ${m.text}. BELÖNING ${kr(m.belopp)}.`);
     signal(G, 'mal', { nr: m.nr, text: m.text, belopp: m.belopp, konfetti: true, ljud: 'mal' });
   }
@@ -120,7 +144,14 @@ export const UTMARKELSER = [
   { id: 'labb', namn: $t('LABBRÅTTAN'), text: $t('FORSKA FRAM 50 TEKNIKER'), klart: (G) => G.forskning.klara.length >= 50 },
   { id: 'allt', namn: $t('ALLT VETANDE'), text: $t('FORSKA FRAM ALLA 144 TEKNIKER'), klart: (G) => G.forskning.klara.length >= 144 },
   { id: 'fem', namn: $t('FAMILJEN'), text: $t('LANSERA FEM OLIKA SORTERS ENHETER'), klart: (G) => G.bolag.enhetstyper.length >= 5 },
+  // 🚀 kapitel 2 (0.21.0)
+  { id: 'husdjur', namn: $t('KONTORSDJURET'), text: $t('SKAFFA ETT HUSDJUR TILL KONTORET'), klart: (G) => harHusdjur(G) },
+  { id: 'kapitel2', namn: $t('FRAMTIDENS BOLAG'), text: $t('KLARA ALLA TIO FRAMTIDSMÅL'), klart: (G) => G.mal.klara.includes(38) },
+  { id: 'samlare', namn: $t('FRAMTIDSSAMLAREN'), text: $t('SAMLA ALLA SEX FRAMTIDSYTOR'), klart: (G) => framtidsytorAntal(G) >= FRAMTIDSYTOR.length },
 ];
+// ett husdjur någonstans i kontoret eller i förrådet (data/katalog.js, djur: true)
+const DJUR = new Set(['kontorskatt', 'kontorshund', 'akvarium', 'robothund', 'holokatt']);
+export const harHusdjur = (G) => [...(G.kontor?.golv || []), ...(G.kontor?.forrad || [])].some((id) => DJUR.has(id));
 export const K_UTMARKELSER = [
   { id: 'pang', namn: $t('PANG!'), text: $t('LANSERA DIN FÖRSTA KONSOL'), klart: (G) => konsoler(G).length >= 1 },
   { id: 'tusen', namn: $t('TUSENKLUBBEN'), text: $t('SÄLJ 1 000 KONSOLER'), klart: (G) => G.bolag.totaltSalda >= 1000 },

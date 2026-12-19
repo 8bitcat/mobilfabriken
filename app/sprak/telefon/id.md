@@ -41,7 +41,7 @@ Tantangan harian memberi uang dan poin riset. Naiki papan peringkat Game Center:
 
 Main dalam 15 bahasa: Indonesia, Inggris, Swedia, Spanyol, Jerman, Prancis, Polandia, Italia, Portugis, Belanda, Norwegia, Denmark, Turki, Vietnam, dan Arab.
 
-Grafis pixel art, pemandu bernama Mio yang menunjukkan caranya, 28 target, hadiah harian, dan museum berisi semua ponsel yang pernah kamu buat. Tanpa akun dan tanpa iklan. Game tersimpan di perangkatmu dan bisa dimainkan offline. Pembelian opsional di toko: investor, paket riset, Paket Emas, Pendukung, dan Paket pemula.
+Grafis pixel art, pemandu bernama Mio yang menunjukkan caranya, 38 target, hadiah harian, dan museum berisi semua ponsel yang pernah kamu buat. Tanpa akun dan tanpa iklan. Game tersimpan di perangkatmu dan bisa dimainkan offline. Pembelian opsional di toko: investor, paket riset, Paket Emas, Pendukung, dan Paket pemula.
 ```
 
 **Keywords** (max 100, commas without spaces)
@@ -51,5 +51,12 @@ simulator,hp,handphone,pengusaha,startup,pixel,retro,strategi,penemu,teknologi,p
 
 **What's New** (max 500)
 ```
-Papan peringkat Game Center: berlomba meraih nilai ulasan terbaik, ponsel terjual terbanyak, dan tercepat ke kantor pusat. Tantangan harian: tugas baru setiap hari dengan hadiah uang dan poin riset. Toko sendiri di sembilan kota, dengan antrean di depan pintu saat hari peluncuran. Pilih pemasok, hadapi CEO saingan dalam duel, dan riset sampai 2035: layar gulung, 6G, dan chip kuantum. Tonton iklan TV ponselmu setelah acara. Tombol lebih besar, kantor lebih hidup, dan Paket pemula baru.
+MASA DEPAN – BAB 2
+• Sepuluh target masa depan baru setelah kantor pusat, 2027–2035
+• Tiga saingan baru: NOVA AI, ORBITA, dan ZENITH
+• Enam finish masa depan untuk dikoleksi – dan satu rahasia
+• Hewan kantor: kucing, anjing, akuarium, anjing robot, dan kucing hologram
+• Event dunia, alat, dan fitur baru di riset
+• Pencapaian di Game Center
+• Pembelian baru: Paket Masa Depan
 ```

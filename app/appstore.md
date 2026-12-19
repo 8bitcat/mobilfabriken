@@ -85,7 +85,7 @@ Dagens utmaning ger pengar och forskningspoäng. Klättra på topplistorna i Gam
 
 Spela på 15 språk: svenska, engelska, spanska, tyska, franska, polska, italienska, portugisiska, nederländska, norska, danska, indonesiska, turkiska, vietnamesiska och arabiska.
 
-Pixelgrafik, guiden Mio som visar vägen, 28 mål, gåvor varje dag och ett museum med alla dina telefoner. Inga konton och ingen reklam. Spelet sparas på din enhet och fungerar utan internet. Frivilliga köp i butiken: investerare, forskningspaket, Guldpaketet, Supporter och Startpaketet.
+Pixelgrafik, guiden Mio som visar vägen, 38 mål, gåvor varje dag och ett museum med alla dina telefoner. Inga konton och ingen reklam. Spelet sparas på din enhet och fungerar utan internet. Frivilliga köp i butiken: investerare, forskningspaket, Guldpaketet, Supporter och Startpaketet.
 ```
 
 **Keywords** (högst 100 tecken, kommatecken utan mellanslag)
@@ -95,7 +95,14 @@ mobiltelefon,smartphone,telefon,företag,ekonomi,startup,strategi,pixel,retro,up
 
 **What's New** (högst 500 tecken)
 ```
-Topplistor i Game Center: tävla om bästa betyget, flest sålda telefoner och snabbast till huvudkontoret. Dagens utmaning: ett nytt uppdrag varje dag med pengar och forskningspoäng som belöning. Egna butiker i nio städer, med kö utanför på lanseringsdagen. Välj leverantör, möt rivalernas vd:ar i dueller och forska ända till 2035: rullbara skärmar, 6G och kvantchip. Se reklamfilmen för din telefon efter showen. Större knappar, ett livligare kontor och ett nytt Startpaket.
+FRAMTIDEN – KAPITEL 2
+• Tio nya framtidsmål efter huvudkontoret, 2027–2035
+• Tre nya rivaler: NOVA AI, ORBITA och ZENIT
+• Sex framtidsytor att samla – och en hemlig
+• Husdjur i kontoret: katt, hund, akvarium, robothund och holokatt
+• Nya världshändelser, verktyg och funktioner i forskningen
+• Prestationer i Game Center
+• Nytt köp: Framtidspaketet
 ```
 
 **Support URL**

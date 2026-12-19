@@ -12,7 +12,9 @@
 //   POST /handelse     {bid, hemlig, typ, namn, betyg, pris, ar}   en lansering; kompisarna får en notis
 //   POST /kompisar     {bid, hemlig}                       kompisarnas bolag med status och senaste händelser
 //   POST /ta-bort      {bid, hemlig, kompis}
-//   POST /skicka       {hemlig, app?, texter, titlar?, lank?}   (ADMIN_HEMLIG) notis till alla, på var och ens språk
+//   POST /skicka       {hemlig, app?, texter, titlar?, lank?, inaktivDagar?, aktivDagar?}   (ADMIN_HEMLIG) notis till alla, på var och ens språk
+//                      inaktivDagar = bara de som inte öppnat appen på så många dagar (pushkodens t = senaste start),
+//                      aktivDagar = bara de som öppnat den inom så många dagar (kapitel 2, 0.21.0: «Ny värld öppen!» till de som slutat)
 //   GET  /k/<kod>      sida som öppnar appen med kompiskoden (annars App Store)
 //   GET  /                                                  {ok, telefoner, bolag}
 //
@@ -201,6 +203,9 @@ export default {
         const s = await env.EMP.list({ prefix: app ? `tok:${app}:` : 'tok:', cursor });
         for (const k of s.keys) {
           const [, a, token] = k.name.split(':'), sp = k.metadata?.sprak || 'en';
+          const sedan = k.metadata?.t ? (Date.now() - Date.parse(k.metadata.t + ':00Z')) / 864e5 : 9999;
+          if (b.inaktivDagar && sedan < +b.inaktivDagar) continue;
+          if (b.aktivDagar && sedan >= +b.aktivDagar) continue;
           const body = texter[sp] || texter.en || texter.sv; if (!body || !APPAR[a]) continue;
           const r = await skicka(env, a, token, body, titlar[sp] || titlar.en || APPAR[a].namn, b.lank ? { lank: ren(b.lank, 20) } : {});
           if (r.status === 200) ok++; else fel++;

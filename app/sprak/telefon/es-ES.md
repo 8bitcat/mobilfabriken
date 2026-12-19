@@ -41,7 +41,7 @@ El reto diario te da dinero y puntos de investigación. Sube en las clasificacio
 
 Juega en 15 idiomas: español, inglés, sueco, alemán, francés, polaco, italiano, portugués, neerlandés, noruego, danés, indonesio, turco, vietnamita y árabe.
 
-Pixel art, una guía llamada Mio que te lo enseña todo, 28 objetivos, regalos diarios y un museo con todos los móviles que has creado. Sin cuentas y sin anuncios. La partida se guarda en tu dispositivo y funciona sin conexión. Compras opcionales en la tienda: inversores, packs de ciencia, el Pack de oro, Mecenas y el Pack de inicio.
+Pixel art, una guía llamada Mio que te lo enseña todo, 38 objetivos, regalos diarios y un museo con todos los móviles que has creado. Sin cuentas y sin anuncios. La partida se guarda en tu dispositivo y funciona sin conexión. Compras opcionales en la tienda: inversores, packs de ciencia, el Pack de oro, Mecenas y el Pack de inicio.
 ```
 
 **Keywords** (max 100, commas without spaces)
@@ -51,5 +51,12 @@ magnate,negocios,teléfono,celular,pixel,retro,estrategia,inventor,tecnología,g
 
 **What's New** (max 500)
 ```
-Clasificaciones en Game Center: mejor nota de la crítica, más móviles vendidos y llegada más rápida a la sede. Reto diario: una misión nueva cada día con dinero y puntos de investigación de premio. Tiendas propias en nueve ciudades, con cola el día del lanzamiento. Elige proveedor, reta en duelo a los CEO rivales e investiga hasta 2035: pantallas enrollables, 6G y chips cuánticos. Mira el anuncio de tu móvil tras el evento. Botones más grandes, una oficina con más vida y el nuevo Pack de inicio.
+EL FUTURO – CAPÍTULO 2
+• Diez nuevos objetivos de futuro tras la sede central, 2027–2035
+• Tres nuevos rivales: NOVA AI, ORBITA y ZENITH
+• Seis acabados del futuro para coleccionar – y uno secreto
+• Mascotas en la oficina: gato, perro, acuario, perro robot y gato holográfico
+• Nuevos eventos mundiales, herramientas y funciones en la investigación
+• Logros en Game Center
+• Nueva compra: Pack del futuro
 ```

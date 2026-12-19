@@ -6,6 +6,14 @@ import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
 
 export const NYTT = [
+  // 0.21.0 (Carl 19 dec via tornet: expansion E1–E6): kapitel 2 i telefonspelet
+  ...(APPLAGE !== 'konsol' ? [{ v: '0.21.0', rubrik: $t('FRAMTIDEN – KAPITEL 2'), rader: [
+    $t('TIO FRAMTIDSMÅL EFTER HUVUDKONTORET, 2027–2035'),
+    $t('TRE NYA RIVALER: NOVA AI, ORBITA OCH ZENIT'),
+    $t('SEX FRAMTIDSYTOR ATT SAMLA – OCH EN HEMLIG'),
+    $t('HUSDJUR I KONTORET (BYGG → TRIVSEL)'),
+    $t('NYA HÄNDELSER, VERKTYG OCH FUNKTIONER I FORSKNINGEN'),
+  ] }] : []),
   // 0.20.0 (Carl 18 dec: «Ja, lägg in kontor-1»): kontorsslingan i telefonspelet
   ...(APPLAGE !== 'konsol' ? [{ v: '0.20.0', rubrik: $t('LJUD FRÅN KONTORET'), rader: [
     $t('TANGENTBORD, TELEFONER OCH SKRIVARE HÖRS LÅGT I KONTORET'),

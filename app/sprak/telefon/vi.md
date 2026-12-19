@@ -41,7 +41,7 @@ Thử thách hôm nay mang về tiền và điểm nghiên cứu. Leo bảng x�
 
 Chơi bằng 15 ngôn ngữ: tiếng Việt, tiếng Anh, tiếng Thụy Điển, tiếng Tây Ban Nha, tiếng Đức, tiếng Pháp, tiếng Ba Lan, tiếng Ý, tiếng Bồ Đào Nha, tiếng Hà Lan, tiếng Na Uy, tiếng Đan Mạch, tiếng Indonesia, tiếng Thổ Nhĩ Kỳ và tiếng Ả Rập.
 
-Đồ họa pixel, hướng dẫn viên Mio chỉ đường cho bạn, 28 mục tiêu, quà mỗi ngày và một bảo tàng trưng bày mọi chiếc điện thoại bạn đã làm. Không tài khoản, không quảng cáo. Trò chơi lưu trên thiết bị của bạn và chơi được khi không có mạng. Mua tùy chọn trong cửa hàng: nhà đầu tư, gói nghiên cứu, Gói vàng, Người ủng hộ và Gói khởi đầu.
+Đồ họa pixel, hướng dẫn viên Mio chỉ đường cho bạn, 38 mục tiêu, quà mỗi ngày và một bảo tàng trưng bày mọi chiếc điện thoại bạn đã làm. Không tài khoản, không quảng cáo. Trò chơi lưu trên thiết bị của bạn và chơi được khi không có mạng. Mua tùy chọn trong cửa hàng: nhà đầu tư, gói nghiên cứu, Gói vàng, Người ủng hộ và Gói khởi đầu.
 ```
 
 **Keywords** (max 100, commas without spaces)
@@ -51,5 +51,12 @@ Chơi bằng 15 ngôn ngữ: tiếng Việt, tiếng Anh, tiếng Thụy Điển
 
 **What's New** (max 500)
 ```
-Bảng xếp hạng Game Center: đua điểm đánh giá cao nhất, bán nhiều điện thoại nhất và lên trụ sở chính nhanh nhất. Thử thách hôm nay: mỗi ngày một nhiệm vụ mới, thưởng tiền và điểm nghiên cứu. Cửa hàng riêng ở chín thành phố, với dòng người xếp hàng trước cửa vào ngày ra mắt. Chọn nhà cung cấp, song đấu với các CEO đối thủ và nghiên cứu đến năm 2035: màn hình cuộn, 6G và chip lượng tử. Xem quảng cáo TV cho điện thoại của bạn sau sự kiện. Nút to hơn, văn phòng sinh động hơn và Gói khởi đầu mới.
+TƯƠNG LAI – CHƯƠNG 2
+• Mười mục tiêu tương lai mới sau trụ sở chính, 2027–2035
+• Ba đối thủ mới: NOVA AI, ORBITA và ZENITH
+• Sáu bề mặt tương lai để sưu tầm – và một bề mặt bí mật
+• Thú cưng văn phòng: mèo, chó, bể cá, chó robot và mèo hologram
+• Sự kiện thế giới, công cụ và tính năng mới trong nghiên cứu
+• Thành tích trong Game Center
+• Mua mới: Gói tương lai
 ```

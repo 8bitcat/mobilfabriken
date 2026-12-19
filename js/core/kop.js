@@ -17,6 +17,8 @@ import { arAv } from '../sim/bas.js';
 import { prisniva, arKonsolSpel } from '../sim/spel.js';
 import { APPLAGE } from './applage.js';
 import { studioKontakt } from '../sim/konsol.js';
+import { FRAMTIDSYTOR } from '../data/framtid.js';
+import { kollaSamling } from '../sim/framtid.js';
 
 // produkt-id följer appen: Smartphone Empire io.eightbitcat.mobilfabriken.*, Console Empire io.eightbitcat.consoleempire.*
 const SKU = APPLAGE === 'konsol' ? 'io.eightbitcat.consoleempire.' : 'io.eightbitcat.mobilfabriken.';
@@ -33,7 +35,10 @@ export const PRODUKTER = [
   // (★★★★–★★★★★) väljer din konsol i stället för rivalens, och spelutvecklarnas pågående spel blir klart på halva
   // tiden som är kvar. Syns där den hjälper: STUDIOS och butikens översta rad (dold bland korten).
   { id: 'studiokontakt', sku: SKU + 'studiokontakt', typ: 'studio', ikon: 'kassett', namn: $t('STUDIOKONTAKT'), text: $t('NÄSTA STORA STUDIO VÄLJER DIG · EGET SPEL KLART FORTARE'), dold: true, bara: 'konsol' },
-].filter((p) => !p.bara || p.bara === APPLAGE);
+  // 🚀 FRAMTIDSPAKETET (kapitel 2, 0.21.0, app 1.5): engångsköp som Guldpaketet – alla sex framtidsytor i alla bolag, för
+  // alltid (och därmed samlarpriset). Syns överst i butiken från 2027, på de låsta framtidsytorna i designern och i GÅVOR.
+  { id: 'framtid', sku: SKU + 'framtid', typ: 'framtid', ikon: 'stjarna', namn: $t('FRAMTIDSPAKETET'), text: $t('ALLA SEX FRAMTIDSYTOR I ALLA BOLAG'), dold: true, bara: 'telefon' },
+].filter((p) => !p.bara || p.bara === APPLAGE || (p.bara === 'telefon' && !APPLAGE));
 export const arForbruk = (p) => p.typ === 'pengar' || p.typ === 'fp' || p.typ === 'start' || p.typ === 'studio';
 
 // belopp i bolaget som är öppet (visas i butiken före köpet och ges vid köpet)
@@ -55,6 +60,7 @@ const tvatta = (p) => ({
   tx: Array.isArray(p?.tx) ? p.tx.filter((t) => typeof t === 'string' && t).slice(-300) : [],
   guld: !!p?.guld,
   supporter: !!p?.supporter,
+  framtid: !!p?.framtid,
   vantar: Array.isArray(p?.vantar) ? p.vantar.filter((id) => PRODUKTER.some((x) => x.id === id && arForbruk(x))).slice(0, 20) : [],
   logg: Array.isArray(p?.logg) ? p.logg.slice(-100) : [],
 });
@@ -68,14 +74,16 @@ function las() {
 function spara() { try { localStorage.setItem(KEY, JSON.stringify(las())); } catch { /* fullt */ } }
 export const agerGuld = () => las().guld;
 export const arSupporter = () => las().supporter;
+export const agerFramtid = () => las().framtid;
 export const kopLage = () => JSON.parse(JSON.stringify(las()));   // (tester)
-export const ager = (p) => (p.typ === 'guld' && las().guld) || (p.typ === 'supporter' && las().supporter);
+export const ager = (p) => (p.typ === 'guld' && las().guld) || (p.typ === 'supporter' && las().supporter) || (p.typ === 'framtid' && las().framtid);
 
 // det köpta i ett bolag: guldytorna in i G.legendariska och köp som väntat på ett öppet bolag
 export function kopIBolaget(G) {
   if (!G) return;
   const st = las();
   if (st.guld) for (const l of LEGENDARISKA) if (!G.legendariska.includes(l.id)) G.legendariska.push(l.id);
+  if (st.framtid && G.lage !== 'konsol') { for (const y of FRAMTIDSYTOR) if (!G.legendariska.includes(y.id)) G.legendariska.push(y.id); kollaSamling(G); }
   if (st.vantar.length) { for (const id of st.vantar.splice(0)) ge(G, PRODUKTER.find((p) => p.id === id)); spara(); }
 }
 // ger en förbrukningsvara i bolaget; returnerar texten som visas
@@ -114,6 +122,9 @@ const belopp = {}, valuta = {};   // 📊 p1: sku → pris som tal och valutakod
 // 📊 händelsens namn: kop:<produkt>:<pris>:<valuta> (stats8 tar bara a–z, 0–9 och _:.-)
 const kopNamn = (forst, p) => (forst + ':' + p.id + (belopp[p.sku] != null ? ':' + belopp[p.sku].toFixed(2) : '') + (valuta[p.sku] ? ':' + valuta[p.sku].replace(/[^a-z]/g, '') : '')).slice(0, 40);
 export const prisFor = (p) => priser?.[p.sku] || '';
+// köpet kan visas som erbjudande: Apple har gett ett pris (köpet är godkänt, eller sandlådan i TestFlight/App Review) eller ?butiktest.
+// Framtidspaketet kommer med självuppdateringen 0.21.0 innan Apple har godkänt köpet – då syns det inte än.
+export const saljs = (p) => !!p && (!!prisFor(p) || butikTest);
 export async function hamtaPriser() {
   const P = plugin();
   if (!P) return null;
@@ -133,6 +144,7 @@ export function bokfor(A, tx) {
   if (tx.revocationDate) {   // återbetalt: engångsköpet tas bort (förbrukat rörs inte)
     if (p.typ === 'guld') st.guld = false;
     if (p.typ === 'supporter') st.supporter = false;
+    if (p.typ === 'framtid') st.framtid = false;
     spara();
     return null;
   }
@@ -142,6 +154,7 @@ export function bokfor(A, tx) {
   if (p.typ === 'start') skrivStart({ kopt: true });
   if (p.typ === 'guld') st.guld = true;
   else if (p.typ === 'supporter') st.supporter = true;
+  else if (p.typ === 'framtid') st.framtid = true;
   else if (A?.G) varde = ge(A.G, p);
   else st.vantar.push(p.id);
   if (A?.G) { kopIBolaget(A.G); A.spara?.(); }
@@ -172,6 +185,7 @@ export async function kopa(A, p) {
 export function tackText({ p, varde }) {
   if (p.typ === 'guld') return $t('GULDYTORNA FINNS NU I DESIGNERN – TACK!');
   if (p.typ === 'supporter') return $t('TACK FÖR STÖDET! TRYCK 8× IGEN FÖR 16×.');
+  if (p.typ === 'framtid') return $t('FRAMTIDSYTORNA FINNS NU I DESIGNERN – TACK!');
   if (p.typ === 'fp') return varde ? $t`+${varde} FP – TACK!` : $t('TACK! FORSKNINGEN KOMMER NÄR DU ÖPPNAR ETT BOLAG.');
   if (p.typ === 'studio') return varde ? $t`${varde} – TACK!` : $t('TACK! KONTAKTEN KOMMER NÄR DU ÖPPNAR ETT BOLAG.');
   if (p.typ === 'start') return varde !== '' ? $t('STARTPAKETET LIGGER I BOLAGET – TACK!') : $t('TACK! STARTPAKETET KOMMER NÄR DU ÖPPNAR ETT BOLAG.');
@@ -191,6 +205,7 @@ export async function aterstall(A, { tyst = false } = {}) {
       if (!p || tx.revocationDate) continue;
       if (p.typ === 'guld' && !st.guld) { st.guld = true; n++; }
       if (p.typ === 'supporter' && !st.supporter) { st.supporter = true; n++; }
+      if (p.typ === 'framtid' && !st.framtid) { st.framtid = true; n++; }
     }
     if (n) { spara(); if (A?.G) kopIBolaget(A.G); }
     return { n, text: n ? $t`${n} KÖP ÅTERSTÄLLDA.` : $t('ALLT DU KÖPT FINNS REDAN HÄR.') };

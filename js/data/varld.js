@@ -1,5 +1,6 @@
 // Världen runt bolaget: rivalerna, världshändelserna, kampanjerna, regionerna, kontorsnivåerna och namnen.
 import { $t } from '../core/i18n.js';
+import { F_HANDELSER, F_VERKTYG, FRAMTIDSRIVALER } from './framtid.js';
 
 // Förlagans nio rivaler (parodierna behålls). offset = hur mycket bättre/sämre än marknadssnittet de brukar
 // vara, prisF = pris jämfört med rimligt pris, dag = ungefärlig lanseringsdag på året (0 = 1 jan).
@@ -14,6 +15,10 @@ export const RIVALER = [
   { id: 'htk', bolag: $t('HIKO'), modell: $t('WISH'), offset: -0.3, prisF: 1.02, dag: 274, farg: 0x45b964, ikon: 'htk', karaktar: $t('MITTEMELLAN') },
   { id: 'motorolla', bolag: $t('VEKTOR'), modell: $t('SLIM X'), offset: 0, prisF: 0.92, dag: 308, farg: 0xe8484e, ikon: 'motorolla', karaktar: $t('TUNN OCH BILLIG – PRISPRESSAREN') },
 ];
+
+// 🚀 kapitel 2 (0.21.0): rivalerna som kommer in 2027, 2030 och 2033 (sim/framtid.js lägger in dem det året)
+export { FRAMTIDSRIVALER };
+export const ALLA_RIVALER = [...RIVALER, ...FRAMTIDSRIVALER];
 
 // Reklamkampanjer på lanseringsdagen. hype = extra tidig efterfrågan som klingar av 10 % per vecka.
 export const KAMPANJER = [
@@ -89,6 +94,8 @@ export const HANDELSER = [
   { id: '5g', namn: $t('5G-RACET'), text: $t('OPERATÖRERNA BYGGER 5G. TELEFONER MED 5G SÄLJER 20 % MER.'), vid: { ar: 2020, dag: 30 }, langd: 180, effekt: { natMin: '5g', natBonus: 1.2 } },
   { id: 'brist', namn: $t('KOMPONENTBRIST'), text: $t('FABRIKERNA I ÖSTERN ÄR ÖVERBELASTADE. ALLA DELAR KOSTAR 20 % MER.'), slump: 0.025, langd: 42, effekt: { styck: 1.2 } },
   { id: 'jul', namn: $t('JULHANDELN'), text: $t('DECEMBER! ALLA KÖPER JULKLAPPAR – EFTERFRÅGAN +30 %.'), jul: true, langd: 31, effekt: { efterfragan: 1.3 } },
+  // 🚀 kapitel 2 (0.21.0): sex framtidshändelser 2027–2034, hårdare för varje år (data/framtid.js)
+  ...F_HANDELSER,
 ];
 
 // Tidningarna som recenserar (lanseringsshowen)
@@ -118,6 +125,8 @@ export const T_VERKTYG = [
   { id: 'appbutik', namn: $t('APPBUTIKEN'), ar: 2008, effekt: 'pass', fp: 80 },
   { id: 'molnlagring', namn: $t('MOLNLAGRINGEN'), ar: 2013, effekt: 'pass', fp: 190 },
   { id: 'tjanstepaket', namn: $t('TJÄNSTEPAKETET'), ar: 2019, effekt: 'pass', fp: 370 },
+  // 🚀 kapitel 2 (0.21.0): ett framtidsverktyg per rad, 2027–2031 (data/framtid.js)
+  ...F_VERKTYG,
 ];
 export const T_VERKTYG_RAD = { forsk: $t('FORSKARLABB'), fabrik: $t('FABRIK'), bygg: $t('UTVECKLING'), salj: $t('VARUMÄRKE'), pass: $t('TJÄNSTER') };
 export const T_PASS_KR_PER_KUND = 0.4;   // per såld telefon av de som säljs nu, per månad och tjänst

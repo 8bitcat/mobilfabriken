@@ -1,6 +1,6 @@
 // BYGG – möblera kontoret. Välj en möbel i paletten, tryck på en grön plats. Tryck på en möbel som står
 // för att ta bort den (hälften av priset tillbaka) eller lägga den i förrådet. Tiden står still.
-import { U, F, W, rect, ram, text, textB, knapp, panel, kort, chip, ikon, hit, tw, kapa, stjarnor, stycke, ljusa, mixa, BIG } from '../core/ui.js';
+import { U, F, W, rect, ram, text, textB, knapp, panel, kort, chip, ikon, hit, tw, kapa, stjarnor, nyMarke, stycke, ljusa, mixa, BIG } from '../core/ui.js';
 import { Pix } from '../art/kit.js';
 import { ritaKontor } from '../art/kontor-vy.js';
 import { rum } from '../art/kontor-art.js';
@@ -8,7 +8,7 @@ import { ritaBord, ritaDator, ritaStol, mobelSprite } from '../art/mobler.js';
 import { hud, flikrad } from './ram.js';
 import { KATEGORIER, KATALOG, MOBEL } from '../data/katalog.js';
 import { kontorAv } from '../data/varld.js';
-import { kontorsVarden, placera, taBort, lastOk } from '../sim/kontor.js';
+import { kontorsVarden, placera, taBort, lastOk, nivaOk } from '../sim/kontor.js';
 import { kr, dec, proc } from '../sim/bas.js';
 import { kollaMal } from '../sim/mal.js';
 import { $t } from '../core/i18n.js';
@@ -112,9 +112,10 @@ export function bygg(A, o = {}) {
         }, namn: 'mobel-' + m.id });
         ctx.save(); ctx.beginPath(); ctx.rect(x + 1, y + 1, kw - 5, 18); ctx.clip(); ctx.drawImage(tumnagel(m), x + 1, y - 3); ctx.restore();
         if (m.stj) stjarnor(x + 2, y + 1, m.stj, m.stj, F.guld);
+        if (m.ny) nyMarke(x + kw - 4, y + 1);   // 🐾 kapitel 2: husdjuren är nya
         text(kapa($t(m.namn), kw - 6), x + 2, y + 20, las ? F.dim2 : F.text);
         text(kapa(bonusText(m), kw - 6), x + 2, y + 27, F.gron2);
-        if (las) { ikon('las', x + 2, y + 32, F.orange); text(kapa($t(kontorAv(m.las).namn), kw - 14), x + 11, y + 34, F.orange2); }
+        if (las) { ikon('las', x + 2, y + 32, F.orange); text(kapa(nivaOk(G, m) ? $t`FRÅN ${m.ar}` : $t(kontorAv(m.las).namn), kw - 14), x + 11, y + 34, F.orange2); }
         else text(iForrad ? $t('I FÖRRÅDET') : m.pris ? kr(m.pris, true) : $t('GRATIS'), x + 2, y + 34, iForrad ? F.bla2 : !m.pris ? F.gron2 : rad ? F.text : F.rod2);
       });
       ctx.restore();

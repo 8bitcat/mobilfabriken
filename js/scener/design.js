@@ -3,7 +3,8 @@
 // Konsolspelet (docs/KONSOLPLAN.md): en konsoldesign (d.linje 'konsol') får konsolens sexton steg ur
 // design-konsol.js och visas med visaKonsol; när telefonavdelningen är öppen väljer växeln KONSOL / TELEFON
 // överst vilken linje som ritas (den andra linjens utkast väntar i G.utkastAndra).
-import { U, F, W, rect, ram, text, textB, knapp, panel, kort, chip, reglage, matare, ikon, hit, tw, kapa, stycke, radbryt, lista, ljusa, mixa, BIG } from '../core/ui.js';
+import { U, F, W, rect, ram, text, textB, knapp, panel, kort, chip, reglage, matare, ikon, hit, tw, kapa, stycke, radbryt, lista, ljusa, mixa, BIG, nyMarke } from '../core/ui.js';
+import { FRAMTIDSYTOR, PRISMA } from '../data/framtid.js';
 import * as Vy3d from '../telefon/vy3d.js';
 import { visaKonsol } from '../konsol/konsol-vy.js';
 import { hud, guidenPagar } from './ram.js';
@@ -31,7 +32,7 @@ const FARGER = ['#17151a', '#ebebee', '#b8bcc8', '#3a7bd5', '#c9323a', '#2f8f46'
 const FARGNAMN = [$t('SVART'), $t('VIT'), $t('SILVER'), $t('BLÅ'), $t('RÖD'), $t('GRÖN'), $t('GUL'), $t('ROSA'), $t('LILA'), $t('TURKOS'), $t('ORANGE'), $t('MÖRKBLÅ')];
 // färgens namn i infopanelen: en legendarisk yta heter som ytan, annars paletten (eller den legendariska färgen)
 const fargNamn = (d) => {
-  if (d.yta && d.yta.startsWith('leg-')) { const l = LEGENDARISKA.find((x) => 'leg-' + x.id === d.yta); if (l) return l.namn; }
+  if (d.yta && d.yta.startsWith('leg-')) { const l = [...LEGENDARISKA, ...FRAMTIDSYTOR, PRISMA].find((x) => 'leg-' + x.id === d.yta); if (l) return l.namn; }
   const f = String(d.farg || '').toLowerCase(), i = FARGER.indexOf(f);
   return i >= 0 ? FARGNAMN[i] : LEGENDARISKA.find((l) => l.farg === f)?.namn || $t('EGEN FÄRG');
 };
@@ -212,14 +213,16 @@ export function design(A, o = {}) {
       text($t('FÄRG'), RX, y, F.dim); y += 7;
       FARGER.forEach((c, i) => { const x = RX + (i % 6) * 17, yy = y + Math.floor(i / 6) * 13, vald = d.farg.toLowerCase() === c, cc = parseInt(c.slice(1), 16); rect(x + 1, yy + 1, 14, 10, 0x05060f); rect(x, yy, 14, 10, cc); rect(x, yy, 14, 1, ljusa(cc, 0.3)); if (vald) ram(x - 1, yy - 1, 16, 12, F.guld); hit(x, yy, 14, 10, { klick: () => { d.farg = c; } }); });
       y += 28; text($t('YTA'), RX, y, F.dim); y += 7;
-      const ytor = [...YTOR, ...LEGENDARISKA.filter((l) => G.legendariska.includes(l.id)).map((l) => ({ id: 'leg-' + l.id, namn: l.namn, kostnad: 0, farg: l.farg })), ...lastaYtor(G)];
+      // 🚀 kapitel 2: framtidsytorna (och PRISMA) efter de legendariska, med «NY»-märke
+      const ytor = [...YTOR, ...[...LEGENDARISKA, ...FRAMTIDSYTOR, PRISMA].filter((l) => G.legendariska.includes(l.id)).map((l) => ({ id: 'leg-' + l.id, namn: l.namn, kostnad: 0, farg: l.farg, ny: FRAMTIDSYTOR.includes(l) || l === PRISMA })), ...lastaYtor(G)];
       // de fyra vanliga ytorna ryms (y 106–154); de legendariska (gåvorna) hamnar sist och nås genom att rulla
       y = radLista(y, ytor.map((yt) => ({ rita: (yy, kw) => {
         // låsta legendariska ytor (Guldpaketet, 0.8.0): ett tryck öppnar butiken
-        if (yt.last) { kort(RX, yy, kw, 11, { namn: 'yta-' + yt.id, klick: () => tillButiken(A) }); ikon('las', RX + 3, yy + 2, F.dim2); text(kapa(yt.namn, kw - 70), RX + 13, yy + 3, F.dim); text($t('GULDPAKETET'), RX + kw - 6, yy + 3, F.guld, { just: 'h' }); return; }
+        if (yt.last) { kort(RX, yy, kw, 11, { namn: 'yta-' + yt.id, klick: () => tillButiken(A, yt.framtid ? 'framtid' : null) }); ikon('las', RX + 3, yy + 2, F.dim2); text(kapa(yt.namn, kw - 70), RX + 13, yy + 3, F.dim); text(yt.framtid ? $t('FRAMTIDSPAKETET') : $t('GULDPAKETET'), RX + kw - 6, yy + 3, yt.framtid ? F.lila2 : F.guld, { just: 'h' }); return; }
         kort(RX, yy, kw, 11, { vald: d.yta === yt.id, namn: 'yta-' + yt.id, klick: () => { d.yta = yt.id; if (yt.farg) d.farg = yt.farg; } });
         const hw = yt.kostnad ? hoger('+' + kr(yt.kostnad), RX + kw - 6, yy + 3, F.guld) : 0;
         text(kapa(yt.namn, kw - 14 - hw), RX + 4, yy + 3, yt.farg ? F.guld : F.text);
+        if (yt.ny && !hw) nyMarke(RX + kw - 6, yy + 2);
       } })), y + YTOR.length * RAD);
       text($t('MÄRKE'), RX, y + 3, F.dim);
       knapp(RX + 34, y + 1, 12, 10, '-', { klick: () => { d.marke = String.fromCharCode(((d.marke.charCodeAt(0) - 65 + 25) % 26) + 65); } });

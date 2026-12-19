@@ -126,6 +126,9 @@ export const FUNKTIONER = [
   // 0.6.0 (Carl 2026-12-07: "mer saker i forskningsträdet")
   D('esim', $t('ESIM'), 2017, 10, 470), D('omvand', $t('OMVÄND LADDNING'), 2019, 25, 640), D('snabbladd', $t('SUPERSNABB LADDNING'), 2020, 30, 760),
   D('underkam', $t('KAMERA UNDER SKÄRMEN'), 2021, 70, 900), D('oversatt', $t('LIVEÖVERSÄTTNING'), 2024, 40, 1200),
+  // 🚀 kapitel 2 (0.21.0): framtidens funktioner, påhittade som delarna 2027–2035
+  D('holosamtal', $t('HOLOGRAMSAMTAL'), 2027, 60, 2300), D('solskal', $t('SOLCELLSSKAL'), 2029, 50, 2700), D('kvantkrypto', $t('KVANTKRYPTERING'), 2031, 40, 3100),
+  D('projektor', $t('AR-PROJEKTOR'), 2032, 80, 3400), D('sjalvlag', $t('SJÄLVLAGANDE SKAL'), 2033, 70, 3700), D('tanke', $t('TANKESTYRNING'), 2035, 90, 4200),
 ];
 
 // Enhetstyper. bas = marknadens storlek jämfört med telefoner, fabrik = faktor på fabrikskostnaden,

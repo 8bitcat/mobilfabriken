@@ -6,9 +6,13 @@ import { KONTOR, kontorAv } from '../data/varld.js';
 import { K_KONTORSKRAV } from '../data/konsol-varld.js';
 import { betala, intakt, signal, nyhet, PLATSER, arKonsolSpel, prisniva, brist } from './spel.js';
 import { $t } from '../core/i18n.js';
+import { arAv } from './bas.js';
 
 const ORDNING = KONTOR.map((k) => k.id);
-export const lastOk = (G, m) => !m.las || ORDNING.indexOf(G.kontor.niva) >= ORDNING.indexOf(m.las);
+export const nivaOk = (G, m) => !m.las || ORDNING.indexOf(G.kontor.niva) >= ORDNING.indexOf(m.las);
+// 🐾 kapitel 2: framtidens husdjur finns först sitt år (m.ar)
+export const arOk = (G, m) => !m.ar || arAv(G.dag) >= m.ar;
+export const lastOk = (G, m) => nivaOk(G, m) && arOk(G, m);
 
 export function kontorsVarden(G) {
   const k = G.kontor, bord = k.bord.filter(Boolean);
@@ -30,7 +34,8 @@ export function kontorsVarden(G) {
 // ställ en möbel på en plats. plats = { typ: 'bord'|'golv'|'vagg'|'golvtyp'|'vaggtyp', i, del?: 'bord'|'dator'|'stol' }
 export function placera(G, plats, mobelId) {
   const m = MOBEL[mobelId]; if (!m) return { ok: false, fel: $t('FINNS INTE') };
-  if (!lastOk(G, m)) return { ok: false, fel: $t`KRÄVER ${kontorAv(m.las).namn}` };
+  if (!nivaOk(G, m)) return { ok: false, fel: $t`KRÄVER ${kontorAv(m.las).namn}` };
+  if (!arOk(G, m)) return { ok: false, fel: $t`FINNS FRÅN ${m.ar}` };
   const k = G.kontor;
   // finns den i förrådet är den gratis
   const iForrad = k.forrad.indexOf(mobelId);

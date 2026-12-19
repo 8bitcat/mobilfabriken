@@ -47,6 +47,12 @@ export const KATALOG = [
   M('arkad', $t('ARKADMASKIN'), 'trivsel', 'golv', 250_000, 2, { trivsel: 4 }, 'litet'),
   M('varuautomat', $t('VARUAUTOMAT'), 'trivsel', 'golv', 200_000, 3, { trivsel: 3 }, 'litet'),
   M('biljard', $t('BILJARDBORD'), 'trivsel', 'golv', 600_000, 4, { trivsel: 6 }, 'vaning'),
+  // 🐾 husdjuren (kapitel 2, 0.21.0): sist i TRIVSEL med «NY»-märket. ar = året de finns (framtidens två).
+  M('kontorskatt', $t('KONTORSKATT'), 'trivsel', 'golv', 80_000, 2, { trivsel: 3 }, null, { ny: true, djur: true }),
+  M('kontorshund', $t('KONTORSHUND'), 'trivsel', 'golv', 250_000, 2, { trivsel: 4 }, 'litet', { ny: true, djur: true }),
+  M('akvarium', $t('AKVARIUM'), 'trivsel', 'golv', 1_500_000, 3, { trivsel: 5 }, 'vaning', { ny: true, djur: true }),
+  M('robothund', $t('ROBOTHUND'), 'trivsel', 'golv', 8_000_000, 4, { trivsel: 8 }, 'studio', { ny: true, djur: true, ar: 2027 }),
+  M('holokatt', $t('HOLOKATT'), 'trivsel', 'golv', 25_000_000, 5, { trivsel: 14 }, 'hk', { ny: true, djur: true, ar: 2031, exklusiv: true }),
   // växter
   M('krukvaxt', $t('KRUKVÄXT'), 'vaxter', 'golv', 5_000, 1, { trivsel: 1 }),
   M('hogvaxt', $t('HÖG VÄXT'), 'vaxter', 'golv', 20_000, 1, { trivsel: 2 }),

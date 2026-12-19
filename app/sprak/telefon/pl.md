@@ -41,7 +41,7 @@ Dzienne wyzwanie daje pieniądze i punkty badań. Wspinaj się w rankingach Game
 
 Graj w 15 językach: polskim, angielskim, szwedzkim, hiszpańskim, niemieckim, francuskim, włoskim, portugalskim, niderlandzkim, norweskim, duńskim, indonezyjskim, tureckim, wietnamskim i arabskim.
 
-Grafika pikselowa, przewodnik Mio, który wszystko ci pokaże, 28 celów, codzienne prezenty i muzeum wszystkich twoich telefonów. Bez kont i bez reklam. Gra zapisuje się na urządzeniu i działa offline. Opcjonalne zakupy w sklepie: inwestorzy, pakiety badań, Złoty pakiet, Mecenas i Pakiet startowy.
+Grafika pikselowa, przewodnik Mio, który wszystko ci pokaże, 38 celów, codzienne prezenty i muzeum wszystkich twoich telefonów. Bez kont i bez reklam. Gra zapisuje się na urządzeniu i działa offline. Opcjonalne zakupy w sklepie: inwestorzy, pakiety badań, Złoty pakiet, Mecenas i Pakiet startowy.
 ```
 
 **Keywords** (max 100, commas without spaces)
@@ -51,5 +51,12 @@ telefon,smartfon,biznes,przedsiębiorca,pixel,retro,strategia,wynalazca,magnat,s
 
 **What's New** (max 500)
 ```
-Rankingi w Game Center: najwyższa ocena krytyków, najwięcej sprzedanych telefonów i najszybsza droga do siedziby. Dzienne wyzwanie: codziennie nowe zadanie z nagrodą w pieniądzach i punktach badań. Własne sklepy w dziewięciu miastach, z kolejką w dniu premiery. Wybierz dostawcę, staczaj pojedynki z prezesami rywali i prowadź badania aż do 2035 roku: zwijane ekrany, 6G i chipy kwantowe. Po pokazie obejrzyj reklamę TV swojego telefonu. Większe przyciski, żywsze biuro i nowy Pakiet startowy.
+PRZYSZŁOŚĆ – ROZDZIAŁ 2
+• Dziesięć nowych celów przyszłości po siedzibie, 2027–2035
+• Trzech nowych rywali: NOVA AI, ORBITA i ZENIT
+• Sześć powłok przyszłości do zebrania – i jedna tajna
+• Zwierzaki w biurze: kot, pies, akwarium, pies-robot i holograficzny kot
+• Nowe wydarzenia na świecie, narzędzia i funkcje w badaniach
+• Osiągnięcia w Game Center
+• Nowy zakup: Pakiet przyszłości
 ```

@@ -40,6 +40,9 @@ const REVIEW_START = 'STARTER PACK (consumable) is a one-time offer. It appears 
 // 🤝 Studiokontakt (bara Console Empire, apprapporten p4): egen granskningstext och bild
 const REVIEW_KONTAKT = 'STUDIO CONTACT (consumable) is shown in STUDIOS > REQUESTS (button STUDIO CONTACT when no studio request is waiting) and then as the top row (WHAT HELPS NOW) in the shop. In the company that is open, the next big game studio (4-5 stars) chooses the player\'s console instead of a rival console, and the game the player\'s own developers are making now is finished in half the remaining time. The effect is described on the row before purchase. Nothing is random.';
 const PNG_KONTAKT = 'D:/GamesProjects/mobilfabriken/app/store/iap/studiokontakt-konsol-en.jpg';
+// 🚀 Framtidspaketet (kapitel 2, app 1.5, bara Smartphone Empire): egen granskningstext och bild
+const REVIEW_FRAMTID = 'FUTURE PACK (non-consumable) unlocks six cosmetic "future finishes" (PLASMA, AURORA, OBSIDIAN, PEARL, NEBULA, QUARTZ) in the phone designer for all companies, forever. In normal play the same finishes are earned one by one from the ten future goals after the headquarters (in-game years 2027-2035). Fastest way to see it: open GIFTS from the office (gift button), tap the row FUTURE FINISHES 0 OF 6 at the bottom right - the shop opens with FUTURE PACK as the top row (WHAT HELPS NOW). From the in-game year 2027 it is also on the locked finishes in the designer (step COLOR & BRAND). RESTORE in the shop restores it. Nothing is random.';
+const PNG_FRAMTID = 'D:/GamesProjects/mobilfabriken-aso/app/store/iap/framtid-en.jpg';
 const PNG_START = KONSOL ? 'D:/GamesProjects/mobilfabriken/app/store/iap/startpaket-konsol-en.jpg' : 'D:/GamesProjects/mobilfabriken/app/store/iap/startpaket-en.jpg';
 const SKU = KONSOL ? 'io.eightbitcat.consoleempire.' : 'io.eightbitcat.mobilfabriken.';
 const LOC = { sv: 'sv', en: 'en-US' };
@@ -61,6 +64,9 @@ const PRODUKTER = [
   // 🤝 0.16.0 (apprapporten p4): bara Console Empire
   { namn: 'Studiokontakt', sku: SKU + 'studiokontakt', typ: 'CONSUMABLE', pris: 29, review: REVIEW_KONTAKT, bild: PNG_KONTAKT, bara: 'konsol', loc: {
     sv: ['Studiokontakt', 'Nästa stora studio väljer din konsol.'], en: ['Studio Contact', 'The next big studio picks your console.'] } },
+  // 🚀 0.21.0 / app 1.5 (kapitel 2): bara Smartphone Empire, samma pris som Guldpaketet
+  { namn: 'Framtidspaketet', sku: SKU + 'framtid', typ: 'NON_CONSUMABLE', pris: 39, review: REVIEW_FRAMTID, bild: PNG_FRAMTID, bara: 'telefon', loc: {
+    sv: ['Framtidspaketet', 'Sex framtidsytor i alla bolag.'], en: ['Future Pack', 'Six future finishes in every company.'] } },
 ].filter((p) => !p.bara || (p.bara === 'konsol') === KONSOL);
 // övriga språk (2026-12-02): app/iap-sprak.json = { "<App Store-locale>": { "<sku-slut>": [namn, beskrivning] } }
 const IAP_SPRAK = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'iap-sprak.json');

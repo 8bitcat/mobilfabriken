@@ -8,15 +8,17 @@ import { startKandidater, anstall, ledigaBord, omrull, teamfest, sparka, kanTran
 import { nyDesign, styckkostnad, harDel, harKaross, harFunktion, harEnhet, antalLinserTillatna, minRam, minDjup, betyg as betygAv, forvantan } from '../js/sim/design.js';
 import { startaUtveckling, lanseringsKalkyl, lansera, laggNer, pagaendeBygg, andraPris, bliViral, kanViral, uppdatering } from '../js/sim/projekt.js';
 import { redo, starta, fpPris, labbspar } from '../js/sim/forskning.js';
-import { rimligtPris, snitt, veckoEfterfragan, tackning } from '../js/sim/marknad.js';
+import { rimligtPris, snitt, veckoEfterfragan, tackning, oppnaButik } from '../js/sim/marknad.js';
 import { dagTick } from '../js/sim/tick.js';
 import { GRUPPER, DELAR, KAROSSER, FUNKTIONER, ENHETER } from '../js/data/delar.js';
 import { KATALOG, MOBEL } from '../js/data/katalog.js';
-import { KONTOR, REGIONER, KAMPANJER } from '../js/data/varld.js';
+import { KONTOR, REGIONER, KAMPANJER, BUTIKSSTADER } from '../js/data/varld.js';
 import { arAv, kr, dec } from '../js/sim/bas.js';
 
 const args = process.argv.slice(2), N = +(args.find((a) => /^\d+$/.test(a)) || 3), snal = args.includes('--snal');
-const visaPer = args.includes('--per');   // --per = årets pengar per kategori (frö 1)
+const visaPer = args.includes('--per');
+// --till 2035 = spela vidare genom kapitel 2 (framtidsmålen, framtidens rivaler och händelser, 0.21.0)
+const TILL = args.includes('--till') ? +args[args.indexOf('--till') + 1] : 2026;   // --per = årets pengar per kategori (frö 1)
 // robotens egna val slumpas med ett frö per körning (mulberry32), så att två körningar går att jämföra
 let rnd = () => 0.5;
 const fro = (s) => { let a = s >>> 0; rnd = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -85,6 +87,8 @@ function expandera(G) {
   for (const r of REGIONER) if (!G.marknad.regioner.includes(r.id) && G.bolag.rykte >= (r.rykteMin || 0) && G.bolag.kassa > r.pris * 2.5 + 1e6) { G.bolag.kassa -= r.pris; G.marknad.regioner.push(r.id); }
   const i = KONTOR.findIndex((k) => k.id === G.kontor.niva), nasta = KONTOR[i + 1];
   if (nasta && kravUppfyllt(G, nasta.id) && G.bolag.kassa > nasta.pris * 1.6 + 1e6) flytta(G, nasta.id);
+  // egna butiker när bolaget är rikt (s6, 0.14.0) – en galleria i taget
+  if (!snal && G.bolag.kassa > 200e6) for (const st of BUTIKSSTADER) if (G.marknad.regioner.includes(st.region) && !(G.butiker || []).some((b) => b.stad === st.id)) { oppnaButik(G, st.id, 'galleria'); break; }
 }
 
 const sammanfattning = [];
@@ -93,7 +97,7 @@ for (let seed = 1; seed <= N; seed++) {
   startKandidater(G);
   const rader = [], milstolpar = {};
   let minKassa = Infinity, lanAr = null, forraAr = 2007;
-  while (arAv(G.dag) <= 2026) {
+  while (arAv(G.dag) <= TILL) {
     if (G.dag % 7 === 0) { moblera(G); personal(G); forska(G); expandera(G); }
     // ny telefon när inget byggs och (ingen till salu eller den nyaste är äldre än 10 månader)
     const aktiva = G.produkter.filter((p) => p.aktiv), nyast = aktiva[aktiva.length - 1];
@@ -123,6 +127,7 @@ for (let seed = 1; seed <= N; seed++) {
     console.log(`\nFRÖ ${seed}${snal ? ' (snål)' : ''}: år · kassa · årets resultat · lanserade betyg (snitt) · kontor · folk · tekniker · marknad · sålda totalt · rykte · mål · enhetstyper`);
     for (const r of rader) console.log(`  ${r.ar}  ${kr(r.kassa).padStart(14)}  ${kr(r.resultat).padStart(14)}  ${(r.betyg || '-').padEnd(12)} (${r.snitt})  ${r.kontor.padEnd(7)} ${String(r.folk).padStart(2)} folk  ${String(r.tek).padStart(3)} tek  ${String(r.marknad).padStart(3)} %  ${String(r.salda).padStart(9)}  ${r.rykte}  ${String(r.mal).padStart(2)} mål  ${r.enheter} enh`);
   }
+  if (TILL > 2026) console.log(`  frö ${seed} kapitel 2: mål ${G.mal.klara.filter((n) => n > 28).join(',') || '-'} · rivaler ${G.marknad.rivaler.filter((r) => ['nova', 'orbita', 'zenit'].includes(r.id)).map((r) => r.id + ' ' + r.gen + ' (' + r.betyg + ')').join(', ')} · ytor ${G.legendariska.join(',')} · händelser ${G.nyheter.filter((n) => n.typ === 'VÄRLD').length}`);
   sammanfattning.push({ seed, slutKassa: G.bolag.kassa, minKassa, lanAr, milstolpar, tek: G.forskning.klara.length, mal: G.mal.klara.length, basta: G.bolag.bastaBetyg, salda: G.bolag.totaltSalda });
 }
 console.log('\nSAMMANFATTNING');

@@ -41,7 +41,7 @@ De daguitdaging levert geld en onderzoekspunten op. Klim op de ranglijsten in Ga
 
 Speel in 15 talen: Nederlands, Engels, Zweeds, Spaans, Duits, Frans, Pools, Italiaans, Portugees, Noors, Deens, Indonesisch, Turks, Vietnamees en Arabisch.
 
-Pixel art, een gids genaamd Mio die je op weg helpt, 28 doelen, dagelijkse cadeaus en een museum met elke telefoon die je hebt gemaakt. Geen accounts en geen advertenties. Het spel wordt op je apparaat bewaard en werkt offline. Optionele aankopen in de winkel: investeerders, onderzoekspakketten, het Goudpakket, Supporter en het Startpakket.
+Pixel art, een gids genaamd Mio die je op weg helpt, 38 doelen, dagelijkse cadeaus en een museum met elke telefoon die je hebt gemaakt. Geen accounts en geen advertenties. Het spel wordt op je apparaat bewaard en werkt offline. Optionele aankopen in de winkel: investeerders, onderzoekspakketten, het Goudpakket, Supporter en het Startpakket.
 ```
 
 **Keywords** (max 100, commas without spaces)
@@ -51,5 +51,12 @@ simulatie,telefoon,mobiel,bedrijf,ondernemer,business,pixel,retro,strategie,uitv
 
 **What's New** (max 500)
 ```
-Ranglijsten in Game Center: beste recensie, meeste verkochte telefoons en snelst naar het hoofdkantoor. Daguitdaging: elke dag een nieuwe opdracht met geld en onderzoekspunten als beloning. Eigen winkels in negen steden, met een rij op de lanceringsdag. Kies je leverancier, versla rivaliserende CEO's in duels en onderzoek door tot 2035: oprolbare schermen, 6G en quantumchips. Bekijk na de show de tv-reclame voor je telefoon. Grotere knoppen, een levendiger kantoor en een nieuw Startpakket.
+DE TOEKOMST – HOOFDSTUK 2
+• Tien nieuwe toekomstdoelen na het hoofdkantoor, 2027–2035
+• Drie nieuwe rivalen: NOVA AI, ORBITA en ZENITH
+• Zes toekomstlakken om te verzamelen – en een geheime
+• Kantoordieren: kat, hond, aquarium, robothond en holokat
+• Nieuwe wereldgebeurtenissen, tools en functies in onderzoek
+• Prestaties in Game Center
+• Nieuwe aankoop: Toekomstpakket
 ```

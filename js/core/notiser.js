@@ -33,7 +33,7 @@ export function ta(h, A) {
     case 'banner': N.banners.push({ text: h.text, farg: FARG[h.farg] ?? F.bla, t: 0 }); if (N.banners.length > 3) N.banners.shift(); break;
     // u9 (Carls val 17 dec): kortet «… ÄR KLAR!» tar bort lappen «BUGGJAKT!» för samma bygge, så att de inte säger emot varandra
     case 'stor': N.stora.push({ ...h }); if (h.knapp === 'lansera') { const bort = (t) => !(t.bugg && t.projekt === h.projekt); N.vantar = N.vantar.filter(bort); N.toasts = N.toasts.filter(bort); } break;
-    case 'mal': N.mal.push({ nr: h.nr, text: h.text, belopp: h.belopp, t: 0 }); break;
+    case 'mal': N.mal.push({ nr: h.nr, text: h.text, belopp: h.belopp, framtid: h.framtid, av: h.av, yta: h.yta, t: 0 }); break;
     case 'nyar': N.stora.push({ typ: 'nyar', ar: h.ar }); break;
     // konsolspelet: studions förfrågan och ett spelsläpp (ett ★★★★–★★★★★-spel får konfetti)
     case 'studio': case 'avtal': case 'massa': case 'retro': case 'gala': N.stora.push({ ...h }); break;
@@ -126,17 +126,18 @@ export function rita(A, dt) {
       const y = 15 - Math.round(ut * 12);
       rect(0, y, W, 10, F.papper); rect(0, y, 4, 10, F.guld2); rect(0, y + 10, W, 1, F.skugga);
       Vy3d.skymma({ x: 0, y, w: W, h: 11 });
-      const vanster = $t`MÅL ${m.nr} AV 28 KLART`, hoger = '+' + kr(m.belopp);
+      const vanster = m.framtid ? $t`FRAMTIDSMÅL ${m.nr - 28} AV ${m.av} KLART` : $t`MÅL ${m.nr} AV 28 KLART`, hoger = '+' + kr(m.belopp);
       text(vanster, 8, y + 3, 0x9e1b22); text(hoger, W - 6, y + 3, 0x2f8f46, { just: 'h' });
       text(kapa(m.text, W - 30 - tw(vanster) - tw(hoger)), 16 + tw(vanster), y + 3, F.blak);
     } else {
-      const w = 210, hh = 26, fx = (W - w) / 2;
+      const w = 210, hh = m.yta ? 32 : 26, fx = (W - w) / 2;
       const plats = m.plats || (m.plats = basta([{ x: fx, y: 168, w, h: hh }, { x: fx, y: 28, w, h: hh }, { x: 4, y: 100, w, h: hh }, { x: W - w - 4, y: 100, w, h: hh }]));
       const x = plats.x, y = plats.y + Math.round(ut * 40) * (plats.y > 100 ? 1 : -1);
       rect(x + 2, y + 2, w, hh, F.skugga); rect(x, y, w, hh, F.papper); ram(x, y, w, hh, 0xb9ad94); rect(x, y, 4, hh, F.guld2);
       Vy3d.skymma({ x, y, w: w + 2, h: hh + 2 });
-      text($t`MÅL ${m.nr} AV 28 KLART!`, x + 9, y + 4, 0x9e1b22); text('+' + kr(m.belopp), x + w - 6, y + 4, 0x2f8f46, { just: 'h' });
-      textB(m.text, x + 9, y + 13, F.blak);
+      text(m.framtid ? $t`FRAMTIDSMÅL ${m.nr - 28} AV ${m.av} KLART!` : $t`MÅL ${m.nr} AV 28 KLART!`, x + 9, y + 4, 0x9e1b22); text('+' + kr(m.belopp), x + w - 6, y + 4, 0x2f8f46, { just: 'h' });
+      textB(kapa(m.text, w - 14), x + 9, y + 13, F.blak);
+      if (m.yta) text($t`+ FRAMTIDSYTAN ${m.yta}`, x + w - 6, y + 13 + 8, 0x7a3ad8, { just: 'h' });
     }
     if (m.t > 3.5) N.mal.shift();
   }

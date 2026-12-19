@@ -1,0 +1,596 @@
+{
+  "forsta": {
+    "en-US": [
+      "Hello World",
+      "Launch your first phone."
+    ],
+    "sv": [
+      "Hej världen",
+      "Lansera din första telefon."
+    ],
+    "es-ES": [
+      "Hola, mundo",
+      "Lanza tu primer móvil."
+    ],
+    "de-DE": [
+      "Hallo Welt",
+      "Bring dein erstes Handy auf den Markt."
+    ],
+    "fr-FR": [
+      "Bonjour le monde",
+      "Lance ton premier téléphone."
+    ],
+    "pl": [
+      "Witaj, świecie",
+      "Wydaj swój pierwszy telefon."
+    ],
+    "it": [
+      "Ciao mondo",
+      "Lancia il tuo primo telefono."
+    ],
+    "pt-BR": [
+      "Olá, mundo",
+      "Lance seu primeiro celular."
+    ],
+    "pt-PT": [
+      "Olá, mundo",
+      "Lança o teu primeiro telemóvel."
+    ],
+    "nl-NL": [
+      "Hallo wereld",
+      "Lanceer je eerste telefoon."
+    ],
+    "no": [
+      "Hei verden",
+      "Lanser din første telefon."
+    ],
+    "da": [
+      "Hej verden",
+      "Lancer din første telefon."
+    ],
+    "id": [
+      "Halo dunia",
+      "Luncurkan ponsel pertamamu."
+    ],
+    "tr": [
+      "Merhaba dünya",
+      "İlk telefonunu piyasaya sür."
+    ],
+    "vi": [
+      "Xin chào thế giới",
+      "Ra mắt chiếc điện thoại đầu tiên."
+    ],
+    "ar-SA": [
+      "مرحبًا أيها العالم",
+      "أطلق هاتفك الأول."
+    ]
+  },
+  "miljon": {
+    "en-US": [
+      "The Million Club",
+      "Sell 1,000,000 phones."
+    ],
+    "sv": [
+      "Miljonklubben",
+      "Sälj 1 000 000 telefoner."
+    ],
+    "es-ES": [
+      "El club del millón",
+      "Vende 1.000.000 de móviles."
+    ],
+    "de-DE": [
+      "Der Millionenclub",
+      "Verkaufe 1.000.000 Handys."
+    ],
+    "fr-FR": [
+      "Le club du million",
+      "Vends 1 000 000 de téléphones."
+    ],
+    "pl": [
+      "Klub miliona",
+      "Sprzedaj 1 000 000 telefonów."
+    ],
+    "it": [
+      "Il club del milione",
+      "Vendi 1.000.000 di telefoni."
+    ],
+    "pt-BR": [
+      "O clube do milhão",
+      "Venda 1.000.000 de celulares."
+    ],
+    "pt-PT": [
+      "O clube do milhão",
+      "Vende 1 000 000 de telemóveis."
+    ],
+    "nl-NL": [
+      "De miljoenenclub",
+      "Verkoop 1.000.000 telefoons."
+    ],
+    "no": [
+      "Millionklubben",
+      "Selg 1 000 000 telefoner."
+    ],
+    "da": [
+      "Millionklubben",
+      "Sælg 1.000.000 telefoner."
+    ],
+    "id": [
+      "Klub sejuta",
+      "Jual 1.000.000 ponsel."
+    ],
+    "tr": [
+      "Milyonlar kulübü",
+      "1.000.000 telefon sat."
+    ],
+    "vi": [
+      "Câu lạc bộ triệu máy",
+      "Bán 1.000.000 chiếc điện thoại."
+    ],
+    "ar-SA": [
+      "نادي المليون",
+      "بِع مليون هاتف."
+    ]
+  },
+  "hk": {
+    "en-US": [
+      "Headquarters",
+      "Move into the headquarters."
+    ],
+    "sv": [
+      "Huvudkontoret",
+      "Flytta in i huvudkontoret."
+    ],
+    "es-ES": [
+      "La sede central",
+      "Múdate a la sede central."
+    ],
+    "de-DE": [
+      "Der Hauptsitz",
+      "Zieh in den Hauptsitz."
+    ],
+    "fr-FR": [
+      "Le siège",
+      "Installe-toi au siège."
+    ],
+    "pl": [
+      "Siedziba",
+      "Przenieś się do siedziby."
+    ],
+    "it": [
+      "La sede centrale",
+      "Trasferisciti nella sede centrale."
+    ],
+    "pt-BR": [
+      "A sede",
+      "Mude-se para a sede."
+    ],
+    "pt-PT": [
+      "A sede",
+      "Muda-te para a sede."
+    ],
+    "nl-NL": [
+      "Het hoofdkantoor",
+      "Verhuis naar het hoofdkantoor."
+    ],
+    "no": [
+      "Hovedkontoret",
+      "Flytt inn i hovedkontoret."
+    ],
+    "da": [
+      "Hovedkontoret",
+      "Flyt ind i hovedkontoret."
+    ],
+    "id": [
+      "Kantor pusat",
+      "Pindah ke kantor pusat."
+    ],
+    "tr": [
+      "Genel merkez",
+      "Genel merkeze taşın."
+    ],
+    "vi": [
+      "Trụ sở chính",
+      "Chuyển vào trụ sở chính."
+    ],
+    "ar-SA": [
+      "المقر الرئيسي",
+      "انتقل إلى المقر الرئيسي."
+    ]
+  },
+  "tia": {
+    "en-US": [
+      "Perfect Ten",
+      "Get a 10.0 review score."
+    ],
+    "sv": [
+      "Perfekt tia",
+      "Få 10,0 i betyg."
+    ],
+    "es-ES": [
+      "Un diez perfecto",
+      "Consigue una nota de 10,0."
+    ],
+    "de-DE": [
+      "Die perfekte Zehn",
+      "Hol dir eine Wertung von 10,0."
+    ],
+    "fr-FR": [
+      "Un 10 parfait",
+      "Obtiens une note de 10,0."
+    ],
+    "pl": [
+      "Idealna dziesiątka",
+      "Zdobądź ocenę 10,0."
+    ],
+    "it": [
+      "Un dieci perfetto",
+      "Ottieni un voto di 10,0."
+    ],
+    "pt-BR": [
+      "Dez perfeito",
+      "Tire nota 10,0."
+    ],
+    "pt-PT": [
+      "Um 10 perfeito",
+      "Obtém uma nota de 10,0."
+    ],
+    "nl-NL": [
+      "Een perfecte tien",
+      "Haal een recensiescore van 10,0."
+    ],
+    "no": [
+      "Perfekt tier",
+      "Få en anmeldelse på 10,0."
+    ],
+    "da": [
+      "Den perfekte 10'er",
+      "Få en anmeldelse på 10,0."
+    ],
+    "id": [
+      "Sepuluh sempurna",
+      "Raih nilai ulasan 10,0."
+    ],
+    "tr": [
+      "Kusursuz 10",
+      "10,0 inceleme puanı al."
+    ],
+    "vi": [
+      "Điểm 10 hoàn hảo",
+      "Đạt điểm đánh giá 10,0."
+    ],
+    "ar-SA": [
+      "العشرة الكاملة",
+      "احصل على تقييم 10.0."
+    ]
+  },
+  "husdjur": {
+    "en-US": [
+      "Office Pet",
+      "Get a pet for your office."
+    ],
+    "sv": [
+      "Kontorsdjuret",
+      "Skaffa ett husdjur till kontoret."
+    ],
+    "es-ES": [
+      "Mascota de oficina",
+      "Adopta una mascota para tu oficina."
+    ],
+    "de-DE": [
+      "Bürotier",
+      "Hol dir ein Haustier fürs Büro."
+    ],
+    "fr-FR": [
+      "Animal de bureau",
+      "Adopte un animal pour ton bureau."
+    ],
+    "pl": [
+      "Biurowy zwierzak",
+      "Weź zwierzaka do biura."
+    ],
+    "it": [
+      "Animale d'ufficio",
+      "Prendi un animale per il tuo ufficio."
+    ],
+    "pt-BR": [
+      "Pet do escritório",
+      "Arranje um pet para o seu escritório."
+    ],
+    "pt-PT": [
+      "Animal do escritório",
+      "Arranja um animal para o teu escritório."
+    ],
+    "nl-NL": [
+      "Kantoordier",
+      "Neem een huisdier voor je kantoor."
+    ],
+    "no": [
+      "Kontordyret",
+      "Skaff et kjæledyr til kontoret."
+    ],
+    "da": [
+      "Kontordyret",
+      "Skaf et kæledyr til kontoret."
+    ],
+    "id": [
+      "Hewan kantor",
+      "Pelihara hewan di kantormu."
+    ],
+    "tr": [
+      "Ofis hayvanı",
+      "Ofisin için bir evcil hayvan edin."
+    ],
+    "vi": [
+      "Thú cưng văn phòng",
+      "Nuôi một thú cưng trong văn phòng."
+    ],
+    "ar-SA": [
+      "حيوان المكتب",
+      "اقتنِ حيوانًا أليفًا لمكتبك."
+    ]
+  },
+  "framtid": {
+    "en-US": [
+      "Welcome to the Future",
+      "Complete the first future goal."
+    ],
+    "sv": [
+      "Välkommen till framtiden",
+      "Klara det första framtidsmålet."
+    ],
+    "es-ES": [
+      "Bienvenido al futuro",
+      "Completa el primer objetivo de futuro."
+    ],
+    "de-DE": [
+      "Willkommen in der Zukunft",
+      "Schaffe das erste Zukunftsziel."
+    ],
+    "fr-FR": [
+      "Bienvenue dans le futur",
+      "Atteins le premier objectif du futur."
+    ],
+    "pl": [
+      "Witaj w przyszłości",
+      "Ukończ pierwszy cel przyszłości."
+    ],
+    "it": [
+      "Benvenuto nel futuro",
+      "Completa il primo traguardo del futuro."
+    ],
+    "pt-BR": [
+      "Bem-vindo ao futuro",
+      "Conclua a primeira meta do futuro."
+    ],
+    "pt-PT": [
+      "Bem-vindo ao futuro",
+      "Conclui o primeiro objetivo do futuro."
+    ],
+    "nl-NL": [
+      "Welkom in de toekomst",
+      "Haal het eerste toekomstdoel."
+    ],
+    "no": [
+      "Velkommen til fremtiden",
+      "Klar det første fremtidsmålet."
+    ],
+    "da": [
+      "Velkommen til fremtiden",
+      "Klar det første fremtidsmål."
+    ],
+    "id": [
+      "Selamat datang di masa depan",
+      "Selesaikan target masa depan pertama."
+    ],
+    "tr": [
+      "Geleceğe hoş geldin",
+      "İlk gelecek hedefini tamamla."
+    ],
+    "vi": [
+      "Chào mừng đến tương lai",
+      "Hoàn thành mục tiêu tương lai đầu tiên."
+    ],
+    "ar-SA": [
+      "مرحبًا بك في المستقبل",
+      "أكمل أول هدف مستقبلي."
+    ]
+  },
+  "nova": {
+    "en-US": [
+      "Beat the Machine",
+      "Score higher than NOVA AI."
+    ],
+    "sv": [
+      "Slå maskinen",
+      "Få högre betyg än NOVA AI."
+    ],
+    "es-ES": [
+      "Vence a la máquina",
+      "Consigue mejor nota que NOVA AI."
+    ],
+    "de-DE": [
+      "Schlag die Maschine",
+      "Hol dir eine bessere Wertung als NOVA AI."
+    ],
+    "fr-FR": [
+      "Bats la machine",
+      "Obtiens une meilleure note que NOVA AI."
+    ],
+    "pl": [
+      "Pokonaj maszynę",
+      "Zdobądź wyższą ocenę niż NOVA AI."
+    ],
+    "it": [
+      "Batti la macchina",
+      "Ottieni un voto più alto di NOVA AI."
+    ],
+    "pt-BR": [
+      "Vença a máquina",
+      "Tire uma nota maior que a NOVA AI."
+    ],
+    "pt-PT": [
+      "Vence a máquina",
+      "Obtém uma nota mais alta do que a NOVA AI."
+    ],
+    "nl-NL": [
+      "Versla de machine",
+      "Scoor hoger dan NOVA AI."
+    ],
+    "no": [
+      "Slå maskinen",
+      "Få bedre anmeldelse enn NOVA AI."
+    ],
+    "da": [
+      "Slå maskinen",
+      "Få en bedre anmeldelse end NOVA AI."
+    ],
+    "id": [
+      "Kalahkan mesin",
+      "Raih nilai lebih tinggi dari NOVA AI."
+    ],
+    "tr": [
+      "Makineyi yen",
+      "NOVA AI'dan daha yüksek puan al."
+    ],
+    "vi": [
+      "Đánh bại cỗ máy",
+      "Đạt điểm đánh giá cao hơn NOVA AI."
+    ],
+    "ar-SA": [
+      "تغلّب على الآلة",
+      "احصل على تقييم أعلى من NOVA AI."
+    ]
+  },
+  "samlare": {
+    "en-US": [
+      "Future Collector",
+      "Collect all six future finishes."
+    ],
+    "sv": [
+      "Framtidssamlaren",
+      "Samla alla sex framtidsytor."
+    ],
+    "es-ES": [
+      "Coleccionista del futuro",
+      "Colecciona los seis acabados del futuro."
+    ],
+    "de-DE": [
+      "Zukunftssammler",
+      "Sammle alle sechs Zukunfts-Looks."
+    ],
+    "fr-FR": [
+      "Collectionneur du futur",
+      "Collectionne les six finitions du futur."
+    ],
+    "pl": [
+      "Kolekcjoner przyszłości",
+      "Zbierz wszystkie sześć powłok przyszłości."
+    ],
+    "it": [
+      "Collezionista del futuro",
+      "Colleziona tutte e sei le finiture del futuro."
+    ],
+    "pt-BR": [
+      "Colecionador do futuro",
+      "Colecione os seis acabamentos do futuro."
+    ],
+    "pt-PT": [
+      "Colecionador do futuro",
+      "Coleciona os seis acabamentos do futuro."
+    ],
+    "nl-NL": [
+      "Toekomstverzamelaar",
+      "Verzamel alle zes toekomstlakken."
+    ],
+    "no": [
+      "Fremtidssamleren",
+      "Samle alle seks fremtidslakker."
+    ],
+    "da": [
+      "Fremtidssamleren",
+      "Saml alle seks fremtidslakker."
+    ],
+    "id": [
+      "Kolektor masa depan",
+      "Koleksi keenam finish masa depan."
+    ],
+    "tr": [
+      "Gelecek koleksiyoncusu",
+      "Altı gelecek yüzeyinin hepsini topla."
+    ],
+    "vi": [
+      "Nhà sưu tầm tương lai",
+      "Sưu tầm đủ sáu bề mặt tương lai."
+    ],
+    "ar-SA": [
+      "جامع المستقبل",
+      "اجمع الطلاءات المستقبلية الستة كلها."
+    ]
+  },
+  "kapitel2": {
+    "en-US": [
+      "Owner of the Future",
+      "Complete all ten future goals."
+    ],
+    "sv": [
+      "Framtidens ägare",
+      "Klara alla tio framtidsmål."
+    ],
+    "es-ES": [
+      "Dueño del futuro",
+      "Completa los diez objetivos de futuro."
+    ],
+    "de-DE": [
+      "Die Zukunft gehört dir",
+      "Schaffe alle zehn Zukunftsziele."
+    ],
+    "fr-FR": [
+      "Maître du futur",
+      "Atteins les dix objectifs du futur."
+    ],
+    "pl": [
+      "Władca przyszłości",
+      "Ukończ wszystkie dziesięć celów przyszłości."
+    ],
+    "it": [
+      "Padrone del futuro",
+      "Completa tutti e dieci i traguardi del futuro."
+    ],
+    "pt-BR": [
+      "Dono do futuro",
+      "Conclua as dez metas do futuro."
+    ],
+    "pt-PT": [
+      "Dono do futuro",
+      "Conclui os dez objetivos do futuro."
+    ],
+    "nl-NL": [
+      "Eigenaar van de toekomst",
+      "Haal alle tien toekomstdoelen."
+    ],
+    "no": [
+      "Fremtidens eier",
+      "Klar alle ti fremtidsmål."
+    ],
+    "da": [
+      "Fremtidens ejer",
+      "Klar alle ti fremtidsmål."
+    ],
+    "id": [
+      "Pemilik masa depan",
+      "Selesaikan kesepuluh target masa depan."
+    ],
+    "tr": [
+      "Geleceğin sahibi",
+      "On gelecek hedefinin hepsini tamamla."
+    ],
+    "vi": [
+      "Chủ nhân tương lai",
+      "Hoàn thành cả mười mục tiêu tương lai."
+    ],
+    "ar-SA": [
+      "مالك المستقبل",
+      "أكمل الأهداف المستقبلية العشرة كلها."
+    ]
+  }
+}

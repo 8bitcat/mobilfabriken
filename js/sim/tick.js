@@ -12,6 +12,7 @@ import { dagligForskning } from './forskning.js';
 import { dagligaFP, lonPerManad, dagligMoral, manadsKandidater } from './personal.js';
 import { dagligtBygge, dagligForsaljning } from './projekt.js';
 import { kollaMal, kollaUtmarkelser } from './mal.js';
+import { framtidDag } from './framtid.js';
 import { kollaUtmaning } from './utmaning.js';
 import { $t } from '../core/i18n.js';
 
@@ -29,6 +30,7 @@ export function dagTick(G) {
   dagligtBygge(G);
   dagligForsaljning(G);
   if (G.k) konsolDag(G, forstaIManaden(G.dag), nyarsdag(G.dag));
+  framtidDag(G);   // 🚀 kapitel 2: framtidens rivaler (sim/framtid.js)
   rivalerDag(G);
   dagligMoral(G);
   if (forstaIManaden(G.dag)) manad(G);

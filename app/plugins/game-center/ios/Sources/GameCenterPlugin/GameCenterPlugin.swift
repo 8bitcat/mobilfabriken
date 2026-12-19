@@ -6,6 +6,7 @@ import GameKit
 //   loggaIn()                          → { inloggad }   (tyst om spelaren redan är inloggad; annars Apples ruta en gång)
 //   skickaPoang({ lista, poang })      → {}             (lista = topplistans id i App Store Connect)
 //   visa({ lista? })                   → {}             (Game Centers egen vy, en lista eller alla)
+//   prestation({ id, procent })        → {}             (🏅 bygge 1.5: en prestation, id i App Store Connect, 0–100 %)
 @objc(GameCenterPlugin)
 public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControllerDelegate {
     public let identifier = "GameCenterPlugin"
@@ -13,7 +14,8 @@ public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControll
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "loggaIn", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "skickaPoang", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "visa", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "visa", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "prestation", returnType: CAPPluginReturnPromise)
     ]
     private var vantar: [CAPPluginCall] = []
     private var fragat = false
@@ -42,6 +44,17 @@ public class GameCenterPlugin: CAPPlugin, CAPBridgedPlugin, GKGameCenterControll
         guard let lista = call.getString("lista"), let poang = call.getInt("poang") else { call.reject("lista och poang behövs"); return }
         guard GKLocalPlayer.local.isAuthenticated else { call.reject("inte inloggad"); return }
         GKLeaderboard.submitScore(poang, context: 0, player: GKLocalPlayer.local, leaderboardIDs: [lista]) { fel in
+            if let fel = fel { call.reject(fel.localizedDescription) } else { call.resolve() }
+        }
+    }
+
+    @objc func prestation(_ call: CAPPluginCall) {
+        guard let id = call.getString("id") else { call.reject("id behövs"); return }
+        guard GKLocalPlayer.local.isAuthenticated else { call.reject("inte inloggad"); return }
+        let a = GKAchievement(identifier: id)
+        a.percentComplete = min(100, max(0, call.getDouble("procent") ?? 100))
+        a.showsCompletionBanner = true
+        GKAchievement.report([a]) { fel in
             if let fel = fel { call.reject(fel.localizedDescription) } else { call.resolve() }
         }
     }
