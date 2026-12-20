@@ -1,10 +1,13 @@
-# HANDOVER – Smartphone Empire / Console Empire (mobilfabriken), 20 dec 14:45
+# HANDOVER – Smartphone Empire / Console Empire (mobilfabriken), 20 dec 15:05
 
-Sista sessionen: huvudmappen `C:\GamesProjects\mobilfabriken`, väckt av tornet 20 dec 14:29 för att stänga fönstret.
-Överlämningen är committad från en tillfällig utcheckning av origin/main (se «Huvudutcheckningen» nedan).
+Sista sessionen: huvudmappen `C:\GamesProjects\mobilfabriken`, väckt av tornet 20 dec 14:29 (stängning), 14:52 (p6) och
+igen för stängning. Överlämningen är committad från en tillfällig utcheckning av origin/main (se «Huvudutcheckningen» nedan).
 Före den: worktree `mobilfabriken-konsol` 20 dec 11:30 och `mobilfabriken-aso` 19 dec kväll.
 
-## Avslutande läge (20 dec 14:45)
+## Avslutande läge (20 dec 15:05)
+- **Smartphone Empires apprapport är färdig, 36/36:** den sista delen, p6 (Apple Search Ads), hoppades över
+  (`framsteg.mjs --rapport mobilfabriken --hoppa p6`, regeln «inga Apple Ads», Carl 18 dec, BESLUT 20 dec 15:00, c103765).
+  Det jobbet ska inte väckas igen.
 - **Klart i dag:** Console Empire 1.2 (bygge 7) är **READY_FOR_SALE**. PPO-testet «Reklamfilmen först» körs: APPROVED,
   50 %, startdatum 18 dec 14:42 PST. `asc-ppo.mjs starta --app konsol` svarade 409 «already running», alltså igång.
   p103 är avbockad i tornet (`--inte-vantar p103`, sedan `--klar p103`). Tornets jobb «Rapportval Console Empire» står på 22/23.
