@@ -9,6 +9,12 @@ Sista sessionen: worktree `C:\GamesProjects\mobilfabriken-aso` (branch aso, allt
 - **Inget körs:** ingen vakt, loop eller bakgrundsskal, inget i byggkön (job-000312 är avslutat, bygget gick upp manuellt)
   och inget på grafikkortet.
 
+## 20 dec 11:10: tornet väckte «Rapportval Console Empire» (21/23)
+- Inget byggt. CE 1.2 bygge 7 är fortfarande WAITING_FOR_REVIEW, och PPO «Reklamfilmen först» är APPROVED men inte startat.
+- p102 och p103 är märkta som väntande i tornet (`framsteg.mjs --vantar`). Ta bort märket med `--inte-vantar <id>` innan `--klar`.
+- **24 dec 09:00** väcker Schemaläggaren (`Kontrolltornet-vack-konsol-tratt-24dec`) den här mappen via tornets `/api/vack` med p102.
+  När 1.2 är ute gäller steg 2 nedan (p103) som vanligt.
+
 ## Väntar på Apple
 | Vad | Inskick | Läge 19 dec 19:00 |
 |---|---|---|
