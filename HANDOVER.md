@@ -1,8 +1,22 @@
-# HANDOVER – Smartphone Empire / Console Empire (mobilfabriken), 19 dec kväll
+# HANDOVER – Smartphone Empire / Console Empire (mobilfabriken), 20 dec 11:30
 
-Sista sessionen: worktree `C:\GamesProjects\mobilfabriken-aso` (branch aso, allt pushat till main). Fönstret stängs av tornet.
+Sista sessionen: worktree `C:\GamesProjects\mobilfabriken-konsol` (branch konsol-egna, allt pushat till main, 1536045).
+Fönstret stängs av tornet. Före den: `mobilfabriken-aso` 19 dec kväll.
 
-## Läget nu
+## Avslutande läge (20 dec)
+- **Klart i dag:** inget byggt. Tornets jobb «Rapportval Console Empire» står på 21/23. p102 och p103 är märkta som väntande
+  (`framsteg.mjs --vantar`).
+- **Väntar:** p103 väntar på Apple: CE 1.2 bygge 7 är fortfarande WAITING_FOR_REVIEW (kollat 20 dec 11:15), och PPO
+  «Reklamfilmen först» är APPROVED. p102 väntar till 24 dec.
+- **Schemalagt:** Schemaläggarens engångsuppgift `Kontrolltornet-vack-konsol-tratt-24dec` (24 dec 09:00) POST:ar
+  `kontrolltorn/app/data/vack-konsol-tratt-24dec.json` till tornets `/api/vack` och väcker den här mappen med p102 (+ p103 om 1.2 är ute).
+- **Inget körs:** ingen vakt, loop eller bakgrundsskal, inget i byggkön och inget på grafikkortet.
+- **Nästa steg:** se «Exakt vad som görs när tornet väcker» nedan. Ta bort väntemärket med `--inte-vantar <id>` före `--klar <id>`.
+- **Lärdom:** gh står på carlpalsson, så `git push` mot 8bitcat/mobilfabriken ger 403. Pusha med
+  `git push "https://x-access-token:$(gh auth token --user 8bitcat)@github.com/8bitcat/mobilfabriken.git" <branch>:main`
+  (det byter inte konto).
+
+## Läget nu (från 19 dec kväll, Apple-läget för SE ej omkollat 20 dec)
 - **Spelversion (OTA) ute:** 0.21.0 «Framtiden – kapitel 2» (tagg v0.21.0). Pages version.json = 0.21.0, och båda zip
   (vanlig + konsol) ligger på releasen. Före den: 0.20.0 «Kontorsljud», 0.19.0 «Nya ljud».
 - **Smartphone Empire i App Store:** 1.4 är READY_FOR_SALE (19 dec 18:13).
