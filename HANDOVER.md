@@ -17,7 +17,11 @@ Före den: worktree `mobilfabriken-konsol` 20 dec 11:30 och `mobilfabriken-aso` 
 - **Väntar på datum:** p102 (tratten) väntar till 24 dec. Schemaläggarens engångsuppgift
   `Kontrolltornet-vack-konsol-tratt-24dec` (24 dec 09:00) POST:ar `kontrolltorn/app/data/vack-konsol-tratt-24dec.json` till
   tornets `/api/vack` och väcker mappen med p102.
-- **Inget körs:** ingen vakt, loop eller bakgrundsskal, inget i byggkön och inget på grafikkortet.
+- **Inget körs:** ingen vakt, loop eller bakgrundsskal, inget i byggkön och inget på grafikkortet (bekräftat igen 21 dec
+  i worktree `mobilfabriken-konsol`).
+- **Obs (21 dec), worktree `mobilfabriken-konsol`:** `js/data/konsol.js` står som borttagen (ocommittad) där, utan att
+  sessionen i worktreen rört den. Filen finns i main. Arbetar ingen annan session där: `git checkout HEAD -- js/data/konsol.js`
+  innan något byggs eller paketeras därifrån.
 - **Öppna frågor:** inga.
 
 ## Exakt vad som görs när tornet väcker
