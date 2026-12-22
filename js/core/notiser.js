@@ -10,7 +10,8 @@ import { $t } from './i18n.js';
 import { butikSyns, tillButiken } from './butikslank.js';
 import { pengarFor, fpFor, PRODUKTER, prisFor, kopa, startFp, startYta, startTimmar } from './kop.js';
 import { LEGENDARISKA } from '../data/delar.js';
-import { vdAv, lansReplik, vdPortratt } from '../data/vd.js';
+import { gataBild } from '../art/scen-art.js';
+import { vdAv, lansReplik, vdPortratt, vdByst } from '../data/vd.js';
 import { begarLov, avstaLov } from './pushnotis.js';
 import { malLista } from '../sim/mal.js';
 import { massaPris, massaBygge, massaSpel, paMassan, arkadOppen, arkadMaskiner, arkadLediga, arkadPerDag, arkadPris, ARKAD_PLATSER, startaNat, natPris, natMojlig, massaLegend, varvaLegend, legendPris, legendLon } from '../sim/konsol.js';
@@ -196,7 +197,7 @@ export function rita(A, dt) {
     const ut = v.t < 0.2 ? Math.round((1 - v.t / 0.2) * 20) : 0, x = plats.x + (plats.x < W / 2 ? -ut : ut), y = plats.y;
     panel(x, y, w, hh, { fyll: F.panel2, block: false }); rect(x, y, 2, hh, F.rod2);
     Vy3d.skymma({ x, y, w: w + 2, h: hh + 2 });
-    const bild = vdPortratt(v.id); if (bild) U.ctx.drawImage(bild, 0, 0, 80, 96, x + 5, y + 2, 20, 24);
+    vdByst(U.ctx, v.id, x + 5, y + 2);
     text(kapa(namn, w - 34), x + 30, y + 3, F.rod2); text(kapa(rep, w - 34), x + 30, y + 11, F.text);
     text(kapa(v.modell + ' · ' + dec(v.betyg) + '/10', w - 34), x + 30, y + 19, F.dim);
     if (v.t > 5) N.vd = null;
@@ -395,19 +396,9 @@ function koKort(A, s) {
   text(kapa(`${s.bolag} · ${s.stad}`, w - 20), W / 2, y + 17, F.dim, { just: 'c' });
   // gatan i kvällsljus
   const gx = x + 8, gy = y + 26, gw = w - 16, gh = 72;
-  for (let j = 0; j < gh - 14; j++) rect(gx, gy + j, gw, 1, mixa(0x2a2a58, 0x10142a, j / (gh - 14)));
-  rect(gx, gy + gh - 14, gw, 14, 0x3a3f52); rect(gx, gy + gh - 14, gw, 1, 0x5a6078);
-  for (let i = 0; i < gw; i += 18) rect(gx + i, gy + gh - 7, 1, 7, 0x30344a);
-  // butiken till höger: fasad, skylt med bolagets namn, upplyst fönster med telefonen, dörren
-  const bx = gx + gw - 96, bw = 92, by = gy + 6, bh = gh - 20;
-  const fas = s.lage === 'torg' ? 0xe8e3d6 : s.lage === 'gata' ? 0x8a5a44 : 0x5f7f99;
-  rect(bx, by, bw, bh, fas); rect(bx, by, bw, 1, ljusa(fas, 0.25)); rect(bx + bw - 1, by, 1, bh, mixa(fas, 0x000000, 0.3));
-  rect(bx + 4, by + 3, bw - 8, 10, 0x1d2240); text(kapa(s.bolag, bw - 12), bx + bw / 2, by + 5, F.guld, { just: 'c' });
-  const fx = bx + 6, fy = by + 17, fw = 44, fh = bh - 21;
-  rect(fx, fy, fw, fh, 0xffe9a8); rect(fx, fy, fw, 1, 0xfff8ec); rect(fx + fw / 2 - 5, fy + 4, 10, 17, 0x222228); rect(fx + fw / 2 - 4, fy + 5, 8, 14, 0x3a7bd5);
-  if (!tom) { const g = 0.5 + 0.5 * Math.sin(U.t * 3); U.ctx.fillStyle = `rgba(255,236,160,${0.10 + 0.08 * g})`; U.ctx.fillRect(fx - 4, fy - 3, fw + 8, fh + 6); }
-  const dx = bx + bw - 30, dw = 20;
-  rect(dx, fy, dw, fh, tom ? 0x2a2a3a : 0x6a4a33); rect(dx + 2, fy + 2, dw - 4, fh - 6, tom ? 0x3a3a4a : 0xffd98a); rect(dx + dw - 5, fy + fh / 2, 2, 2, F.guld);
+  U.ctx.drawImage(gataBild(s.lage, tom), gx, gy);
+  const bx = gx + gw - 96, bw = 92, dw = 20, dx = bx + bw - 30;
+  text(kapa(s.bolag, bw - 12), bx + bw / 2, gy + 9, tom ? F.dim : F.guld, { just: 'c' });
   // kön: högst nio syns, alla flyttar fram ett steg i taget och den första går in genom dörren
   if (!tom) {
     s.looks ||= Array.from({ length: 10 }, (_, i) => makeLook(KO_RNG(4711 + i * 97)));
@@ -419,7 +410,7 @@ function koKort(A, s) {
       const L = s.looks[(forsta + i) % s.looks.length], frame = gang ? (Math.floor(U.t * 10 + i) % 2 ? 1 : 2) : (i % 3 === 0 && Math.sin(U.t * 2 + i) > 0.7 ? 4 : 0);
       drawPerson(U.ctx, px, fot, L, 'right', frame);
     }
-    if (s.antal > synliga) text($t`+${tal(s.antal - synliga)}`, gx + 4, gy + 4, F.dim);
+    if (s.antal > synliga) text($t`+${tal(s.antal - synliga)}`, gx + 5, gy + 5, F.text);
   }
   const rad = tom ? $t('LEVERANTÖREN ÄR SEN. KÖN FICK GÅ HEM.') : $t`${tal(s.antal)} VÄNTAR PÅ ${s.modell}`;
   text(kapa(rad, w - 20), W / 2, y + h - 30, tom ? F.orange2 : F.text, { just: 'c' });

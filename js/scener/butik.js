@@ -68,8 +68,8 @@ export function butik(A, o = {}) {
         const bx = x + 4, by = ky + 4, bw = kw - 8, bh = 38;
         rect(bx, by, bw, bh, BILD[p.typ] || F.panel2);
         if (p.typ === 'guld') LEGENDARISKA.forEach((l, j) => { const cx = bx + Math.floor(bw / 2) - 16 + (j % 3) * 12, cy = by + 7 + Math.floor(j / 3) * 13; rect(cx + 1, cy, 8, 10, Number('0x' + l.farg.slice(1))); rect(cx, cy + 1, 10, 8, Number('0x' + l.farg.slice(1))); });
-        else if (p.typ === 'supporter') textB('16×', bx + Math.floor(bw / 2), by + 15, F.text, { just: 'c' });
-        else if (p.id === 'investerare-stor') { const m = bx + Math.floor(bw / 2); ikon(p.ikon, m - 23, by + 12, c, 2); ikon(p.ikon, m - 10, by + 9, c, 3); ikon(p.ikon, m + 10, by + 12, c, 2); }
+        else if (p.typ === 'supporter') { ikon('stjarna', bx + Math.floor(bw / 2) - 10, by + 3, F.guld, 3); textB('16×', bx + Math.floor(bw / 2), by + 28, F.text, { just: 'c' }); }
+        else if (p.id === 'investerare-stor') { const m = bx + Math.floor(bw / 2); ikon(p.ikon, m - 24, by + 5, c, 3); ikon(p.ikon, m + 4, by + 5, c, 3); ikon(p.ikon, m - 10, by + 13, c, 3); }
         else ikon(p.ikon, bx + Math.floor(bw / 2) - 10, by + 9, c, 3);
         if (p.id === 'investerare-stor') { const bt = $t('BÄST VÄRDE'), bw2 = tw(bt) + 6; rect(x + Math.floor((kw - bw2) / 2), ky - 3, bw2, 8, F.rod2); text(bt, x + Math.floor(kw / 2), ky - 2, 0xffffff, { just: 'c' }); }
         // namn och vad man får

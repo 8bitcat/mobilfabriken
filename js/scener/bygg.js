@@ -16,20 +16,20 @@ import { $t } from '../core/i18n.js';
 const TUMMAR = new Map();
 function tumnagel(m) {
   let c = TUMMAR.get(m.id); if (c) return c;
-  const P = new Pix(44, 22);
-  if (m.plats === 'bord') ritaBord(P, m.id, 22 - Math.round((m.id === 'fallbord' ? 50 : 58) / 2), 4);
-  else if (m.plats === 'dator') ritaDator(P, m.id, 22, 19);
-  else if (m.plats === 'stol') { if (m.id === 'pall') { P.rect(16, 12, 12, 3, 0x6a6e7a); P.hl(16, 12, 12, 0x9a9eaa); P.rect(18, 15, 2, 6, 0x4a4e5a); P.rect(24, 15, 2, 6, 0x4a4e5a); } else ritaStol(P, m.id, 22, 3); }
+  const P = new Pix(44, 32);
+  if (m.plats === 'bord') ritaBord(P, m.id, 22 - Math.round((m.id === 'fallbord' ? 50 : 58) / 2), 7);
+  else if (m.plats === 'dator') ritaDator(P, m.id, 22, 26);
+  else if (m.plats === 'stol') { if (m.id === 'pall') { P.rect(14, 13, 16, 4, 0x7c84a0); P.hl(14, 13, 16, 0xc4ccdc); P.hl(14, 16, 16, 0x5a6080); for (const bx of [16, 26]) { P.rect(bx, 17, 2, 10, 0x5a6080); P.vl(bx, 17, 10, 0x98a0b8); } P.hl(18, 22, 8, 0x5a6080); } else ritaStol(P, m.id, 22, 9); }
   c = P.flush();
   if (m.plats === 'golv' || m.plats === 'vagg') {
-    const s = mobelSprite(m.id), cv = document.createElement('canvas'); cv.width = 44; cv.height = 22; const x = cv.getContext('2d');
+    const s = mobelSprite(m.id), cv = document.createElement('canvas'); cv.width = 44; cv.height = 32; const x = cv.getContext('2d');
     const golv = m.plats === 'golv';
-    x.drawImage(s.c, Math.round(22 - s.ax), golv ? Math.round(21 - s.ay) : Math.round(1 - s.ay) + 0);
+    x.drawImage(s.c, Math.round(22 - s.ax), golv ? (s.h > 34 ? 0 : Math.round(30 - s.ay)) : Math.max(0, Math.round((32 - s.h) / 2)));
     c = cv;
   }
   if (m.plats === 'golvtyp' || m.plats === 'vaggtyp') {
     const r = rum({ niva: 'garage', golvtyp: m.plats === 'golvtyp' ? m.id : 'betong', vaggtyp: m.plats === 'vaggtyp' ? m.id : 'tegel' }).bild;
-    const cv = document.createElement('canvas'); cv.width = 44; cv.height = 22; cv.getContext('2d').drawImage(r, 120, m.plats === 'golvtyp' ? 110 : 40, 44, 22, 0, 0, 44, 22); c = cv;
+    const cv = document.createElement('canvas'); cv.width = 44; cv.height = 32; cv.getContext('2d').drawImage(r, 120, m.plats === 'golvtyp' ? 106 : 40, 44, 32, 0, 0, 44, 32); c = cv;
   }
   TUMMAR.set(m.id, c); return c;
 }
@@ -59,14 +59,14 @@ export function bygg(A, o = {}) {
   };
   return {
     tid: false,
-    ner(x, y) { if (y > 24 && y < 136) drag = { x, y, k: kamera, ky: kameraY }; },
+    ner(x, y) { if (y > 24 && y < 122) drag = { x, y, k: kamera, ky: kameraY }; },
     flytta(x, y) { if (drag && U.mus.ned) { kamera = drag.k - (x - drag.x); kameraY = drag.ky - (y - drag.y); } },
     upp() { drag = null; },
     rita(ctx) {
       const v = kontorsVarden(G);
       const { L } = ritaKontor(ctx, A, { kamera, kameraY, platser: true, passar, platsKlick, vald: valdPlats });
-      kamera = Math.max(0, Math.min(L.bredd - W, kamera)); kameraY = Math.max(0, Math.min(L.hojd - 202 + 54, kameraY));
-      if (L.hojd > 202 || L.bredd > W) hit(0, 25, W, 110, { hjul: (dy) => { kameraY += dy; }, block: false });
+      kamera = Math.max(0, Math.min(L.bredd - W, kamera)); kameraY = Math.max(0, Math.min(L.hojd - 202 + 68, kameraY));
+      if (L.hojd > 202 || L.bredd > W) hit(0, 25, W, 96, { hjul: (dy) => { kameraY += dy; }, block: false });
       // statusrad
       rect(0, 14, W, 11, 0x0a0d1a);
       const st = [[$t('KONTOR'), v.kontorStj], [$t('TRIVSEL'), v.trivselStj], [$t('PRODUKTIVITET'), v.prodStj]];
@@ -89,8 +89,8 @@ export function bygg(A, o = {}) {
       }
       // paletten
       // Carls val 17 dec (rapporten u2): kategorierna och KLAR är 16 bildpunkter höga, så paletten börjar 7 högre upp
-      const py = 141, KH = 16, ky = py + 20;
-      rect(0, py, W, 61, 0x0a0d1a); rect(0, py, W, 1, F.orange);
+      const py = 127, KH = 16, ky = py + 20;
+      rect(0, py, W, 75, 0x0a0d1a); rect(0, py, W, 1, F.orange);
       // förrådet har en egen knapp längst till vänster (i kategoriraden fick den aldrig plats)
       knapp(1, py + 2, 49, KH, $t`FÖRRÅD ${G.kontor.forrad.length}`, { stil: 'orange', aktiv: kat === 'forrad', klick: () => { kat = 'forrad'; sk = 0; vald = null; }, namn: 'bygg-forrad' });
       let cx = 54;
@@ -99,29 +99,29 @@ export function bygg(A, o = {}) {
       const varor = kat === 'forrad' ? [...new Set(G.kontor.forrad)].map((id) => MOBEL[id]).filter(Boolean) : KATALOG.filter((m) => m.kat === kat);
       const kw = 48, maxSk = Math.max(0, varor.length * kw - (W - 8));
       sk = Math.max(0, Math.min(maxSk, sk));
-      ctx.save(); ctx.beginPath(); ctx.rect(4, ky, W - 8, 40); ctx.clip();
+      ctx.save(); ctx.beginPath(); ctx.rect(4, ky, W - 8, 54); ctx.clip();
       varor.forEach((m, i) => {
         const x = 4 + i * kw - sk, y = ky;
         if (x > W || x + kw < 0) return;
         const las = !lastOk(G, m), iForrad = G.kontor.forrad.includes(m.id), rad = iForrad || G.bolag.kassa >= m.pris;
         const aktiv = (G.kontor.golvtyp === m.id || G.kontor.vaggtyp === m.id);
-        kort(x, y, kw - 3, 39, { vald: vald === m.id || aktiv, av: las, kant: m.exklusiv ? F.guld2 : null, klick: las ? null : () => {
+        kort(x, y, kw - 3, 53, { vald: vald === m.id || aktiv, av: las, kant: m.exklusiv ? F.guld2 : null, klick: las ? null : () => {
           if (m.plats === 'golvtyp' || m.plats === 'vaggtyp') { gjort(placera(G, { typ: m.plats }, m.id)); return; }
           if (valdPlats && slotTyp(m) === valdPlats.typ) { if (gjort(placera(G, valdPlats, m.id))) valdPlats = null; return; }
           vald = vald === m.id ? null : m.id; valdPlats = null;
         }, namn: 'mobel-' + m.id });
-        ctx.save(); ctx.beginPath(); ctx.rect(x + 1, y + 1, kw - 5, 18); ctx.clip(); ctx.drawImage(tumnagel(m), x + 1, y - 3); ctx.restore();
+        ctx.save(); ctx.beginPath(); ctx.rect(x + 1, y + 1, kw - 5, 31); ctx.clip(); rect(x + 1, y + 1, kw - 5, 31, las ? 0x1c2238 : 0x2c3658); rect(x + 1, y + 27, kw - 5, 5, las ? 0x161a2c : 0x222a48); ctx.drawImage(tumnagel(m), x + 1, y + 1); ctx.restore();
         if (m.stj) stjarnor(x + 2, y + 1, m.stj, m.stj, F.guld);
         if (m.ny) nyMarke(x + kw - 4, y + 1);   // 🐾 kapitel 2: husdjuren är nya
-        text(kapa($t(m.namn), kw - 6), x + 2, y + 20, las ? F.dim2 : F.text);
-        text(kapa(bonusText(m), kw - 6), x + 2, y + 27, F.gron2);
-        if (las) { ikon('las', x + 2, y + 32, F.orange); text(kapa(nivaOk(G, m) ? $t`FRÅN ${m.ar}` : $t(kontorAv(m.las).namn), kw - 14), x + 11, y + 34, F.orange2); }
-        else text(iForrad ? $t('I FÖRRÅDET') : m.pris ? kr(m.pris, true) : $t('GRATIS'), x + 2, y + 34, iForrad ? F.bla2 : !m.pris ? F.gron2 : rad ? F.text : F.rod2);
+        text(kapa($t(m.namn), kw - 6), x + 2, y + 33, las ? F.dim2 : F.text);
+        text(kapa(bonusText(m), kw - 6), x + 2, y + 40, F.gron2);
+        if (las) { ikon('las', x + 2, y + 45, F.orange); text(kapa(nivaOk(G, m) ? $t`FRÅN ${m.ar}` : $t(kontorAv(m.las).namn), kw - 14), x + 11, y + 46, F.orange2); }
+        else text(iForrad ? $t('I FÖRRÅDET') : m.pris ? kr(m.pris, true) : $t('GRATIS'), x + 2, y + 46, iForrad ? F.bla2 : !m.pris ? F.gron2 : rad ? F.text : F.rod2);
       });
       ctx.restore();
       if (kat === 'forrad' && !varor.length) stycke($t('FÖRRÅDET ÄR TOMT. HIT HAMNAR MÖBLER SOM DU LÄGGER UNDAN ELLER SOM INTE FÅR PLATS VID EN FLYTT.'), 8, ky + 9, W - 16, F.dim);
-      if (maxSk > 0) hit(4, ky, W - 8, 40, { hjul: (dy) => { sk += dy * 2; }, block: false });
-      if (maxSk > 0) { knapp(0, ky + 9, 6, 18, '<', { klick: () => { sk -= kw * 3; } }); knapp(W - 6, ky + 9, 6, 18, '>', { klick: () => { sk += kw * 3; } }); }
+      if (maxSk > 0) hit(4, ky, W - 8, 54, { hjul: (dy) => { sk += dy * 2; }, block: false });
+      if (maxSk > 0) { knapp(0, ky + 17, 6, 18, '<', { klick: () => { sk -= kw * 3; } }); knapp(W - 6, ky + 17, 6, 18, '>', { klick: () => { sk += kw * 3; } }); }
       if (vald) { const m = MOBEL[vald]; const t = { bord: $t('TRYCK PÅ EN GRÖN ARBETSPLATS'), dator: $t('TRYCK PÅ ETT BORD FÖR NY DATOR'), stol: $t('TRYCK PÅ ETT BORD FÖR NY STOL'), golv: $t('TRYCK PÅ EN GRÖN GOLVPLATS'), vagg: $t('TRYCK PÅ EN GRÖN PLATS PÅ VÄGGEN') }[m.plats]; rect(0, py - 12, W, 10, F.gron); text(t + ' · ' + $t(m.namn) + ' · ' + (m.pris ? kr(m.pris) : $t('GRATIS')), W / 2, py - 10, F.text, { just: 'c' }); }
       if (fel) { rect(0, py - 22, W, 10, F.rod); text(fel, W / 2, py - 20, F.text, { just: 'c' }); }
       hud(A); flikrad(A, 'bygg');

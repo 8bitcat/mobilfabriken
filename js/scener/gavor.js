@@ -75,7 +75,7 @@ export function gavor(A) {
         const x = 4 + i * 54, y = 30, klar = i < (lage.kort % 7) || (lage.senast === idag() && i === (lage.kort - 1) % 7), nu = i === nasta;
         kort(x, y, 51, 80, { vald: nu, kant: nu ? F.guld : k.farg });
         rect(x + 3, y + 3, 22, 8, mixa(k.farg, F.panel, 0.4)); text($t`DAG ${k.dag}`, x + 5, y + 5, F.text);
-        rect(x + 8, y + 15, 35, 30, mixa(k.farg, F.panel2, 0.7)); ikon(k.ikon, x + 19, y + 24, k.farg, 2);
+        rect(x + 8, y + 15, 35, 30, mixa(k.farg, F.panel2, 0.7)); ikon(k.ikon, x + 15, y + 19, k.farg, 3);
         text(k.namn, x + 26, y + 50, F.text, { just: 'c' });
         text(k.typ === 'pengar' ? kr(belopp(k), true) : k.typ === 'fp' ? $t`+${belopp(k)} FP` : '', x + 26, y + 58, k.farg, { just: 'c' });
         if (k.info) stycke(k.info, x + 26, y + 56, 45, F.dim, { rad: 6, just: 'c' });   // högst två rader (y + 56–66) – ÖPPNA!/låsraden börjar på y + 67

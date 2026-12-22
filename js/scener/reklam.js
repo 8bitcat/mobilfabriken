@@ -11,8 +11,8 @@
 // titelkortet, inpassat) och tvGlas (bildrörets linjer).
 import { U, F, W, H, rect, ram, text, knapp, ikon, tw, kapa, radbryt, mixa, ljusa, morka, SMALL, BIG } from '../core/ui.js';
 import { Pix, hash, bayer, mix, mul } from '../core/floor-pix.js';
-import { ramp, kant, tex, lada, glod } from '../art/kit.js';
-import { drawPerson, makeLook } from '../core/people.js';
+import { ramp, kant, tex, lada, glod, disc, klot, cyl, adring } from '../art/kit.js';
+import { barnBild, BARN_ANK } from '../art/scen-art.js';
 import { GLIMT, glimtBild } from '../konsol/glimtar.js';
 import { visaKonsol, ritaKonsol2D } from '../konsol/konsol-vy.js';
 import { konsolTel, telAv } from '../sim/design.js';
@@ -170,17 +170,17 @@ function rum(era) {
   tex(P, 0, 0, W, GOLV, S.vagg, era, 0.04);
   if (era === 80) for (let x = 0; x < W; x += 12) { P.rect(x, 0, 6, GOLV, S.rand); for (let y = 6; y < GOLV; y += 12) P.px(x + 9, y, mix(S.vagg, 0xffe0a0, 0.25)); }
   if (era === 90) for (let i = 0; i < 90; i++) { const x = Math.floor(hash(i, 1, 9) * W), y = Math.floor(hash(i, 2, 9) * (GOLV - 10)), c = [0xf060b0, 0xffd23f, 0x7ee0d0][i % 3]; P.hl(x, y, 3, c); P.px(x + (i % 2 ? 2 : 0), y + 1, c); }
-  if (era === 0) { for (let x = 0; x < W; x += 3) P.vl(x, 0, GOLV, S.rand, 0.5); P.rect(150, 40, 46, 34, 0x3a2a1a); P.rect(153, 43, 40, 28, 0x6a8ab0); P.rect(153, 60, 40, 11, 0x5a8a4a); P.rect(170, 48, 6, 12, 0xf0e0a0); }
-  if (era === 10) { P.dith(0, 0, W, 14, mul(S.vagg, 0.94), 0.5); }
+  if (era === 0) { for (let x = 0; x < W; x += 3) P.vl(x, 0, GOLV, S.rand, 0.5); P.rect(150, 40, 46, 34, 0x8a5c34); P.hl(150, 40, 46, 0xd0a068); P.vl(150, 40, 34, 0xb88450); P.rect(152, 42, 42, 30, 0x5a3824); P.rect(153, 43, 40, 28, 0x6a8ab0); P.rect(153, 60, 40, 11, 0x5a8a4a); P.rect(170, 48, 6, 12, 0xf0e0a0); }
+  if (era === 10) for (let x = 0; x < W; x += 32) { P.vl(x, 0, GOLV, S.rand); P.vl(x + 1, 0, GOLV, 0xe4e6ec); }
   // fönstret: kvällshimmel genom rutan (stort fönster med stad i dag)
   const fx = era === 10 ? 16 : 26, fy = era === 10 ? 26 : 32, fw = era === 10 ? 124 : 76, fh = era === 10 ? 94 : 64;
   P.rect(fx - 3, fy - 3, fw + 6, fh + 6, era === 10 ? 0x30304a : mul(S.vagg, 0.55));
-  for (let j = 0; j < fh; j++) for (let i = 0; i < fw; i++) P.px(fx + i, fy + j, mix(S.himmel[0], S.himmel[1], Math.min(1, j / fh + (bayer(i, j) - 0.5) * 0.2)));
+  for (let j = 0; j < fh; j++) for (let i = 0; i < fw; i++) P.px(fx + i, fy + j, mix(S.himmel[0], S.himmel[1], Math.floor(j / fh * 7) / 6));
   for (let i = 0; i < 9; i++) P.px(fx + Math.floor(hash(i, 4, era) * fw), fy + Math.floor(hash(i, 5, era) * fh * 0.4), 0xfff4d0);
   const stad = era === 10 ? 11 : 6;
   for (let i = 0; i < stad; i++) {
     const bw = Math.floor(fw / stad), bh = 10 + Math.floor(hash(i, 6, era) * fh * 0.45), bx = fx + i * bw;
-    P.rect(bx, fy + fh - bh, bw - 1, bh, mix(S.himmel[0], 0x0a0a1a, 0.6));
+    P.rect(bx, fy + fh - bh, bw - 1, bh, mix(S.himmel[0], 0x1a1430, 0.62)); P.vl(bx, fy + fh - bh, bh, mix(S.himmel[0], S.himmel[1], 0.3)); P.hl(bx, fy + fh - bh, bw - 1, mix(S.himmel[0], S.himmel[1], 0.4));
     for (let j = fy + fh - bh + 3; j < fy + fh - 2; j += 4) for (let k = bx + 2; k < bx + bw - 3; k += 3) if (hash(k, j, era) > 0.55) P.px(k, j, 0xffe08a);
   }
   if (era !== 10) { P.vl(fx + fw / 2, fy, fh, mul(S.vagg, 0.55)); P.hl(fx, fy + fh / 2, fw, mul(S.vagg, 0.55)); }
@@ -191,18 +191,18 @@ function rum(era) {
   // golvlisten och golvet
   P.rect(0, GOLV - 3, W, 3, mul(S.vagg, 0.6)); P.hl(0, GOLV - 3, W, mix(S.vagg, 0xffffff, 0.2));
   tex(P, 0, GOLV, W, H - GOLV, S.golv, era + 1, 0.05);
-  if (era === 90) P.dith(0, GOLV, W, H - GOLV, mul(S.golv, 0.85), 0.25);
+  if (era === 90) for (let y = GOLV + 3; y < H; y += 4) for (let x = (y % 8) + 1; x < W; x += 8) P.hl(x, y, 2, mul(S.golv, 0.88));
   else for (let y = GOLV + 6; y < H; y += 7) { P.hl(0, y, W, mul(S.golv, 0.82)); for (let x = (y * 7) % 37; x < W; x += 37) P.vl(x, y - 6, 6, mul(S.golv, 0.82)); }
   // mattan
-  P.ell(196, 184, 170, 20, S.matta, 0.9, 3);
+  disc(P, 206, 185, 164, 22, (x, y) => P.px(x, y, mul(S.golv, 0.72))); { const M = ramp(S.matta); disc(P, 206, 183, 164, 22, (x, y, t) => P.px(x, y, t > 0.95 ? M.lo : t > 0.88 ? M.ljus : t > 0.8 ? M.base : t > 0.74 ? M.hi : t > 0.4 ? M.base : t > 0.35 ? M.ljus : M.hi)); }
   // golvlampan (80- och 90-talet) eller växten (2000-)
   if (era === 80 || era === 90) {
     glod(P, 195, 72, 36, 30, 0xffd890, 0.18, 4);
-    P.vl(195, 76, GOLV - 70, 0x2a2420); P.rect(189, GOLV + 2, 13, 3, 0x2a2420);
-    for (let j = 0; j < 14; j++) P.hl(186 + Math.floor(j / 3), 62 + j, 18 - 2 * Math.floor(j / 3), mix(era === 80 ? 0xe0902a : 0xd8d0b8, 0xfff4d0, 0.2 - j / 70));
+    cyl(P, 194, 74, 3, GOLV - 70, 0xb88848); P.rect(188, GOLV + 2, 15, 3, 0x8c6034); P.hl(188, GOLV + 2, 15, 0xe0b070);
+    for (let j = 0; j < 14; j++) { const b = 5 + Math.floor(j / 2.4), L = ramp(era === 80 ? 0xf0a848 : 0xf0dcb0); P.hl(195 - b, 60 + j, b * 2, j > 11 ? L.lo : L.base); P.hl(195 - b, 60 + j, Math.ceil(b * 0.7), L.ljus); P.hl(195 + Math.floor(b * 0.5), 60 + j, Math.ceil(b * 0.5), L.lo); }
   } else {
-    P.rect(186, GOLV - 18, 18, 18, era === 10 ? 0xf0f0f2 : 0x8a5a3a); P.hl(186, GOLV - 18, 18, 0xffffff, 0.3);
-    for (let i = 0; i < 26; i++) { const a = -Math.PI / 2 + (hash(i, 7, era) - 0.5) * 2.4, l = 14 + hash(i, 8, era) * 18; P.line(195, GOLV - 18, 195 + Math.cos(a) * l, GOLV - 18 + Math.sin(a) * l, i % 2 ? 0x3a8a4a : 0x2a6a3a); }
+    for (let j = 0; j < 20; j++) { const s = j >> 3, K = ramp(era === 10 ? 0xe4e0e4 : 0xc07048); P.hl(186 + s, GOLV - 16 + j, 18 - s * 2, K.base); P.hl(186 + s, GOLV - 16 + j, 5, K.hi); P.hl(199 - s, GOLV - 16 + j, 5, K.lo); if (!j) P.hl(186, GOLV - 16, 18, K.ljus); }
+    for (let i = 0; i < 11; i++) { const a = -Math.PI / 2 + ((i * 5) % 11 - 5) * 0.2, l = 30 - Math.abs((i * 5) % 11 - 5) * 1.6, n = l * 2, B = ramp(i % 2 ? 0x4ca45c : 0x3c8c54); for (let k = 0; k <= n; k++) { const t = k / n, x = 195 + Math.cos(a) * l * t, y = GOLV - 16 + Math.sin(a) * l * t + t * t * 5 * Math.abs(Math.cos(a)), b = Math.sin(Math.min(1, t * 1.05) * Math.PI) * 2.4; P.hl(x - b, y, Math.max(1, Math.round(b * 2)), B.lo); P.hl(x - b, y, Math.max(1, Math.round(b)), B.hi); } }
   }
   // soffan (barnen sitter i den, ritas i varje bild)
   // ryggen med två kuddar, sitsens ovansida (ljus) och framsida (mörk), armstöden och benen
@@ -222,13 +222,9 @@ function rum(era) {
   } else lada(P, 222, 126, 136, 22, 4, S.bank);
   const c = P.flush(); RUM.set(era, c); return c;
 }
-// barnen i soffan (samma två barn i varje film)
-const rng = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-let BARN = null;
-const barnen = () => BARN || (BARN = [
-  { ...makeLook(rng(11)), kid: true, build: 4, bag: null, hat: null, phones: false, shirt: '#3a7bd5' },
-  { ...makeLook(rng(29)), kid: true, build: 4, bag: null, hat: null, phones: false, shirt: '#e0a02a' },
-]);
+// barnen i soffan (samma två barn i varje film), ritade i rummets skala. (x, y) = sitsen; svarar med handens plats
+const BARN_X = [64, 118];
+function barn(ctx, i, x, y, luta = 0) { ctx.drawImage(barnBild(i, luta), x - BARN_ANK.x, y - BARN_ANK.y); return { x: x + BARN_ANK.hx, y: y + BARN_ANK.hy }; }
 // tv:n i rummet: bildröret på bänken eller platt-tv:n på väggen
 function rumsTv(era) {
   if (era === 10) return { typ: 'platt', x: 226, y: 36, w: 128, h: 72, fot: false };
@@ -246,7 +242,7 @@ function stralar() {
     const a = Math.atan2(y - m, x - m), r = Math.hypot(x - m, y - m);
     if (Math.floor((a + Math.PI) / (Math.PI / 12)) % 2 || r < 20) continue;
     const f = Math.max(0, 1 - r / m);
-    if (bayer(x, y) < 0.25 + f * 0.6) P.px(x, y, 0xffe8a0, 0.07 + f * 0.08);
+    P.px(x, y, f > 0.6 ? 0xb07cf0 : f > 0.3 ? 0x7c58c8 : 0x5c48a8, f > 0.6 ? 0.34 : f > 0.3 ? 0.28 : 0.2);
   }
   STRALAR = P.flush(); return STRALAR;
 }
@@ -322,14 +318,12 @@ export function reklam(A, o = {}) {
     // konsolen på mattan och barnen med handkontrollerna (sladd fram till 2001)
     if (tel) return telefonRum(ctx, t);
     ritaKonsol2D(ctx, KONSOL_PA_GOLVET.x, KONSOL_PA_GOLVET.y, f.modell, 1);
-    barnen().forEach((L, i) => {
-      const bx = 76 + i * 46, hopp = Math.sin(t * 5.5 + i * 2.1) > 0.55 ? -1 : 0, by = 160 + hopp;
-      drawPerson(ctx, bx, by, L, 'right', 5);
-      const hx = bx + 5, hy = by - 15;
-      rect(hx, hy, 6, 3, 0x26262c); rect(hx + 1, hy, 1, 1, 0xd03030); rect(hx + 4, hy + 1, 1, 1, 0x3060d0);
+    BARN_X.forEach((bx, i) => {
+      const hopp = Math.sin(t * 5.5 + i * 2.1) > 0.55 ? -1 : 0, h = barn(ctx, i, bx, 151 + hopp), hx = h.x - 3, hy = h.y - 1;
+      rect(hx - 1, hy, 11, 6, 0x1c1828); rect(hx, hy - 1, 9, 8, 0x1c1828); rect(hx, hy, 9, 6, 0x4a4a64); rect(hx, hy, 9, 1, 0x9098b8); rect(hx + 1, hy + 2, 3, 1, 0x1c1828); rect(hx + 2, hy + 1, 1, 3, 0x1c1828); rect(hx + 6, hy + 2, 2, 2, 0xf05050);
       if (f.ar < 2001) {
         // sladden hänger i en båge ner till konsolen (en pixel per steg, ingen lucka)
-        const x0 = hx + 6, y0 = hy + 2, x1 = KONSOL_PA_GOLVET.x + 10 + i * 6, y1 = KONSOL_PA_GOLVET.y + 21, n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.3);
+        const x0 = hx + 9, y0 = hy + 3, x1 = KONSOL_PA_GOLVET.x + 10 + i * 6, y1 = KONSOL_PA_GOLVET.y + 21, n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 1.3);
         for (let k = 0; k <= n; k++) { const p = k / n; rect(Math.round(x0 + (x1 - x0) * p), Math.round(y0 + (y1 - y0) * p + Math.sin(p * Math.PI) * 10), 1, 1, 0x18181c); }
       }
     });
@@ -346,20 +340,17 @@ export function reklam(A, o = {}) {
   // lutar sig fram och tittar. Telefonens färg följer designen. En pratbubbla med sloganen kommer efter en sekund.
   function telefonRum(ctx, t) {
     const d = f.design, tf = d ? telAv(d) : null, kropp = tf?.kropp ? parseInt(String(tf.kropp).replace('#', ''), 16) || 0x22242c : 0x22242c;
-    barnen().forEach((L, i) => {
-      const bx = 76 + i * 46, luta = i === 1 ? Math.round(Math.min(1, t / 1.2) * 3) : 0, by = 160 + (i === 0 && Math.sin(t * 4) > 0.7 ? -1 : 0);
-      drawPerson(ctx, bx - luta, by, L, 'right', 5);
-    });
+    const h = barn(ctx, 0, BARN_X[0], 151 + (Math.sin(t * 4) > 0.7 ? -1 : 0)); barn(ctx, 1, BARN_X[1] - 10, 151, 0);
     // telefonen i handen, höjd mot tittaren
-    const hx = 82, hy = 147 - Math.round(Math.min(1, t / 0.8) * 3), bl = Math.floor(t * 3) % 4 === 0;
-    rect(hx - 1, hy - 1, 7, 11, morka(kropp, 0.45)); rect(hx, hy, 5, 9, kropp); rect(hx, hy, 5, 1, ljusa(kropp, 0.35));
-    rect(hx + 1, hy + 1, 3, 6, bl ? 0xffffff : 0x6ad0ff); rect(hx + 1, hy + 1, 3, 1, 0xd8f4ff); rect(hx + 1, hy + 3, 2, 1, 0x2a6ab0);
-    rect(hx + 2, hy + 8, 1, 1, ljusa(kropp, 0.5));
+    const hx = h.x - 3, hy = h.y - 12 - Math.round(Math.min(1, t / 0.8) * 3), bl = Math.floor(t * 3) % 4 === 0;
+    rect(hx - 1, hy, 11, 17, morka(kropp, 0.6)); rect(hx, hy - 1, 9, 19, morka(kropp, 0.6)); rect(hx, hy, 9, 17, kropp); rect(hx, hy, 9, 1, ljusa(kropp, 0.4)); rect(hx, hy, 1, 17, ljusa(kropp, 0.25));
+    rect(hx + 1, hy + 2, 7, 12, bl ? 0xd8f4ff : 0x5cb8f4); rect(hx + 1, hy + 2, 7, 4, bl ? 0xffffff : 0xa8e4ff); for (let k = 0; k < 6; k++) rect(hx + 2 + (k % 3) * 2, hy + 7 + (k > 2 ? 3 : 0), 1, 2, [0xff7080, 0xffd450, 0x54c87c][k % 3]);
+    rect(hx + 3, hy + 15, 3, 1, ljusa(kropp, 0.5));
     // glöden från skärmen på ansiktena
-    for (let j = 0; j < 8; j++) if ((j + Math.floor(t * 6)) % 3 === 0) rect(hx - 5 + j * 2, hy - 4 - (j % 3), 1, 1, 0x9ae0ff);
+    for (let j = 0; j < 8; j++) if ((j + Math.floor(t * 6)) % 3 === 0) rect(hx - 4 + j * 2, hy - 4 - (j % 3) * 2, 1, 1, 0xbcecff);
     if (t > 1.0) {
-      const s = f.slogan, w = Math.min(150, tw(s) + 12), bx = 120, by = 72;
-      rect(bx + 2, by + 2, w, 13, 0x10101c); rect(bx, by, w, 13, 0xfff8ec); ram(bx, by, w, 13, 0x2a1c1e);
+      const s = f.slogan, w = Math.min(150, tw(s) + 12), bx = 88, by = 84;
+      rect(bx + 1, by + 2, w, 13, 0x2c2440); rect(bx + 1, by, w - 2, 13, 0x4a3040); rect(bx, by + 1, w, 11, 0x4a3040); rect(bx + 1, by + 1, w - 2, 11, 0xfff8ec);
       rect(bx + 6, by + 13, 3, 3, 0xfff8ec); rect(bx + 5, by + 15, 2, 2, 0xfff8ec);
       text(kapa(s, w - 8), bx + 6, by + 4, 0x2a1c1e);
     }

@@ -3,6 +3,8 @@
 // Text ritas med bitmapstypsnitten SMALL (3×5) och BIG (5×7) ur floor-pix.js och cachas per färg.
 import { SMALL, BIG, eachTextPixel, textW } from './floor-pix.js';
 import { LANG_INFO, $t } from './i18n.js';
+import { forstora } from '../art/skala.js';
+import { storIkon } from '../art/ikoner.js';
 
 export const W = 384, H = 216;
 // 0.13.0 (apprapporten 17 dec, u1/u2): ritytan är 384×228. Toppraden är 22 bildpunkter (40 pt) och flikraden 18 (31 pt),
@@ -114,7 +116,12 @@ function textBild(s, Fn, c, k) {
     const w = Math.max(1, tw(s, Fn, k)), h = (Fn.h + 8) * k;
     b = document.createElement('canvas'); b.width = w; b.height = h;
     const x = b.getContext('2d'); x.fillStyle = css(c);
-    eachTextPixel(Fn, s, 0, 4 * k, k, (px, py) => x.fillRect(px, py, 1, 1));
+    if (k === 1) eachTextPixel(Fn, s, 0, 4, 1, (px, py) => x.fillRect(px, py, 1, 1));
+    else {   // stor text: bokstäverna rundas av i skärmens egen pixelstorlek (skala.js), inga dubbla pixlar
+      const w1 = Math.ceil(w / k) + 1, h1 = Fn.h + 8, src = new Uint32Array(w1 * h1);
+      eachTextPixel(Fn, s, 0, 4, 1, (px, py) => { if (px >= 0 && py >= 0 && px < w1 && py < h1) src[py * w1 + px] = 1; });
+      const f = forstora(src, w1, h1, k); for (let i = 0; i < f.d.length; i++) if (f.d[i]) x.fillRect(i % f.w, (i / f.w) | 0, 1, 1);
+    }
     CACHE.set(key, b);
   }
   return b;
@@ -155,16 +162,21 @@ export function stycke(s, x, y, maxW, c = F.dim, o = {}) {
 export function kapa(s, maxW, Fn = SMALL) { s = String(s); if (tw(s, Fn) <= maxW) return s; while (s.length > 1 && tw(s + '…', Fn) > maxW) s = s.slice(0, -1); return s + '…'; }
 
 // ---------- paneler och knappar ----------
+// yta med avfasade hörn (en bildpunkt)
+export function yta(x, y, w, h, c) { rect(x + 1, y, w - 2, h, c); rect(x, y + 1, w, h - 2, c); }
+export function ramR(x, y, w, h, c) { rect(x + 1, y, w - 2, 1, c); rect(x + 1, y + h - 1, w - 2, 1, c); rect(x, y + 1, 1, h - 2, c); rect(x + w - 1, y + 1, 1, h - 2, c); }
 export function panel(x, y, w, h, o = {}) {
   const fyll = o.fyll ?? F.panel;
-  if (o.skugga !== false) rect(x + 2, y + 2, w, h, F.skugga);
-  rect(x, y, w, h, fyll);
-  rect(x, y, w, 1, o.hi ?? F.hi); rect(x, y, 1, h, o.hi ?? F.hi); rect(x, y + h - 1, w, 1, F.lo); rect(x + w - 1, y, 1, h, F.lo);
-  if (o.kant != null) ram(x, y, w, h, o.kant);
+  if (o.skugga !== false) yta(x + 2, y + 2, w, h, F.skugga);
+  yta(x, y, w, h, fyll);
+  if (h > 24) { rect(x + 1, y + 1, w - 2, 5, ljusa(fyll, 0.035)); rect(x + 1, y + h - 5, w - 2, 4, morka(fyll, 0.12)); }
+  ramR(x, y, w, h, o.kant != null ? o.kant : F.lo);
+  if (o.kant == null) { rect(x + 1, y, w - 2, 1, o.hi ?? F.hi); rect(x, y + 1, 1, h - 2, mixa(o.hi ?? F.hi, fyll, 0.35)); }
+  else rect(x + 1, y + 1, w - 2, 1, mixa(o.kant, fyll, 0.72));
   if (o.block !== false) hit(x, y, w, h, { block: true });
 }
 // pappersruta (Pixelcity) för belöningar och kvitton
-export function papper(x, y, w, h) { rect(x + 2, y + 2, w, h, F.skugga); rect(x, y, w, h, F.papper); rect(x, y, w, 1, 0xfffaf0); ram(x, y, w, h, 0xb9ad94); hit(x, y, w, h, { block: true }); }
+export function papper(x, y, w, h) { yta(x + 2, y + 2, w, h, F.skugga); yta(x, y, w, h, F.papper); ramR(x, y, w, h, 0xb09c84); rect(x + 1, y + 1, w - 2, 1, 0xfffcf4); rect(x + 1, y + 1, 1, h - 2, 0xfffcf4); rect(x + 1, y + h - 3, w - 2, 2, 0xe0d4c0); hit(x, y, w, h, { block: true }); }
 const STILAR = {
   bla: [F.bla, F.text], gron: [F.gron, F.text], orange: [F.orange, F.text], rod: [F.rod, F.text], lila: [F.lila, F.text], rosa: [0xd04898, F.text],
   guld: [F.guld2, F.blak], morkt: [F.panel3, F.text], dim: [F.panel2, F.dim], vit: [0xe8e3d6, F.blak], glas: [F.panel2, F.text],
@@ -175,9 +187,14 @@ export function knapp(x, y, w, h, etikett, o = {}) {
   const hov = !o.av && inne(x, y, w, h), ned = hov && U.mus.ned;
   const c = o.av ? mixa(bas, F.panel, 0.65) : hov ? ljusa(bas, 0.12) : bas;
   const dy = ned ? 1 : 0;
-  if (!ned) rect(x + 1, y + 1, w, h, F.skugga);
-  rect(x + dy, y + dy, w, h, c);
-  rect(x + dy, y + dy, w, 1, ljusa(c, 0.3)); rect(x + dy, y + dy + h - 1, w, 1, morka(c, 0.35));
+  // rundade hörn, ljus överdel, mörk läpp nederst: knappen ser ut att gå att trycka på
+  const X = x + dy, Y = y + dy;
+  if (!ned) yta(x + 1, y + 1, w, h, F.skugga);
+  yta(X, Y, w, h, c);
+  if (h >= 11) rect(X + 1, Y + 1, w - 2, Math.floor(h * 0.4), ljusa(c, 0.07));
+  rect(X + 1, Y, w - 2, 1, ljusa(c, 0.36)); rect(X, Y + 1, 1, h - 3, ljusa(c, 0.16)); rect(X + w - 1, Y + 1, 1, h - 2, morka(c, 0.2));
+  if (h >= 13) rect(X + 1, Y + h - 2, w - 2, 1, morka(c, 0.2));
+  rect(X + 1, Y + h - 1, w - 2, 1, morka(c, 0.42));
   const Fn = o.F || SMALL, th = Fn.h;
   let tx = x + dy + w / 2;
   if (o.ikon) { const iw = 8 + 2; tx += iw / 2; ikon(o.ikon, Math.round(tx - tw(etikett, Fn) / 2 - iw), y + dy + Math.floor((h - 7) / 2), o.av ? F.dim2 : tc); }
@@ -189,7 +206,7 @@ export function knapp(x, y, w, h, etikett, o = {}) {
 export function kort(x, y, w, h, o = {}) {
   const hov = !o.av && o.klick && inne(x, y, w, h);
   panel(x, y, w, h, { fyll: o.vald ? F.panel3 : hov ? ljusa(F.panel2, 0.06) : F.panel2, block: false });
-  if (o.vald) ram(x, y, w, h, o.kant ?? F.bla2); else if (o.kant != null) ram(x, y, w, h, o.kant);
+  if (o.vald) ramR(x, y, w, h, o.kant ?? F.bla2); else if (o.kant != null) ramR(x, y, w, h, o.kant);
   if (o.klick && !o.av) hit(x, y, w, h, { klick: o.klick, namn: o.namn });
   else hit(x, y, w, h, { block: true, namn: o.namn });
 }
@@ -201,14 +218,14 @@ export function chip(x, y, etikett, o = {}) {
 // reglage: värde min..max; cb(v) under dragning
 export function reglage(x, y, w, varde, min, max, cb, o = {}) {
   const t = Math.max(0, Math.min(1, (varde - min) / (max - min))), kx = Math.round(x + 2 + t * (w - 5));
-  rect(x, y + 1, w, 3, F.lo); rect(x, y + 1, kx - x, 3, o.farg ?? F.bla);
-  rect(kx - 2, y - 1, 5, 7, F.guld); rect(kx - 2, y - 1, 5, 1, 0xfff0b0); rect(kx - 2, y + 5, 5, 1, F.guld2);
+  yta(x, y + 1, w, 3, F.lo); rect(x + 1, y + 1, kx - x, 3, o.farg ?? F.bla); rect(x + 1, y + 1, kx - x, 1, ljusa(o.farg ?? F.bla, 0.35));
+  yta(kx - 3, y - 2, 7, 9, 0x5a3a14); yta(kx - 2, y - 1, 5, 7, F.guld); rect(kx - 1, y - 1, 3, 1, 0xfff4c0); rect(kx - 2, y, 1, 5, 0xffe88a); rect(kx - 1, y + 5, 3, 1, 0xc88820); rect(kx, y + 1, 1, 3, 0xc88820);
   hit(x - 3, y - 4, w + 6, 13, { drag: (mx) => cb(min + (max - min) * Math.max(0, Math.min(1, (mx - x - 2) / (w - 5)))), namn: o.namn });
 }
 export function matare(x, y, w, h, andel, c, o = {}) {
   rect(x, y, w, h, o.bak ?? F.lo);
   const fw = Math.round(Math.max(0, Math.min(1, andel)) * w);
-  rect(x, y, fw, h, c); if (fw > 0 && h > 2) rect(x, y, fw, 1, ljusa(c, 0.35));
+  rect(x, y, fw, h, c); if (fw > 0 && h > 2) { rect(x, y, fw, 1, ljusa(c, 0.4)); rect(x, y + h - 1, fw, 1, morka(c, 0.22)); }
   if (o.segment) for (let i = 1; i < o.segment; i++) rect(x + Math.round((w * i) / o.segment), y, 1, h, o.bak ?? F.lo);
 }
 // «NY»-märket (kapitel 2, 0.21.0, E6): en liten rosa lapp med högerkanten i x – nya möbler, ytor och framtidens saker
@@ -277,10 +294,21 @@ const IK = {
   kontroll: ['.......', '.#####.', '#.#####', '###.#.#', '#.#####', '.##.##.', '.......'],
   kassett: ['#######', '#.....#', '#.###.#', '#.....#', '#######', '.#.#.#.', '.#####.'],
 };
+// ljus på överkanterna, skugga på underkanterna: tre toner av ikonens färg. k ≥ 3 ritar den stora ikonen (art/ikoner.js)
+const IKC = new Map();
 export function ikon(namn, x, y, c = F.text, k = 1) {
   const r = IK[namn]; if (!r) return;
-  const ctx = U.ctx; ctx.fillStyle = css(c);
-  for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (r[j][i] === '#') ctx.fillRect(x + i * k, y + j * k, k, k);
+  if (k >= 3 && storIkon(U.ctx, namn, Math.round(x + 3.5 * k), Math.round(y + 3.5 * k))) return;
+  const key = namn + c + '|' + k; let b = IKC.get(key);
+  if (!b) {
+    if (IKC.size > 600) IKC.clear();
+    const s = new Uint32Array(49); for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) s[j * 7 + i] = r[j][i] === '#' ? 1 : 0;
+    const f = forstora(s, 7, 7, k), p = (i, j) => i >= 0 && j >= 0 && i < f.w && j < f.h && f.d[j * f.w + i];
+    b = document.createElement('canvas'); b.width = f.w; b.height = f.h; const g = b.getContext('2d');
+    for (let j = 0; j < f.h; j++) for (let i = 0; i < f.w; i++) if (p(i, j)) { g.fillStyle = css(!p(i, j - 1) ? ljusa(c, 0.34) : !p(i, j + 1) ? morka(c, 0.2) : c); g.fillRect(i, j, 1, 1); }
+    IKC.set(key, b);
+  }
+  U.ctx.drawImage(b, x, y);
 }
 export const IKONNAMN = Object.keys(IK);
 export { SMALL, BIG };

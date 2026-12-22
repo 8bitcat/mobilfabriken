@@ -13,6 +13,7 @@
 import { SW, SH, toInt, mul, mix, ramp, far, toneOf, TAG } from './people/util.js';
 import { HAIR_REG, HAIR_FX_REG } from './people/hair.js';
 import { EYE_REG, BROW_REG, NOSE_REG, MOUTH_REG, EAR_REG, CHEEK_REG, MAKEUP_REG, MARK_REG, BEARD_REG, EYE_COLORS, LIP_COLORS, SHADOW_COLORS } from './people/face.js';
+import { epx2 } from '../art/skala.js';
 import { TOP_REG, TOP_PRINT_REG } from './people/tops.js';
 import { BOTTOM_REG, BOTTOM_PRINT_REG, SHOE_REG } from './people/bottoms.js';
 import { HAT_REG, GLASSES_REG, BAG_REG, NECK_REG, JEWEL_REG, HAIR_ACC_REG, PHONES_REG } from './people/acc.js';
@@ -679,6 +680,23 @@ function render(L0, dir, frame) {
   draw('hat'); draw('phones'); draw('jewel');
   hook('last');
 
+  // ---------- ljus och skugga (0.22.0) ----------
+  // håret kastar skugga på pannan, hakan på tröjan, tröjan på byxorna; håret får en glansrand och ljuset kommer från vänster
+  {
+    const hm = (t) => t === TAG.hair || t === TAG.hat, cl = (t) => t === TAG.torso || t === TAG.sleeve, till = [];
+    for (let y = 1; y < SH - 1; y++) for (let x = 1; x < SW - 1; x++) {
+      const p = y * SW + x, i = p * 4; if (!d[i + 3]) continue;
+      const t = tags[p], o = tags[p - SW], v = tags[p - 1], c = (d[i] << 16) | (d[i + 1] << 8) | d[i + 2];
+      if (t === TAG.head && hm(o)) till.push(i, mix(c, skin.lo, 0.75));
+      else if (t === TAG.head && !side && !back && (v === TAG.none || v === TAG.ear)) till.push(i, mix(c, 0xfff2dc, 0.3));
+      else if (cl(t) && (o === TAG.head || o === TAG.beard || o === TAG.hair)) till.push(i, mix(mul(c, 0.78), 0x2c1f42, 0.14));
+      else if (t === TAG.torso && (tags[p + SW] === TAG.pants || tags[p + SW] === TAG.belt)) till.push(i, mix(mul(c, 0.86), 0x2c1f42, 0.08));
+      else if (t === TAG.pants && (cl(o) || o === TAG.belt)) till.push(i, mix(mul(c, 0.82), 0x2c1f42, 0.12));
+      else if (t === TAG.shoe && o !== TAG.shoe) till.push(i, mix(c, 0xfff2dc, 0.22));
+      else if (t === TAG.hair && o === TAG.hair && tags[p - 2 * SW] !== TAG.hair && x < 14 && x > 5) till.push(i, mix(c, 0xfff0d0, 0.24));
+    }
+    for (let k = 0; k < till.length; k += 2) { const i = till[k], c = till[k + 1]; d[i] = (c >> 16) & 255; d[i + 1] = (c >> 8) & 255; d[i + 2] = c & 255; }
+  }
   // ---------- kontur ----------
   // Varje genomskinlig pixel intill figuren får en mörk ton av grannen. Grannen väljs i
   // ordningen ovanför > vänster > höger > under (samma resultat som den gamla slingan).
@@ -693,7 +711,7 @@ function render(L0, dir, frame) {
     else if (x < SW - 1 && src[i + 7]) best = i + 4;
     else if (y < SH - 1 && src[i + ROW + 3]) best = i + ROW;
     if (best < 0) continue;
-    d[i] = src[best] * 0.28 + 14; d[i + 1] = src[best + 1] * 0.24 + 10; d[i + 2] = src[best + 2] * 0.3 + 20; d[i + 3] = 255;
+    d[i] = src[best] * 0.3 + 18; d[i + 1] = src[best + 1] * 0.25 + 12; d[i + 2] = src[best + 2] * 0.3 + 27; d[i + 3] = 255;
   }
   cx.putImageData(img, 0, 0);
   return cv;
@@ -738,19 +756,12 @@ export function portrait(L, bg = '#d8cdb8') {
   c.width = 80; c.height = 96;
   const ctx = c.getContext('2d');
   ctx.imageSmoothingEnabled = false;
-  const base = toInt(bg, 0xd8cdb8);
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, 80, 96);
-  // mjuk ljusfläck bakom huvudet + rutmönster
-  const light = '#' + mix(base, 0xffffff, 0.28).toString(16).padStart(6, '0');
-  const dark = '#' + mul(base, 0.92).toString(16).padStart(6, '0');
-  for (let y = 0; y < 96; y += 4) for (let x = 0; x < 80; x += 4) if (((x + y) / 4) % 2 === 0) { ctx.fillStyle = dark; ctx.fillRect(x, y, 4, 4); }
-  ctx.fillStyle = light;
-  for (let y = 0; y < 24; y++) for (let x = 0; x < 20; x++) {
-    const dd = Math.hypot((x - 9.5) / 8, (y - 9) / 9);
-    if (dd < 1 && ((x + y) % 2 === 0 || dd < 0.7)) ctx.fillRect(x * 4, y * 4, 4, 4);
-  }
-  const s = spriteFor(look, 'down', 0);
-  const top = look.kid ? 9 : 1;
-  ctx.drawImage(s, 2, top, 20, 24, 0, 0, 80, 96);
+  // bysten ritas i dubbel upplösning med avrundade trappsteg (art/skala.js) och en ljusrundel bakom, i spelets pixelstorlek
+  // när porträttet visas i 40×48. Varje bildpunkt är 2×2 här.
+  const base = toInt(bg, 0xd8cdb8), cs = (v) => '#' + v.toString(16).padStart(6, '0');
+  for (let y = 0; y < 48; y++) for (let x = 0; x < 40; x++) { const dd = Math.hypot((x - 19.5) / 19, (y - 20) / 21); ctx.fillStyle = cs(dd < 0.72 ? mix(base, 0xffffff, 0.2) : dd < 0.98 ? mix(base, 0xffffff, 0.1) : base); ctx.fillRect(x * 2, y * 2, 2, 2); }
+  const s = spriteFor(look, 'down', 0), top = look.kid ? 9 : 1;
+  const u = new Uint32Array(s.getContext('2d').getImageData(2, top, 20, 24).data.buffer), f = epx2(u, 20, 24);
+  for (let i = 0; i < f.d.length; i++) { const v = f.d[i]; if (v >>> 24) { ctx.fillStyle = `rgb(${v & 255},${(v >> 8) & 255},${(v >> 16) & 255})`; ctx.fillRect((i % 40) * 2, ((i / 40) | 0) * 2, 2, 2); } }
   return c;
 }

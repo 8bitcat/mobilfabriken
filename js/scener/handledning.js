@@ -242,7 +242,7 @@ function valkomst(A) {
   kap.forEach(([k, t, ik], i) => {
     const kx = x + 8 + i * 57, ky = y + 52, c = KAP[k];
     rect(kx, ky, 53, 56, mixa(c, 0x141828, 0.8)); ram(kx, ky, 53, 56, c);
-    rect(kx + 15, ky + 5, 22, 22, mixa(c, 0x141828, 0.5)); ikon(ik, kx + 19, ky + 9, c, 2);
+    rect(kx + 12, ky + 3, 28, 27, mixa(c, 0x141828, 0.66)); ikon(ik, kx + 15, ky + 6, c, 3);
     text($t(k), kx + 26, ky + 32, c, { just: 'c' }); stycke(t, kx + 3, ky + 40, 47, F.dim, { rad: 6 });
   });
   knapp(x + 8, y + hh - 20, 90, 13, $t('HOPPA ÖVER'), { stil: 'morkt', klick: () => { h.av = true; } });

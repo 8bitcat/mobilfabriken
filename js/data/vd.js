@@ -4,7 +4,7 @@
 // En duell = rivalen och spelaren lanserar inom 7 dagar från varandra (sim/marknad.js rivalerDag, sim/projekt.js lansera).
 // Sålda bolag från arvet (r.egen) och okända rivaler får den allmänna vd:n (ALLMAN).
 import { $t } from '../core/i18n.js';
-import { makeLook, portrait } from '../core/people.js';
+import { makeLook, portrait, personSprite } from '../core/people.js';
 
 export const VD = {
   lj: { namn: 'VERA LJUNG', fro: 101, lans: [$t('FÖRST UT, SOM VANLIGT!'), $t('VÅREN ÄR VÅR.')], vinst: $t('TIDIGT SLÅR BRA.'), forlust: $t('NÄSTA ÅR KOMMER VI ÄNNU TIDIGARE.') },
@@ -54,3 +54,10 @@ export function vdPortratt(id) {
   PORTRATT.set(id, c);
   return c;
 }
+// ansiktet i figurens egen storlek (20×24) till den lilla repliken i hörnet
+export function vdByst(ctx, id, x, y) {
+  const L = { ...makeLook(rng(vdAv(id).fro)), kid: false, bag: null, phones: false }; if (L.build === 4) L.build = 5;
+  let s = BYST.get(id); if (!s) { s = personSprite(L, 'down', 0); BYST.set(id, s); }
+  ctx.fillStyle = '#3c4068'; ctx.fillRect(x, y, 20, 24); ctx.drawImage(s, 2, 1, 20, 24, x, y, 20, 24);
+}
+const BYST = new Map();

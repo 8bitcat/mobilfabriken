@@ -14,6 +14,7 @@ import { VERSION } from '../version.js';
 import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
 import { flerspelKnapp } from './flerspel.js';
+import { startBild } from '../art/scen-art.js';
 
 const HJALTE = { bredd: 0.74, hojd: 1.58, djup: 0.08, radie: 0.15, ram: 0.015, haka: 0.015, kameraStorlek: 0.3, kameror: 3, selfie: true, kropp: '#d8ccf4', glas: '#10142a', kamera: '#3a6bc2', marke: 'M', yta: 'klassisk' };
 const FORSLAG = [$t('MIKROVÅG MOBIL'), $t('PIXELFON AB'), $t('LUREN & CO'), $t('GARAGEGENIET'), $t('TELEFONKUNGEN'), $t('SMARTBOLAGET'), $t('APPELKNAPP'), $t('SIGNALEN')];
@@ -73,19 +74,18 @@ export function start(A, o = {}) {
     rita(ctx, dt) {
       spin += dt * 0.6;
       // bakgrund: natt med neonsken
-      for (let y = 0; y < H; y += 2) rect(0, y, W, 2, y < 120 ? 0x0b0e1c : 0x0d1124);
-      for (let i = 0; i < 40; i++) {
-        const x = (i * 97) % W, y = (i * 53) % 120, b = (Math.sin(A.t * 2 + i) + 1) / 2;
-        if (x >= 10 && x < 260 && y >= 26) continue;   // inga stjärnor bakom titeln och texterna (en lysande prick gjorde K till R)
-        if (b > 0.3) rect(x, y, 1, 1, b > 0.8 ? 0xffffff : 0x6a7aa8);
+      ctx.drawImage(startBild(APPLAGE === 'konsol'), 0, -6);
+      for (let i = 0; i < 46; i++) {
+        const x = (i * 97) % W, y = (i * 53) % 96, b = (Math.sin(A.t * 2 + i) + 1) / 2;
+        if ((x >= 10 && x < 262 && y >= 24) || Math.hypot(x - 276, y - 22) < 12) continue;   // inga stjärnor bakom titeln, texterna eller månen
+        if (b > 0.3) rect(x, y, 1, 1, b > 0.8 ? 0xffffff : 0x8c84c0);
       }
-      rect(0, 148, W, 1, 0x2a3a6a); rect(0, 149, W, 67, 0x0a0d1e);
       // titel
       const tx = 18;
       const titel = APPLAGE === 'konsol' ? $t('KONSOLIMPERIET') : $t('MOBILFABRIKEN');
       textB(titel, tx + 1, 30 + 1, 0x8a2a6a, { k: 3 });
       textB(titel, tx, 30, F.guld, { k: 3 });
-      text(APPLAGE === 'konsol' ? $t('EN KONSOLTYCOON I PIXELSTAD · FRÅN GARAGE TILL HUVUDKONTOR') : $t('EN MOBILTYCOON I PIXELSTAD · FRÅN GARAGE TILL HUVUDKONTOR'), tx, 58, F.dim);
+      text(APPLAGE === 'konsol' ? $t('EN KONSOLTYCOON I PIXELSTAD · FRÅN GARAGE TILL HUVUDKONTOR') : $t('EN MOBILTYCOON I PIXELSTAD · FRÅN GARAGE TILL HUVUDKONTOR'), tx, 58, 0xc4bce0);
       // KONSOLER 1982 → MOBILER 2007. BYGG ETT IMPERIUM.
       if (APPLAGE === 'telefon') text($t('DESIGNA TELEFONER 2007–2035. BYGG ETT IMPERIUM.'), tx, 66, F.cyan);
       else if (APPLAGE === 'konsol') text($t('BYGG SPELKONSOLER 1982–2026. BYGG ETT IMPERIUM.'), tx, 66, F.cyan);
@@ -112,6 +112,7 @@ export function start(A, o = {}) {
         if (L.length) { knapp(tx, y, 150, 14, $t`DINA BOLAG (${L.length})`, { stil: 'morkt', klick: () => { lage = 'lista'; fel = ''; radera = null; }, namn: 'start-lista' }); y += 18; }
         const n = arvAntal();
         y += 6;   // under horisontlinjen (y 148) när alla tre knapparna syns
+        if (kvitto || n || fel) rect(tx - 4, y - 4, 250, 5 + 10 * ((kvitto ? 1 : 0) + (n ? 1 : 0) + (fel ? 1 : 0)), 0x141230);   // lugn botten bakom texten, framför garaget
         if (kvitto) { text(kapa(kvitto, 240), tx, y, F.gron2); y += 10; }
         if (n) { text(n === 1 ? $t`ARV: ${n} SÅLT BOLAG · +${n * 10} % STARTKASSA OCH FORSKNING` : $t`ARV: ${n} SÅLDA BOLAG · +${n * 10} % STARTKASSA OCH FORSKNING`, tx, y, F.guld); y += 10; }
         if (fel) text(fel, tx, y, F.rod2);
@@ -181,8 +182,8 @@ export function start(A, o = {}) {
     const y = KY, w = KW, h = KH, vald = spelLage === v.lage;
     kort(x, y, w, h, { vald, kant: vald ? v.farg : null, klick: () => { spelLage = v.lage; }, namn: 'start-kort-' + v.lage });
     // ikonen dubbel storlek i en ruta
-    rect(x + 5, y + 5, 18, 18, F.lo); ram(x + 5, y + 5, 18, 18, vald ? v.farg : F.hi);
-    ikon(v.ikon, x + 7, y + 7, v.farg, 2);
+    rect(x + 4, y + 3, 25, 24, F.lo); ram(x + 4, y + 3, 25, 24, vald ? v.farg : F.hi);
+    ikon(v.ikon, x + 6, y + 4, v.farg, 3);
     if (v.rek) {
       const rek = $t('REKOMMENDERAT'), bw = tw(rek) + 6;
       rect(x + w - 5 - bw, y + 6, bw, 9, F.guld2); rect(x + w - 5 - bw, y + 6, bw, 1, ljusa(F.guld2, 0.4));

@@ -4,7 +4,7 @@
 // En konsol (konsolspelet) avslöjas i 3D med visaKonsol, speltidningarna (K_TIDNINGAR) recenserar den, spelet
 // i lådan står under namnet, och efter betyget kan man se konsolens reklamfilm (scenen 'reklam').
 import { U, F, W, H, rect, ram, text, textB, knapp, panel, papper, ikon, hit, tw, kapa, matare, stycke, ljusa, mixa, BIG } from '../core/ui.js';
-import { Pix, mix, mul, hash, bayer, glod, disc, ramp, kant, VARM, DJUP } from '../art/kit.js';
+import { showBild, ridaBild, kappaBild } from '../art/scen-art.js';
 import * as Vy3d from '../telefon/vy3d.js';
 import { visaKonsol } from '../konsol/konsol-vy.js';
 import { konfetti } from '../core/notiser.js';
@@ -25,41 +25,15 @@ function erbjudFp(G) {
   if (G.flaggor.erbjudFp) return;
   G.flaggor.erbjudFp = true; G.ko.push({ typ: 'brist', vad: 'show', dag: G.dag });
 }
-let SCEN = null;
 const SX = 116;   // scenens mitt (betygskortet står till höger)
-function scenBild() {
-  if (SCEN) return SCEN;
-  const P = new Pix(W, H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) P.px(x, y, mix(0x0a0818, 0x1a1238, y / H + (bayer(x, y) - 0.5) * 0.08));
-  // strålkastarkäglor (ditherade)
-  const kon = (x0, y0, x1, w1, c) => { for (let y = y0; y < 150; y++) { const t = (y - y0) / (150 - y0), cx = x0 + (x1 - x0) * t, hw = 2 + w1 * t; for (let x = Math.floor(cx - hw); x <= cx + hw; x++) if (bayer(x, y) < 0.35 * (1 - t * 0.5)) P.px(x, y, c, 0.5); } };
-  kon(10, 0, SX - 34, 30, 0xffe8a0); kon(226, 0, SX + 34, 30, 0xffe8a0); kon(SX, 0, SX, 24, 0xf4e4ff);
-  // podium i tre steg
-  const steg = (x, y, w, h, c) => { const R = ramp(c); P.rect(x, y, w, h, R.base); P.hl(x, y, w, R.hi); P.hl(x, y + 1, w, mix(R.hi, R.base, 0.5)); P.hl(x, y + h - 1, w, R.lo); P.box(x - 1, y - 1, w + 2, h + 2, kant(c)); for (let i = 0; i < w; i += 6) P.px(x + i, y + 3, 0xffd23f); };
-  steg(SX - 72, 150, 144, 10, 0x3a2a6a); steg(SX - 54, 141, 108, 10, 0x4a3a8a); steg(SX - 36, 133, 72, 9, 0x5a4aa8);
-  glod(P, SX, 133, 46, 8, 0xc48bff, 0.3, 3);
-  // neonbågar
-  for (let a = 0; a < 70; a++) { const v = Math.PI * (1.05 + a / 70 * 0.9); P.px(Math.round(SX + Math.cos(v) * 104), Math.round(150 + Math.sin(v) * 110), 0xff40c8); P.px(Math.round(SX + Math.cos(v) * 110), Math.round(150 + Math.sin(v) * 116), 0x4ff0ff); }
-  // publiken
-  for (let r = 0; r < 3; r++) for (let i = 0; i < 26; i++) {
-    const x = i * 15 + (r % 2) * 7 - 4, y = 170 + r * 14, c = mix(0x1a1430, 0x2a2048, r / 2), s = hash(i, r, 3);
-    disc(P, x + 6, y, 5, 5, (px, py) => P.px(px, py, c)); P.rect(x, y + 4, 12, 14, c);
-    P.hl(x + 2, y - 5, 8, mix(c, 0xc48bff, 0.4));
-    if (s > 0.6) { P.rect(x + 9, y - 8, 2, 3, 0xbfe8ff); glod(P, x + 10, y - 7, 3, 3, 0xbfe8ff, 0.4, 2); }
-    if (s < 0.25) { P.line(x + 1, y + 4, x - 2, y - 6, c); P.line(x + 11, y + 4, x + 14, y - 6, c); }
-  }
-  SCEN = P.flush(); return SCEN;
-}
 function ridå(ctx, oppen) {
-  // röd sammet, går isär. 3D-telefonen ligger i ett eget lager ovanpå – ridåhalvorna klipper bort den
+  // röd sammet, dras åt sidorna. 3D-telefonen ligger i ett eget lager ovanpå – ridåhalvorna klipper bort den
   const bredd = Math.round((W / 2) * (1 - oppen));
   Vy3d.skymma({ x: 0, y: 14, w: bredd, h: H - 14 }); Vy3d.skymma({ x: W - bredd, y: 14, w: bredd, h: H - 14 });
-  for (let x = 0; x < bredd; x++) {
-    const v = (x % 16) / 16, c = mix(0x8a1020, 0xd03040, Math.sin(v * Math.PI) * 0.8);
-    ctx.fillStyle = '#' + c.toString(16).padStart(6, '0');
-    ctx.fillRect(x, 14, 1, H - 14); ctx.fillRect(W - 1 - x, 14, 1, H - 14);
-  }
-  if (bredd > 2) { ctx.fillStyle = '#e8b230'; ctx.fillRect(0, 14, W, 4); }
+  if (bredd <= 0) return;
+  const r = ridaBild();
+  ctx.drawImage(r, bredd - W / 2, 14); ctx.save(); ctx.translate(W, 0); ctx.scale(-1, 1); ctx.drawImage(r, bredd - W / 2, 14); ctx.restore();
+  ctx.drawImage(kappaBild(), 0, 14 - Math.round(Math.max(0, oppen - 0.4) * 60));
 }
 function citat(p) {
   const T = p.staplar.teknik, D = p.staplar.design, P = p.staplar.puts;
@@ -117,9 +91,9 @@ export function show(A, o = {}) {
         if (p.betyg >= 6) betygOgonblick('show', { ny: G.produkter.length < 2 });
         ljudSteg = 3;
       }
-      ctx.drawImage(scenBild(), 0, 0);
+      ctx.drawImage(showBild(), 0, -6);
       // titeln
-      text($t('PRESENTERAR'), SX, 20, F.lila2, { just: 'c' });
+      text($t('PRESENTERAR'), SX, 20, 0xe4d0ff, { just: 'c', skugga: 0x1a123c });
       textB(kapa(p.namn, 112), SX, 28, F.guld, { just: 'c', k: 2, skugga: 0x8a2a6a });
       // telefonen på podiet (en konsol är bredare och låg, och visar spelet i lådan under namnet)
       if (konsol) {
@@ -184,7 +158,7 @@ export function show(A, o = {}) {
         knapp(82, H - 16, 70, 12, p.design?.linje === 'konsol' ? $t('SE KONSOLEN') : $t('SE TELEFONEN'), { stil: 'morkt', klick: () => { A.spelaTid(); A.go('telefoner', { produkt: p.id }); } });
         if (p.design?.linje !== 'konsol') knapp(156, H - 16, 74, 12, $t('SE REKLAMFILMEN'), { stil: 'lila', klick: () => { A.spelaTid(); A.go('reklam', { telefon: p.id, tillbaka: 'kontor' }); }, namn: 'show-reklam' });
       }
-      rect(0, 0, W, 14, 0x0a0d1a);
+      rect(0, -6, W, 20, 0x0a0d1a);
       text($t`LANSERINGEN · ${G.bolag.namn}`, 4, 4, F.dim);
     },
   };
