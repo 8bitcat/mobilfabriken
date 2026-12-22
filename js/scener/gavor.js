@@ -1,7 +1,7 @@
 // GÅVOR – sju kort, ett per riktig kalenderdag du spelar. Kortserien nollställs aldrig (familjespel):
 // missar du en dag fortsätter du där du var. Pengagåvorna växer med bolaget.
-// Streaken (0.10.0, core/streak.js) är en bonus ovanpå: dagar i rad ger +10 % per dag på gåvorna, högst +100 %.
-// Missar man en dag börjar bonusen om, men korten och det man fått finns kvar.
+// Streaken (0.10.0, core/streak.js) är en bonus ovanpå: +10 % per speldag på gåvorna, högst +100 %.
+// Missar man en dag börjar raden «N DAGAR I RAD» om, men bonusen, korten och det man fått finns kvar.
 // Serien räknas per bolag (G.gavor, SPELDESIGN §4) – samma bolag som får gåvorna och dag 5-bonusen.
 import { F, W, rect, ram, text, textB, knapp, panel, kort, ikon, hit, stycke, mixa, ljusa, tw, kapa, BIG } from '../core/ui.js';
 import { hud, flikrad } from './ram.js';
@@ -43,7 +43,7 @@ export function gavor(A) {
   const G = A.G;
   let lage = gavoLaget(G), oppnat = null;
   const nastaKort = () => lage.senast === idag() ? null : (lage.kort % 7);
-  // streaken (0.10.0): +10 % per dag i rad på pengar och FP, högst +100 %
+  // streaken (0.10.0): +10 % per speldag på pengar och FP, högst +100 % (en missad dag tar inte bort den, core/streak.js)
   const bonus = 1 + streakBonus();
   const belopp = (k) => k.typ === 'pengar' ? Math.round(bonus * Math.max(k.bas, Math.round(0.1 * veckoOmsattning(G) / 1000) * 1000) / 1000) * 1000 : Math.round(k.bas * bonus);
   function oppna() {
@@ -67,7 +67,7 @@ export function gavor(A) {
       rect(0, 14, W, 188, 0x0b0e1c);
       textB($t('GÅVOR'), 4, 16, F.guld);
       // streaken uppe till höger: dagar i rad och bonusen på gåvorna
-      const st = streak(), stText = $t`${st} DAGAR I RAD`, bt = st > 1 ? $t`GÅVORNA +${Math.round(streakBonus(st) * 100)} %` : $t('SPELA I MORGON FÖR BONUS'), sx = W - 6 - Math.max(tw(stText, BIG), tw(bt)) - 12;
+      const st = streak(), stText = $t`${st} DAGAR I RAD`, bt = streakBonus() > 0 ? $t`GÅVORNA +${Math.round(streakBonus() * 100)} %` : $t('SPELA I MORGON FÖR BONUS'), sx = W - 6 - Math.max(tw(stText, BIG), tw(bt)) - 12;
       ikon('eld', sx, 17, F.orange2, 1); textB(stText, sx + 10, 15, F.orange2); text(bt, sx + 10, 24, F.dim);
       text(kapa($t('EN GÅVA VARJE DAG DU SPELAR – MISSAR DU EN DAG FORTSÄTTER DU DÄR DU VAR'), sx - 50), 44, 18, F.dim);
       const nasta = nastaKort();

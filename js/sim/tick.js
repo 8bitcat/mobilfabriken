@@ -111,8 +111,9 @@ function manad(G) {
   const fabrik = res < 0 ? G.produkter.filter((p) => p.lanseradDag > G.dag - 32 && p.lanseradDag <= G.dag).reduce((sum, p) => sum + (p.kostnader?.fabrik || 0), 0) : 0;
   const forklaring = fabrik > 0 && fabrik >= -res * 0.5 ? $t`FABRIKEN (${kr(fabrik)}) BETALAS EN GÅNG. FÖRSÄLJNINGEN TAR IGEN DET.` : undefined;
   if (G.dag > startDag(G) + 1 && (m.intakt || m.kostnad)) signal(G, 'toast', { text: `${manadText(G.dag - 1)}: ${res >= 0 ? '+' : ''}${kr(res)}`, farg: m.intakt >= m.kostnad ? 'gron' : 'rod', ljud: 'mynt', forklaring });
-  // 💰 p4 (0.14.0): första månaden med minus föreslår butiken INVESTERARE – en gång per bolag (bara där butiken finns)
-  if (G.dag > startDag(G) + 1 && res < 0 && !G.flaggor.erbjudInv) { G.flaggor.erbjudInv = true; signal(G, 'brist', { vad: 'manad' }); }
+  // 💰 p4 (0.14.0): första månaden med minus föreslår butiken INVESTERARE – en gång per bolag (bara där butiken finns).
+  // Inte den månad minuset bara är den nya fabriken: då går det bra för bolaget och raden ovan förklarar det.
+  if (G.dag > startDag(G) + 1 && res < 0 && !forklaring && !G.flaggor.erbjudInv) { G.flaggor.erbjudInv = true; signal(G, 'brist', { vad: 'manad' }); }
 }
 
 function nyar(G) {

@@ -8,6 +8,7 @@ import { tvTyp, tvKant, tvSkarm, tvMedGlimt } from '../scener/reklam.js';
 import { spelAv, studioAv, VERKTYG } from '../data/konsol-varld.js';
 import { $t } from './i18n.js';
 import { butikSyns, tillButiken } from './butikslank.js';
+import { taErbjudande, forbrukningFar } from './erbjudande.js';
 import { pengarFor, fpFor, PRODUKTER, prisFor, kopa, startFp, startYta, startTimmar } from './kop.js';
 import { LEGENDARISKA } from '../data/delar.js';
 import { gataBild } from '../art/scen-art.js';
@@ -46,10 +47,13 @@ export function ta(h, A) {
     // 🤝 u101: en stor studio valde bort dig – ett kort med STUDIOKONTAKT högst en gång per spelår (efter guiden, bara där
     // butiken finns och ingen kontakt redan väntar), annars en röd lapp som förut
     case 'miste': { const G = A?.G, hd = G?.handledning, fri = !hd || hd.klar || hd.av;
-      if (G && butikSyns() && fri && !(G.k?.kontakt > 0) && G.dag - (G.flaggor.misteKort ?? -1e9) >= 365) { G.flaggor.misteKort = G.dag; globalThis.stats8?.h('kontakt_visad:kort'); N.stora.push({ ...h }); }
+      if (G && butikSyns() && fri && !(G.k?.kontakt > 0) && G.dag - (G.flaggor.misteKort ?? -1e9) >= 365 && forbrukningFar() && taErbjudande('studio')) { G.flaggor.misteKort = G.dag; globalThis.stats8?.h('kontakt_visad:kort'); N.stora.push({ ...h }); }
       else N.vantar.push({ text: h.text, farg: F.rod, t: 0 });
       break; }
-    case 'brist': if (butikSyns()) { if (!N.brist) globalThis.stats8?.h('brist_visad:' + h.vad); N.brist = { vad: h.vad, t: 0, scen: A?.scenNamn }; } break;
+    // rutor som kommer av sig själva: högst en per spelpass, i ordning (core/erbjudande.js). En minusmånad försöker igen en annan gång.
+    case 'brist': if (h.vad === 'pengar' || h.vad === 'fp') globalThis.balans8?.valutaSlut();
+      else if (!butikSyns() || !taErbjudande(h.vad)) { if (h.vad === 'manad' && A?.G) A.G.flaggor.erbjudInv = false; break; }
+      if (butikSyns()) { if (!N.brist) globalThis.stats8?.h('brist_visad:' + h.vad); N.brist = { vad: h.vad, t: 0, scen: A?.scenNamn }; } break;
     case 'spelslapp': N.stora.push({ ...h }); if ((A?.G?.k?.spel.find((s) => s.id === h.spel)?.stj || 0) >= 4) konfetti(); break;
     default: return false;
   }

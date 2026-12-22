@@ -222,4 +222,6 @@ export function startKop(A) {
   if (!P) return;
   try { P.addListener?.('transactionUpdated', (tx) => { const r = bokfor(A, tx); if (r) tackKo = tackText(r); }); } catch { /* äldre */ }
   setTimeout(() => { aterstall(A, { tyst: true }).catch(() => {}); }, 4000);
+  // priserna hämtas redan här: förut bara när butiken öppnades, så startpaketet kunde inte erbjudas den som aldrig varit där
+  setTimeout(() => { hamtaPriser().catch(() => {}); }, 5000);
 }

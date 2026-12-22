@@ -250,6 +250,7 @@ function loop(nu) {
     }
     if (G.dag - sparadDag >= 7) { sparadDag = G.dag; A.spara(); }
   } else ack = Math.min(ack, 0.99);
+  if (G && A.scenNamn !== 'start') globalThis.balans8?.tick(dt);   // 📊 speltiden (bara nya spelare, se start nedan)
   if (G) {
     let i = 0;
     while (G.ko.length && i++ < 20) {
@@ -290,6 +291,12 @@ function loop(nu) {
 // spelet. Bara i apparna (APPLAGE): Smartphone Empire = smartphone-empire, Console Empire = console-empire. Webben (båda
 // lägena i samma sida) räknas inte, så att apparnas retention inte blandas. befintlig = hade bolag innan statistiken fanns.
 if (APPLAGE) window.stats8?.start(APPLAGE === 'konsol' ? 'console-empire' : 'smartphone-empire', { version: VERSION, befintlig: Spara.bolagsLista().length > 0 });
+// 📊 balans8 (js/balans8.js): tiden till varje mål. Bara den som är ny när mätningen börjar räknas – annars skulle ett bolag som
+// redan är på mål 20 se ut att ha nått dit på några minuter. Webben och testerna räknas inte (stats8 är inte startad där).
+try {
+  const K = 'mobilfabriken.balans8', forra = localStorage.getItem(K) || (APPLAGE && !Spara.bolagsLista().length && !localStorage.getItem('mobilfabriken.settVersion') ? 'ny' : 'gammal');
+  localStorage.setItem(K, forra); if (forra !== 'ny') window.balans8 = null;
+} catch { window.balans8 = null; }
 A.go('start');
 requestAnimationFrame(loop);
 startaAppuppdatering(A);

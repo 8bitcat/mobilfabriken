@@ -13,17 +13,13 @@ import { rimligtPris } from '../sim/marknad.js';
 import { kr, dec, tal } from '../sim/bas.js';
 import { K_TIDNINGAR } from '../data/konsol-varld.js';
 import { $t } from '../core/i18n.js';
-import { betygOgonblick } from '../core/betyg.js';
-import { startKanVisas, startVisad } from '../core/kop.js';   // ⭐ Apples betygsruta efter ett riktigt bra betyg (appen 1.2)
+import { betygOgonblick } from '../core/betyg.js';   // ⭐ Apples betygsruta efter ett riktigt bra betyg (appen 1.2)
+import { erbjudEfterShow } from '../core/erbjudande.js';
 
-// 💰 p4 (0.14.0): tillbaka från showen föreslår butiken FORSKNINGSPAKET («nästa telefon bättre?») – en gång per bolag,
-// inte medan guiden pågår (då väntar förslaget till nästa show)
-// 🎁 p5: första gången (guiden klar, Apple har ett pris) kommer i stället erbjudandet om STARTPAKET – en gång per enhet
+// 💰 p4/p5 (0.14.0): tillbaka från showen kommer nästa erbjudande, inte medan guiden pågår (då väntar det till nästa show)
 function erbjudFp(G) {
   const h = G.handledning; if (h && !h.klar && !h.av && h.steg > 0) return;
-  if (startKanVisas()) { startVisad(); G.ko.push({ typ: 'startpaket', dag: G.dag, ljud: 'butik' }); return; }
-  if (G.flaggor.erbjudFp) return;
-  G.flaggor.erbjudFp = true; G.ko.push({ typ: 'brist', vad: 'show', dag: G.dag });
+  erbjudEfterShow(G);   // högst ett erbjudande per spelpass: startpaket → Supporter → forskningspaket (core/erbjudande.js)
 }
 const SX = 116;   // scenens mitt (betygskortet står till höger)
 function ridå(ctx, oppen) {

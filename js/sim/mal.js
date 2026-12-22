@@ -118,7 +118,7 @@ export function kollaMal(G) {
   const ML = malLista(G);
   for (let i = 0; i < ML.length; i++) {
     const m = nastaMal(G); if (!m || !m.klart(G)) return;
-    G.mal.klara.push(m.nr);
+    G.mal.klara.push(m.nr); globalThis.balans8?.niva(m.nr);   // 📊 speltiden till varje mål (balans8.js), jämförs med balansroboten
     intakt(G, m.belopp, 'mal');
     if (m.framtid) {
       // 🚀 kapitel 2: framtidsmålet (29–38) – räknas för sig, och några ger en framtidsyta
