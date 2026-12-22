@@ -3,6 +3,16 @@
 Sista sessionen: worktree `C:\GamesProjects\mobilfabriken-aso` (branch aso, fast-forwardad till origin/main), väckt av tornet
 22 dec 11:07 («SE 1.5 ute», start-1797934062616). Fönstret stängs av tornet.
 
+## Omritningen är inte påbörjad (22 dec 14:05, start-1797944832065)
+- Tornets omritningskö väckte mappen med uppdraget «Omritning enligt D:\GamesProjects\OMRITNING.md». Uppdraget kräver
+  modellen Opus 5.6 (`claude-opus-5-6`), men sessionen som väcktes körde **Opus 5.5 (`claude-opus-5-5`)**. Därför ritades
+  inget, enligt uppdragets egen regel. Ingen kod eller grafik är ändrad.
+- **När tornet väcker igen med Opus 5.6:** läs OMRITNING.md och gör hela omritningen till självuppdatering eller
+  TestFlight-bygge. Tornsidan med före och efter är `D:\GamesProjects\kontrolltorn\app\rapporter\mobilfabriken-aso-omritning\index.html`.
+  När allt är klart: `node D:/GamesProjects/kontrolltorn/app/tools/framsteg.mjs --id omritning --klar mobilfabriken-aso`
+  och svara KLAR till «Mapp för implementerade rapporter».
+- Inget annat har ändrats sedan överlämningen 11:20 nedan.
+
 ## Läget nu
 - **Smartphone Empire 1.5 (bygge 6) är READY_FOR_SALE.** Framtidspaketet (`6849559055`, 39 kr) är APPROVED. Händelsen
   «The Future Chapter 2» (`6849570968`) är PUBLISHED, 22 dec–21 jan. Holiday Rush 2026 är också PUBLISHED (till 10 jan).
