@@ -42,6 +42,8 @@ Före och efter: https://kingensdator.taildec823.ts.net/rapport/mobilfabriken-as
 ## Bevis
 - 22 dec 11:10: `asc-app.mjs` → version 1.5 READY_FOR_SALE, bygge 6 VALID. `asc-iap.mjs lista` → Framtidspaketet APPROVED.
   `asc-event.mjs lage` → tre händelser PUBLISHED. `asc-ppo.mjs starta` → 409 already running.
+- **0.22.0:** main 568bb58, tagg v0.22.0, båda paketen på releasen med kontrollerad sha256, Pages version.json = 0.22.0. Provsviten: alla 71 steg gröna i LF-utcheckning (45 i första körningen, 26 föll på tidsgränsen vid 100 % CPU och gick igenom i omkörningen).
+- Mappen `C:\GamesProjects\_omritning-lf` är en tillfällig LF-klon från släppet och kan tas bort av Carl.
 - Commit 195d773 (BESLUT 22 dec 11:10) på main. Tidigare: BESLUT 19–20 dec, minnet `project_release_0-21-0.md`,
   release v0.21.0 på github.com/8bitcat/mobilfabriken.
 
