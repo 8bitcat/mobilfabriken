@@ -4,26 +4,26 @@ import { U, F, W, rect, ram, text, hit, tw, ljusa, musY } from '../core/ui.js';
 import { drawPerson } from '../core/people.js';
 import { Pix } from './kit.js';
 import { rum } from './kontor-art.js';
-import { ritaBord, ritaDator, ritaStol, ritaMobel, neonLage } from './mobler.js';
+import { ritaBord, ritaDator, ritaStol, ritaBordssaker, ritaMobel, neonLage } from './mobler.js';
 import { ROLLER } from '../data/varld.js';
 import { $t } from '../core/i18n.js';
 
 const BORDSPRITES = new Map();
-function bordSprite(b) {
-  const key = b.bord + '|' + b.dator;
+function bordSprite(b, nr = 0) {
+  const key = b.bord + '|' + b.dator + '|' + nr % 5;
   let s = BORDSPRITES.get(key);
   if (!s) {
     const P = new Pix(80, 50);
     ritaDator(P, b.dator, 46, 24);
     ritaBord(P, b.bord, 8, 22);
-    const kx = 20, ky = 26; P.rect(kx, ky, 12, 3, 0xd8d4c8); P.hl(kx, ky, 12, 0xf0ece0); for (let i = 1; i < 11; i += 2) P.px(kx + i, ky + 1, 0x8a8478); P.box(kx - 1, ky - 1, 14, 5, 0x6a6460);
+    ritaBordssaker(P, nr, 8, 22);
     s = { c: P.flush(), ox: 8, oy: 34 };
     BORDSPRITES.set(key, s);
   }
   return s;
 }
 const STOLAR = new Map();
-function stolSprite(id) { let s = STOLAR.get(id); if (!s) { const P = new Pix(22, 20); ritaStol(P, id, 11, 2); s = P.flush(); STOLAR.set(id, s); } return s; }
+function stolSprite(id) { let s = STOLAR.get(id); if (!s) { const P = new Pix(24, 22); ritaStol(P, id, 12, 3); s = P.flush(); STOLAR.set(id, s); } return s; }
 
 // en flyttkartong, 10×8 med tejp
 function kartong(ctx, x, y) {
@@ -70,7 +70,7 @@ export function ritaKontor(ctx, A, o = {}) {
         plats('bord', i, p.x + 2, p.fy - 30, 56, 34);
         return;
       }
-      if (b.stol) ctx.drawImage(stolSprite(b.stol), p.x + 18 - 11, p.fy - 35);
+      if (b.stol) ctx.drawImage(stolSprite(b.stol), p.x + 18 - 12, p.fy - 36);
       // 0.13.0 (apprapporten a6/m10): medan bygget går arbetar teamet – lutar sig fram mot skärmen, skriver och
       // sträcker ibland på sig (en sekund var 11:e sekund, olika för var och en)
       const bygger = person && !o.platser && G.projekt.some((x) => x.status === 'bygger');
@@ -93,7 +93,7 @@ export function ritaKontor(ctx, A, o = {}) {
         drawPerson(ctx, p.x + 18, p.fy + (lut ? 1 : 0), person.look, 'down', strack ? 10 : blink ? 4 : 5);
         if (!o.platser) hit(p.x + 8 - kx, p.fy - 40 - ky, 22, 30, { klick: () => A.go('personal'), namn: 'person-' + i });
       }
-      const sp = bordSprite(b); ctx.drawImage(sp.c, p.x - sp.ox, p.fy - sp.oy);
+      const sp = bordSprite(b, i); ctx.drawImage(sp.c, p.x - sp.ox, p.fy - sp.oy);
       if (person && G.projekt.some((x) => x.status === 'bygger')) {
         ctx.fillStyle = 'rgba(191,224,255,.10)'; ctx.fillRect(p.x + 11, p.fy - 33, 14, 10);
         // händerna på tangentbordet: två fingrar som slår växelvis (och tecken som rullar på skärmen)
