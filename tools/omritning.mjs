@@ -66,19 +66,22 @@ const HJ = `window.__fro(); const A = window.__A; const N = await import('/js/co
     G.bolag.kassa = Math.max(k0, 2e7); };`;
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.otf': 'font/otf', '.woff2': 'font/woff2', '.json': 'application/json', '.png': 'image/png', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg' };
+const MINNE = new Map();   // filerna läses en gång och delas av flikarna
 const srv = http.createServer((req, res) => {
   const p = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname.replace(/^\/$/, '/index.html')));
+  if (MINNE.has(p)) { res.writeHead(200, { 'content-type': MIME[path.extname(p)] || 'application/octet-stream' }); return res.end(MINNE.get(p)); }
   if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'content-type': MIME[path.extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(p).pipe(res);
+  res.writeHead(200, { 'content-type': MIME[path.extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' }); const d = fs.readFileSync(p); MINNE.set(p, d); res.end(d);
 });
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));
 const { chromium } = createRequire('D:/GamesProjects/sifferkriget/tools/_npm/')('playwright');
-const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+// egen webbläsarprocess som avslutas direkt: att stänga den snällt tog 45 s
+const bs = await chromium.launchServer({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'] });
+const b = await chromium.connect(bs.wsEndpoint());
 const ko = Object.entries(SCENER).filter(([n]) => !filter.length || filter.some((f) => n.includes(f))), fel = [];
 const t0 = Date.now(), antal = ko.length;
 async function flik() {
   const ctx = await b.newContext({ viewport: { width: 1152, height: 684 }, deviceScaleFactor: 1 });
-  await ctx.route('**/*', (r) => (new URL(r.request().url()).hostname === '127.0.0.1' ? r.continue() : r.abort()));
   // samma slump i varje körning, så att före och efter visar samma sak
   await ctx.addInitScript(() => { let s = 1234567; window.__fro = () => { s = 1234567; }; Math.random = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; });
   const page = await ctx.newPage(); let nu = '';
@@ -86,18 +89,31 @@ async function flik() {
   // sidan laddas en gång per flik; varje scen börjar om med samma slump och ett nytt bolag
   await page.goto(`http://127.0.0.1:${srv.address().port}/index.html?test&butiktest&applage=telefon&lang=sv`);
   await page.waitForFunction(() => window.__A && window.__A.scen, null, { timeout: 20000 });
+  console.log(`  flik klar på ${Math.round((Date.now() - t0) / 100) / 10} s`);
   for (;;) {
     const s = ko.shift(); if (!s) break;
     nu = s[0]; const [kod, ms] = Array.isArray(s[1]) ? s[1] : [s[1], 350];
+    const t1 = Date.now();
     try {
       await page.evaluate(new Function(`return (async () => { ${HJ} ${kod.replace(/A\.go\('/g, "if (A.G) A.G.ko = []; A.go('")} if (A.G) A.G.fart = 0; })()`));
       await page.waitForTimeout(ms);
-      await page.locator('#spel').screenshot({ path: path.join(UT, `${nu}-${vad}.png`) });
+      const t2 = Date.now();
+      // bilden läses direkt ur spelets canvas (och 3D-fönstret ovanpå) i samma bildruta som den ritades
+      const url = await page.evaluate(() => new Promise((klar) => requestAnimationFrame(() => {
+        const c = document.querySelector('#c'), g = document.querySelector('#gl'), u = document.createElement('canvas'); u.width = c.width; u.height = c.height;
+        const x = u.getContext('2d'); x.drawImage(c, 0, 0);
+        if (g && getComputedStyle(g).display !== 'none') { const a = c.getBoundingClientRect(), r = g.getBoundingClientRect(), k = c.width / a.width; x.imageSmoothingEnabled = false; x.drawImage(g, (r.left - a.left) * k, (r.top - a.top) * k, r.width * k, r.height * k); }
+        klar(u.toDataURL('image/png'));
+      })));
+      fs.writeFileSync(path.join(UT, `${nu}-${vad}.png`), Buffer.from(url.split(',')[1], 'base64'));
+      if (process.env.TID) console.log(`  ${nu}: läge ${t2 - t1 - ms} ms, bild ${Date.now() - t2} ms`);
     } catch (e) { fel.push(nu + ': ' + String(e.message).split('\n')[0]); }
   }
-  await ctx.close();
 }
-await Promise.all(Array.from({ length: Math.min(6, ko.length) }, flik));
-await b.close(); srv.close();
+await Promise.all(Array.from({ length: Math.min(6, Math.ceil(ko.length / 3)) }, flik));
+console.log(`  bilderna klara på ${Math.round((Date.now() - t0) / 1000)} s`);
+(await import('node:child_process')).spawn('taskkill', ['/PID', String(bs.process().pid), '/T', '/F'], { detached: true, stdio: 'ignore' }).unref();   // bara den egna webbläsaren
+await new Promise((r) => setTimeout(r, 300));
 console.log(`${antal} scener på ${Math.round((Date.now() - t0) / 1000)} s`);
 console.log(fel.length ? 'FEL:\n' + fel.join('\n') : 'inga fel');
+process.exit(fel.length ? 1 : 0);
