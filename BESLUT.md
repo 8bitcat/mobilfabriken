@@ -114,3 +114,9 @@
 - 2026-12-20 14:45 · p103 klar: Console Empire 1.2 är READY_FOR_SALE och PPO «Reklamfilmen först» körs (startdatum satt 18 dec, `asc-ppo.mjs starta --app konsol` gav 409 «already running»). Avbockad i tornet (22/23). Ingen OTA för Smartphone Empire medan 1.5 är i granskning; PPO «Showen först» startas när 1.5 är ute.
 - 2026-12-20 15:00 · p6 (Apple Search Ads) hoppas över i tornet (`framsteg.mjs --hoppa p6`): Carl 18 dec «inget apple ads», regeln i appstore.md. Smartphone Empires apprapport är därmed färdig, 35 av 36 byggda.
 - 2026-12-22 11:10 · **SE 1.5 ute (READY_FOR_SALE).** Framtidspaketet APPROVED, händelsen PUBLISHED. PPO «Showen först» körs (starta → 409 «already running»). Ingen ny version att skicka in: inga kodändringar sedan v0.21.0.
+- 2026-12-22 · **Omritningen av Smartphone Empire (Opus 5.6, OMRITNING.md) → självuppdatering 0.22.0 «Omritat».** Rekommenderade val, inga frågor:
+  - **Stil:** spelets egen (detaljerad kontorspixel och mörk neonmeny) behålls. En pixelstorlek överallt: stor text och porträtt rundas av (`js/art/skala.js`) i stället för att bestå av dubbla pixlar.
+  - **Båda apparna** får det delade (kontor, figurer, meny, show, film). Konsolernas glimtar, STUDIOS och 3D-lådorna ritas om i Console Empires egen omgång.
+  - **BYGG:** korten är 14 bildpunkter högre, så att höga möbler syns. Rummet ovanför visar lika mycket mindre.
+  - **Släpp:** SE 1.5 och CE 1.2 är READY_FOR_SALE och inget granskas, så det går som självuppdatering. **Ingen ny appversion nu**: PPO-testen «Showen först» (SE) och «Reklamfilmen först» (CE) körs och skulle avbrytas. Se HANDOVER.md.
+  - **Proven** ritar 3D med grafikkortet och stänger den egna webbläsaren direkt (`tools/webblasare.mjs`). Förut föll steg på tidsgränsen när datorn var belastad.

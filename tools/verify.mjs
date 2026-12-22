@@ -2,6 +2,7 @@
 // riktiga klick, skärmbilder av alla scener utan konsolfel, och mobilformatet (iPhone 13 mini liggande) – för
 // telefonspelet (SNABBSTART 2007) och för konsolspelet 1982 (konsolscenerna, rundturen och konsolhandledningen).
 //   node tools/verify.mjs --del 1/5   → var femte steg, med början på det första. Kör 1/5 … 5/5 samtidigt: tillsammans är det alla steg
+//   node tools/verify.mjs --bara 'musik|scen forskning'   → bara stegen vars namn passar (köra om det som föll)
 //   node tools/verify.mjs        → sista raden ✓ eller ✗ (läs raden, inte bara slutkoden)
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -9,15 +10,16 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const [DEL, AV] = (process.argv[process.argv.indexOf('--del') + 1] || '').split('/').map(Number), DELAD = process.argv.includes('--del') && DEL >= 1 && AV >= DEL;
+const arg = (n) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] || '' : ''; };
+const [DEL, AV] = arg('del').split('/').map(Number), BARA = arg('bara') ? new RegExp(arg('bara')) : null;
 let nr = 0;
-const kor = (skript, args = [], timeout = 600000) => {
-  if (DELAD && nr++ % AV !== DEL - 1) return { hoppa: true };
+// steget körs först i steg(), så att --del och --bara kan hoppa över det
+const kor = (skript, args = [], timeout = 600000) => () => {
   try { return { ok: true, ut: execFileSync(process.execPath, [path.join(root, 'tools', skript), ...args], { cwd: root, encoding: 'utf8', timeout }) }; }
-  catch (e) { return { ok: false, ut: String(e.stdout || '') + String(e.stderr || '') }; }
+  catch (e) { return { ok: false, ut: (e.code === 'ETIMEDOUT' ? `TIDSGRÄNSEN ${timeout / 1000} s\n` : '') + String(e.stdout || '') + String(e.stderr || '') }; }
 };
 const resultat = [];
-const steg = (namn, r, kontroll) => { if (r.hoppa) return; const ok = r.ok && (!kontroll || kontroll(r.ut)); resultat.push([namn, ok]); console.log((ok ? '✓ ' : '✗ ') + namn); if (!ok) console.log(r.ut.split('\n').slice(-12).join('\n')); };
+const steg = (namn, kors, kontroll) => { if ((AV && nr++ % AV !== DEL - 1) || (BARA && !BARA.test(namn))) return; const r = kors(); const ok = r.ok && (!kontroll || kontroll(r.ut)); resultat.push([namn, ok]); console.log((ok ? '✓ ' : '✗ ') + namn); if (!ok) console.log(r.ut.split('\n').slice(-12).join('\n')); };
 
 steg('sim-test (första telefonen mot förlagan)', kor('sim-test.mjs'), (u) => /✓ sim-test/.test(u));
 steg('balansrobot 2007–2026 (ingen kör fast)', kor('sim-ai.mjs', ['3']), (u) => !/lån \d{4}/.test(u.split('SAMMANFATTNING')[1] || '') && /HK 20\d\d/.test(u));

@@ -1,5 +1,16 @@
 # Nyheter i Mobilfabriken
 
+## 0.22.0 – Omritat (2026-12-22)
+
+Carl via Kontrolltornet: omritning enligt OMRITNING.md. Gäller båda apparna (konsolernas glimtar, STUDIOS och 3D-lådor ritas om i konsolspelets egen omgång).
+
+- **Kontoret:** väggar, golv, fönster med utsikt, garageport, cirka 50 möbler, bord, datorer, stolar och husdjur. Varje skrivbord har egna saker.
+- **Figurerna:** ljus från vänster, skugga under hår och haka, mjukare kontur. Vd:arnas porträtt är ritade i spelets pixelstorlek.
+- **Startskärmen:** garaget en sen kväll framför staden. Långa titlar går inte längre in bakom telefonen.
+- **Lanseringsshowen och reklamfilmen:** ny ridå, scen och publik. Barnen i soffan har rätt storlek.
+- **Gränssnittet:** nya knappar, paneler, reglage och tolv stora ikoner. Stor text har inga dubbla pixlar längre. Korten i BYGG är högre, så att möblerna syns.
+- **Proven** ritar med grafikkortet och kan köras i delar: `verify.mjs --del 1/5`.
+
 ## 0.21.0 – Framtiden (2026-12-19)
 
 Carl via Kontrolltornet: «Bygg om och skicka in» med utbyggnaden E1–E6. Gäller Smartphone Empire (telefonspelet). Console Empire är oförändrat.
