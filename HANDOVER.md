@@ -4,6 +4,12 @@ Sista sessionen: huvudmappen `C:\GamesProjects\mobilfabriken`, väckt av tornet 
 igen för stängning. Överlämningen är committad från en tillfällig utcheckning av origin/main (se «Huvudutcheckningen» nedan).
 Före den: worktree `mobilfabriken-konsol` 20 dec 11:30 och `mobilfabriken-aso` 19 dec kväll.
 
+## Nytt 22 dec 11:10 (tornet: «1.5 ute», worktree mobilfabriken-aso)
+- **SE 1.5 bygge 6 är READY_FOR_SALE.** Framtidspaketet APPROVED, händelsen «The Future Chapter 2» PUBLISHED (22 dec–21 jan).
+- **PPO «Showen först» körs:** `asc-ppo.mjs starta` svarade 409 «already running» (som CE 20 dec). Punkt 1 nedan är alltså gjord.
+- **Ingen ny version att skicka in:** inga kodändringar sedan v0.21.0. OTA-spärren under granskningen gäller inte längre.
+- Kvar: punkt 3 (24 dec, tratten + PPO-utfallen för båda apparna).
+
 ## Avslutande läge (20 dec 15:05)
 - **Smartphone Empires apprapport är färdig, 36/36:** den sista delen, p6 (Apple Search Ads), hoppades över
   (`framsteg.mjs --rapport mobilfabriken --hoppa p6`, regeln «inga Apple Ads», Carl 18 dec, BESLUT 20 dec 15:00, c103765).
