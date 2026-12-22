@@ -6,6 +6,12 @@ import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
 
 export const NYTT = [
+  // 0.22.0 (Carl 22 dec via tornet, OMRITNING.md): all grafik omritad, i båda spelen
+  { v: '0.22.0', rubrik: $t('ALLT ÄR OMRITAT'), rader: [
+    APPLAGE === 'konsol' ? $t('KONTORET OCH MÖBLERNA HAR NY GRAFIK') : $t('KONTORET, MÖBLERNA OCH HUSDJUREN HAR NY GRAFIK'),
+    $t('NY SCEN NÄR DU LANSERAR OCH NYA REKLAMFILMER'),
+    $t('NY STARTSKÄRM, NYA IKONER OCH KNAPPAR'),
+  ] },
   // 0.21.0 (Carl 19 dec via tornet: expansion E1–E6): kapitel 2 i telefonspelet
   ...(APPLAGE !== 'konsol' ? [{ v: '0.21.0', rubrik: $t('FRAMTIDEN – KAPITEL 2'), rader: [
     $t('TIO FRAMTIDSMÅL EFTER HUVUDKONTORET, 2027–2035'),

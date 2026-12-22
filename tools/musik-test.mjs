@@ -4,6 +4,7 @@
 // (js/core/miljo.js, Carls OK 18 dec) ligger i audio/miljo/; andra slingor provas med ?miljoprov=<namn>, som servern
 // hämtar ur det delade biblioteket. Filerna serveras som Capacitors filserver på iPhone gör: ok = false och status 0.
 //   node tools/musik-test.mjs   → sista raden ✓ eller ✗
+import { starta } from './webblasare.mjs';
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -15,7 +16,7 @@ const MIME = { '.m4a': 'audio/mp4', '.html': 'text/html', '.js': 'text/javascrip
 const srv = http.createServer((req, res) => { const u = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (u.startsWith('/audio/miljo/') && !fs.existsSync(path.join(root, u)) && fs.existsSync(path.join(MILJO, path.basename(u)))) { res.writeHead(200, { 'content-type': 'audio/mp4' }); return fs.createReadStream(path.join(MILJO, path.basename(u))).pipe(res); } const p = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname.replace(/^\/$/, '/index.html'))); if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(res); });
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));
 const { chromium } = createRequire('D:/Qisy/QISYFrontend/QISYFrontend-1/package.json')('playwright');
-const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await starta(chromium, ['--autoplay-policy=no-user-gesture-required']);
 const p = await b.newPage({ viewport: { width: 1152, height: 648 } });
 const fel = []; p.on('pageerror', (e) => fel.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/deprecated with r150/.test(m.text())) fel.push(m.text()); });
 await p.addInitScript(() => {

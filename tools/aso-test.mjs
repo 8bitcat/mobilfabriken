@@ -6,6 +6,7 @@
 //   4 djuplänkarna (js/core/djuplank.js): smartphoneempire://julhandel öppnar designern i senaste bolaget, ?lank= på webben
 //   5 webbens «Hämta i App Store» syns på startskärmen (inte i testläget, inte i appen) och Smart App Banner finns
 //   node tools/aso-test.mjs → sista raden ✓/✗
+import { starta } from './webblasare.mjs';
 import { createRequire } from 'node:module';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -14,7 +15,7 @@ const srv = http.createServer((req, res) => { const p = path.join(root, decodeUR
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));
 const bas = `http://127.0.0.1:${srv.address().port}`;
 const { chromium } = createRequire('D:/Qisy/QISYFrontend/QISYFrontend-1/package.json')('playwright');
-const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await starta(chromium);
 const ok = [], fel = [];
 const koll = (namn, v, info = '') => { (v ? ok : fel).push(namn); console.log(`${v ? '✓' : '✗'} ${namn}${info ? '  ' + info : ''}`); };
 

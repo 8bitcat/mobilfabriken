@@ -87,7 +87,7 @@ async function flik() {
   const page = await ctx.newPage(); let nu = '';
   page.on('pageerror', (e) => fel.push(nu + ': ' + e.message));
   // sidan laddas en gång per flik; varje scen börjar om med samma slump och ett nytt bolag
-  await page.goto(`http://127.0.0.1:${srv.address().port}/index.html?test&butiktest&applage=telefon&lang=sv`);
+  await page.goto(`http://127.0.0.1:${srv.address().port}/index.html?test&butiktest&applage=${process.env.APPLAGE || 'telefon'}&lang=${process.env.SPRAK || 'sv'}`);
   await page.waitForFunction(() => window.__A && window.__A.scen, null, { timeout: 20000 });
   console.log(`  flik klar på ${Math.round((Date.now() - t0) / 100) / 10} s`);
   for (;;) {

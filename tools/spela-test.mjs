@@ -2,6 +2,7 @@
 // handledningen (bygg → anställ → designa → bygg klart → lansera → showen → telefoner → forskning)
 // med riktiga klick på de namngivna knapparna. Skärmbilder i tools/out/spel-*.png.
 //   node tools/spela-test.mjs [--port N]     → slutar med ✓/✗-rad
+import { starta } from './webblasare.mjs';
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -18,7 +19,7 @@ const srv = http.createServer((req, res) => {
 });
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));
 const { chromium } = createRequire('D:/Qisy/QISYFrontend/QISYFrontend-1/package.json')('playwright');
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await starta(chromium);
 const page = await browser.newPage({ viewport: { width: 1152, height: 648 } });
 const fel = [], logg = [];
 page.on('pageerror', (e) => fel.push(String(e.stack || e)));

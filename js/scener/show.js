@@ -111,7 +111,7 @@ export function show(A, o = {}) {
         ctx.restore();
         if (p.packin) {
           const s = $t`MED ${kapa(p.packin.titel, 80)} I LÅDAN`, st = t > 5.8 ? '★'.repeat(p.packin.stj || 1) : '', sw = st ? tw(st) + 4 : 0, x0 = Math.round(SX - (tw(s) + sw) / 2);
-          text(s, x0, 46, F.lila2); if (st) text(st, x0 + tw(s) + 4, 46, F.guld);
+          rect(x0 - 4, 44, tw(s) + sw + 8, 9, 0x1a123c); text(s, x0, 46, 0xe4d0ff); if (st) text(st, x0 + tw(s) + 4, 46, F.guld);
         }
       } else Vy3d.visa({ x: SX - 40, y: 56, w: 80, h: 94 }, telAv(p.design), { vy: 'auto', spin, pitch: 0.1, pixel: G.installningar.telefon === 'pixel', ctx, skugga: false });
       // betygskortet (efter ridån)
@@ -134,7 +134,7 @@ export function show(A, o = {}) {
           C.forEach(([tid, rad], i) => {
             const ff = Math.min(1, Math.max(0, (t - 6.0 - i * 0.5) / 0.6)); if (ff <= 0) return;
             const s = '"' + rad.slice(0, Math.round(rad.length * ff)) + (ff >= 1 ? '"' : '');
-            const yy = y + 86 + i * 20; stycke(s, x + 6, yy, w - 12, F.blak); text('- ' + tid, x + w - 6, yy + 13, 0x6a4ad0, { just: 'h' });
+            const yy = y + 88 + i * 20; stycke(s, x + 6, yy, w - 12, F.blak); text('- ' + tid, x + w - 6, yy + 13, 0x6a4ad0, { just: 'h' });
           });
         }
         if (t > 8.2) {

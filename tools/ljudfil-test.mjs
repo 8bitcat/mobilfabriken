@@ -3,6 +3,7 @@
 // varje hämtning av audio/sfx/*.m4a får ok = false och status 0 men riktiga bytes. Spelet ska ändå läsa filerna,
 // avkoda dem och spela filen (inte syntljudet) när ett ljud spelas.
 //   node tools/ljudfil-test.mjs   → sista raden ✓ eller ✗
+import { starta } from './webblasare.mjs';
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -14,7 +15,7 @@ const srv = http.createServer((req, res) => { const p = path.join(root, decodeUR
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));
 const { chromium } = createRequire('D:/Qisy/QISYFrontend/QISYFrontend-1/package.json')('playwright');
 const ANTAL = fs.readdirSync(path.join(root, 'audio/sfx')).filter((f) => f.endsWith('.m4a')).length;
-const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const b = await starta(chromium, ['--autoplay-policy=no-user-gesture-required']);
 const p = await b.newPage({ viewport: { width: 1152, height: 648 } });
 const fel = []; p.on('pageerror', (e) => fel.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/deprecated with r150/.test(m.text())) fel.push(m.text()); });
 await p.addInitScript(() => {

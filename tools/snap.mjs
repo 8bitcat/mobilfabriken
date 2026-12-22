@@ -4,6 +4,7 @@
 // Hjälpfunktioner i sidan: nyttTestspel({ lage: 'konsol' }), dagar(n), vanta(ms), forstaTelefonen(), forstaKonsolen(),
 // lanseraKonsolen() och modulerna sim, pers, kont, tick, des, proj, forsk, kons (js/sim/konsol.js) – se nedan. Skriver tools/out/<namn>.png (3×)
 // och rapporterar konsolfel. --skala 1|2|3, --w/--h fönsterstorlek, --lang en (engelska).
+import { starta } from './webblasare.mjs';
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -25,7 +26,7 @@ const srv = http.createServer((req, res) => {
 });
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));
 const { chromium } = createRequire('D:/Qisy/QISYFrontend/QISYFrontend-1/package.json')('playwright');
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await starta(chromium);
 const page = await browser.newPage({ viewport: { width: vw, height: vh }, deviceScaleFactor: +opt('dpr', 1), hasTouch: +opt('dpr', 1) > 1 });
 const fel = [];
 page.on('pageerror', (e) => fel.push(String(e.stack || e)));
@@ -53,3 +54,4 @@ await page.locator('#spel').screenshot({ path: ut });
 await browser.close(); srv.close();
 console.log(JSON.stringify({ resultat, fel: fel.slice(0, 12) }, null, 1));
 console.log(ut);
+process.stdout.write('', () => process.exit(0));   // webbläsarens förbindelse höll annars processen vid liv

@@ -4,6 +4,7 @@
 // namngivna knapparna. Roboten följer Mio: varje steg kontrollerar att hon pekar på knappen (A.mioMal) innan den
 // trycks. Skärmbilder i tools/out/konsol-*.png.
 //   node tools/konsol-spela-test.mjs [--port N]     → slutar med ✓/✗-rad
+import { starta } from './webblasare.mjs';
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -21,7 +22,7 @@ const srv = http.createServer((req, res) => {
 const portArg = process.argv.indexOf('--port');
 await new Promise((r) => srv.listen(portArg > 0 ? +process.argv[portArg + 1] : 0, '127.0.0.1', r));
 const { chromium } = createRequire('D:/Qisy/QISYFrontend/QISYFrontend-1/package.json')('playwright');
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await starta(chromium);
 const page = await browser.newPage({ viewport: { width: 1152, height: 648 } });
 const fel = [], logg = [];
 page.on('pageerror', (e) => fel.push(String(e.stack || e)));

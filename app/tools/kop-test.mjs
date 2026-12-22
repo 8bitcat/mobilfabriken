@@ -4,6 +4,7 @@
 // SUPPORTER ger 16× (8× en gång till), Återställ köp hämtar engångsköpen, och webben har ingen butik.
 // Tar också granskningsbilden till Apple (en riktig iPhone-storlek, JPEG): app/store/iap/butik-<sv|en>.jpg.
 //   node app/tools/kop-test.mjs      → sista raden ✓ eller ✗
+import { starta } from '../../tools/webblasare.mjs';
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -23,7 +24,7 @@ const srv = http.createServer((req, res) => {
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));
 const bas = `http://127.0.0.1:${srv.address().port}`;
 const { chromium } = createRequire('D:/Qisy/QISYFrontend/QISYFrontend-1/package.json')('playwright');
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const browser = await starta(chromium);
 const IAP = path.join(APP, 'store', 'iap'); fs.mkdirSync(IAP, { recursive: true });
 // --app konsol: Console Empire (applage konsol, konsolbolag) – granskningsbilden heter då butik-konsol-<sv|en>.jpg
 const APPV = process.argv.includes('--app') ? process.argv[process.argv.indexOf('--app') + 1] : 'telefon';

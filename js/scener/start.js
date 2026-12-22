@@ -83,8 +83,9 @@ export function start(A, o = {}) {
       // titel
       const tx = 18;
       const titel = APPLAGE === 'konsol' ? $t('KONSOLIMPERIET') : $t('MOBILFABRIKEN');
-      textB(titel, tx + 1, 30 + 1, 0x8a2a6a, { k: 3 });
-      textB(titel, tx, 30, F.guld, { k: 3 });
+      const tk = tw(titel, BIG, 3) > 244 ? 2 : 3, ty0 = tk === 3 ? 30 : 38;   // långa namn (SMARTPHONE EMPIRE) går annars in bakom telefonen
+      textB(titel, tx + 1, ty0 + 1, 0x8a2a6a, { k: tk });
+      textB(titel, tx, ty0, F.guld, { k: tk });
       text(APPLAGE === 'konsol' ? $t('EN KONSOLTYCOON I PIXELSTAD · FRÅN GARAGE TILL HUVUDKONTOR') : $t('EN MOBILTYCOON I PIXELSTAD · FRÅN GARAGE TILL HUVUDKONTOR'), tx, 58, 0xc4bce0);
       // KONSOLER 1982 → MOBILER 2007. BYGG ETT IMPERIUM.
       if (APPLAGE === 'telefon') text($t('DESIGNA TELEFONER 2007–2035. BYGG ETT IMPERIUM.'), tx, 66, F.cyan);
