@@ -1,7 +1,9 @@
-# HANDOVER – Smartphone Empire / Console Empire (mobilfabriken), 22 dec 11:20
+# HANDOVER – Smartphone Empire / Console Empire (mobilfabriken), 22 dec 14:15
 
 Sista sessionen: worktree `C:\GamesProjects\mobilfabriken-aso` (branch aso, fast-forwardad till origin/main), väckt av tornet
-22 dec 11:07 («SE 1.5 ute», start-1797934062616). Fönstret stängs av tornet.
+22 dec 11:07 («SE 1.5 ute», start-1797934062616) och 14:02 (omritningen, start-1797944832065). Fönstret stängs av tornet.
+**Väntar på:** omritningen väntar på en session med Opus 5.6, och p102 väntar på 24 dec. Inget väntar på Apple, byggkön eller
+grafikkortet, och inget körs. Öppna frågor: inga.
 
 ## Omritningen är inte påbörjad (22 dec 14:05, start-1797944832065)
 - Tornets omritningskö väckte mappen med uppdraget «Omritning enligt D:\GamesProjects\OMRITNING.md». Uppdraget kräver
