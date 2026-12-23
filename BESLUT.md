@@ -125,3 +125,9 @@
   - **Smartphone Empire i balans:** tekniken från 2027 tar fem gånger så lång tid och framtidsmål 7 är 130 miljoner sålda. Allt upplåst dag 20 (förut 16), utan mer dötid.
   - **Console Empire inte i balans:** huvudkontoret kräver 6 miljoner sålda och tekniken från 2012 tar längre tid. Något nytt varje dag i 14 dagar (förut 12), allt upplåst dag 14 (förut 11). Dag 19 kräver nytt innehåll.
   - Erbjudanden, gåvobonus och balans8: se CHANGELOG.md.
+- 2026-12-23 · **App 1.6 skickas in direkt efter omritningen** (Carl 23 dec: «du kan skicka in alla som har rittats klar»). Butiksbilderna, ikonen och startbilden visade den gamla grafiken. Rekommenderade val:
+  - **Rättelse:** ett PPO-test avbryts inte av en ny version. Raden från 22 dec om att vänta gäller inte.
+  - **Ikonen:** samma motiv (vit telefon med färgade appar), omritad i 64×64 med spelets ramper, på lanseringens podium. Så känner spelarna igen den.
+  - **Butiksbilderna:** samma fyra par och rubriker som förut, så att bara grafiken skiljer. Telefonen visas alltid framifrån.
+  - **Fel som hittades på vägen:** namnfältet i Granska låg bakom knapparna. Rättat i 0.23.1 (självuppdatering, bara Smartphone Empire som 0.23.0).
+  - **Game Center-bilderna** byts efter godkännandet, i ett eget inskick.

@@ -4,14 +4,12 @@ Worktree `C:\GamesProjects\mobilfabriken-aso`. **Omritningen är klar och ute so
 Före och efter: https://kingensdator.taildec823.ts.net/rapport/mobilfabriken-aso-omritning/ · Bilderna tas om med
 `node tools/omritning.mjs efter [filter]` (59 scener, `SPRAK=en`, `APPLAGE=konsol`).
 
-## Väntar på PPO-testen: nästa appversion med nya bilder
-- App Store-bilderna, Game Center-bilderna och appikonen visar den gamla grafiken. En ny version nu skulle avbryta PPO-testen:
-  - SE: «Showen först» (1399b17c, start 17 dec) – kan köras högst 90 dagar, alltså till omkring **17 mars 2027**.
-  - CE: «Reklamfilmen först» (2f9f2855, start 18 dec) – till omkring **18 mars 2027**.
-- **När ett test har en klar vinnare eller tar slut:** gör vinnarens ordning till originalbilder, ta nya bilder
-  (`app/tools/skarmbilder.mjs`, `ramar.mjs`, `gc-bilder.mjs`), bygg hemma (`ios-linux/bygg.sh`) och skicka in **SE 1.6**
-  respektive **CE 1.3** direkt, med AFTER_APPROVAL. Läsningen den 24 dec (p102) är första avstämningen.
-- Konsolernas glimtar, STUDIOS och 3D-lådor ritas om i Console Empires egen omgång (`mobilfabriken-konsol` i kön).
+## App 1.6 (Smartphone Empire): nya bilder, ikon och startbild
+- **Butiksbilderna byts med 1.6 (23 dec 2026).** PPO-testet «Showen först» (1399b17c) får fortsätta: en ny version avbryter
+  det inte (kollat hos Apple 23 dec, OMRITNING.md). Siffrorna före och efter att 1.6 gått ut går inte att jämföra rakt av.
+- **Efter godkännandet:** byt Game Center-bilderna i ett eget inskick (`app/tools/gc-bilder.mjs`, `asc-gamecenter.mjs prestationsbilder`).
+- **Console Empire 1.3** (samma sak för konsolspelet) görs i den egna omgången `mobilfabriken-konsol`.
+- Bilderna tas om med `skarmbilder.mjs --lang <språk>` (alla språk på cirka 12 minuter) och sedan `ramar.mjs`.
 
 ## Läget nu
 - **Smartphone Empire 1.5 (bygge 6) är READY_FOR_SALE.** Framtidspaketet (`6849559055`, 39 kr) är APPROVED. Händelsen
