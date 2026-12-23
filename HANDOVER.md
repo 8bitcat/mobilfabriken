@@ -22,7 +22,7 @@ Före och efter: https://kingensdator.taildec823.ts.net/rapport/mobilfabriken-as
 - **0.24.0 «Nästa nivå» släppt 23 dec 11:00 med paket till båda apparna.** Console Empires kapitel 2 (2027–2060), se docs/KONSOLKAPITEL2.md.
 - **0.25.0 «Nya spelvärldar» (23 dec): Console Empires omritning**, bara `-konsol.zip` (inget syns i Smartphone Empire). Vyerna fotas med
   `node tools/omritning-konsol.mjs fore|efter [filter]` och glimtarna med `node tools/glimtark.mjs <ut.png> <id,id>`.
-- **Console Empire 1.3:** ny ikon, startbild och butiksbilder på alla språk. **Butiksbilderna byts med 1.3 (inskickad 23 dec 2026).** PPO-testet
+- **Console Empire 1.3:** ny ikon, startbild och butiksbilder på alla språk. **Butiksbilderna byts med 1.3 (bygge 8, inskickad 23 dec 2026 kl. 15:52, inskick 93b11458, WAITING_FOR_REVIEW).** Släpp ingen OTA till Console Empire förrän den är godkänd. PPO-testet
   «Reklamfilmen först» (2f9f2855) får fortsätta, men siffrorna före och efter att 1.3 gått ut går inte att jämföra rakt av.
   **Efter godkännandet:** byt Game Center-bilderna i ett eget inskick (`app/tools/gc-bilder.mjs`, `asc-gamecenter.mjs prestationsbilder`).
 - **Spelversion (OTA) ute:** Smartphone Empire 0.24.0, Console Empire 0.25.0 (Pages version.json = 0.25.0). En app åt gången: `node app/paket.mjs --app telefon|konsol`.
