@@ -29,6 +29,10 @@ Object.assign(VD, {
   'k-axiom': { namn: 'MARA AXELSSON', fro: 1707, vinst: $t('VI HADE STÖRST BUDGET.'), forlust: $t('DÅ KÖPER VI EN STUDIO TILL.') },
   'k-panorama': { namn: 'LIV VIDD', fro: 1808, vinst: $t('FRAMTIDEN FINNS RUNT DIG.'), forlust: $t('DU SÅG INTE HELA BILDEN.') },
   'k-forge': { namn: 'OSKAR SMED', fro: 1909, vinst: $t('I FICKAN, MEN STARKARE.'), forlust: $t('VI SKRUVAR UPP FLÄKTEN.') },
+  // 🚀 konsolernas kapitel 2 (0.24.0, data/konsolkap2.js K2_RIVALER)
+  'k-nimba': { namn: 'TILDA MOLNE', fro: 2404, vinst: $t('VARMT LJUS VINNER ALLTID.'), forlust: $t('VI TÄNDER EN NY LYKTA.') },
+  'k-velia': { namn: 'OMAR SOLIS', fro: 2505, vinst: $t('EN HEL PLANET UNDER GLAS.'), forlust: $t('KUPOLEN BEHÖVDE PUTSAS.') },
+  'k-trillia': { namn: 'EIRA KVARTS', fro: 2606, vinst: $t('KLART SOM KRISTALL.'), forlust: $t('EN SPRICKA. DEN LAGAR VI.') },
 });
 // 🚀 kapitel 2 (0.21.0): framtidens tre rivaler (data/framtid.js FRAMTIDSRIVALER)
 Object.assign(VD, {

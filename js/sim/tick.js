@@ -88,6 +88,8 @@ export function lagaSpel(G) {
     const gjorda = [...(G.k.spel || []).filter((s) => s.egen).map((s) => s.egetId), ...(G.projekt || []).map((p) => p.design?.packin?.id), ...(G.produkter || []).map((p) => p.design?.packin?.id)];
     for (const id of gjorda) { const e = id && egetSpelAv(id); if (e?.fp && !G.forskning.klara.includes(titelNod(id))) G.forskning.klara.push(titelNod(id)); }
   }
+  // 🚀 0.24.0: ett bolag som redan är förbi 2026 får kapitel 2 lika många år senare (sim/konsolkap2.js)
+  if (G.k && G.k.kap2 == null) G.k.kap2 = Math.max(0, arAv(G.dag) - 2026);
   // 2026-12-12: rivalkonsolerna fick egna namn och nya id (App Review 2.3.10)
   for (const r of G.k?.rivaler || []) { const ny = nyttRivalId(r.id); if (ny) r.id = ny; }
   return G;

@@ -9,6 +9,8 @@ import { konfetti } from '../core/notiser.js';
 import { intakt, nyhet } from '../sim/spel.js';
 import { LEGENDARISKA } from '../data/delar.js';
 import { FRAMTIDSYTOR, PRISMA, framtidsytorAntal } from '../data/framtid.js';
+import { KONSOLYTOR, STJARNDAMM } from '../data/konsolkap2.js';
+import { konsolytorAntal } from '../sim/konsolkap2.js';
 import { framtidKopFinns, tillButiken } from '../core/butikslank.js';
 import { kr } from '../sim/bas.js';
 import * as Spara from '../core/spara.js';
@@ -104,6 +106,11 @@ export function gavor(A) {
         text(kapa($t`FRAMTIDSYTOR ${n} AV 6`, x0 - 204), 200, 183, klar ? F.lila2 : F.text);
         rutor.forEach((y, i) => { const x = x0 + i * 10, har = G.legendariska.includes(y.id); rect(x, 181, 9, 9, har ? parseInt(y.farg.slice(1), 16) : F.panel2); ram(x, 181, 9, 9, har ? (y === PRISMA ? F.guld : F.lila2) : F.dim2); });
         if (!klar && framtidKopFinns(G)) hit(198, 179, 180, 13, { klick: () => tillButiken(A, 'framtid'), namn: 'gavor-framtid' });
+      } else {
+        // konsolernas kapitel 2 (0.24.0): konsolytorna, samma rad. Målen 29–38 ger dem, inget köp.
+        const n = konsolytorAntal(G), klar = n >= KONSOLYTOR.length, rutor = klar ? [...KONSOLYTOR, STJARNDAMM] : KONSOLYTOR, x0 = 377 - rutor.length * 10;
+        text(kapa($t`KONSOLYTOR ${n} AV 6`, x0 - 204), 200, 183, klar ? F.lila2 : F.text);
+        rutor.forEach((y, i) => { const x = x0 + i * 10, har = G.legendariska.includes(y.id); rect(x, 181, 9, 9, har ? parseInt(y.farg.slice(1), 16) : F.panel2); ram(x, 181, 9, 9, har ? (y === STJARNDAMM ? F.guld : F.lila2) : F.dim2); });
       }
       hud(A); flikrad(A, 'kontor');
     },

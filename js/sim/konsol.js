@@ -20,6 +20,7 @@ import { kSnitt, kMarknadspris, aktivaEffekter } from './marknad.js';
 import { kontorsVarden } from './kontor.js';
 import { moralFaktor } from './personal.js';
 import { $t } from '../core/i18n.js';
+import { kap2Ar, kap2Dag } from './konsolkap2.js';
 
 // 📊 p101: en händelse till spelets mätning (finns inte i provsviten eller på servern – då händer inget)
 const mat = (h) => { try { globalThis.stats8?.h(h); } catch {} };
@@ -70,7 +71,7 @@ export function studioKrav(G, stj, studio) {
 // spelen som går att få just nu (året har kommit, ingen har tagit dem)
 export function ledigaSpel(G) {
   const a = arAv(G.dag), upptagna = new Set([...G.k.spel.map((s) => s.id), ...G.k.tagna, ...G.k.forfragningar.map((f) => f.spel)]);
-  return SPEL.filter((s) => s.ar <= a && !upptagna.has(s.id));
+  return SPEL.filter((s) => kap2Ar(G, s) <= a && !upptagna.has(s.id));
 }
 // Konsolerna en studio kan tänkas göra spel till: dina konsoler till salu och dina konsolbyggen (blir lanseringsspel).
 // betyg = lanseringsbetyget, eller för ett bygge kritikernas gissning just nu; bas = egen bas, men minst halva bolagets.
@@ -181,7 +182,7 @@ const konsolDesign = (G, id) => (G.produkter.find((p) => p.id === id) || G.proje
 const rivalNamn = (G, s) => {
   const ar = arAv(G.dag);
   const akt = G.k.rivaler.filter((r) => !r.slut && (!s?.enhet || K_RIVALER.find((x) => x.id === r.id)?.enhet === s.enhet)).sort((a, b) => b.lanseradDag - a.lanseradDag)[0];
-  return akt ? K_RIVALER.find((x) => x.id === akt.id).namn : (K_RIVALER.filter((r) => r.ar <= ar).pop() || K_RIVALER[0]).namn;
+  return akt ? K_RIVALER.find((x) => x.id === akt.id).namn : (K_RIVALER.filter((r) => kap2Ar(G, r) <= ar).pop() || K_RIVALER[0]).namn;
 };
 function tillRival(G, s, varfor = '') {
   if (!s || G.k.tagna.includes(s.id)) return;
@@ -193,7 +194,7 @@ function tillRival(G, s, varfor = '') {
 // nyår: spel som ingen tagit när året efter deras år är slut går till rivalerna
 function spelTillRivaler(G) {
   const a = arAv(G.dag);
-  for (const s of SPEL) if (s.ar <= a - 2 && !G.k.spel.some((x) => x.id === s.id) && !G.k.tagna.includes(s.id) && !G.k.forfragningar.some((f) => f.spel === s.id)) tillRival(G, s);
+  for (const s of SPEL) if (kap2Ar(G, s) <= a - 2 && !G.k.spel.some((x) => x.id === s.id) && !G.k.tagna.includes(s.id) && !G.k.forfragningar.some((f) => f.spel === s.id)) tillRival(G, s);
 }
 
 // ---------- spelen ----------
@@ -213,7 +214,7 @@ export function konsolLanserad(G, prId, prod) {
 // 🎮 TILLBEHÖREN GÖR SPELEN BÄTTRE (Carls val 17 dec, andra rapporten s103): ett eget spel i en genre som ett forskat
 // tillbehör passar (ljuspistolen och arkadspel, ratten och racing …) säljer 25 % mer, och kortet säger vilket tillbehör.
 export const TILLBEHOR_GENRE = { extrakontroll: ['sport'], ljuspistol: ['arkad'], minneskort: ['aventyr', 'rpg', 'strategi'], ratten: ['racing'],
-  dansmattan: ['fitness'], gitarren: ['rytm'], prokontroll: ['plattform'], vrglas: ['sim'] };
+  dansmattan: ['fitness'], gitarren: ['rytm'], prokontroll: ['plattform'], vrglas: ['sim'], holobrickan: ['skapa'] };
 export function tillbehorFor(G, s) {
   if (!s?.egen || !G?.forskning) return null;
   const genre = egetSpelAv(s.egetId)?.genre; if (!genre) return null;
@@ -243,7 +244,7 @@ export function dagligaSpel(G) {
     const p = G.produkter.find((x) => x.id === s.konsol);
     if (!p) continue;
     // Varje vecka köper 5 % av ägarna som ännu inte har spelet; nya ägare vill också ha det
-    const vill = (p.installerade || 0) * ATTACH[s.stj] * (s.packin ? 0 : 1) * (s.ss ? 1.2 : 1) * (s.exklusiv ? 1.2 : 1) * (s.remaster ? REMASTER_SALJ : 1) * (s.massa || 1) * (s.tillbehor ? 1.25 : 1);   // 🎪 s4: visat på mässan, 🎮 s103: tillbehöret
+    const vill = (p.installerade || 0) * ATTACH[s.stj] * (s.packin ? 0 : 1) * (s.ss ? 1.2 : 1) * (s.exklusiv ? 1.2 : 1) * (s.remaster ? REMASTER_SALJ : 1) * (s.massa || 1) * (s.tillbehor ? 1.25 : 1) * (1 + 0.1 * (s.banor || 0));   // 🎪 s4: visat på mässan, 🎮 s103: tillbehöret
     const vecka = Math.max(0, vill - s.salda) * 0.05 * eff.spelsalj;
     const salda = slumpRund(G, vecka / 7);
     if (salda > 0) {
@@ -253,7 +254,7 @@ export function dagligaSpel(G) {
     }
     if ((G.dag - s.slappDag) % 7 === 6) { s.veckor.push(s.veckaNu); if (s.veckor.length > 104) s.veckor.shift(); s.veckaNu = 0; }
     // efter fem år säljer det inte längre (biblioteket räknar det ändå, med 35 % dragkraft)
-    if (G.dag - s.slappDag > 5 * 365) s.status = 'slut';
+    if (G.dag - (s.banorDag ?? s.slappDag) > 5 * 365) s.status = 'slut';
   }
 }
 // spelets status för gränssnittet: 'utvecklas' | 'vantar' | 'ute' | 'slut'
@@ -281,6 +282,29 @@ export const spelKonsoler = (G) => [
   ...G.produkter.filter((x) => x.aktiv && x.design.linje === 'konsol').map((p) => ({ id: p.id, namn: p.namn, design: p.design, ny: false })),
   ...konsolProjekt(G).filter((pr) => pr.status === 'klar' || pr.fas === 'buggjakt').map((pr) => ({ id: pr.id, namn: pr.design.namn, design: pr.design, ny: true })),
 ];
+// ---------- 🚀 NYA BANOR (kapitel 2, 0.24.0) ----------
+// Från 2027 kan teamet göra nya banor till ett eget spel som säljs: det kostar FP och går direkt. Spelet lockar köpare som
+// när det var nytt (dragkraft), 10 % fler av ägarna vill ha det, och det säljer i fem år till. Ett spel åt gången, sedan
+// samlar teamet nya idéer i fyra månader. Samma spel tidigast ett år senare och högst fem gånger.
+export const BANOR_FP = 600, BANOR_VILA = 120, BANOR_MAX = 5;
+export const banorFinns = (G) => !!G?.k && arAv(G.dag) >= 2027;
+export const banorVila = (G) => Math.max(0, (G.k?.banorDag ?? -1e9) + BANOR_VILA - G.dag);
+export function banorSpel(G) {   // spelet som står på tur: flest stjärnor först, sedan det som väntat längst
+  if (!banorFinns(G)) return null;
+  const aktiva = new Set(egnaKonsoler(G).filter((p) => p.aktiv).map((p) => p.id)), senast = (s) => s.banorDag ?? s.slappDag;
+  return G.k.spel.filter((s) => s.egen && s.status === 'ute' && s.stj >= 3 && aktiva.has(s.konsol) && (s.banor || 0) < BANOR_MAX && G.dag - senast(s) >= 365)
+    .sort((a, b) => b.stj - a.stj || senast(a) - senast(b))[0] || null;
+}
+export function nyaBanor(G, id = banorSpel(G)?.id) {
+  const s = G.k?.spel.find((x) => x.id === id);
+  if (!s || !spelutvecklare(G).length || banorVila(G) || banorSpel(G)?.id !== id) return { ok: false, fel: $t('GICK INTE') };
+  if (G.bolag.fp < BANOR_FP) return brist(G, 'fp');
+  G.bolag.fp -= BANOR_FP;
+  s.banor = (s.banor || 0) + 1; s.banorDag = G.dag; G.k.banorDag = G.dag;
+  mat('nya_banor:' + s.banor);
+  nyhet(G, 'DU', $t`${$t(s.titel)} FÅR NYA BANOR! FLER VILL KÖPA SPELET OCH KONSOLEN.`);
+  return { ok: true, spel: s };
+}
 // ---------- spelserier och remasters (0.6.0, Carl: "bygg ännu fler saker") ----------
 // Fansen: ett tidigare spel i samma serie som du släppt och som blev ★★★ eller bättre → uppföljaren får en stjärna till.
 export function serieFans(G, E) {
@@ -396,11 +420,11 @@ export function lanaUtvecklare(G, prId, studio) {
 
 // ---------- rivalkonsolerna ----------
 export function rivalStart(G) {
-  for (const R of K_RIVALER) if (dagForAr(R.ar) + R.dag <= G.dag) rivalLanserar(G, R, true);
+  for (const R of K_RIVALER) if (dagForAr(kap2Ar(G, R)) + R.dag <= G.dag) rivalLanserar(G, R, true);
 }
 function rivalLanserar(G, R, tyst = false) {
   if (G.k.rivaler.some((r) => r.id === R.id)) return;
-  const dag = Math.min(G.dag, dagForAr(R.ar) + R.dag);
+  const dag = Math.min(G.dag, dagForAr(kap2Ar(G, R)) + R.dag);
   const betyg = Math.round(klamp(kSnitt(dag) + R.offset + (tyst ? 0 : (slump(G) - 0.5) * 0.6), 1, 9.8) * 10) / 10;
   const pris = Math.round(kMarknadspris(dag) * Math.max(0.15, 1 + 0.25 * (betyg - kSnitt(dag))) * kEnhetAv(R.enhet).pris * R.prisF / 10) * 10;
   const r = { id: R.id, lanseradDag: dag, betyg, pris, slutDag: dag + R.liv * 365, slut: false };
@@ -435,7 +459,7 @@ function duellVidRival(G, r) {
   if (p) konsolDuell(G, p, r);
 }
 function rivalKonsolerDag(G) {
-  for (const R of K_RIVALER) if (G.dag === dagForAr(R.ar) + R.dag) rivalLanserar(G, R);
+  for (const R of K_RIVALER) if (G.dag === dagForAr(kap2Ar(G, R)) + R.dag) rivalLanserar(G, R);
   for (const r of G.k.rivaler) if (!r.slut && G.dag >= r.slutDag) r.slut = true;
 }
 export const rivalKonsol = (r) => ({ ...K_RIVALER.find((x) => x.id === r.id), ...r });
@@ -637,7 +661,7 @@ export function galaResultat(G, ar = arAv(G.dag)) {
     bolag: minK && (!derK || minK.betyg >= derK.r.betyg) ? G.bolag.namn : derK.R.bolag, betyg: minK && (!derK || minK.betyg >= derK.r.betyg) ? minK.betyg : derK.r.betyg, prod: minK?.id } : null;
   const egnaK = new Set(egnaKonsoler(G).map((p) => p.id));
   const spel = G.k.spel.filter((s) => iAr(s.slappDag) && egnaK.has(s.konsol) && (s.status === 'ute' || s.status === 'slut')).sort((a, b) => (b.stj || 0) - (a.stj || 0) || (b.salda || 0) - (a.salda || 0))[0] || null;
-  const rivalSpel = SPEL.filter((s) => s.ar === ar && G.k.tagna.includes(s.id)).sort((a, b) => b.stj - a.stj)[0] || null;
+  const rivalSpel = SPEL.filter((s) => kap2Ar(G, s) === ar && G.k.tagna.includes(s.id)).sort((a, b) => b.stj - a.stj)[0] || null;
   const du = !!spel && (!rivalSpel || (spel.stj || 1) >= rivalSpel.stj);
   const arsSpel = spel || rivalSpel ? { du, titel: du ? spel.titel : rivalSpel.titel, stj: du ? spel.stj || 1 : rivalSpel.stj, spel: spel?.id, av: du ? (spel.egen ? G.bolag.namn : studioAv(spel.studio).namn) : studioAv(rivalSpel.studio).namn } : null;
   return { ar, konsol, spel: arsSpel, med: !!minK || !!spel };
@@ -650,6 +674,7 @@ function galaDag(G) {
   const r = galaResultat(G, ar); if (!r.med || (!r.konsol && !r.spel)) return;
   if (r.konsol?.du) { const p = G.produkter.find((x) => x.id === r.konsol.prod); if (p) p.hype = (p.hype || 0) + 0.4; G.bolag.rykte = Math.round(Math.min(3, G.bolag.rykte + 0.05) * 100) / 100; nyhet(G, 'DU', $t`ÅRETS KONSOL ${ar}: ${r.konsol.namn}!`); }
   if (r.spel?.du) { const s = G.k.spel.find((x) => x.id === r.spel.spel); if (s) s.massa = Math.max(s.massa || 1, 1.2); G.bolag.rykte = Math.round(Math.min(3, G.bolag.rykte + 0.03) * 100) / 100; nyhet(G, 'DU', $t`ÅRETS SPEL ${ar}: ${$t(r.spel.titel)}!`); }
+  if (r.konsol?.du && ar >= 2027) G.k.galaFramtid = (G.k.galaFramtid || 0) + 1;   // 🚀 kapitel 2: mål 33
   mat('gala:' + (r.konsol?.du ? 'k' : '') + (r.spel?.du ? 's' : '') + (!r.konsol?.du && !r.spel?.du ? '0' : ''));
   signal(G, 'gala', { ...r, paus: true, ljud: r.konsol?.du || r.spel?.du ? 'gala' : 'rival', konfetti: !!(r.konsol?.du || r.spel?.du) });
 }
@@ -703,6 +728,7 @@ export function konsolDag(G, forsta, nyar) {
   slimDag(G);
   galaDag(G);
   natDag(G);
+  kap2Dag(G);
   if (forsta) natManad(G);
   if (forsta && legender(G).length) betala(G, legendLon(G) * legender(G).length, 'loner');   // legendernas månadslön
   for (const p of egnaKonsoler(G)) p.installerade = (p.installerade || 0) * BORT;

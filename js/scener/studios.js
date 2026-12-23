@@ -16,6 +16,7 @@ import {
   egnaSpelLediga, egetPagar, spelutvecklare, spelDagar, egnaStjarnor, startaEgetSpel, klararKrav, spelKonsoler, lanePris, lanbaraStudios, lanaUtvecklare,
   aktivaRivalKonsoler, studioAv, spelAv, EGNA_SPEL, serieFans, remasterLediga, REMASTER_SALJ,
   ARKAD_PLATSER, arkadPris, arkadOppen, arkadMaskiner, arkadLediga, arkadPerDag, arkadIdag, arkadEra, stallUt, taBortMaskin,
+  banorFinns, banorSpel, banorVila, nyaBanor, BANOR_FP,
 } from '../sim/konsol.js';
 import { konsolTel } from '../sim/design.js';
 import { signal } from '../sim/spel.js';
@@ -264,7 +265,7 @@ export function studios(A, o = {}) {
       // en grön prick per kvalitetssteg (spelutvecklarna lägger dem vid borden)
       for (let i = 0; i < s.mal; i++) { const px = 9 + (i % 29) * 6, py = 141 + Math.floor(i / 29) * 6; rect(px, py, 4, 4, i < s.kval ? F.gron2 : F.lo); if (i < s.kval) rect(px, py, 4, 1, ljusa(F.gron2, 0.4)); }
       text($t`${utv.length} SPELUTVECKLARE · ${kr(500 * utv.length)}/DAG`, 9, 160, F.dim);
-      stycke($t('HELA INTÄKTEN ÄR DIN, MINUS 30 % TILL TILLVERKNINGEN.'), 9, 172, 174, F.dim2);
+      if (!banorFinns(G)) stycke($t('HELA INTÄKTEN ÄR DIN, MINUS 30 % TILL TILLVERKNINGEN.'), 9, 172, 174, F.dim2);
     } else if (!utv.length) {
       tvRuta(8, 54, 84, 64, null, '', '', true);
       stycke($t('INGEN SPELUTVECKLARE ÄN. ANSTÄLL EN I PERSONAL – DE GÖR EGNA SPEL SOM GER HELA INTÄKTEN, OCH SPELET I LÅDAN TILL NÄSTA KONSOL.'), 9, 122, 174, F.dim);
@@ -276,6 +277,7 @@ export function studios(A, o = {}) {
       utv.slice(0, 4).forEach((p, i) => { text(kapa(p.namn, 100), 9, 124 + i * 9, F.text); stjarnor(130, 123 + i * 9, p.stjarnor, 5); });
       if (utv.length > 4) text($t`+${utv.length - 4} TILL`, 9, 160, F.dim);
     }
+    if (utv.length && banorFinns(G)) banorRad();
     // höger: nästa egna spel. Titlarna forskas fram i FORSKNING → SPELIDÉER (0.4.0); ett spel kan göras till en konsol
     // som säljs eller till en som är byggd men inte lanserad (buggjakten) – då släpps spelet samma dag som konsolen.
     // Vissa titlar kräver en viss sorts konsol, en funktion eller delar (saknarTitel visar vad som fattas).
@@ -321,6 +323,14 @@ export function studios(A, o = {}) {
     const hinder = s ? $t('TEAMET GÖR REDAN ETT SPEL') : !utv.length ? $t('INGEN SPELUTVECKLARE') : !p ? $t('INGEN KONSOL ÄN') : brist.length ? $t('KONSOLEN KLARAR INTE SPELET') : null;
     knapp(196, 172, 178, 16, hinder || kapa($t`STARTA ${$t(E.titel)}`, 170, BIG), { stil: 'gron', F: hinder ? undefined : BIG, av: !!hinder, namn: 'studios-eget-starta',
       klick: () => gjort(startaEgetSpel(G, E.id, p.id), () => { A.ljud('mynt'); meddela($t`SPELUTVECKLARNA BÖRJAR GÖRA ${$t(E.titel)}!`); }) });
+  }
+
+  // 🚀 kapitel 2 (0.24.0): NYA BANOR till det egna spelet som står på tur – ett tryck, kostar FP
+  function banorRad() {
+    const b = banorSpel(G), vila = banorVila(G), fp = $t`${BANOR_FP} FP`;
+    text(kapa(vila ? $t`TEAMET SAMLAR NYA IDÉER: ${vila} DAGAR` : b ? $t`NYA BANOR: ${$t(b.titel)}` : $t('NYA BANOR: INGET SPEL STÅR PÅ TUR'), 174), 9, 170, b && !vila ? F.lila2 : F.dim2);
+    knapp(9, 180, 174, 16, $t`GÖR NYA BANOR · ${fp}`, { stil: 'lila', av: !b || !!vila || G.bolag.fp < BANOR_FP, namn: 'studios-banor',
+      klick: () => gjort(nyaBanor(G, b?.id), (r) => { A.ljud('mynt'); meddela($t`${$t(r.spel.titel)} FÅR NYA BANOR!`, F.lila); }) });
   }
 
   // ---------- ARKAD ----------

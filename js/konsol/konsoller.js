@@ -19,6 +19,8 @@ const rund3 = (x, X, Y, f, horn, mitt, glans) => {
   if (glans) P(x, X + 1, Y, glans); if (mitt) P(x, X + 1, Y + 1, mitt);
 };
 
+const disk = (x, cx, cy, r, f) => { for (let j = -r; j <= r; j++) { const w = Math.round(Math.sqrt(Math.max(0, r * r + r * 0.6 - j * j))); R(x, cx - w, cy + j, w * 2 + 1, 1, f); } };
+
 export const KONSOLLER = [
   // låg avokadogrön låda med rundade gavlar och gräddvitt däck, kassetten står i ett fack till höger, tre skjutreglage fram
   { id: 'solar', namn: $t('ORBITEK SOLAR'), forebild: 'Egen design: låg avokadogrön låda med gräddvitt däck och skjutreglage', ar: 1977, gen: 1, tillverkare: $t('ORBITEK'), rita(x, X, Y) {
@@ -328,6 +330,91 @@ export const KONSOLLER = [
     R(x, X + 8, Y + 12, 6, 1, '#c8bcf0'); P(x, X + 7, Y + 13, '#b0a2e4');
     R(x, X + 3, Y + 19, 34, 2, '#232129'); R(x, X + 3, Y + 19, 34, 1, '#3a3644');
     R(x, X + 30, Y + 9, 3, 1, '#d8ccff'); P(x, X + 29, Y + 10, '#d8ccff'); P(x, X + 33, Y + 10, '#d8ccff');
+  } },
+  // 🚀 KAPITEL 2 (0.24.0): sju former, samma som 3D-modellerna i modeller/g.js
+  // buktig papperslykta med mässingsringar mellan två valnötslock, varmt ljus i mitten
+  { id: 'alba', namn: $t('NIMBA ALBA'), forebild: 'Egen design: papperslykta med mässingsringar', ar: 2028, gen: 11, tillverkare: $t('NIMBA'), rita(x, X, Y) {
+    skugga(x, X + 5, Y + 25, 30);
+    R(x, X + 15, Y + 1, 10, 1, '#c9a25a'); R(x, X + 14, Y + 2, 1, 2, '#a07a3a'); R(x, X + 25, Y + 2, 1, 2, '#a07a3a');
+    R(x, X + 13, Y + 4, 14, 2, '#6e4432'); R(x, X + 13, Y + 4, 14, 1, '#8e5e44');
+    const b = [7, 9, 10, 11, 12, 12, 13, 13, 13, 13, 12, 12, 11, 10, 9, 8];
+    b.forEach((r, j) => { const y = Y + 6 + j; R(x, X + 20 - r, y, r * 2, 1, '#e8cc98'); R(x, X + 20 - r + 2, y, r * 2 - 6, 1, '#f6e2b8'); R(x, X + 20 - Math.round(r / 2), y, r - 1, 1, '#fff2cc'); P(x, X + 20 - r, y, '#b8905a'); R(x, X + 18 + r, y, 2, 1, '#c89e64'); });
+    for (const j of [3, 7, 11]) { const r = b[j]; R(x, X + 20 - r, Y + 6 + j, r * 2, 1, '#c9a25a'); R(x, X + 20 - r + 3, Y + 6 + j, 5, 1, '#f0d490'); }
+    R(x, X + 11, Y + 22, 18, 3, '#5a3626'); R(x, X + 11, Y + 22, 18, 1, '#8e5e44'); R(x, X + 15, Y + 23, 7, 1, '#241410'); P(x, X + 25, Y + 23, '#ffb040');
+    R(x, X + 32, Y + 22, 7, 3, '#e8cc98'); R(x, X + 32, Y + 22, 7, 1, '#fff2cc'); P(x, X + 34, Y + 22, '#5a3626'); P(x, X + 36, Y + 22, '#5a3626');
+  } },
+  // röd bok som slås upp: en skärm på varje uppslag, mässingshörn
+  { id: 'folia', namn: $t('NIMBA FOLIA'), forebild: 'Egen design: uppslagen röd bok med två skärmar', ar: 2043, gen: 12, tillverkare: $t('NIMBA'), rita(x, X, Y) {
+    skugga(x, X + 2, Y + 25, 36);
+    for (const s of [0, 1]) {
+      const bx = X + 2 + s * 18;
+      R(x, bx, Y + 4 , 18, 20, '#8a2c2c'); R(x, bx, Y + 4, 18, 1, '#c85a4e'); R(x, bx, Y + 23, 18, 1, '#5a1c20');
+      R(x, bx + (s ? 0 : 2), Y + 5, 16, 18, '#e8dabc'); R(x, bx + (s ? 0 : 2), Y + 5, 16, 1, '#fff4dc');
+      R(x, bx + (s ? 2 : 3), Y + 7, 13, 9, '#1a1420');
+      R(x, bx + (s ? 16 : 0), Y + 4, 2, 2, '#c9a25a'); R(x, bx + (s ? 16 : 0), Y + 22, 2, 2, '#c9a25a');
+    }
+    // vänster skärm: fallande block, höger: en kulle med sol
+    R(x, X + 6, Y + 13, 6, 2, '#5ac8a0'); R(x, X + 12, Y + 11, 3, 4, '#f0a040'); R(x, X + 8, Y + 9, 3, 1, '#e86a7a'); P(x, X + 9, Y + 10, '#e86a7a');
+    R(x, X + 23, Y + 8, 11, 7, '#8ad0f0'); R(x, X + 23, Y + 13, 11, 2, '#5ab060'); R(x, X + 25, Y + 12, 4, 1, '#5ab060'); R(x, X + 31, Y + 9, 2, 2, '#ffe080');
+    R(x, X + 6, Y + 19, 5, 1, '#6a3a30'); R(x, X + 8, Y + 18, 1, 3, '#6a3a30');
+    for (const [a, b] of [[30, 18], [32, 19], [30, 20], [28, 19]]) P(x, X + a, Y + b, '#a07a3a');
+    R(x, X + 19, Y + 4, 2, 20, '#6e2226'); R(x, X + 19, Y + 4, 1, 20, '#a03c38'); for (const j of [7, 13, 19]) R(x, X + 19, Y + j, 2, 1, '#c9a25a');
+  } },
+  // runt valnötsbord med lysande kant, en ö av ljus svävar över skivan
+  { id: 'holobordet', namn: $t('HOLOBORDET'), forebild: 'Egen design: runt bord med en ö av ljus', ar: 2034, gen: 11, tillverkare: '', rita(x, X, Y) {
+    skugga(x, X + 2, Y + 25, 36);
+    for (const lx of [8, 19, 30]) { R(x, X + lx, Y + 20, 2, 5, '#a07a3a'); P(x, X + lx, Y + 20, '#e0bc74'); }
+    ellips(x, X + 20, Y + 18, 18, 4, '#5a3424'); ellips(x, X + 20, Y + 17, 18, 4, '#8a5638'); ellips(x, X + 20, Y + 17, 14, 3, '#5fe8e0'); ellips(x, X + 20, Y + 17, 13, 2, '#1c2436');
+    P(x, X + 4, Y + 17, '#ff7a6a'); P(x, X + 36, Y + 17, '#ffd060'); P(x, X + 13, Y + 20, '#70e090'); P(x, X + 27, Y + 20, '#7a9aff');
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) if ((i + j) % 2) P(x, X + 12 + i * 4, Y + 13 + j, 'rgba(95,232,224,0.55)');
+    ellips(x, X + 20, Y + 10, 9, 1, '#58c878'); R(x, X + 12, Y + 9, 16, 1, '#8ee8a0'); R(x, X + 14, Y + 12, 12, 1, '#c08858'); R(x, X + 17, Y + 13, 6, 1, '#94603c');
+    for (const [tx, h] of [[13, 4], [16, 5], [26, 4]]) { for (let j = 0; j < h; j++) { const b = Math.ceil((j + 1) / 2); R(x, X + tx - b + 1, Y + 8 - h + j, b * 2 - 1, 1, j ? '#2fa060' : '#70d890'); } P(x, X + tx, Y + 8, '#a87040'); }
+    R(x, X + 20, Y + 6, 4, 3, '#fff0d0'); R(x, X + 19, Y + 5, 6, 1, '#ff7a5a'); R(x, X + 20, Y + 4, 4, 1, '#ff9a78'); P(x, X + 21, Y + 7, '#5a7ab0');
+  } },
+  // glaskupol på plommonfärgad sockel med en ringad planet i
+  { id: 'sfera', namn: $t('VELIA SFERA'), forebild: 'Egen design: glaskupol med en planet', ar: 2037, gen: 11, tillverkare: $t('VELIA'), rita(x, X, Y) {
+    skugga(x, X + 4, Y + 25, 32);
+    for (let j = 0; j < 16; j++) { const r = Math.round(14 * Math.sqrt(1 - ((15 - j) / 16) ** 2)); R(x, X + 20 - r, Y + 3 + j, r * 2, 1, '#3a4668'); P(x, X + 20 - r, Y + 3 + j, '#a8c8e8'); P(x, X + 19 + r, Y + 3 + j, '#7a98c0'); }
+    R(x, X + 15, Y + 2, 10, 1, '#a8c8e8');
+    disk(x, X + 20, Y + 11, 4, '#e8804a'); R(x, X + 17, Y + 9, 6, 1, '#ffb880'); R(x, X + 17, Y + 13, 6, 1, '#b85a34');
+    R(x, X + 11, Y + 12, 5, 1, '#f6e2b0'); R(x, X + 25, Y + 10, 5, 1, '#f6e2b0'); R(x, X + 15, Y + 12, 11, 1, '#ffe8b8'); P(x, X + 10, Y + 13, '#c8a868'); P(x, X + 30, Y + 9, '#c8a868');
+    P(x, X + 28, Y + 6, '#e8f0ff'); P(x, X + 12, Y + 8, '#c8d8ff'); P(x, X + 25, Y + 15, '#c8d8ff'); R(x, X + 11, Y + 6, 1, 4, '#e8f4ff'); R(x, X + 12, Y + 5, 1, 2, '#e8f4ff');
+    R(x, X + 5, Y + 19, 30, 1, '#e0bc74'); R(x, X + 4, Y + 20, 32, 4, '#4a2c4e'); R(x, X + 4, Y + 20, 32, 1, '#6e4a72'); R(x, X + 5, Y + 24, 30, 1, '#2a182e');
+    R(x, X + 15, Y + 22, 9, 1, '#160e1a'); P(x, X + 28, Y + 22, '#ffb070'); P(x, X + 30, Y + 22, '#c9a25a');
+  } },
+  // lätt pannring med ljusband på ett ställ av trä, två fingerringar bredvid
+  { id: 'corona', namn: $t('VELIA CORONA'), forebild: 'Egen design: pannring med ljusband', ar: 2053, gen: 12, tillverkare: $t('VELIA'), rita(x, X, Y) {
+    skugga(x, X + 6, Y + 25, 28);
+    ellips(x, X + 18, Y + 23, 8, 1, '#6a4530'); R(x, X + 11, Y + 22, 14, 1, '#8e5e44'); R(x, X + 17, Y + 15, 3, 7, '#6a4530'); R(x, X + 17, Y + 15, 1, 7, '#8e5e44');
+    ellips(x, X + 18, Y + 9, 8, 5, '#7a5238'); R(x, X + 13, Y + 5, 9, 1, '#a07250');
+    ellips(x, X + 18, Y + 10, 15, 4, '#c8bcac'); ellips(x, X + 18, Y + 9, 15, 4, '#f4ece0'); ellips(x, X + 18, Y + 9, 12, 2, '#5a3c2c'); R(x, X + 12, Y + 5, 12, 3, '#7a5238');
+    R(x, X + 6, Y + 11, 24, 2, '#3ab8f0'); R(x, X + 9, Y + 12, 18, 2, '#6adcff'); R(x, X + 12, Y + 12, 6, 1, '#d8f6ff');
+    R(x, X + 3, Y + 8, 3, 4, '#3a3440'); R(x, X + 30, Y + 8, 3, 4, '#3a3440'); P(x, X + 4, Y + 9, '#c9a25a'); P(x, X + 31, Y + 9, '#c9a25a');
+    for (const rx of [30, 35]) { R(x, X + rx, Y + 21, 4, 4, '#e8e0d4'); R(x, X + rx + 1, Y + 22, 2, 2, '#4a3a44'); R(x, X + rx + 1, Y + 20, 2, 1, '#6adcff'); }
+  } },
+  // fem pelare av lila glas på en skifferplatta
+  { id: 'omega', namn: $t('TRILLIA OMEGA'), forebild: 'Egen design: fem glaspelare på skiffer', ar: 2049, gen: 12, tillverkare: $t('TRILLIA'), rita(x, X, Y) {
+    skugga(x, X + 4, Y + 25, 32);
+    R(x, X + 5, Y + 20, 28, 4, '#3a3646'); R(x, X + 7, Y + 19, 24, 1, '#5a566a'); R(x, X + 6, Y + 24, 26, 1, '#221f2c');
+    for (const [px, w, topp, bot] of [[10, 5, 9, 20], [24, 6, 6, 20], [16, 7, 1, 20], [13, 4, 14, 22], [23, 4, 16, 22]]) {
+      const h = bot - topp, sp = Math.ceil(w / 2);
+      for (let j = 0; j < sp; j++) R(x, X + px + sp - 1 - j, Y + topp + j, w - (sp - 1 - j) * 2, 1, '#d0a8ff');
+      R(x, X + px, Y + topp + sp, w, h - sp, '#8a5ad8'); R(x, X + px, Y + topp + sp, 1, h - sp, '#c89aff'); R(x, X + px + w - 1, Y + topp + sp, 1, h - sp, '#5a3498');
+      R(x, X + px + Math.floor(w / 2), Y + topp + sp, 1, h - sp - 1, '#f0dcff');
+    }
+    R(x, X + 15, Y + 23, 8, 1, '#c89aff');
+    R(x, X + 34, Y + 22, 5, 3, '#4a4658'); R(x, X + 34, Y + 22, 5, 1, '#6a667a'); P(x, X + 35, Y + 22, '#c89aff'); P(x, X + 37, Y + 22, '#c89aff');
+  } },
+  // snäckskal i pärlemor på ett havsgrönt fat, korallrött ljus i öppningen
+  { id: 'snackan', namn: $t('SNÄCKAN'), forebild: 'Egen design: snäckskal i pärlemor', ar: 2053, gen: 12, tillverkare: '', rita(x, X, Y) {
+    skugga(x, X + 5, Y + 25, 30);
+    ellips(x, X + 20, Y + 23, 13, 1, '#2a444c'); R(x, X + 9, Y + 22, 22, 1, '#5a8a92');
+    disk(x, X + 18, Y + 12, 10, '#a88a80'); disk(x, X + 18, Y + 11, 9, '#e0c4b6'); disk(x, X + 17, Y + 10, 7, '#f4e2d8');
+    // spiralen: skuggan mellan varven
+    for (const [a, b, w] of [[12, 13, 1], [12, 14, 1], [13, 15, 2], [15, 16, 5], [20, 15, 2], [22, 13, 1], [22, 11, 1], [21, 9, 1], [18, 7, 3], [16, 8, 2], [15, 9, 1], [14, 11, 1], [16, 12, 2], [18, 11, 1], [17, 10, 1]]) R(x, X + a, Y + b, w, 1, '#a88a80');
+    P(x, X + 14, Y + 6, '#fff8f0'); R(x, X + 13, Y + 7, 1, 2, '#fff8f0'); for (const [a, b] of [[10, 12], [13, 18], [19, 20], [25, 7], [20, 3], [13, 4]]) P(x, X + a, Y + b, '#c9a25a');
+    // öppningen till höger
+    R(x, X + 25, Y + 10, 8, 11, '#c9a25a'); R(x, X + 26, Y + 9, 6, 13, '#c9a25a'); R(x, X + 26, Y + 11, 6, 9, '#ff7a6a'); R(x, X + 27, Y + 10, 4, 11, '#ff7a6a'); R(x, X + 27, Y + 12, 3, 6, '#ffb8a0'); R(x, X + 31, Y + 13, 1, 6, '#c84a4a');
   } },
 ];
 export const KONSOL = Object.fromEntries(KONSOLLER.map((k) => [k.id, k]));

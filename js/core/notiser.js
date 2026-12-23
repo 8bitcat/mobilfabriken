@@ -18,6 +18,7 @@ import { malLista } from '../sim/mal.js';
 import { massaPris, massaBygge, massaSpel, paMassan, arkadOppen, arkadMaskiner, arkadLediga, arkadPerDag, arkadPris, ARKAD_PLATSER, startaNat, natPris, natMojlig, massaLegend, varvaLegend, legendPris, legendLon } from '../sim/konsol.js';
 import { telAv, konsolTel } from '../sim/design.js';
 import { visaKonsol, ritaKonsol2D } from '../konsol/konsol-vy.js';
+import { hederssal } from '../sim/konsolkap2.js';
 import { utmaningText, utmaningFramsteg } from '../sim/utmaning.js';
 import { drawPerson, makeLook } from './people.js';
 
@@ -38,7 +39,7 @@ export function ta(h, A) {
     case 'mal': N.mal.push({ nr: h.nr, text: h.text, belopp: h.belopp, framtid: h.framtid, av: h.av, yta: h.yta, t: 0 }); break;
     case 'nyar': N.stora.push({ typ: 'nyar', ar: h.ar }); break;
     // konsolspelet: studions förfrågan och ett spelsläpp (ett ★★★★–★★★★★-spel får konfetti)
-    case 'studio': case 'avtal': case 'massa': case 'retro': case 'gala': N.stora.push({ ...h }); break;
+    case 'studio': case 'avtal': case 'massa': case 'retro': case 'gala': case 'hederssal': N.stora.push({ ...h }); break;
     // pengar eller FP fattas, nödlån, 16× (0.8.0): en ruta med vägen till butiken – bara där butiken finns
     case 'nytt': case 'notislov': case 'firande': case 'utmaning': case 'startpaket': N.stora.push({ ...h }); break;
     // 👔 s4: rivalens vd (en lapp med ansiktet i taget – kommer en ny medan en syns, hoppas den över) och duellen
@@ -256,6 +257,7 @@ export function rita(A, dt) {
   if (s.typ === 'duell') return duellKort(A, s);
   if (s.typ === 'miste') return misteKort(A, s);
   if (s.typ === 'gala') return galaKort(A, s);
+  if (s.typ === 'hederssal') return hederssalKort(A, s);
   if (s.typ === 'ko') return koKort(A, s);
   if (s.knapp === 'lansera' && A.G?.projekt.some((p) => p.id === s.projekt)) return klarKort(A, s, dt);
   const w = 220, rader = radbryt(s.text || '', w - 20), h = 44 + rader.length * 7;
@@ -658,6 +660,39 @@ function galaKort(A, s) {
   rad(y + 54, $t('ÅRETS SPEL'), s.spel && { namn: $t(s.spel.titel) + ' ' + '★'.repeat(s.spel.stj || 1), av: s.spel.du ? $t`DU VANN! ${s.spel.av}` : s.spel.av }, s.spel?.du);
   stycke(vann ? (s.konsol?.du && s.spel?.du ? $t('VINSTEN GER RYKTE, FLER KÖPER KONSOLEN OCH SPELET SÄLJER 20 % MER.') : s.konsol?.du ? $t('VINSTEN GER RYKTE OCH FLER KÖPER KONSOLEN.') : $t('VINSTEN GER RYKTE OCH SPELET SÄLJER 20 % MER.')) : $t('NÄSTA ÅR: SLÄPP EN KONSOL MED HÖGRE BETYG ELLER ETT SPEL MED FLER STJÄRNOR.'), x + 52, y + 84, w - 64, F.dim);
   knapp(x + w / 2 - 45, y + h - 20, 90, 16, $t('KUL!'), { stil: 'gron', klick: () => stang(A), namn: 'stor-ok' });
+}
+// 🚀 HEDERSSALEN (kapitel 2, 0.24.0): avslutet när DRÖMSPELET har släppts. Bolagets fem bästa konsoler i årsordning på
+// podier i en sal med strålkastare. De kommer fram en i taget. Går att öppna igen från BOLAGET → MÅL.
+function hederssalKort(A, s) {
+  if (s.t0 == null) { s.t0 = U.t; s.sal = hederssal(A.G); }
+  const S = s.sal, K = S.konsoler, t = U.t - s.t0, w = 372, h = 178, x = Math.round((W - w) / 2), y = Math.round((H - h) / 2);
+  const vagg = 0x2a1c38, vagg2 = 0x342446, golv = 0x4a3048, golv2 = 0x5c3c54;
+  panel(x, y, w, h, { fyll: vagg, kant: F.guld });
+  const gy = y + 122;
+  // väggen: pelare med guldkapitäl, och golvet med ljusa plattor
+  for (let i = 0; i < 6; i++) { const px = x + 6 + i * 71; rect(px, y + 30, 6, gy - y - 30, vagg2); rect(px, y + 30, 1, gy - y - 30, 0x46325c); rect(px - 1, y + 28, 8, 2, F.guld2); rect(px - 1, gy - 2, 8, 2, 0x8a6420); }
+  rect(x + 2, gy, w - 4, 26, golv); rect(x + 2, gy, w - 4, 1, 0x7a5468);
+  for (let i = 0; i < 12; i++) rect(x + 8 + i * 30 + (i % 2) * 6, gy + 6 + (i % 3) * 6, 14, 1, golv2);
+  textB($t('HEDERSSALEN'), W / 2, y + 8, F.guld, { just: 'c' });
+  text(kapa($t`${A.G.bolag.namn} · ${S.antal} KONSOLER · ${S.spel} SPEL · ${tal(S.salda)} SÅLDA`, w - 16), W / 2, y + 19, F.text, { just: 'c' });
+  const steg = 71, x0 = Math.round(W / 2 - (K.length * steg) / 2);
+  K.forEach((k, i) => {
+    const mx = x0 + i * steg + Math.floor(steg / 2), framme = t - 0.4 - i * 0.45;
+    // strålkastaren: ett ljusare fält som smalnar uppåt, i hela bildpunkter
+    if (framme > 0) for (let j = 0; j < 76; j += 2) { const b = 6 + Math.floor(j / 4); rect(mx - b, y + 32 + j, b * 2, 2, mixa(0xfff2b0, vagg, 0.9 - j * 0.0012)); }
+    // podiet: tre steg, mittkonsolerna står inte högre – ingen är etta
+    rect(mx - 27, gy - 4, 54, 14, 0x8a5a3a); rect(mx - 27, gy - 4, 54, 2, 0xc08a58); rect(mx - 27, gy + 9, 54, 1, 0x4a2c20);
+    rect(mx - 23, gy - 10, 46, 6, 0xa86e48); rect(mx - 23, gy - 10, 46, 1, 0xdaa670); rect(mx - 23, gy - 5, 46, 1, 0x6a4028);
+    rect(mx - 12, gy, 24, 8, F.guld2); rect(mx - 12, gy, 24, 1, F.guld); text(String(k.ar), mx, gy + 2, 0x3a2410, { just: 'c' });
+    if (framme > 0) {
+      const ned = Math.round(Math.max(0, 1 - framme / 0.35) * 14);   // sänks ner på podiet
+      ritaKonsol2D(U.ctx, mx - 20, gy - 37 - ned, konsolTel(k.design).enhet, 1);
+      if (framme < 0.9) for (let g = 0; g < 4; g++) { const a = g * 1.57 + framme * 3, r = 12 + Math.floor(framme * 14); rect(Math.round(mx + Math.cos(a) * r), Math.round(gy - 24 + Math.sin(a) * r * 0.6), 1, 1, F.guld); }
+      text(kapa(k.namn, 66), mx, y + 34, F.text, { just: 'c' }); textB(dec(k.betyg), mx, y + 42, F.guld, { just: 'c' });
+    }
+  });
+  stycke(s.igen ? $t('DE BÄSTA KONSOLERNA GENOM TIDERNA. GÖR EN SOM ÄR ÄNNU BÄTTRE, SÅ FÅR DEN PLATS HÄR.') : $t('KAPITEL 2 ÄR KLART! HELA VÄRLDEN SPELAR DRÖMSPELET, OCH DINA KONSOLER HAR FÅTT EN EGEN SAL. DU KAN SPELA VIDARE SÅ LÄNGE DU VILL.'), W / 2, y + 152 - 2, w - 120, F.dim, { just: 'c', rad: 7 });
+  knapp(x + w - 58, y + h - 20, 52, 16, $t('KUL!'), { stil: 'gron', klick: () => stang(A), namn: 'stor-ok' });
 }
 // 🤝 u101: studion valde rivalen (eller tyckte att du var girig) – vägen till Studiokontakt där studion fattas
 function misteKort(A, s) {

@@ -9,6 +9,8 @@ import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
 import { F_VERKTYG, FRAMTIDSYTOR, framtidsytorAntal } from '../data/framtid.js';
 import { geFramtidsyta, slagit } from './framtid.js';
+import { KONSOLYTOR, K2_AR } from '../data/konsolkap2.js';
+import { geKonsolyta, konsolytorAntal, kSlagit, framtidsspel, dromspelUte, visaHederssal } from './konsolkap2.js';
 
 const salda = (G) => G.bolag.totaltSalda;
 // en produkts sålda per vecka under de senaste n kalenderveckorna – en nedlagd telefon räknas bara
@@ -110,6 +112,17 @@ export const K_MAL = [
     ? { nr: 27, text: $t('LANSERA EN HYBRIDKONSOL'), belopp: 40_000_000, klart: (G) => G.bolag.enhetstyper.includes('hybrid') }
     : { nr: 27, text: $t('ÖPPNA TELEFONAVDELNINGEN'), belopp: 40_000_000, klart: (G) => !!G.flaggor.mobil },
   { nr: 28, text: $t('FLYTTA TILL ETT HUVUDKONTOR'), belopp: 100_000_000, klart: (G) => G.kontor.niva === 'hk' },
+  // 🚀 KAPITEL 2 – NÄSTA NIVÅ (0.24.0, docs/KONSOLKAPITEL2.md): 2027–2060. yta = konsolytan målet ger (data/konsolkap2.js)
+  { nr: 29, framtid: true, text: $t('FORSKA FRAM EN FRAMTIDSTEKNIK'), belopp: 150_000_000, klart: (G) => G.forskning.klara.some((id) => (NOD[id]?.ar || 0) >= K2_AR && NOD[id]?.linje === 'konsol') },
+  { nr: 30, framtid: true, text: $t('LANSERA ETT HOLOBORD'), belopp: 200_000_000, yta: 'arkadglod', klart: (G) => G.bolag.enhetstyper.includes('holobord') },
+  { nr: 31, framtid: true, text: $t('FÅ HÖGRE BETYG ÄN NIMBA ALBA'), belopp: 250_000_000, klart: (G) => kSlagit(G, 'alba') },
+  { nr: 32, framtid: true, text: $t('SLÄPP 3 EGNA FRAMTIDSSPEL'), belopp: 300_000_000, yta: 'mintneon', klart: (G) => framtidsspel(G) >= 3 },
+  { nr: 33, framtid: true, text: $t('VINN ÅRETS KONSOL 3 GÅNGER EFTER 2026'), belopp: 400_000_000, yta: 'sockervadd', klart: (G) => (G.k?.galaFramtid || 0) >= 3 },
+  { nr: 34, framtid: true, text: $t('FORSKA FRAM KVANTPROCESSORN'), belopp: 500_000_000, klart: (G) => G.forskning.klara.includes('kdel-cpu-kvant') },
+  { nr: 35, framtid: true, text: $t('SÄLJ 60 MILJONER KONSOLER'), belopp: 700_000_000, yta: 'djuphav', klart: (G) => salda(G) >= 60_000_000 },
+  { nr: 36, framtid: true, text: $t('LANSERA EN KONSOL MED HOLOGRAFIK'), belopp: 1_000_000_000, yta: 'soluppgang', klart: (G) => konsoler(G).some((p) => p.design.val.grafik === 'holo') },
+  { nr: 37, framtid: true, text: $t('FÅ HÖGRE BETYG ÄN TRILLIA OMEGA'), belopp: 1_500_000_000, yta: 'skymning', klart: (G) => kSlagit(G, 'omega') },
+  { nr: 38, framtid: true, text: $t('SLÄPP DRÖMSPELET'), belopp: 3_000_000_000, klart: dromspelUte },
 ];
 export const malLista = (G) => (arKonsolSpel(G) ? K_MAL : G.trappa >= 2 ? MAL2 : MAL);
 export const nastaMal = (G) => malLista(G).find((m) => !G.mal.klara.includes(m.nr)) || null;
@@ -124,11 +137,11 @@ export function kollaMal(G) {
     intakt(G, m.belopp, 'mal');
     if (m.framtid) {
       // 🚀 kapitel 2: framtidsmålet (29–38) – räknas för sig, och några ger en framtidsyta
-      const yta = m.yta ? geFramtidsyta(G, m.yta) : '';
+      const yta = m.yta ? (arKonsolSpel(G) ? geKonsolyta : geFramtidsyta)(G, m.yta) : '';
       nyhet(G, 'DU', $t`FRAMTIDSMÅL ${m.nr - GRUNDMAL} AV ${ML.length - GRUNDMAL} KLART: ${m.text}. BELÖNING ${kr(m.belopp)}.`);
       signal(G, 'mal', { nr: m.nr, framtid: true, av: ML.length - GRUNDMAL, text: m.text, belopp: m.belopp, yta, konfetti: true, ljud: 'mal' });
       globalThis.stats8?.h('f_mal:' + m.nr);
-      if (m.nr === ML[ML.length - 1].nr) signal(G, 'stor', { rubrik: $t('KAPITEL 2 KLART!'), text: $t('ALLA TIO FRAMTIDSMÅL ÄR KLARA. DITT BOLAG ÄGER FRAMTIDEN.'), konfetti: true, ljud: 'mal' });
+      if (m.nr === ML[ML.length - 1].nr) arKonsolSpel(G) ? visaHederssal(G) : signal(G, 'stor', { rubrik: $t('KAPITEL 2 KLART!'), text: $t('ALLA TIO FRAMTIDSMÅL ÄR KLARA. DITT BOLAG ÄGER FRAMTIDEN.'), konfetti: true, ljud: 'mal' });
       continue;
     }
     nyhet(G, 'DU', $t`MÅL ${m.nr} AV 28 KLART: ${m.text}. BELÖNING ${kr(m.belopp)}.`);
@@ -166,6 +179,10 @@ export const K_UTMARKELSER = [
   { id: 'labb', namn: $t('LABBRÅTTAN'), text: $t('FORSKA FRAM 50 TEKNIKER'), klart: (G) => G.forskning.klara.length >= 50 },
   { id: 'fem', namn: $t('FAMILJEN'), text: $t('LANSERA FEM OLIKA SORTERS ENHETER'), klart: (G) => G.bolag.enhetstyper.length >= 5 },
   { id: 'gta', namn: $t('SISTA SPELET'), text: $t('FÅ BILTJUVEN VI'), klart: (G) => slappta(G).some((s) => s.final) },
+  // 🚀 kapitel 2 (0.24.0)
+  { id: 'holobord', namn: $t('RUNT BORDET'), text: $t('LANSERA ETT HOLOBORD'), klart: (G) => G.bolag.enhetstyper.includes('holobord') },
+  { id: 'k2samlare', namn: $t('YTSAMLAREN'), text: $t('SAMLA ALLA SEX KONSOLYTOR'), klart: (G) => konsolytorAntal(G) >= KONSOLYTOR.length },
+  { id: 'kapitel2', namn: $t('DRÖMBOLAGET'), text: $t('KLARA ALLA TIO FRAMTIDSMÅL'), klart: (G) => G.mal.klara.includes(38) },
 ];
 export const utmarkelseLista = (G) => (arKonsolSpel(G) ? K_UTMARKELSER : UTMARKELSER);
 export function kollaUtmarkelser(G) {

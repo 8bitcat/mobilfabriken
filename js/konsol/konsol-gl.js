@@ -15,6 +15,7 @@ import { KONSOLER as M_C } from './modeller/c.js';
 import { KONSOLER as M_D } from './modeller/d.js';
 import { KONSOLER as M_E } from './modeller/e.js';
 import { KONSOLER as M_F } from './modeller/f.js';
+import { KONSOLER as M_G } from './modeller/g.js';   // 🚀 kapitel 2 (2028–2053)
 
 // ---------- egna hjälpare ----------
 const metall = (c = 0xc4c8ce, o = {}) => mat(c, { metalness: 1, roughness: 0.3, clearcoat: 0.4, ...o });
@@ -425,5 +426,5 @@ const BAS = [
   { id: 'konsol-torn20', namn: $t('HOSHI ANTARES'), ar: 2021, forebild: 'Egen design: liggande mossgrön låda med kopparfenor', glimt: 'astrobotten', bygg: torn20, oppna: null, info: 'Låg, liggande mossgrön låda där halva kroppen är ett kylpaket av kopparfenor, med bärnstensgul ljuslist fram. SSD och strålspårning.' },
   { id: 'konsol-nasta', namn: $t('HOSHI CAPELLA'), ar: 2026, forebild: 'Egen design: grafitkil som svävar på lila ljus', glimt: 'gta6', bygg: nasta, oppna: null, info: 'Låg grafitkil med frostad lila glasyta som svävar på ett lila ljus. En gissning på hur nästa generation ser ut.' },
 ];
-export const KONSOLFORMER = [...BAS, ...M_A, ...M_B, ...M_C, ...M_D, ...M_E, ...M_F].sort((a, b) => a.ar - b.ar || a.namn.localeCompare(b.namn));
+export const KONSOLFORMER = [...BAS, ...M_A, ...M_B, ...M_C, ...M_D, ...M_E, ...M_F, ...M_G].sort((a, b) => a.ar - b.ar || a.namn.localeCompare(b.namn));
 for (const f of KONSOLFORMER) BYGGARE[f.id] = f.bygg;

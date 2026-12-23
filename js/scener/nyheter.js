@@ -73,7 +73,7 @@ export function nyheter(A) {
       if (konsol) { text($t('BÄSTA TEKNIK NU'), 247, 55, F.dim); ikon('kolv', 334, 54, F.orange2); text($t('FORSKA'), 343, 55, F.orange2); }
       else text($t('BÄSTA TEKNIK SOM FINNS NU'), 247, 55, F.dim);
       Li.GRUPPER.forEach((g, i) => {
-        const e = forvantan(g.id, ar, linje), del = Li.DELAR[g.id][e], har = harDel(G, g.id, del.id, linje), y2 = 63 + i * 10;
+        const e = forvantan(g.id, ar, linje, linje === 'konsol' ? G.k?.kap2 : 0), del = Li.DELAR[g.id][e], har = harDel(G, g.id, del.id, linje), y2 = 63 + i * 10;
         text(kapa(g.namn, 52), 247, y2 + 2, F.text);
         const w = 70, x = 306;
         rect(x, y2, w, 9, har ? mixa(F.gron, F.panel, 0.55) : mixa(F.orange, F.panel, 0.6));

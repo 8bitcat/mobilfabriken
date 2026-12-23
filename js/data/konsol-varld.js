@@ -1,6 +1,7 @@
 // Konsolvärlden: rivalkonsolerna på riktiga årtal, studiorna, spelen de kan göra till din konsol och
 // konsolmarknadens händelser. Alla namn är påhittade (docs/KONSOLPLAN.md).
 import { $t } from '../core/i18n.js';
+import { K2_RIVALER, K2_SPEL, K2_EGNA, K2_SERIER, K2_VERKTYG, K2_HANDELSER } from './konsolkap2.js';
 
 // Rivalkonsoler. ar/dag = lansering i Europa (dag på året), offset = betyg mot årets snitt, prisF = pris mot
 // rimligt pris, liv = år den säljer, modell = 3D-modellen i js/konsol/ (för nyheter, museum och reklam).
@@ -36,6 +37,7 @@ export const K_RIVALER = [
   { id: 'obelisk', namn: $t('AXIOM OBELISK'), bolag: $t('AXIOM'), vd: 'axiom', ar: 2021, dag: 110, enhet: 'hem', offset: 0.8, prisF: 1.0, liv: 7, modell: 'konsol-seriex' },
   { id: 'forge', namn: $t('FORGE GO'), bolag: $t('FORGE'), vd: 'forge', ar: 2022, dag: 55, enhet: 'ficka', offset: 0.6, prisF: 1.0, liv: 5, modell: 'konsol-angdack' },
   { id: 'meridian', namn: $t('TENKO MERIDIAN'), bolag: $t('TENKO'), vd: 'tenko', ar: 2025, dag: 155, enhet: 'hybrid', offset: 1.0, prisF: 1.0, liv: 6, modell: 'konsol-svitsch2' },
+  ...K2_RIVALER,   // 🚀 kapitel 2 (2028–)
 ];
 // Sparningar från före 2026-12-12 har rivalernas gamla id i G.k.rivaler. De känns igen på en kort kontrollsumma
 // (de gamla id:na står inte i koden) och får det nya id:t: nyttRivalId(gammalt) → nytt id, eller null.
@@ -119,6 +121,7 @@ export const SPEL = [
   S('astrobotten', $t('RYMDROBOTEN'), 'lekteamet', 2024, 5, { kraver: { kontroll: 'haptik' } }),
   S('marcokartvarld', $t('PIPO KART JORDEN RUNT'), 'svamp', 2025, 5, { ss: true, kraver: { grafik: '4k' } }),
   S('gta6', $t('BILTJUVEN VI'), 'rockstjarna', 2026, 5, { ss: true, final: true, kraver: { cpu: 'zen', grafik: 'ray', media: 'ssd' } }),
+  ...K2_SPEL,
 ];
 export const spelAv = (id) => SPEL.find((s) => s.id === id) || null;
 
@@ -133,6 +136,7 @@ export const K_HANDELSER = [
   { id: 'pandemi', namn: $t('ALLA ÄR HEMMA'), text: $t('ALLA ÄR HEMMA OCH SPELAR. EFTERFRÅGAN +40 %.'), vid: { ar: 2020, dag: 75 }, langd: 270, effekt: { efterfragan: 1.4 } },
   { id: 'chipbrist', namn: $t('CHIPBRISTEN'), text: $t('DET FINNS INTE CHIP SÅ DET RÄCKER. TILLVERKNINGEN KOSTAR 30 % MER.'), vid: { ar: 2021, dag: 30 }, langd: 365, effekt: { styck: 1.3 } },
   { id: 'kjul', namn: $t('JULHANDELN'), text: $t('DECEMBER! ALLA ÖNSKAR SIG EN KONSOL – EFTERFRÅGAN +60 %.'), jul: true, langd: 31, effekt: { efterfragan: 1.6 } },
+  ...K2_HANDELSER,
 ];
 
 // Reklam på lanseringsdagen i konsolspelet. Priserna är 2007 års (som telefonernas KAMPANJER) och skalas med
@@ -242,6 +246,7 @@ export const EGNA_SPEL = [
   E('banbyggaren', $t('BANBYGGAREN'), 1999, 'skapa', { kraver: { minne: '32m' } }),
   E('kubbyggarna', $t('KUBBYGGARNA'), 2011, 'skapa', { kraver: { nat: 'butik' } }),
   E('spelskaparen', $t('SPELSKAPAREN'), 2023, 'skapa', { kraver: { nat: 'moln' } }),
+  ...K2_EGNA,
 ];
 // Spelserier (0.6.0, Carl: "bygg ännu fler saker"): blev ett tidigare spel i serien minst ★★★ väntar fansen, och
 // uppföljaren får en stjärna till (sim/konsol.js serieFans). Ordningen är seriens.
@@ -258,6 +263,7 @@ export const SERIER = {
   stjarnresan: ['stjarnresan', 'stjarnresan2'],
   kristall: ['kristallsagan', 'kristallsagan2', 'kristall7'],
 };
+for (const [serie, ids] of Object.entries(K2_SERIER)) SERIER[serie].push(...ids);   // 🚀 kapitel 2
 for (const [serie, ids] of Object.entries(SERIER)) for (const id of ids) { const e = EGNA_SPEL.find((x) => x.id === id); if (e) e.serie = serie; }
 export const egetSpelAv = (id) => EGNA_SPEL.find((s) => s.id === id) || null;
 export const titelNod = (id) => 'kspel-' + id;
@@ -302,6 +308,7 @@ export const VERKTYG = [
   { id: 'gitarren', namn: $t('GITARRKONTROLLEN'), ar: 2006, effekt: 'tillbehor', fp: 520 },
   { id: 'prokontroll', namn: $t('PROKONTROLLEN'), ar: 2011, effekt: 'tillbehor', fp: 680 },
   { id: 'vrglas', namn: $t('VR-GLASÖGONEN'), ar: 2016, effekt: 'tillbehor', fp: 900 },
+  ...K2_VERKTYG,
 ];
 export const VERKTYG_RAD = { spel: $t('SPELMOTOR'), test: $t('TESTLABB'), forsk: $t('FORSKARLABB'), fabrik: $t('FABRIK'), salj: $t('VARUMÄRKE'), hype: $t('EVENEMANG'), pass: $t('TJÄNSTER'), tillbehor: $t('TILLBEHÖR') };
 export const TILLBEHOR_KR_PER_KONSOL = 1;   // per installerad konsol och månad och tillbehör, gånger prisnivån
@@ -325,4 +332,4 @@ export const K_TIDNINGAR = [
   { id: 'gamerika', namn: $t('SPELKRITIKERN'), lynne: 'elak' },
 ];
 // trappa 2 (nya bolag, sim/spel.js): bara det sista steget är högre, resten är som ovan
-export const K_KONTORSKRAV2 = { hk: { krav: { mal: 26, salda: 6_000_000 }, kravText: $t('MÅL 26 + 6 MILJONER SÅLDA') } };
+export const K_KONTORSKRAV2 = { hk: { krav: { mal: 26, salda: 3_000_000 }, kravText: $t('MÅL 26 + 3 MILJONER SÅLDA') } };

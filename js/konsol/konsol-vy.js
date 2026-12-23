@@ -16,6 +16,7 @@ export const SPRITE = {
   'konsol-gamekub': 'kaskad', 'konsol-ds': 'piko', 'konsol-x360': 'prima', 'konsol-smal': 'canto', 'konsol-ps3': 'spica', 'konsol-viu': 'canto',
   'konsol-ps4': 'deneb', 'konsol-xladaett': 'deneb', 'konsol-hybrid': 'ambi', 'konsol-kvest': 'ambi', 'konsol-torn20': 'antares',
   'konsol-seriex': 'antares', 'konsol-angdack': 'ambi', 'konsol-svitsch2': 'meridian', 'konsol-nasta': 'capella',
+  'konsol-lykta': 'alba', 'konsol-bok': 'folia', 'konsol-bord': 'holobordet', 'konsol-kupol': 'sfera', 'konsol-ring': 'corona', 'konsol-kristall': 'omega', 'konsol-snacka': 'snackan',   // 🚀 kapitel 2
 };
 const cache = new Map();
 function bild(modell) {

@@ -15,6 +15,8 @@ import { rimligtPris, veckoEfterfragan, snitt } from '../sim/marknad.js';
 import { byggdagar, fabriksPris, nastaNamn, prisVarde } from '../sim/projekt.js';
 import { klararKrav, packinDagar } from '../sim/konsol.js';
 import { status as nodStatus } from '../sim/forskning.js';
+import { kap2Ar } from '../sim/konsolkap2.js';
+import { KONSOLYTOR, STJARNDAMM } from '../data/konsolkap2.js';
 import { kr, dec, proc } from '../sim/bas.js';
 import { $t } from '../core/i18n.js';
 
@@ -101,13 +103,13 @@ export function konsolSteg(api) {
   // ---------- delgrupperna ----------
   // Som telefonens delsteg: nyast överst, årets förväntan (blå kant) och första låsta delen syns alltid.
   function delRader(g) {
-    const alla = K_DELAR[g], e = forvantan(g, ar, L);
+    const alla = K_DELAR[g], e = forvantan(g, ar, L, G.k?.kap2);
     const forstaLast = alla.findIndex((x) => delStatus(g, x) !== 'ok');
     const visa = alla.filter((del, i) => delStatus(g, del) === 'ok' || i === e || i === forstaLast).reverse();
     return [{ rubrik: GRUPPNAMN[g] }, ...visa.map((del) => ({ rita: (y, kw) => delRad(g, del, y, kw) }))];
   }
   function delRad(g, del, y, kw) {
-    const vald = d.val[g], e = forvantan(g, ar, L), i = K_DELAR[g].indexOf(del), st = delStatus(g, del), arVald = vald === del.id;
+    const vald = d.val[g], e = forvantan(g, ar, L, G.k?.kap2), i = K_DELAR[g].indexOf(del), st = delStatus(g, del), arVald = vald === del.id;
     const diff = Math.round((prisNu(del, ar) - prisNu(kDelAv(g, vald) || del, ar)) * enhetF());
     kort(RX, y, kw, 11, { vald: arVald, av: st !== 'ok', namn: 'kdel-' + g + '-' + del.id, klick: st === 'ok' ? () => { d.val[g] = del.id; } : null });
     if (i === e) rect(RX + kw - 3, y + 1, 2, 9, F.bla2);
@@ -121,7 +123,7 @@ export function konsolSteg(api) {
   function spelRader(g) {
     if (!G.k) return [];
     const upptagna = new Set([...G.k.tagna, ...G.k.spel.map((s) => s.id), ...G.k.forfragningar.map((f) => f.spel)]);
-    const vill = SPEL.filter((s) => s.kraver[g] && s.ar >= ar - 1 && s.ar <= ar + 2 && !upptagna.has(s.id) && kNivaAv(g, d.val[g]) < kNivaAv(g, s.kraver[g]));
+    const vill = SPEL.filter((s) => s.kraver[g] && kap2Ar(G, s) >= ar - 1 && kap2Ar(G, s) <= ar + 2 && !upptagna.has(s.id) && kNivaAv(g, d.val[g]) < kNivaAv(g, s.kraver[g]));
     if (!vill.length) return [];
     const niva = Math.min(...vill.map((s) => kNivaAv(g, s.kraver[g]))), del = K_DELAR[g][niva];
     const spel = vill.filter((s) => kNivaAv(g, s.kraver[g]) === niva).sort((a, b) => b.stj - a.stj || a.ar - b.ar).slice(0, 2);
@@ -188,7 +190,7 @@ export function konsolSteg(api) {
         hit(x, yy, 14, 10, { klick: () => { d.farg = c; }, namn: 'kfarg-' + i });
       });
       y += 28; text($t('YTA'), RX, y, F.dim); y += 7;
-      const ytor = [...YTOR, ...LEGENDARISKA.filter((l) => G.legendariska.includes(l.id)).map((l) => ({ id: 'leg-' + l.id, namn: l.namn, kostnad: 0, farg: l.farg })), ...lastaYtor(G)];
+      const ytor = [...YTOR, ...[...LEGENDARISKA, ...KONSOLYTOR, STJARNDAMM].filter((l) => G.legendariska.includes(l.id)).map((l) => ({ id: 'leg-' + l.id, namn: l.namn, kostnad: 0, farg: l.farg })), ...lastaYtor(G)];
       radLista(y, ytor.map((yt) => ({ rita: (yy, kw) => {
         if (yt.last) { kort(RX, yy, kw, 11, { namn: 'yta-' + yt.id, klick: () => tillButiken(api.A) }); ikon('las', RX + 3, yy + 2, F.dim2); text(kapa(yt.namn, kw - 70), RX + 13, yy + 3, F.dim); text($t('GULDPAKETET'), RX + kw - 6, yy + 3, F.guld, { just: 'h' }); return; }
         kort(RX, yy, kw, 11, { vald: d.yta === yt.id, namn: 'yta-' + yt.id, klick: () => { d.yta = yt.id; if (yt.farg) d.farg = yt.farg; } });
