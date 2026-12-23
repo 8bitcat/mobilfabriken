@@ -119,13 +119,15 @@ function studios(G, logg) {
   }
 }
 
+// nya bolag når huvudkontoret senare (trappa 2): --till 2045 spelar vidare efter 2026
+const SLUTAR = process.argv.includes('--till') ? +process.argv[process.argv.indexOf('--till') + 1] : 2026;
 const sammanfattning = [];
 for (let seed = 1; seed <= N; seed++) {
   const G = nyttSpel({ namn: 'ROBOTKONSOL', seed: seed * 101, lage: 'konsol' }); G.installningar.autopaus = false; fro(seed * 7919);
   startKandidater(G);
   const rader = [], milstolpar = {}, logg = { nej: 0, exkl: 0, forlorade: 0 };
   let minKassa = Infinity, lanAr = null, forraAr = 1982;
-  while (arAv(G.dag) <= 2026) {
+  while (arAv(G.dag) <= SLUTAR) {
     if (G.dag % 7 === 0) { moblera(G); personal(G); forska(G); expandera(G); }
     studios(G, logg);
     // ny konsol när inget konsolbygge pågår och den nyaste är äldre än 2,5 år (eller ingen finns)

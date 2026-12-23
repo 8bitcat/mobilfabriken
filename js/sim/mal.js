@@ -68,6 +68,8 @@ export const MAL = [
   { nr: 37, framtid: true, text: $t('FORSKA FRAM FRAMTIDENS FEM VERKTYG'), belopp: 1_500_000_000, yta: 'nebulosa', klart: (G) => F_VERKTYG.every((v) => G.forskning.klara.includes('tverk-' + v.id)) },
   { nr: 38, framtid: true, text: $t('FÅ HÖGRE BETYG ÄN ZENIT'), belopp: 3_000_000_000, yta: 'kvarts', klart: (G) => slagit(G, 'zenit') },
 ];
+// trappa 2 (nya bolag, sim/spel.js): samma mål, men det största försäljningsmålet räcker till efter 2035
+const MAL2 = MAL.map((m) => (m.nr === 35 ? { ...m, text: $t('SÄLJ 130 MILJONER ENHETER'), klart: (G) => salda(G) >= 130_000_000 } : m));
 export const GRUNDMAL = 28;   // mål 1–28 (förlagans trappa); telefonspelets 29–38 är kapitel 2
 // Konsolspelets 28 mål (1982 →): samma trappa som telefonernas, med studios, spel och telefonavdelningen.
 const konsoler = (G) => G.produkter.filter((p) => p.design.linje === 'konsol');
@@ -109,7 +111,7 @@ export const K_MAL = [
     : { nr: 27, text: $t('ÖPPNA TELEFONAVDELNINGEN'), belopp: 40_000_000, klart: (G) => !!G.flaggor.mobil },
   { nr: 28, text: $t('FLYTTA TILL ETT HUVUDKONTOR'), belopp: 100_000_000, klart: (G) => G.kontor.niva === 'hk' },
 ];
-export const malLista = (G) => (arKonsolSpel(G) ? K_MAL : MAL);
+export const malLista = (G) => (arKonsolSpel(G) ? K_MAL : G.trappa >= 2 ? MAL2 : MAL);
 export const nastaMal = (G) => malLista(G).find((m) => !G.mal.klara.includes(m.nr)) || null;
 export const marknadsandel = (G) => (arKonsolSpel(G) ? kAndel(G) : andel(G));
 

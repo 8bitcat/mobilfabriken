@@ -6,6 +6,12 @@ import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
 
 export const NYTT = [
+  // 0.23.0 (balansrundan 23 dec): gåvobonusen nollas inte av en missad dag, och nya bolag har längre kvar att nå (trappa 2)
+  { v: '0.23.0', rubrik: $t('BONUSEN STANNAR KVAR'), rader: [
+    $t('GÅVORNA VÄXER FÖR VARJE DAG DU SPELAR'),
+    $t('MISSAR DU EN DAG HAR DU KVAR BONUSEN'),
+    APPLAGE === 'konsol' ? $t('NYA BOLAG HAR LÄNGRE VÄG TILL HUVUDKONTORET') : $t('I NYA BOLAG RÄCKER FRAMTIDEN LÄNGRE'),
+  ] },
   // 0.22.0 (Carl 22 dec via tornet, OMRITNING.md): all grafik omritad, i båda spelen
   { v: '0.22.0', rubrik: $t('ALLT ÄR OMRITAT'), rader: [
     APPLAGE === 'konsol' ? $t('KONTORET OCH MÖBLERNA HAR NY GRAFIK') : $t('KONTORET, MÖBLERNA OCH HUSDJUREN HAR NY GRAFIK'),

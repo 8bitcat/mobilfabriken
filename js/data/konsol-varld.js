@@ -324,3 +324,5 @@ export const K_TIDNINGAR = [
   { id: 'superplay', namn: $t('PIXELPRESS'), lynne: 'design' },
   { id: 'gamerika', namn: $t('SPELKRITIKERN'), lynne: 'elak' },
 ];
+// trappa 2 (nya bolag, sim/spel.js): bara det sista steget är högre, resten är som ovan
+export const K_KONTORSKRAV2 = { hk: { krav: { mal: 26, salda: 6_000_000 }, kravText: $t('MÅL 26 + 6 MILJONER SÅLDA') } };

@@ -1,5 +1,15 @@
 # Nyheter i Mobilfabriken
 
+## 0.23.0 – Längre resa (2026-12-23)
+
+Balansrundan. Gäller båda apparna. Sparade bolag spelas som förut; punkterna om nya bolag gäller bolag som startas efter uppdateringen (G.trappa = 2).
+
+- **Erbjudanden:** högst ett som visar sig självt per spelpass, i ordningen startpaket, Supporter, förbrukningsköp.
+- **Gåvobonusen** växer per speldag och nollas inte av en missad dag.
+- **Smartphone Empire, nya bolag:** tekniken från 2027 tar fem gånger så lång tid, och framtidsmål 7 är 130 miljoner sålda (förut 20). Allt är upplåst dag 20 i mätningen (förut 16).
+- **Console Empire, nya bolag:** huvudkontoret kräver 6 miljoner sålda (förut 2), och tekniken från 2012 och 2018 tar tre och sex gånger så lång tid. Allt är upplåst dag 14 (förut 11), och något nytt kommer varje dag i 14 dagar (förut 12).
+- **balans8** mäter speltiden till varje mål för nya spelare.
+
 ## 0.22.0 – Omritat (2026-12-22)
 
 Carl via Kontrolltornet: omritning enligt OMRITNING.md. Gäller båda apparna (konsolernas glimtar, STUDIOS och 3D-lådor ritas om i konsolspelets egen omgång).

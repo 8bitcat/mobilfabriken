@@ -55,6 +55,10 @@ export function nyttSpel({ namn = $t('MIKROVÅG MOBIL'), initial = null, seed = 
     G.arv = { ...arv, saldaBolag: n };
     G.bolag.kassa = Math.round(START_KASSA * (1 + 0.1 * n)); G.legendariska = [...(arv.ytor || [])];
   }
+  // TRAPPA 2 (0.23.0, balansrundan 23 dec 2026): i NYA bolag räcker de senare årens teknik och milstolpar längre
+  // (forskning.js trappTid, mal.js MAL2, kontor.js kontorKrav). Äldre sparningar saknar fältet och spelas som förut,
+  // och den som har sålt ett bolag får den gamla, snabbare trappan i nästa.
+  if (!G.arv?.saldaBolag) G.trappa = 2;
   // rivalerna börjar med fjolårets modell (generation 1, lanserad 2006). I konsolspelet kommer telefonrivalerna
   // först när telefonavdelningen öppnar (telefonRivaler nedan, anropas från sim/konsol.js).
   if (!konsol) telefonRivaler(G, arv);

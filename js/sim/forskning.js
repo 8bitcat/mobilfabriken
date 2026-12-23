@@ -27,9 +27,12 @@ export function fpPris(G, nod) {
 // noder som också kostar pengar (TELEFONAVDELNINGEN): en ny avdelning är ett bygge, inte bara forskning
 export const krPris = (G, nod) => (nod.kostnadKr ? Math.round(nod.kostnadKr * prisniva(G) / 10_000) * 10_000 : 0);
 // konsolspelets noder tar K_TEMPO.forskning gånger längre tid (0.4.0); 1982 (handledningen) som förut
+// trappa 2 (nya bolag, sim/spel.js): framtidens tekniker (2027–) tar fem gånger så lång tid, och konsolernas från 2012 och
+// 2018 tre och sex gånger. Annars är allt framme på två veckor. Priset i FP är detsamma, och labbets alla spår går samtidigt.
+const trappTid = (G, nod) => (!(G.trappa >= 2) ? 1 : arKonsolSpel(G) ? (nod.linje !== 'konsol' ? 1 : nod.ar >= 2018 ? 6 : nod.ar >= 2012 ? 3 : 1) : nod.ar >= 2027 ? 5 : 1);
 export function dagar(G, nod) {
   const tempo = nod.linje === 'konsol' && nod.ar > 1982 ? K_TEMPO.forskning : 1;
-  return Math.max(3, Math.round(Math.min(150, 14 + 0.16 * nod.fp) * tempo / kontorsVarden(G).forskning));
+  return Math.max(3, Math.round(Math.min(150, 14 + 0.16 * nod.fp) * tempo * trappTid(G, nod) / kontorsVarden(G).forskning));
 }
 export const labbspar = (G) => kontorAv(G.kontor.niva).labb;
 

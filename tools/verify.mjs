@@ -26,7 +26,7 @@ steg('balansrobot 2007–2026 (ingen kör fast)', kor('sim-ai.mjs', ['3']), (u) 
 steg('spela-test (handledningen med riktiga klick)', kor('spela-test.mjs'), (u) => /✓ spela-test/.test(u));
 // konsolspelet (docs/KONSOLPLAN.md): första konsolen 1982, studiorna, egna spel, telefonavdelningen
 steg('konsol-sim-test (första konsolen 1982)', kor('konsol-sim-test.mjs'), (u) => /✓ konsol-sim-test/.test(u));
-steg('konsolrobot 1982–2026 (ingen kör fast)', kor('konsol-ai.mjs', ['3', '--tyst']), (u) => { const s = u.split('SAMMANFATTNING')[1] || ''; return !/lån \d{4}/.test(s) && (s.match(/HK 20\d\d/g) || []).length === 3 && (s.match(/mobil 20\d\d/g) || []).length === 3; });
+steg('konsolrobot 1982–2045 (ingen kör fast)', kor('konsol-ai.mjs', ['3', '--tyst', '--till', '2045']), (u) => { const s = u.split('SAMMANFATTNING')[1] || ''; return !/lån \d{4}/.test(s) && (s.match(/HK 20\d\d/g) || []).length === 3 && (s.match(/mobil 20\d\d/g) || []).length === 3; });
 // väntar två bildrutor i sidan (UI-markeringarna U.mark är då ritade)
 const BILD = 'const bild = async () => { for (let q = 0; q < 2; q++) await new Promise((r) => requestAnimationFrame(r)); };';
 // alla scener ska rita utan konsolfel

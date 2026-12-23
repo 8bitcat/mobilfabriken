@@ -3,7 +3,7 @@
 //   TRIVSEL = summan av allt · KONTOR ★ = medelstjärnan av allt som står där
 import { MOBEL } from '../data/katalog.js';
 import { KONTOR, kontorAv } from '../data/varld.js';
-import { K_KONTORSKRAV } from '../data/konsol-varld.js';
+import { K_KONTORSKRAV, K_KONTORSKRAV2 } from '../data/konsol-varld.js';
 import { betala, intakt, signal, nyhet, PLATSER, arKonsolSpel, prisniva, brist } from './spel.js';
 import { $t } from '../core/i18n.js';
 import { arAv } from './bas.js';
@@ -75,7 +75,7 @@ export function taBort(G, plats, salj = true) {
 
 // flytta till nästa kontorsnivå: platserna växer, möblerna följer med (fler platser blir tomma)
 // Konsolspelet har egna krav (K_KONTORSKRAV) och billigare lokaler innan 2007 (prisnivån).
-export const kontorKrav = (G, niva) => (arKonsolSpel(G) && K_KONTORSKRAV[niva]) || kontorAv(niva);
+export const kontorKrav = (G, niva) => (arKonsolSpel(G) && ((G.trappa >= 2 && K_KONTORSKRAV2[niva]) || K_KONTORSKRAV[niva])) || kontorAv(niva);
 export const flyttPris = (G, niva) => Math.round((arKonsolSpel(G) ? kontorAv(niva).prisKonsol ?? kontorAv(niva).pris : kontorAv(niva).pris) * (G.installningar.snabbt ? 0.5 : 1) * prisniva(G) / 10_000) * 10_000;
 export function kravUppfyllt(G, niva) {
   const k = kontorKrav(G, niva); if (!k.krav) return true;
