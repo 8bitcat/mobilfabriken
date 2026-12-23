@@ -19,6 +19,7 @@ import { konsolTel, telAv } from '../sim/design.js';
 import * as Vy3d from '../telefon/vy3d.js';
 import { studioAv, spelPris } from '../sim/konsol.js';
 import { arAv, kr, dec } from '../sim/bas.js';
+import { tvHolje, tvInsida, landskap, LANDSKAP } from '../art/studio-art.js';
 import { $t } from '../core/i18n.js';
 
 // ---------- tv-rutan (delas med STUDIOS och notiserna) ----------
@@ -28,34 +29,8 @@ export const tvTyp = (ar) => (ar < 1990 ? 'tra' : ar < 2000 ? 'gra' : ar < 2006 
 export const tvSkarm = (typ, b) => (typ === 'platt' ? { w: b, h: Math.round(b * 9 / 16) } : { w: b, h: Math.round(b * 3 / 4) });
 // höljets kanter runt skärmen (rattpanelen till höger på bildrören; platt-tv:n står på en fot)
 export const tvKant = (typ) => (typ === 'platt' ? { l: 3, t: 3, r: 3, b: 3, fot: 5 } : { l: 5, t: 5, r: 14, b: 6, fot: 2 });
-const TV_FARG = { tra: [0x7a4c2a, 0x231a16, 0xc8c0ac], gra: [0x34343e, 0x121218, 0x4a4a56], silver: [0xa4a8b2, 0x2a2c34, 0x7c808c], platt: [0x18181e, 0x08080c, 0x2a2a34] };
-function ratt(x, y, c) {
-  rect(x + 1, y, 3, 1, ljusa(c, 0.3)); rect(x, y + 1, 5, 3, c); rect(x + 1, y + 4, 3, 1, morka(c, 0.35));
-  rect(x + 1, y + 1, 1, 1, ljusa(c, 0.5)); rect(x + 2, y + 2, 1, 2, morka(c, 0.55));
-}
-// höljet runt skärmen (x, y, w, h) – ritas före bilden. o.fot = false: väggmonterad platt-tv (ingen fot)
-export function tvRam(typ, x, y, w, h, o = {}) {
-  const k = tvKant(typ), X = x - k.l, Y = y - k.t, B = w + k.l + k.r, Hh = h + k.t + k.b;
-  const [bas, insida, panel] = TV_FARG[typ] || TV_FARG.gra;
-  if (o.skugga !== false) rect(X + 2, Y + 2, B, Hh, F.skugga);
-  rect(X, Y, B, Hh, bas);
-  if (typ === 'tra') for (let j = 2; j < Hh - 2; j += 3) rect(X + 1, Y + j, B - 2, 1, (j / 3) % 2 ? morka(bas, 0.1) : ljusa(bas, 0.05));   // ådringen
-  rect(X, Y, B, 1, ljusa(bas, 0.3)); rect(X, Y + 1, 1, Hh - 1, ljusa(bas, 0.15));
-  rect(X, Y + Hh - 1, B, 1, morka(bas, 0.4)); rect(X + B - 1, Y + 1, 1, Hh - 1, morka(bas, 0.3));
-  ram(x - 1, y - 1, w + 2, h + 2, insida);
-  if (typ === 'platt') {
-    rect(x - 1, y + h + 1, w + 2, 1, ljusa(bas, 0.12));   // underkantens glans
-    if (o.fot !== false) { rect(x + Math.floor(w / 2) - 3, Y + Hh, 6, 3, morka(bas, 0.1)); rect(x + Math.floor(w / 2) - 12, Y + Hh + 3, 24, 2, ljusa(bas, 0.15)); }
-    return;
-  }
-  // rattpanelen: två rattar och högtalargaller
-  const px = x + w + 3, pw = k.r - 5;
-  rect(px, y, pw, h, panel); rect(px, y, pw, 1, ljusa(panel, 0.25)); rect(px, y + h - 1, pw, 1, morka(panel, 0.3));
-  if (h >= 24) { ratt(px + 2, y + 3, typ === 'tra' ? 0x8a8478 : 0xb8bcc8); ratt(px + 2, y + 10, typ === 'tra' ? 0x8a8478 : 0xb8bcc8); }
-  for (let j = y + 18; j < y + h - 2; j += 2) rect(px + 1, j, pw - 2, 1, morka(panel, 0.35));
-  // benen
-  rect(X + 4, Y + Hh, 3, 2, morka(bas, 0.45)); rect(X + B - 7, Y + Hh, 3, 2, morka(bas, 0.45));
-}
+// höljet runt skärmen (x, y, w, h) – ritas före bilden (js/art/studio-art.js). o.fot = false: väggmonterad platt-tv (ingen fot)
+export function tvRam(typ, x, y, w, h, o = {}) { tvHolje(U.ctx, typ, x, y, w, h, tvKant(typ), o); }
 // bildrörets linjer och glas ovanpå bilden (platt-tv:n får bara en svag reflex)
 export function tvGlas(typ, x, y, w, h) {
   const ctx = U.ctx;
@@ -63,7 +38,7 @@ export function tvGlas(typ, x, y, w, h) {
     ctx.fillStyle = 'rgba(0,0,0,0.16)';
     for (let j = y + 1; j < y + h; j += 2) ctx.fillRect(x, j, w, 1);
     // runda hörn på bildröret
-    const c = TV_FARG[typ][1];
+    const c = tvInsida(typ);
     rect(x, y, 2, 1, c); rect(x, y + 1, 1, 1, c); rect(x + w - 2, y, 2, 1, c); rect(x + w - 1, y + 1, 1, 1, c);
     rect(x, y + h - 1, 2, 1, c); rect(x, y + h - 2, 1, 1, c); rect(x + w - 2, y + h - 1, 2, 1, c); rect(x + w - 1, y + h - 2, 1, 1, c);
   }
@@ -94,33 +69,15 @@ export function glimtRuta(ctx, id, titel, studio, t, x, y, w, h) {
   return { x: dx, y: dy, w: dw, h: dh };
 }
 
-// Titelkortet: spelets startskärm för spel som inte har någon glimt än. Färgerna följer spelets id, titeln
+// Titelkortet: spelets startskärm för spel som inte har någon glimt än. Landskapet och färgerna följer titeln, som
 // ritas så stort som får plats (högst tre rader), under den studion och ett blinkande TRYCK START.
-const KORTFARG = [[0x1a1050, 0x8a2a6a, 0xffd23f], [0x081c3a, 0x1a7a8a, 0xffe08a], [0x2a0c08, 0xc0501a, 0xfff0b0], [0x062a14, 0x3a9a3a, 0xf8f0a0],
-  [0x2a0618, 0xc02a4a, 0xffe0f0], [0x10102e, 0x5a5ac0, 0xb0f0ff], [0x1a0a2a, 0x6a2aa8, 0x7ef0d0], [0x202008, 0x8a7a1a, 0xffffff]];
 const strHash = (s) => { let n = 7; for (const c of String(s || '')) n = (n * 31 + c.charCodeAt(0)) >>> 0; return n; };
 export function titelkort(titel, studio, t, x, y, w, h, fro = titel) {
-  const ctx = U.ctx, n = strHash(fro), [c1, c2, tc] = KORTFARG[n % KORTFARG.length];
+  const ctx = U.ctx, n = strHash(fro) % 40, L = LANDSKAP[n % 8], c1 = L[4], c2 = L[1], tc = L[5];
   x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
   if (w < 4 || h < 4) return;
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-  // himmel i band (pixelkornet håller) och stjärnor som blinkar
-  const band = Math.max(2, Math.round(h / 16));
-  for (let j = 0; j < h; j += band) rect(x, y + j, w, band, mixa(c1, c2, Math.min(1, j / (h * 0.75))));
-  const stj = Math.round(w * h / 140);
-  for (let i = 0; i < stj; i++) {
-    const sx = x + Math.floor(hash(i, 1, n) * w), sy = y + Math.floor(hash(i, 2, n) * h * 0.6);
-    if ((hash(i, 3, n) + t * 0.6) % 1 < 0.75) rect(sx, sy, 1, 1, ljusa(c2, 0.6));
-  }
-  // marken: ett rutnät som rullar mot betraktaren (bara när rutan är stor nog att se det)
-  if (h >= 40) {
-    const hy = y + Math.round(h * 0.72);
-    rect(x, hy, w, y + h - hy, morka(c1, 0.35)); rect(x, hy, w, 1, ljusa(c2, 0.35));
-    const rader = 5;
-    for (let r = 0; r < rader; r++) { const f = ((r + (t * 0.8) % 1) / rader) ** 2; rect(x, hy + Math.round(f * (y + h - hy)), w, 1, mixa(morka(c1, 0.35), c2, 0.5)); }
-    const mx = x + w / 2;
-    for (let i = -6; i <= 6; i++) { const x0 = mx + i * w / 14, x1 = mx + i * w / 3.5; for (let j = 0; j < y + h - hy; j += 1) rect(Math.round(x0 + (x1 - x0) * j / (y + h - hy)), hy + j, 1, 1, mixa(morka(c1, 0.35), c2, 0.45)); }
-  }
+  landskap(ctx, n, x, y, w, h, t);
   // titeln: så stort som ryms (BIG ×3, ×2, ×1, sedan SMALL)
   const max = w - 6, plats = h >= 40 ? h * 0.55 : h - 4;
   let Fn = SMALL, k = 1, rader = null;

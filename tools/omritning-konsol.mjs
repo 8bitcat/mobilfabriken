@@ -19,7 +19,7 @@ const SCENER = {
   start: [`A.go('start');`, 900],
   ...Object.fromEntries([1985, 1995, 2005].map((ar) => ['kontor-' + ar, `A.G = null; await NYTT(${ar}); A.go('kontor');`])),
   'kontor-2034': S(2034, `A.go('kontor');`), 'kontor-2056': S(2056, `A.go('kontor');`),
-  'studios-forfragningar': S(2025, `A.go('studios');`, `KNACKA();`), 'studios-bibliotek': ST(2025, 'bibliotek'), 'studios-egna': ST(2044, 'egna'),
+  'studios-forfragningar': S(2025, `A.go('studios');`, `KNACKA();`), 'studios-tomt': S(2025, `A.go('studios');`), 'studios-bibliotek': ST(2025, 'bibliotek'), 'studios-egna': ST(2044, 'egna'),
   'studios-lana': ST(2025, 'lana'), 'studios-rivaler': ST(2056, 'rivaler'), 'studios-rivaler-2025': ST(2025, 'rivaler'),
   'studios-arkad': `await NYTT(1985); ARKAD(); A.go('studios', { flik: 'arkad' });`,
   konsoler: S(2034, `A.go('telefoner');`), museet: S(2034, `A.go('telefoner', { flik: 'museet' });`),
@@ -27,23 +27,23 @@ const SCENER = {
   ...Object.fromEntries([0, 2, 5, 8].map((s) => ['design-' + s, [S(2025, `A.go('design', { ny: true, steg: ${s}, linje: 'konsol' });`), 900]])),
   show: [S(2025, `A.go('show', { produkt: A.G.produkter.filter((p) => p.linje === 'konsol' || p.design?.linje === 'konsol').at(-1).id, t: 7 });`), 2600],
   hederssal: [S(2056, `A.go('kontor'); A.G.ko = [{ typ: 'hederssal', paus: true, konfetti: true }];`), 3600],
-  ...Object.fromEntries([['pac', 1982], ['marco', 1985], ['sonny', 1991], ['gruvkraft', 2011], ['gta6', 2026]].map(([id]) => ['film-' + id, [`await SPAR(2034); A.go('reklam', { glimt: '${id}', t: 1.4 });`, 600]])),
+  ...Object.fromEntries([['pac', 1982], ['marco', 1985], ['sonny', 1991], ['gruvkraft', 2011], ['gta6', 2026]].map(([id, ar]) => ['film-' + id, [`await SPAR(2034); A.G.dag = B.dagForAr(${ar}) + 100; A.go('reklam', { titel: '${id.toUpperCase()}', glimt: '${id}', studio: 'svamp', stj: 4, t: 1.4 });`, 600]])),
 };
 const HJ = `window.__fro(); const A = window.__A;
   const T = await import('/js/sim/tick.js'), B = await import('/js/sim/bas.js'), K = await import('/js/sim/konsol.js'), sim = await import('/js/sim/spel.js'), pers = await import('/js/sim/personal.js'), kont = await import('/js/sim/kontor.js');
   document.querySelector('#ark')?.remove();
   const SPAR = async (ar) => { const G = await (await fetch('/tools/out/spar/' + ar + '.json')).json(); T.lagaSpel(G); G.handledning.av = true; G.ko = []; G.fart = 0; G.installningar.autopaus = true; A.G = G; return G; };
   const NYTT = async (ar) => { const G = sim.nyttSpel({ namn: 'MIKROVÅG', seed: 7, lage: 'konsol' }); pers.startKandidater(G); A.G = G; G.handledning.av = true; G.dag = B.dagForAr(ar) + 100; G.bolag.kassa = 5e8; G.bolag.lanseringar = 6; G.bolag.totaltSalda = 9e6; G.mal.klara = Array.from({ length: 28 }, (_, i) => i + 1);
-    for (const k of ['litet', 'vaning', 'studio']) { if (ar < 1990 && k !== 'litet') break; kont.flytta(G, k); } delete G.flaggor.flyttFirande;
+    for (const k of ['litet', 'vaning', 'studio']) { if (ar < 1990 && k !== 'litet') break; kont.flytta(G, k); } delete G.flaggor.flyttFirande; G.ko = [];
     for (let i = 0; i < G.kontor.bord.length; i++) G.kontor.bord[i] = { bord: ['kontorsbord', 'trabord'][i % 2], dator: ar < 2000 ? 'crt' : 'platt', stol: 'kontorsstol' };
     let n = 0; while (pers.ledigaBord(G).length && n++ < 40) { if (!G.kandidater.length) pers.omrull(G); pers.anstall(G, G.kandidater[0].id); }
     G.kontor.golv.forEach((x, i) => { G.kontor.golv[i] = ['krukvaxt', 'arkad', 'soffa', 'palm', 'kaffe', 'bokhylla'][i % 6]; }); return G; };
-  const KNACKA = () => { const G = A.G; let n = 0; while (!(G.k.forfragningar || []).length && n++ < 200) { T.dagTick(G); } G.ko = []; };
-  const ARKAD = () => { const G = A.G; G.k.egnaSpel = [...(G.k.egnaSpel || [])]; };
+  const KNACKA = () => { const G = A.G, k = G.produkter.filter((p) => p.linje === 'konsol' && p.aktiv).at(-1) || G.produkter.at(-1); [['spindel', 'insomniak', true], ['astrobotten', 'lekteamet', false]].forEach(([spel, studio, l], i) => { const s = K.spelAv(spel); G.k.forfragningar.push({ id: 'fx' + i, spel, studio: s?.studio || studio, konsol: k.id, dag: G.dag, slutDag: G.dag + 40 - i * 34, devkit: 12e6, licens: 0.15, lanseringsspel: l }); }); };
+  const ARKAD = () => { const G = A.G; G.ko = []; const L = [['PANG!', 'pang', 3], ['GRODHOPPET', null, 5], ['MASKEN', null, 4], ['TURBOBANAN', null, 2], ['ROBOTARENAN', null, 5]]; L.forEach(([titel, glimt, stj], i) => G.k.spel.push({ id: 'ark' + i, titel, glimt, stj, egen: true, status: 'ute', konsol: null, salda: 1000, intakt: 1000, startDag: G.dag - 90, slappDag: G.dag - 40 })); G.k.arkad = { maskiner: [0, 1, 2, 3].map((i) => ({ spel: 'ark' + i, dag: G.dag - 30 * i, intakt: 5e4 })), intakt: 214000 }; };
   const duk = (w, h) => { const c = document.createElement('canvas'); c.id = 'ark'; c.width = w; c.height = h; document.body.appendChild(c); const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.fillStyle = '#2a2436'; x.fillRect(0, 0, w, h); return x; };
   const GLIMTARK = async (i) => { const M = await import('/js/konsol/glimtar.js'), L = M.GLIMTAR.slice(i * 15, i * 15 + 15), x = duk(5 * 400, 3 * 250);
     L.forEach((g, n) => { const X = (n % 5) * 400, Y = Math.floor(n / 5) * 250, k = Math.max(1, Math.floor(Math.min(392 / g.w, 226 / g.h))); x.drawImage(M.glimtBild(g.id, 1.7), X + 4, Y + 4, g.w * k, g.h * k); x.fillStyle = '#fff'; x.font = '13px sans-serif'; x.fillText(g.id + ' ' + g.ar + ' ' + g.w + 'x' + g.h, X + 6, Y + 246); }); };
-  const KONSOLARK = async () => { const M = await import('/js/konsol/konsoller.js'), V = M.KONSOLLER, b = document.createElement('canvas'); b.width = 40; b.height = 28; const x = duk(8 * 210, Math.ceil(V.length / 8) * 165);
+  const KONSOLARK = async () => { const M = await import('/js/konsol/konsoller.js'), A2 = await import('/js/konsol/konsol-art.js'), V = Object.keys(A2.ART).map((id) => ({ id, rita: (y) => y.drawImage(A2.konsolBild(id), 0, 0) })), b = document.createElement('canvas'); b.width = 40; b.height = 28; const x = duk(8 * 210, Math.ceil(V.length / 8) * 165);
     V.forEach((k, n) => { const y = b.getContext('2d'); y.clearRect(0, 0, 40, 28); k.rita(y, 0, 0); const X = (n % 8) * 210, Y = Math.floor(n / 8) * 165; x.fillStyle = '#4a4460'; x.fillRect(X + 4, Y + 4, 202, 142); x.drawImage(b, X + 5, Y + 5, 200, 140); x.fillStyle = '#fff'; x.font = '13px sans-serif'; x.fillText(k.id, X + 6, Y + 160); }); };
   const ARK3D = async (i) => { const G = await import('/js/telefon/telefon-gl.js'); const L = Object.keys(G.BYGGARE).slice(i * 12, i * 12 + 12); const x = duk(4 * 400, 3 * 320); if (!L.length) return;
     const c = document.createElement('canvas'); c.style.cssText = 'position:fixed;left:0;top:0;width:392px;height:290px;opacity:0.01'; document.body.appendChild(c); const gl = G.skapaTelefonGL(c, { kompakt: true, genomskinlig: true });
