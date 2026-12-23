@@ -89,7 +89,7 @@ const SCENER_KONSOL = [
   ['kontor', K + ERA(2005, 'konsol') + KONTORET('studio', 14) + " forstaKonsolen(); dagar(4); A.G.ko = []; A.go('kontor');"],
   ['studios', KLANS + " for (let i = 0; i < 120 && !A.G.k.forfragningar.length; i++) dagar(1); A.G.ko = []; A.go('studios');"],
   ['design-2017', K + ERA(2017, 'konsol') + KONSOLFORM('hybridform', 'hybrid') + " A.go('design', { steg: 12, vinkel: 0.45 });"],
-  ['reklam', K + ERA(1991, 'konsol') + " A.G.ko = []; A.go('reklam', { titel: 'BLIXTIGELKOTTEN', glimt: 'sonny', stj: 5, t: 1.4 });"],
+  ['reklam', K + ERA(1991, 'konsol') + " A.G.ko = []; A.go('reklam', { titel: 'BLIXTIGELKOTTEN', glimt: 'sonny', stj: 5, t: 0.1 });"],
   ['forskning', K + ERA(1994, 'konsol') + " A.go('forskning', { nod: 'kspel-blixtbollen' });"],
   ['konsoler', KLANS + " dagar(60); A.G.ko = []; A.go('telefoner', { vinkel: 0.55 });"],
 ];
