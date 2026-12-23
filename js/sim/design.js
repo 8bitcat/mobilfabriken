@@ -111,9 +111,10 @@ export function styckkostnad(G, d, effekter = {}) {
 export const minDjup = (d) => { if (arKonsol(d)) return 0; const b = tDelAv('batteri', d.val.batteri); return 0.11 + Math.max(0, ((b?.mah || 1000) - 1000) / 500) * 0.01 - (d.kaross === 'lufttunn' ? 0.02 : 0); };
 
 // ---------- förväntan och betyg ----------
-export function forvantan(grupp, ar, L) {
+// skift = år som kapitel 2:s delar (2027–) flyttas i ett bolag som redan var förbi 2026 (sim/konsolkap2.js)
+export function forvantan(grupp, ar, L, skift = 0) {
   const lista = linjeAv(L).DELAR[grupp] || []; let e = 0;
-  lista.forEach((d, i) => { if (d.ar <= ar) e = Math.max(e, i); });
+  lista.forEach((d, i) => { if (d.ar + (skift && d.ar >= 2027 ? skift : 0) <= ar) e = Math.max(e, i); });
   return e;
 }
 const tekPoang = (diff) => (diff >= 1 ? 1.2 : diff === 0 ? 1.0 : diff === -1 ? 0.5 : 0.2);
@@ -124,7 +125,7 @@ export function teknik(d, ar, effekter = {}) {
     let niva = L.nivaAv(g.id, d.val[g.id]);
     if (!konsol && g.id === 'selfie' && !d.selfie) niva = -1;
     // händelsernas vikter (APPBUTIKSFEBERN, SELFIEVÅGEN) gäller telefonernas delgrupper
-    const e = forvantan(g.id, ar, L.id), p = tekPoang(niva - e), w = (!konsol && effekter.vikt && effekter.vikt[g.id]) || 1;
+    const e = forvantan(g.id, ar, L.id, effekter.kap2), p = tekPoang(niva - e), w = (!konsol && effekter.vikt && effekter.vikt[g.id]) || 1;
     sum += p * w; vikt += w; per.push({ grupp: g.id, namn: g.namn, niva, forv: e, poang: p });
   }
   return { poang: sum / vikt, per };
@@ -145,7 +146,7 @@ export function funktioner(G, d) {
 }
 export const FUNK_MAX = 1.0;   // funktionsbonusen: +0,1 per funktion, högst +1,0 (SPELDESIGN §2.7)
 export function betyg(G, d, ar, kvalitet, kvalMal, buggar, effekter = {}) {
-  const T = teknik(d, ar, effekter).poang, Dp = designPoang(d, ar), P = klamp(kvalitet / Math.max(1, kvalMal), 0, 1);
+  const T = teknik(d, ar, arKonsol(d) ? { ...effekter, kap2: G?.k?.kap2 || 0 } : effekter).poang, Dp = designPoang(d, ar), P = klamp(kvalitet / Math.max(1, kvalMal), 0, 1);
   const funk = Math.min(FUNK_MAX, 0.1 * funktioner(G, d));
   const b = 10 * (0.6 * T + 0.2 * Dp + 0.2 * P) - 0.1 * buggar + funk;
   return { betyg: Math.round(klamp(b, 1, 10) * 10) / 10, teknik: klamp(T / 1.2 * 1.2, 0, 1.2), design: Dp, puts: P, funk };
@@ -158,7 +159,7 @@ export const kvalitetsMal = (d, ar) => {
   return e.kvalMal + (L.id === 'konsol' ? Math.floor(Math.max(0, ar - 1982) / 2) : Math.max(0, ar - 2007));
 };
 // antal delar över årets förväntan (gör bygget längre och buggigare – spjutspets kostar)
-export function delarOver(d, ar) { const L = linjeAv(d); let n = 0; for (const g of L.GRUPPER) if (L.nivaAv(g.id, d.val[g.id]) > forvantan(g.id, ar, L.id)) n++; return n; }
+export function delarOver(d, ar, skift = 0) { const L = linjeAv(d); let n = 0; for (const g of L.GRUPPER) if (L.nivaAv(g.id, d.val[g.id]) > forvantan(g.id, ar, L.id, skift)) n++; return n; }
 
 // ---------- beskrivning ----------
 export const designAr = (G) => arAv(G.dag);

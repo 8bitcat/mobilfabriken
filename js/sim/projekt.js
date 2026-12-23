@@ -29,7 +29,7 @@ const FIX_P = 0.1;   // buggfixarens chans per dag att laga en bugg (× kraft ×
 export function byggdagar(G, d) {
   const v = kontorsVarden(G), kraft = G.personal.reduce((s, p) => s + p.kraft, 0);
   if (!kraft) return Infinity;
-  const delar = linjeAv(d).GRUPPER.length + delarOver(d, arAv(G.dag));
+  const delar = linjeAv(d).GRUPPER.length + delarOver(d, arAv(G.dag), G.k?.kap2);
   // Konsolspelet (0.4.0, Carl 2026-12-01: "allt går långsammare"): ett konsolbygge tar månader. Förr räckte ett stort team
   // till 3–5 dagar; nu är grunden större, växer med åren, och ett större team kortar bygget högst 2,5 gånger.
   const gammal = Math.max(4, Math.ceil((10 + delar) / ((kraft / 2) * (1 + v.arbetsfart))));
@@ -48,7 +48,7 @@ export const K_KVAL = 1.3;
 export function byggTakt(G, d) {
   if (d.linje !== 'konsol' || !arKonsolSpel(G)) return 1;
   const v = kontorsVarden(G), kraft = G.personal.reduce((s, p) => s + p.kraft, 0); if (!kraft) return 1;
-  const delar = linjeAv(d).GRUPPER.length + delarOver(d, arAv(G.dag));
+  const delar = linjeAv(d).GRUPPER.length + delarOver(d, arAv(G.dag), G.k?.kap2);
   return Math.min(1, Math.max(4, Math.ceil((10 + delar) / ((kraft / 2) * (1 + v.arbetsfart)))) / byggdagar(G, d));
 }
 
@@ -63,7 +63,7 @@ export function byggTakt(G, d) {
 const JAKT_FIX = 0.05, JAKT_HJALP = 0.012, JAKT_ALLA = 0.07;
 export function hittadeBuggar(G, pr) {
   const forsta = !G.produkter.some((p) => p.design.linje === 'konsol');
-  const n = Math.round((3 + 0.25 * Math.max(0, arAv(G.dag) - 1982) + 2 * delarOver(pr.design, pr.ar)) / verktygF(G, 'test'));
+  const n = Math.round((3 + 0.25 * Math.max(0, arAv(G.dag) - 1982) + 2 * delarOver(pr.design, pr.ar, G.k?.kap2)) / verktygF(G, 'test'));
   return forsta ? Math.min(1, n) : n;
 }
 export const buggjaktPerDag = (G) => {
@@ -155,7 +155,7 @@ export function dagligtBygge(G) {
     } else if (pr.status === 'bygger') {
       const kost = byggkostnadPerDag(G); betala(G, kost, 'utveckling'); pr.kostnad += kost;
       pr.dagNu++;
-      const over = delarOver(pr.design, pr.ar), takt = pr.takt ?? 1;
+      const over = delarOver(pr.design, pr.ar, G.k?.kap2), takt = pr.takt ?? 1;
       for (const p of G.personal) {
         if (p.roll === 'forskare' && pr.kvalitet < pr.kvalMal && slump(G) < 0.22 * p.kraft * mf * v.forskning) { pr.kvalitet++; signal(G, 'prick', { farg: 'bla', bord: p.bord }); }
       }

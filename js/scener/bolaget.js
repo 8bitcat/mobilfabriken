@@ -118,6 +118,7 @@ export function bolaget(A, o = {}) {
     }, skM);
     // utmärkelserna: telefonernas nio ryms, konsolspelets elva rullar
     text($t('UTMÄRKELSER'), 238, 44, F.text);
+    if (arKonsolSpel(G) && G.mal.klara.includes(38)) knapp(302, 41, 74, 11, $t('HEDERSSALEN'), { stil: 'guld', namn: 'bolag-hederssal', klick: () => { G.ko.push({ typ: 'hederssal', igen: true, paus: true }); } });   // 🚀 kapitel 2
     lista(236, 54, 142, 145, UL.length, 15, (i, y) => {
       const u = UL[i], har = G.mal.utmarkelser.includes(u.id);
       rect(238, y, 138, 13, har ? mixa(F.guld2, F.panel, 0.6) : F.panel2); ikon('stjarna', 241, y + 3, har ? F.guld : F.dim2);

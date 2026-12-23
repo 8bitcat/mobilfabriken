@@ -5,6 +5,7 @@
 // överst vilken linje som ritas (den andra linjens utkast väntar i G.utkastAndra).
 import { U, F, W, rect, ram, text, textB, knapp, panel, kort, chip, reglage, matare, ikon, hit, tw, kapa, stycke, radbryt, lista, ljusa, mixa, BIG, nyMarke } from '../core/ui.js';
 import { FRAMTIDSYTOR, PRISMA } from '../data/framtid.js';
+import { KONSOLYTOR, STJARNDAMM } from '../data/konsolkap2.js';
 import * as Vy3d from '../telefon/vy3d.js';
 import { visaKonsol } from '../konsol/konsol-vy.js';
 import { hud, guidenPagar } from './ram.js';
@@ -32,7 +33,7 @@ const FARGER = ['#17151a', '#ebebee', '#b8bcc8', '#3a7bd5', '#c9323a', '#2f8f46'
 const FARGNAMN = [$t('SVART'), $t('VIT'), $t('SILVER'), $t('BLÅ'), $t('RÖD'), $t('GRÖN'), $t('GUL'), $t('ROSA'), $t('LILA'), $t('TURKOS'), $t('ORANGE'), $t('MÖRKBLÅ')];
 // färgens namn i infopanelen: en legendarisk yta heter som ytan, annars paletten (eller den legendariska färgen)
 const fargNamn = (d) => {
-  if (d.yta && d.yta.startsWith('leg-')) { const l = [...LEGENDARISKA, ...FRAMTIDSYTOR, PRISMA].find((x) => 'leg-' + x.id === d.yta); if (l) return l.namn; }
+  if (d.yta && d.yta.startsWith('leg-')) { const l = [...LEGENDARISKA, ...FRAMTIDSYTOR, PRISMA, ...KONSOLYTOR, STJARNDAMM].find((x) => 'leg-' + x.id === d.yta); if (l) return l.namn; }
   const f = String(d.farg || '').toLowerCase(), i = FARGER.indexOf(f);
   return i >= 0 ? FARGNAMN[i] : LEGENDARISKA.find((l) => l.farg === f)?.namn || $t('EGEN FÄRG');
 };

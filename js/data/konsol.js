@@ -2,6 +2,7 @@
 // (D(id, namn, år, kostnad kr/st, forskningens listpris FP, extra)), så att designern, kostnaden och betyget
 // kan räkna på båda linjerna. Kritikerna mäter nio grupper. Se docs/KONSOLPLAN.md.
 import { $t } from '../core/i18n.js';
+import { K2_DELAR, K2_ENHETER, K2_KAROSSER, K2_FUNKTIONER } from './konsolkap2.js';
 
 const D = (id, namn, ar, kostnad, fp = 0, extra = {}) => ({ id, namn, ar, kostnad, fp, ...extra });
 
@@ -41,6 +42,7 @@ export const K_DELAR = {
   material: [D('plast', $t('PLAST'), 1982, 45, 0, { kval: 0.3 }), D('tra', $t('TRÄPANEL'), 1982, 70, 30, { kval: 0.45 }), D('matt', $t('MATT PLAST'), 1990, 60, 140, { kval: 0.5 }),
     D('genom', $t('GENOMSKINLIG'), 1998, 90, 300, { kval: 0.65 }), D('pianosvart', $t('PIANOSVART'), 2006, 130, 560, { kval: 0.8 }), D('premium', $t('PREMIUMDESIGN'), 2020, 210, 1100, { kval: 1.0 })],
 };
+for (const [g, lista] of Object.entries(K2_DELAR)) K_DELAR[g].push(...lista);   // 🚀 kapitel 2 (2027–, data/konsolkap2.js)
 
 // Enhetstyper för konsoler. bas = marknadens storlek mot hemkonsolen, kostnad/pris = faktor på styckkostnad och rimligt pris.
 export const K_ENHETER = [
@@ -48,6 +50,7 @@ export const K_ENHETER = [
   { id: 'ficka', namn: $t('FICKKONSOL'), ar: 1989, fp: 150, bas: 0.6, fabrik: 0.8, kostnad: 0.6, pris: 0.6, kvalMal: 9, info: $t('SPELA VAR SOM HELST') },
   { id: 'hybrid', namn: $t('HYBRID'), ar: 2017, fp: 900, bas: 0.8, fabrik: 1.2, kostnad: 1.2, pris: 1.1, kvalMal: 14, info: $t('BÅDE HEMMA OCH I FICKAN') },
   { id: 'vr', namn: $t('VR-GLASÖGON'), ar: 2019, fp: 1000, bas: 0.3, fabrik: 1.1, kostnad: 1.0, pris: 0.9, kvalMal: 13, info: $t('SPELET RUNT OMKRING DIG') },
+  ...K2_ENHETER,
 ];
 export const kEnhetAv = (id) => K_ENHETER.find((e) => e.id === id) || K_ENHETER[0];
 
@@ -85,6 +88,7 @@ export const K_KAROSSER = [
   D('handdator', $t('HANDDATORN'), 2022, 120, 1300, { modell: 'konsol-angdack', enhet: 'ficka', info: $t('ÅTTKANTIG MED GUMMIHÖRN') }),
   D('storhybrid', $t('STORA HYBRIDEN'), 2025, 180, 1500, { modell: 'konsol-svitsch2', enhet: 'hybrid', info: $t('SKÄRM MELLAN TVÅ PELARE') }),
   D('nastaform', $t('NÄSTA FORM'), 2026, 230, 1600, { modell: 'konsol-nasta', enhet: 'hem', info: $t('LÅG KIL MED LILA LJUS') }),
+  ...K2_KAROSSER,
 ];
 
 // Funktioner: +0,1 i betyget var (samma tak som telefonerna). PEKSKÄRM och TRÅDLÖST NÄT krävs för telefonavdelningen.
@@ -92,6 +96,7 @@ export const K_FUNKTIONER = [
   D('bakat', $t('BAKÅTKOMPATIBEL'), 1996, 60, 200), D('tradlos', $t('TRÅDLÖSA KONTROLLER'), 2001, 50, 300), D('pekskarm', $t('PEKSKÄRM'), 2004, 70, 400),
   D('wifi', $t('TRÅDLÖST NÄT'), 2005, 40, 450), D('trofeer', $t('TROFÉER'), 2008, 20, 500), D('kamera', $t('RÖRELSEKAMERA'), 2010, 90, 600),
   D('dela', $t('DELNINGSKNAPP'), 2013, 20, 700), D('vrstod', $t('VR-STÖD'), 2016, 80, 800),
+  ...K2_FUNKTIONER,
 ];
 
 // Ytor och färger delas med telefonerna (YTOR i delar.js).

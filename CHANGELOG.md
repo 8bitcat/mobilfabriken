@@ -1,5 +1,27 @@
 # Nyheter i Mobilfabriken
 
+## 0.25.0 – Nya spelvärldar (2026-12-23)
+
+Omritningen av Console Empire enligt `D:\GamesProjects\OMRITNING.md`. Inga siffror, priser eller regler är ändrade. Smartphone Empire får inget paket (inget syns där). Före och efter: https://kingensdator.taildec823.ts.net/rapport/mobilfabriken-konsol-omritning/
+
+- **Alla spel på tv:n** är omritade med egna figurer och världar: igelkotten på skateboard, pingvinen Pipo, räven i klossvärlden, tvättbjörnen i cabriolet med flera. Reglerna står i docs/OMRITNING-GLIMTAR.md.
+- **Konsolerna:** alla 37 former har ny pixelbild, och 3D-modellerna är ljussatta som i en fotostudio i stället för med neon.
+- **STUDIOS:** ett eget märke per spelstudio, nya tv-apparater, en sovande måne när inget sänds, målade titelkort och en ny arkadhall.
+- **Korten:** handslaget, galapokalen, mässmontern, retroutgåvan och Hederssalen.
+- **App 1.3:** ny appikon, ny startbild och nya App Store-bilder på alla språk.
+
+## 0.24.0 – Nästa nivå (2026-12-23)
+
+Carl: ja till ett nytt kapitel för konsolerna efter 2026. **Bara Console Empire (konsolspelet).** Smartphone Empire spelar exakt som 0.23.1 och får ingen nyhetsruta. Console Empire hoppar från 0.22.0 till 0.24.0 och får därmed även 0.23.0:s gåvobonus och erbjudanderegel. Plan och siffror: docs/KONSOLKAPITEL2.md.
+
+- **Kapitel 2, 2027–2060:** tio framtidsmål (29–38), 37 tekniker, 13 egna spelidéer och tio studiospel. Avslutet är DRÖMSPELET, som öppnar HEDERSSALEN med bolagets bästa konsoler. Spelet fortsätter sedan som vanligt.
+- **Holobordet** är en ny sorts konsol. Sju nya former i 3D och som pixelbild: lyktan, boken, holobordet, kupolen, pannringen, kristallen och snäckan.
+- **Tre nya bolag** med egna vd:ar: NIMBA (2028, 2043), VELIA (2037, 2053) och TRILLIA (2049). Sju händelser.
+- **Nya banor:** från 2027 kan teamet göra nya banor till egna spel med minst tre stjärnor, för 600 FP. Varje omgång ger 10 % fler köpare och nytt liv åt spelet, högst fem gånger per spel.
+- **Sex konsolytor** från målen. Alla sex ger den hemliga ytan STJÄRNDAMM och samlarpriset. Tre nya utmärkelser.
+- **Gamla sparningar** förlorar inget. Bolag som redan är förbi 2026 får rivalerna, händelserna och kritikernas krav lika många år senare (`G.k.kap2`).
+- **Nya konsolbolag:** huvudkontoret kräver 3 miljoner sålda (6 i 0.23.0, som aldrig gick ut i Console Empire; 2 i 0.22.0).
+
 ## 0.23.1 – Namnet syns (2026-12-23)
 
 - **Granska-steget i designstudion:** namnfältet låg bakom TILLBAKA och SPARA och syntes inte. Raderna som redan står i panelen till vänster och i toppraden (tillverkning, kassa) är borttagna, och fältet får plats på alla språk.

@@ -10,7 +10,6 @@ Före och efter: https://kingensdator.taildec823.ts.net/rapport/mobilfabriken-as
 - **Butiksbilderna byts med 1.6 (23 dec 2026).** PPO-testet «Showen först» (1399b17c) får fortsätta: en ny version avbryter
   det inte (kollat hos Apple 23 dec, OMRITNING.md). Siffrorna före och efter att 1.6 gått ut går inte att jämföra rakt av.
 - **Efter godkännandet:** byt Game Center-bilderna i ett eget inskick (`app/tools/gc-bilder.mjs`, `asc-gamecenter.mjs prestationsbilder`).
-- **Console Empire 1.3** (samma sak för konsolspelet) görs i den egna omgången `mobilfabriken-konsol`.
 - Bilderna tas om med `skarmbilder.mjs --lang <språk>` (alla språk på cirka 12 minuter) och sedan `ramar.mjs`.
 
 ## Läget nu
@@ -20,8 +19,14 @@ Före och efter: https://kingensdator.taildec823.ts.net/rapport/mobilfabriken-as
   50 %, test 1399b17c. Ett godkänt test börjar av sig självt när versionen släpps.
 - **Console Empire 1.2 (bygge 7) är READY_FOR_SALE.** PPO «Reklamfilmen först» körs (2f9f2855). Händelsen Console Wars 1982 är PUBLISHED.
 - **0.23.0 «Längre resa» släppt 23 dec, bara för Smartphone Empire.** Releasen v0.23.0 har med flit inget `-konsol.zip`: Console Empire är inte i balans (allt upplåst dag 14, målet är dag 21) och stannar på 0.22.0 (appuppdatering.js gör ingenting när paketet saknas). Kör inte `node app/paket.mjs` för v0.23.0, det laddar upp båda. Paketen byggs i en LF-utcheckning: `C:\GamesProjects\_balans\mobilfabriken-slapp`.
-- **Spelversion (OTA) ute:** 0.23.1 «Namnet syns» för Smartphone Empire (`node app/paket.mjs --app telefon`), Console Empire står på 0.22.0.
-- **Hos Apple:** Smartphone Empire 1.6. Console Empire har inget inskick.
+- **0.24.0 «Nästa nivå» släppt 23 dec 11:00 med paket till båda apparna.** Console Empires kapitel 2 (2027–2060), se docs/KONSOLKAPITEL2.md.
+- **0.25.0 «Nya spelvärldar» (23 dec): Console Empires omritning**, bara `-konsol.zip` (inget syns i Smartphone Empire). Vyerna fotas med
+  `node tools/omritning-konsol.mjs fore|efter [filter]` och glimtarna med `node tools/glimtark.mjs <ut.png> <id,id>`.
+- **Console Empire 1.3:** ny ikon, startbild och butiksbilder på alla språk. **Butiksbilderna byts med 1.3 (inskickad 23 dec 2026).** PPO-testet
+  «Reklamfilmen först» (2f9f2855) får fortsätta, men siffrorna före och efter att 1.3 gått ut går inte att jämföra rakt av.
+  **Efter godkännandet:** byt Game Center-bilderna i ett eget inskick (`app/tools/gc-bilder.mjs`, `asc-gamecenter.mjs prestationsbilder`).
+- **Spelversion (OTA) ute:** Smartphone Empire 0.24.0, Console Empire 0.25.0 (Pages version.json = 0.25.0). En app åt gången: `node app/paket.mjs --app telefon|konsol`.
+- **Hos Apple:** Smartphone Empire 1.6. Console Empire 1.3: se raden ovan.
 - **Inget körs:** ingen vakt, loop eller bakgrundsskal, inget i byggkön och inget på grafikkortet.
 
 ## Väntar på datum

@@ -42,7 +42,7 @@ export function nyttSpel({ namn = $t('MIKROVÅG MOBIL'), initial = null, seed = 
     G.lage = 'konsol'; G.startDag = start; G.omrullDag = start - 99; G.stat.kassa = [[start, START_KASSA]];
     // spel = spelen till dina konsoler (studiornas och dina egna), forfragningar = studiornas förslag,
     // relation = per studio (−3 … +3), tagna = spel som gick till en rival, rivaler = rivalkonsolerna som släppts
-    G.k = { spel: [], forfragningar: [], relation: {}, tagna: [], rivaler: [], lopnr: 0 };
+    G.k = { spel: [], forfragningar: [], relation: {}, tagna: [], rivaler: [], lopnr: 0, kap2: 0 };
     // rivalkonsolerna som redan finns 1982 (ATARO 2600): betyg mot 1982 års snitt 6,2 (sim/marknad.js kSnitt)
     for (const R of K_RIVALER) {
       const d = dagForAr(R.ar) + R.dag; if (d > start) continue;

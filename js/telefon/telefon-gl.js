@@ -372,6 +372,18 @@ function miljo(renderer) {
   const pm = new T.PMREMGenerator(renderer); const t = pm.fromScene(sc, 0.04).texture; pm.dispose(); return t;
 }
 
+// fotostudion för Console Empires konsoler: stora mjuka softboxar och bara en svag kantton, så att färgerna och
+// formerna syns i stället för neonfläckarna. Telefonerna behåller miljo().
+function miljoKonsol(renderer) {
+  const T = window.THREE, sc = new T.Scene();
+  const lampa = (w, h, c, i, pos) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(i), side: T.DoubleSide })); m.position.set(...pos); m.lookAt(0, 0, 0); sc.add(m); };
+  sc.add(new T.Mesh(new T.SphereGeometry(20, 16, 16), new T.MeshBasicMaterial({ color: 0x4a4668, side: T.BackSide })));
+  lampa(9, 5, 0xfff2dc, 3.2, [-4, 6, 4]); lampa(6, 5, 0xfff8f0, 1.3, [5, 3, 5]);
+  lampa(2.5, 7, 0x9adcf0, 1.4, [-7, 1.5, -3]); lampa(2.5, 7, 0xf0a8d0, 1.4, [7, 1.5, -3]);
+  lampa(10, 10, 0x4a4488, 0.7, [0, -4, 0.01]);
+  const pm = new T.PMREMGenerator(renderer); const t = pm.fromScene(sc, 0.04).texture; pm.dispose(); return t;
+}
+
 // skiva/ror: visa den blå podiumskivan respektive neonrören som synliga föremål. Carl (2026-10-08): bort med dem,
 // men ljuset de ger (cyan/magenta-kantljus, blått golvsken) ska vara kvar – lamporna finns alltid.
 export function skapaTelefonGL(canvas, { tel = {}, vy = 'auto', yaw = 0.6, pitch = 0.22, kompakt = false, skiva = false, ror = false, genomskinlig = false } = {}) {
@@ -385,7 +397,7 @@ export function skapaTelefonGL(canvas, { tel = {}, vy = 'auto', yaw = 0.6, pitch
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.VSMShadowMap;   // VSM ger mjuk kant via shadow.radius
   const scene = new T.Scene(); if (!genomskinlig) scene.background = new T.Color(0x0b0e1c);
-  scene.environment = miljo(renderer);
+  const envTel = miljo(renderer); let envKonsol = null; scene.environment = envTel; const neonL = [];
   const camera = new T.PerspectiveCamera(K.fov, 16 / 9, 0.1, 50);
   // bakgrund: mjuk glöd bakom telefonen
   const bgC = document.createElement('canvas'); bgC.width = 512; bgC.height = 288; const bx = bgC.getContext('2d');
@@ -405,7 +417,7 @@ export function skapaTelefonGL(canvas, { tel = {}, vy = 'auto', yaw = 0.6, pitch
     const glC = document.createElement('canvas'); glC.width = glC.height = 256; const gx = glC.getContext('2d');
     const gg = gx.createRadialGradient(128, 128, 0, 128, 128, 128); gg.addColorStop(0, genomskinlig ? 'rgba(60,90,230,0.32)' : 'rgba(60,90,230,0.55)'); gg.addColorStop(0.6, genomskinlig ? 'rgba(40,60,180,0.08)' : 'rgba(40,60,180,0.18)'); gg.addColorStop(1, 'rgba(20,30,100,0)'); gx.fillStyle = gg; gx.fillRect(0, 0, 256, 256);
     const sken = new T.Mesh(new T.PlaneGeometry(K.skiva * (genomskinlig ? 2.2 : 3.2), K.skiva * (genomskinlig ? 2.2 : 3.2)), new T.MeshBasicMaterial({ map: new T.CanvasTexture(glC), transparent: true, depthWrite: false })); sken.rotation.x = -Math.PI / 2; sken.position.y = 0.003; scene.add(sken);
-    const golvLjus = new T.PointLight(0x3a5bff, 2.5, 4, 2); golvLjus.position.set(0, 0.15, 0.3); scene.add(golvLjus);
+    const golvLjus = new T.PointLight(0x3a5bff, 2.5, 4, 2); golvLjus.position.set(0, 0.15, 0.3); scene.add(golvLjus); neonL.push([golvLjus, 2.5, 0.25]);
   }
   // mjuk kontaktskugga under prylen (radiell toning), följer det vridna golvavtrycket
   const ksC = document.createElement('canvas'); ksC.width = ksC.height = 256; const kx = ksC.getContext('2d');
@@ -413,10 +425,12 @@ export function skapaTelefonGL(canvas, { tel = {}, vy = 'auto', yaw = 0.6, pitch
   const kontakt = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: new T.CanvasTexture(ksC), transparent: true, depthWrite: false })); kontakt.rotation.x = -Math.PI / 2; kontakt.position.y = 0.006; scene.add(kontakt);
   // neonrör
   // neonlamporna ger bara en kantton – för starka färgar de hela den vita kroppen rosa/cyan
-  const neon = (x, c) => { if (ror) { const m = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, 2.8, 16), new T.MeshBasicMaterial({ color: c })); m.position.set(x, 1.3, K.rorZ); scene.add(m); } const l = new T.PointLight(c, ror ? 4 : genomskinlig ? 2.2 : 5, 8, 2); l.position.set(x * 0.9, 1.2, K.rorZ * 0.75); scene.add(l); };
+  const neon = (x, c) => { if (ror) { const m = new T.Mesh(new T.CylinderGeometry(0.025, 0.025, 2.8, 16), new T.MeshBasicMaterial({ color: c })); m.position.set(x, 1.3, K.rorZ); scene.add(m); } const l = new T.PointLight(c, ror ? 4 : genomskinlig ? 2.2 : 5, 8, 2); l.position.set(x * 0.9, 1.2, K.rorZ * 0.75); scene.add(l); neonL.push([l, l.intensity, 0.35]); };
   neon(-K.ror, 0x4ff0ff); neon(K.ror, 0xff40c8);
   // ljus
-  scene.add(new T.HemisphereLight(0x8a93d8, 0x1a1026, 0.9));
+  const himmel = new T.HemisphereLight(0x8a93d8, 0x1a1026, 0.9); scene.add(himmel);
+  // konsolerna ljussätts som i en fotostudio, telefonerna som förut
+  const ljussatt = (konsol) => { if (konsol && !envKonsol) envKonsol = miljoKonsol(renderer); scene.environment = konsol ? envKonsol : envTel; for (const [l, tel0, kon] of neonL) l.intensity = konsol ? kon : tel0; himmel.color.set(konsol ? 0xd8d4f0 : 0x8a93d8); himmel.groundColor.set(konsol ? 0x4a3a50 : 0x1a1026); };
   const key = new T.DirectionalLight(0xfff1e0, 2.6); key.position.set(-2.5, 4, 3.5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 10; key.shadow.blurSamples = 16; key.shadow.bias = -0.0002;
   Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 2, bottom: -1, near: 0.5, far: 12 }); scene.add(key);
   const fyll = new T.DirectionalLight(0xdfe6ff, 0.6); fyll.position.set(3, 2, 2); scene.add(fyll);
@@ -429,6 +443,7 @@ export function skapaTelefonGL(canvas, { tel = {}, vy = 'auto', yaw = 0.6, pitch
     const nyckel = JSON.stringify(s.tel); if (nyckel === s._nyckel) return; s._nyckel = nyckel;
     // städa: en del kan ha en lista med material (t.ex. ett lock med egen färg), och Array har själv en .map
     if (telefon) { grupp.remove(telefon); telefon.traverse((m) => { if (m.geometry) m.geometry.dispose(); for (const mm of [].concat(m.material || [])) { if (mm.map && mm.map.isTexture) mm.map.dispose(); mm.dispose(); } }); }
+    ljussatt(String(s.tel.enhet || '').startsWith('konsol-'));
     telefon = byggEnhet(s.tel); telefon.position.y = 0.03; grupp.add(telefon);
   };
   const passa = () => { const w = canvas.clientWidth || 768, h = canvas.clientHeight || Math.round(w * 9 / 16); if (canvas.width !== Math.round(w * renderer.getPixelRatio()) || canvas.height !== Math.round(h * renderer.getPixelRatio())) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); } };

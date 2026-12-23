@@ -89,7 +89,7 @@ export const handelseLista = (G) => (arKonsolSpel(G)
 const handelseAv = (id) => HANDELSER.find((x) => x.id === id) || K_HANDELSER.find((x) => x.id === id);
 
 export function aktivaEffekter(G) {
-  const e = { efterfragan: 1, styck: 1, vikt: {}, utanHemknapp: 1, natBonus: null, studios: 1, spelsalj: 1, media: null, delBonus: [] };
+  const e = { kap2: G.k?.kap2 || 0, efterfragan: 1, styck: 1, vikt: {}, utanHemknapp: 1, natBonus: null, studios: 1, spelsalj: 1, media: null, delBonus: [] };
   for (const h of G.marknad.handelser) {
     const H = handelseAv(h.id); if (!H) continue;
     const f = H.effekt;
@@ -125,7 +125,7 @@ export function veckoEfterfragan(G, p, dag = G.dag, pris = p.pris) {
   let h = eff.efterfragan;
   if (!p.design.hemknapp) h *= eff.utanHemknapp;
   if (eff.natBonus && ['5g', '5ga'].includes(p.design.val.nat)) h *= eff.natBonus.faktor;
-  for (const b of eff.delBonus) if (nivaAv(b.grupp, p.design.val?.[b.grupp]) >= nivaAv(b.grupp, b.min)) h *= b.faktor;
+  for (const b of eff.delBonus) if (b.linje !== 'konsol' && nivaAv(b.grupp, p.design.val?.[b.grupp]) >= nivaAv(b.grupp, b.min)) h *= b.faktor;
   const flopp = p.betyg < 5 && veckaAv(p, dag) <= 8 ? 0.5 : 1;
   const skandal = p.skandal && veckaAv(p, dag) >= 2 && veckaAv(p, dag) <= 4 && !p.uppdaterad ? 0.8 : 1;
   return bas(dag, G) * tackning(G) * enhet.bas * Math.pow(2, (p.betyg - snitt(dag)) / 2) * prisFaktor(rimligtPris(dag, p.betyg, enhet.id), pris)
@@ -138,7 +138,7 @@ export function veckoEfterfragan(G, p, dag = G.dag, pris = p.pris) {
 const DRAG = [0, 0.1, 0.18, 0.28, 0.4, 0.55];
 export function dragkraft(s, dag) {
   if (s.status !== 'ute') return 0;
-  const ar = Math.max(0, (dag - s.slappDag) / 365);
+  const ar = Math.max(0, (dag - Math.max(s.slappDag, s.banorDag ?? -1e9)) / 365);   // 🚀 nya banor: som nytt igen
   return DRAG[s.stj] * (s.ss ? 1.6 : 1) * (s.packin ? 1.3 : 1) * (s.exklusiv ? 1.5 : 1) * (s.fickaBonus || 1) * Math.max(0.35, Math.pow(0.8, ar));
 }
 // BIBLIOTEK = 0,5 + Σ dragkraft (tak 2,5). En bakåtkompatibel konsol får hälften av spelen på bolagets äldre
@@ -165,6 +165,7 @@ export function kVeckoEfterfragan(G, p, dag = G.dag, pris = p.pris) {
   const eff = aktivaEffekter(G);
   let h = eff.efterfragan;
   if (eff.media && kNivaAv('media', p.design.val.media) >= kNivaAv('media', eff.media.min)) h *= eff.media.faktor;
+  for (const b of eff.delBonus) if (b.linje === 'konsol' && kNivaAv(b.grupp, p.design.val[b.grupp]) >= kNivaAv(b.grupp, b.min)) h *= b.faktor;   // 🚀 kapitel 2
   const flopp = p.betyg < 5 && veckaAv(p, dag) <= 8 ? 0.5 : 1;
   const skandal = p.skandal && veckaAv(p, dag) >= 2 && veckaAv(p, dag) <= 4 && !p.uppdaterad ? 0.8 : 1;
   return kBas(dag) * tackning(G) * enhet.bas * Math.pow(2, (p.betyg - kSnitt(dag)) / 2) * prisFaktor(rimligtPris(dag, p.betyg, enhet.id), pris)
@@ -242,7 +243,7 @@ export function handelserDag(G) {
   // slumphändelserna börjar året efter starten (telefonerna 2008, konsolerna 1983)
   const slumpFran = arKonsolSpel(G) ? 1983 : 2008;
   for (const H of lista) {
-    if (H.vid && H.vid.ar === a && H.vid.dag === di) starta(H);
+    if (H.vid && H.vid.ar + (H.kap2 ? G.k?.kap2 || 0 : 0) === a && H.vid.dag === di) starta(H);
     if (H.jul && d.getUTCMonth() === 11 && d.getUTCDate() === 1) starta(H);
     if (H.slump && d.getUTCDate() === 15 && a >= slumpFran && slump(G) < H.slump) starta(H);
   }

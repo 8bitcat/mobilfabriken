@@ -6,11 +6,26 @@ import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
 
 export const NYTT = [
+  // 0.25.0 (OMRITNING.md, Console Empire 23 dec): spelglimtarna, konsolerna, STUDIOS och de stora korten omritade
+  ...(APPLAGE === 'konsol' ? [{ v: '0.25.0', rubrik: $t('ALLA SPEL ÄR OMRITADE'), rader: [
+    $t('SPELEN PÅ TV:N HAR HELT NY GRAFIK'),
+    $t('KONSOLERNA HAR NYTT LJUS I DESIGNSTUDION'),
+    $t('STUDIORNA HAR FÅTT EGNA MÄRKEN'),
+    $t('ARKADHALLEN, MÄSSAN OCH GALAN ÄR OMRITADE'),
+  ] }] : []),
+  // 0.24.0 (Carl 23 dec: ja till ett nytt kapitel för konsolerna efter 2026): bara konsolspelet
+  ...(APPLAGE === 'konsol' ? [{ v: '0.24.0', rubrik: $t('KAPITEL 2: NÄSTA NIVÅ'), rader: [
+    $t('SPELET FORTSÄTTER TILL 2060 MED TIO NYA MÅL'),
+    $t('HOLOBORD OCH SEX ANDRA NYA FORMER ATT BYGGA'),
+    $t('TRE NYA RIVALER: NIMBA, VELIA OCH TRILLIA'),
+    $t('NYA SPEL, NYA BANOR OCH SEX KONSOLYTOR ATT SAMLA'),
+    $t('GÖR DRÖMSPELET OCH ÖPPNA HEDERSSALEN'),
+  ] }] : []),
   // 0.23.0 (balansrundan 23 dec): gåvobonusen nollas inte av en missad dag, och nya bolag har längre kvar att nå (trappa 2)
   { v: '0.23.0', rubrik: $t('BONUSEN STANNAR KVAR'), rader: [
     $t('GÅVORNA VÄXER FÖR VARJE DAG DU SPELAR'),
     $t('MISSAR DU EN DAG HAR DU KVAR BONUSEN'),
-    APPLAGE === 'konsol' ? $t('NYA BOLAG HAR LÄNGRE VÄG TILL HUVUDKONTORET') : $t('I NYA BOLAG RÄCKER FRAMTIDEN LÄNGRE'),
+    ...(APPLAGE !== 'konsol' ? [$t('I NYA BOLAG RÄCKER FRAMTIDEN LÄNGRE')] : []),
   ] },
   // 0.22.0 (Carl 22 dec via tornet, OMRITNING.md): all grafik omritad, i båda spelen
   { v: '0.22.0', rubrik: $t('ALLT ÄR OMRITAT'), rader: [

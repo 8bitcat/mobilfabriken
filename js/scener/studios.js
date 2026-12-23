@@ -6,16 +6,17 @@
 //   RIVALER        rivalkonsolerna på marknaden och spelen som gick till dem
 //   ARKAD          1982–1995: egna spel som arkadmaskiner i Pixelstads arkadhall (Carls val 17 dec, rapporten s5)
 // Logiken ligger i js/sim/konsol.js; tv-rutan (glimten eller titelkortet) i reklam.js. Tiden går som vanligt.
-import { F, W, rect, text, textB, knapp, panel, kort, ikon, inne, tw, kapa, radbryt, matare, stycke, lista, reglage, stjarnor, chip, mixa, ljusa, BIG, hit, ram } from '../core/ui.js';
+import { F, W, rect, text, textB, knapp, panel, kort, ikon, inne, tw, U, kapa, radbryt, matare, stycke, lista, reglage, stjarnor, chip, mixa, ljusa, BIG, hit, ram } from '../core/ui.js';
 import { hud, flikrad } from './ram.js';
 import { butikSyns, tillButiken } from '../core/butikslank.js';
-import { tvTyp, tvKant, tvSkarm, tvMedGlimt, glimtRuta } from './reklam.js';
+import { tvTyp, tvKant, tvSkarm, tvMedGlimt, tvGlas, glimtRuta } from './reklam.js';
 import { visaKonsol, ritaKonsol2D } from '../konsol/konsol-vy.js';
 import {
   svara, jaChans, exklusivPris, studioKrav, utvecklingsdagar, LICENS, LICENS_MAX, egnaKonsoler, konsolProjekt, installeradBas, spelPa, spelKvar,
   egnaSpelLediga, egetPagar, spelutvecklare, spelDagar, egnaStjarnor, startaEgetSpel, klararKrav, spelKonsoler, lanePris, lanbaraStudios, lanaUtvecklare,
   aktivaRivalKonsoler, studioAv, spelAv, EGNA_SPEL, serieFans, remasterLediga, REMASTER_SALJ,
   ARKAD_PLATSER, arkadPris, arkadOppen, arkadMaskiner, arkadLediga, arkadPerDag, arkadIdag, arkadEra, stallUt, taBortMaskin,
+  banorFinns, banorSpel, banorVila, nyaBanor, BANOR_FP,
 } from '../sim/konsol.js';
 import { konsolTel } from '../sim/design.js';
 import { signal } from '../sim/spel.js';
@@ -24,6 +25,7 @@ import { kDelAv, kEnhetAv, K_FUNKTIONER } from '../data/konsol.js';
 import { titelNod } from '../data/konsol-varld.js';
 import { saknarTitel } from './design-konsol.js';
 import { kr, dec, tal, proc, datumText, arAv, forstaIManaden } from '../sim/bas.js';
+import { studioMarke, testbild, arkadhall, maskin, besokare, mynt } from '../art/studio-art.js';
 import { $t } from '../core/i18n.js';
 
 const FLIKAR = [['forfragningar', $t('FÖRFRÅGNINGAR')], ['bibliotek', $t('BIBLIOTEK')], ['egna', $t('EGNA SPEL')], ['lana', $t('LÅNA UTVECKLARE')], ['rivaler', $t('RIVALER')], ['arkad', $t('ARKAD')]];
@@ -90,8 +92,7 @@ export function studios(A, o = {}) {
     const typ = tvTyp(arAv(G.dag)), k = tvKant(typ), s = tvSkarm(typ, typ === 'platt' ? 72 : 64);
     const sx = x + Math.floor((bw - (s.w + k.l + k.r)) / 2) + k.l, sy = y + Math.floor((bh - (s.h + k.t + k.b + k.fot)) / 2) + k.t;
     tvMedGlimt(typ, sx, sy, s.w, s.h, id, titel, studio, A.t);
-    // myrornas krig: ingen sändning
-    if (brus) for (let j = 0; j < s.h; j += 2) for (let i = 0; i < s.w; i += 2) { const v = Math.random(); rect(sx + i, sy + j, 2, 2, v < 0.4 ? 0x1a1a1e : v < 0.75 ? 0x5a5a62 : 0xb8b8c0); }
+    if (brus) { testbild(U.ctx, sx, sy, s.w, s.h, A.t); tvGlas(typ, sx, sy, s.w, s.h); }   // ingen sändning: testbilden
   }
 
   // ---------- FÖRFRÅGNINGAR ----------
@@ -112,7 +113,7 @@ export function studios(A, o = {}) {
     // spelet och avtalet
     const ix = x + 94, iw = 142, titel = $t(s.titel), snamn = $t(st.namn);
     if (tw(titel, BIG) <= iw) textB(titel, ix, y + 5, F.text); else text(kapa(titel, iw), ix, y + 6, F.text);
-    stjarnor(ix, y + 15, s.stj); text(kapa(snamn, iw - 40), ix + 40, y + 16, F.lila2);
+    stjarnor(ix, y + 15, s.stj); text(kapa(snamn, iw - 56), ix + 40, y + 16, F.lila2); studioMarke(U.ctx, f.studio, ix + iw - 13, y + 11);
     text(kapa(f.lanseringsspel ? $t`LANSERINGSSPEL TILL ${konsolNamn(f.konsol)}` : $t`TILL ${konsolNamn(f.konsol)}`, iw), ix, y + 26, f.lanseringsspel ? F.guld : F.text);
     text($t('UTVECKLINGSKIT'), ix, y + 35, F.dim); text('+' + kr(f.devkit), ix + iw, y + 35, F.gron2, { just: 'h' });
     // knapparnas förklaring när pekaren står på en av dem, annars tiden och relationen
@@ -264,7 +265,7 @@ export function studios(A, o = {}) {
       // en grön prick per kvalitetssteg (spelutvecklarna lägger dem vid borden)
       for (let i = 0; i < s.mal; i++) { const px = 9 + (i % 29) * 6, py = 141 + Math.floor(i / 29) * 6; rect(px, py, 4, 4, i < s.kval ? F.gron2 : F.lo); if (i < s.kval) rect(px, py, 4, 1, ljusa(F.gron2, 0.4)); }
       text($t`${utv.length} SPELUTVECKLARE · ${kr(500 * utv.length)}/DAG`, 9, 160, F.dim);
-      stycke($t('HELA INTÄKTEN ÄR DIN, MINUS 30 % TILL TILLVERKNINGEN.'), 9, 172, 174, F.dim2);
+      if (!banorFinns(G)) stycke($t('HELA INTÄKTEN ÄR DIN, MINUS 30 % TILL TILLVERKNINGEN.'), 9, 172, 174, F.dim2);
     } else if (!utv.length) {
       tvRuta(8, 54, 84, 64, null, '', '', true);
       stycke($t('INGEN SPELUTVECKLARE ÄN. ANSTÄLL EN I PERSONAL – DE GÖR EGNA SPEL SOM GER HELA INTÄKTEN, OCH SPELET I LÅDAN TILL NÄSTA KONSOL.'), 9, 122, 174, F.dim);
@@ -276,6 +277,7 @@ export function studios(A, o = {}) {
       utv.slice(0, 4).forEach((p, i) => { text(kapa(p.namn, 100), 9, 124 + i * 9, F.text); stjarnor(130, 123 + i * 9, p.stjarnor, 5); });
       if (utv.length > 4) text($t`+${utv.length - 4} TILL`, 9, 160, F.dim);
     }
+    if (utv.length && banorFinns(G)) banorRad();
     // höger: nästa egna spel. Titlarna forskas fram i FORSKNING → SPELIDÉER (0.4.0); ett spel kan göras till en konsol
     // som säljs eller till en som är byggd men inte lanserad (buggjakten) – då släpps spelet samma dag som konsolen.
     // Vissa titlar kräver en viss sorts konsol, en funktion eller delar (saknarTitel visar vad som fattas).
@@ -323,6 +325,14 @@ export function studios(A, o = {}) {
       klick: () => gjort(startaEgetSpel(G, E.id, p.id), () => { A.ljud('mynt'); meddela($t`SPELUTVECKLARNA BÖRJAR GÖRA ${$t(E.titel)}!`); }) });
   }
 
+  // 🚀 kapitel 2 (0.24.0): NYA BANOR till det egna spelet som står på tur – ett tryck, kostar FP
+  function banorRad() {
+    const b = banorSpel(G), vila = banorVila(G), fp = $t`${BANOR_FP} FP`;
+    text(kapa(vila ? $t`TEAMET SAMLAR NYA IDÉER: ${vila} DAGAR` : b ? $t`NYA BANOR: ${$t(b.titel)}` : $t('NYA BANOR: INGET SPEL STÅR PÅ TUR'), 174), 9, 170, b && !vila ? F.lila2 : F.dim2);
+    knapp(9, 180, 174, 16, $t`GÖR NYA BANOR · ${fp}`, { stil: 'lila', av: !b || !!vila || G.bolag.fp < BANOR_FP, namn: 'studios-banor',
+      klick: () => gjort(nyaBanor(G, b?.id), (r) => { A.ljud('mynt'); meddela($t`${$t(r.spel.titel)} FÅR NYA BANOR!`, F.lila); }) });
+  }
+
   // ---------- ARKAD ----------
   // Vänster: hallen med sex platser (maskinerna visar spelets glimt, en spelare står vid varje maskin som drar folk).
   // Höger: de egna spelen som kan ställas ut och STÄLL UT. Tryck på en maskin för att se vad den tjänar eller ta bort den.
@@ -332,11 +342,7 @@ export function studios(A, o = {}) {
     text($t('ARKADHALLEN I PIXELSTAD'), 9, 46, F.guld);
     // hallen: vägg med neonlist, rutigt golv
     const hx = 8, hy = 54, hw = 176, hh = 84, golv = hy + 52;
-    rect(hx, hy, hw, golv - hy, 0x1a1030);
-    const neon = Math.floor(A.t * 3) % 2 ? 0xff5aa8 : 0xe04890;
-    rect(hx, hy + 3, hw, 1, neon); rect(hx, hy + 6, hw, 1, 0x3a7ae0);
-    for (let gy = golv; gy < hy + hh; gy += 6) for (let gx = hx; gx < hx + hw; gx += 6) rect(gx, gy, Math.min(6, hx + hw - gx), Math.min(6, hy + hh - gy), ((gx - hx) / 6 + (gy - golv) / 6) % 2 ? 0x2a1c3a : 0x221630);
-    rect(hx, golv, hw, 1, 0x3a2a50);
+    arkadhall(ctx, hx, hy, hw, hh, golv - hy, A.t);
     for (let i = 0; i < ARKAD_PLATSER; i++) {
       const cx = hx + 3 + i * 29, cy = golv - 44, m = M[i], s = m && G.k.spel.find((x) => x.id === m.spel);
       if (!s) {   // ledig plats: streckad ram och ett plus
@@ -345,35 +351,18 @@ export function studios(A, o = {}) {
         rect(cx + 10, cy + 24, 5, 1, F.dim2); rect(cx + 12, cy + 22, 1, 5, F.dim2);
         continue;
       }
-      const farg = [0xc0302a, 0x2a6ac0, 0x2a9a4a, 0x8a3ac0, 0xd08a1a, 0x1a9a9a][i % 6], mork = mixa(farg, 0x000000, 0.4);
-      rect(cx + 2, cy + 50, 23, 2, 0x0a0614);   // skugga på golvet
-      rect(cx, cy, 25, 50, farg); rect(cx, cy, 1, 50, ljusa(farg, 0.3)); rect(cx + 24, cy, 1, 50, mork);
-      rect(cx + 1, cy + 1, 23, 7, 0x10081a);   // skylten
-      rect(cx + 2, cy + 2, 21, 5, Math.floor(A.t * 2 + i) % 2 ? ljusa(farg, 0.5) : ljusa(farg, 0.25));
-      rect(cx + 2, cy + 9, 21, 17, 0x10081a);
+      maskin(ctx, i, cx, cy, A.t);
       glimtRuta(ctx, s.glimt, s.titel, G.bolag.namn, A.t + i, cx + 3, cy + 10, 19, 15);
-      rect(cx - 1, cy + 27, 27, 6, mixa(farg, 0x000000, 0.2)); rect(cx - 1, cy + 27, 27, 1, ljusa(farg, 0.35));   // spakarna
-      rect(cx + 5, cy + 25, 1, 4, 0x202020); rect(cx + 4, cy + 24, 3, 2, 0xe03a3a);
-      rect(cx + 13, cy + 29, 2, 2, 0xffd23f); rect(cx + 17, cy + 29, 2, 2, 0x3ad0ff);
-      rect(cx + 2, cy + 34, 21, 1, mork);
-      rect(cx + 10, cy + 38, 5, 6, 0x10081a); rect(cx + 12, cy + 39, 1, 4, Math.floor(A.t * 4 + i) % 3 ? 0xff9a2a : 0x803a10);   // myntinkastet
-      // a103: en spelare vid maskinen (bakifrån: hår, nacke och öron) och fler som tittar på ju fler stjärnor spelet
-      // har – de står framför och vänder ansiktet mot oss. Ett mynt flyger upp ur myntinkastet när dagens intäkt kommer.
+      // a103: en spelare vid maskinen (bakifrån) och fler som tittar på ju fler stjärnor spelet har – de vänder sig mot oss.
       if (arkadPerDag(G, m) > 0 && era > 0.2) {
-        const bob = Math.floor(A.t * 3 + i * 1.7) % 2, px = cx + 9, py = golv + 10 - bob, har = [0x3a2414, 0x6a3a1a, 0xd8a050, 0x1a1a1a][i % 4];
-        rect(px + 1, py, 5, 6, 0xe0a878); rect(px + 1, py, 5, 3, har); rect(px, py + 2, 1, 2, 0xc88a5a); rect(px + 6, py + 2, 1, 2, 0xc88a5a);   // huvudet
-        rect(px, py + 6, 7, 7, [0x3a7ae0, 0xe04890, 0x2a9a4a, 0xd08a1a][(i + 1) % 4]);
-        rect(px + 1, py + 13, 2, 4, 0x22223a); rect(px + 4, py + 13, 2, 4, 0x22223a);
+        const steg = Math.floor(A.t * 4 + i * 1.7) % 2;
+        besokare(ctx, i * 3 + 1, false, cx + 12, golv + 27 - steg, 1 + steg);
         const fler = Math.min(2, Math.max(0, (s.stj || 1) - 2 + (era >= 1 ? 1 : 0)));
-        for (let k = 0; k < fler; k++) {
-          const ax = cx + (k ? 20 : -1), ay = golv + 15 - (Math.floor(A.t * 2 + i + k) % 2), hy2 = [0x6a3a1a, 0x1a1a1a, 0xd8a050][(i + k) % 3];
-          rect(ax, ay, 5, 5, 0xe0a878); rect(ax, ay, 5, 2, hy2); rect(ax + 1, ay + 2, 1, 1, 0x1a1020); rect(ax + 3, ay + 2, 1, 1, 0x1a1020); rect(ax + 2, ay + 4, 1, 1, 0xb05a4a);   // ansiktet
-          rect(ax, ay + 5, 5, 6, [0x2a9a4a, 0xd08a1a, 0x8a3ac0][(i + k) % 3]); rect(ax + 1, ay + 11, 1, 3, 0x22223a); rect(ax + 3, ay + 11, 1, 3, 0x22223a);
-        }
+        for (let k = 0; k < fler; k++) besokare(ctx, i * 5 + k * 7 + 2, true, cx + (k ? 23 : 1), golv + 31 - (Math.floor(A.t * 2 + i + k) % 2));
       }
       if (myntDag !== G.dag) myntT[i] = A.t;   // ny dag: maskinens mynt för dagen
       const mt = A.t - (myntT[i] ?? -9);
-      if (mt >= 0 && mt < 0.9) { const my = cy + 36 - Math.round(mt * 26); rect(cx + 11, my, 3, 3, 0xffd23f); rect(cx + 11, my, 1, 1, 0xfff8ec); rect(cx + 13, my + 2, 1, 1, 0xb8861a); }
+if (mt >= 0 && mt < 0.9) mynt(ctx, cx + 12, cy + 36 - Math.round(mt * 26), Math.floor(mt * 14));
       if (valdMaskin === s.id) ram(cx - 2, cy - 2, 29, 54, F.guld);
       hit(cx - 2, cy - 2, 29, 60, { klick: () => { valdMaskin = valdMaskin === s.id ? null : s.id; }, namn: 'arkad-maskin-' + i });
     }
@@ -443,8 +432,9 @@ export function studios(A, o = {}) {
     lista(194, 72, 184, 126, S.length, 26, (i, y) => {
       const st = S[i], [rt, rc] = RELATION(G.k.relation[st.id] || 0), spel = G.k.spel.filter((s) => s.studio === st.id).map((s) => $t(s.titel));
       rect(196, y, 176, 24, F.panel2);
-      text(kapa($t(st.namn), 100), 200, y + 3, F.text); text(rt, 200, y + 10, rc);
-      text(kapa(spel.join(', '), 100), 200, y + 17, F.dim2);
+      studioMarke(ctx, st.id, 200, y + 5);
+      text(kapa($t(st.namn), 84), 217, y + 3, F.text); text(rt, 217, y + 10, rc);
+      text(kapa(spel.join(', '), 84), 217, y + 17, F.dim2);
       const av = !pr || !!pr.lanad || G.bolag.kassa < pris;
       knapp(304, y + 6, 64, 12, pr?.lanad?.studio === st.id ? $t('LÅNAD') : $t`LÅNA · ${kr(pris, true)}`, { stil: 'orange', av, namn: 'studios-lana-' + i,
         klick: () => gjort(lanaUtvecklare(G, pr.id, st.id), () => { A.ljud('mynt'); meddela($t`${$t(st.namn)} LÅNAR UT EN UTVECKLARE TILL ${pr.design.namn}!`); }) });
