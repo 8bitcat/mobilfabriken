@@ -202,7 +202,7 @@ async function laddaUppBild(setId, fil) {
   }
   await call('PATCH', `/v1/appScreenshots/${r.data.id}`, { data: { type: 'appScreenshots', id: r.data.id, attributes: { uploaded: true, sourceFileChecksum: crypto.createHash('md5').update(buf).digest('hex') } } });
   for (let i = 0; i < 30; i++) {
-    await new Promise((res) => setTimeout(res, 3000));
+    await new Promise((res) => setTimeout(res, i ? 10000 : 6000));
     const st = (await call('GET', `/v1/appScreenshots/${r.data.id}`)).data.attributes.assetDeliveryState;
     if (st?.state === 'COMPLETE') return 'COMPLETE';
     if (st?.state === 'FAILED') return `FAILED ${JSON.stringify(st.errors)}`;
