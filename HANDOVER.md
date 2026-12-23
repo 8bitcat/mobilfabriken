@@ -5,15 +5,15 @@ Före och efter: https://kingensdator.taildec823.ts.net/rapport/mobilfabriken-as
 `node tools/omritning.mjs efter [filter]` (59 scener, `SPRAK=en`, `APPLAGE=konsol`).
 
 ## App 1.6 (Smartphone Empire): nya bilder, ikon och startbild
-- **Inskickad 23 dec 12:20:** 1.6 bygge 7, inskick `67a1c310-0fe0-4b87-aebe-c8fb774fe754`, WAITING_FOR_REVIEW, AFTER_APPROVAL.
-  Bygge 7 är IN_BETA_TESTING. **Ingen självuppdatering för Smartphone Empire medan 1.6 granskas**; nya ändringar byggs till TestFlight som 1.6 (8).
-- **Butiksbilderna byts med 1.6 (23 dec 2026).** PPO-testet «Showen först» (1399b17c) får fortsätta: en ny version avbryter
+- **1.6 (bygge 7) är ute sedan 23 dec 23:12** (READY_FOR_SALE, inskick `67a1c310`). Självuppdatering är tillåten igen.
+- **Butiksbilderna byttes med 1.6, ute 23 dec 2026 kl. 23:12.** PPO-testet «Showen först» (1399b17c) får fortsätta: en ny version avbryter
   det inte (kollat hos Apple 23 dec, OMRITNING.md). Siffrorna före och efter att 1.6 gått ut går inte att jämföra rakt av.
-- **Efter godkännandet:** byt Game Center-bilderna i ett eget inskick (`app/tools/gc-bilder.mjs`, `asc-gamecenter.mjs prestationsbilder`).
+- **Game Center-bilderna** är omritade (`gc-bilder.mjs`, 64×64 med spelets ritverktyg) och skickas i ett eget inskick:
+  `asc-gamecenter.mjs bytbilder`, sedan `skicka-bilder`. **Inskickat 23 dec 23:32:** `6c062fb8-1cd9-4ae8-a04a-a6c1739feb8f`, nio prestationer (version 2, 16 språk), WAITING_FOR_REVIEW.
 - Bilderna tas om med `skarmbilder.mjs --lang <språk>` (alla språk på cirka 12 minuter) och sedan `ramar.mjs`.
 
 ## Läget nu
-- **Smartphone Empire 1.5 (bygge 6) är READY_FOR_SALE.** Framtidspaketet (`6849559055`, 39 kr) är APPROVED. Händelsen
+- **Smartphone Empire 1.6 (bygge 7) är READY_FOR_SALE.** Framtidspaketet (`6849559055`, 39 kr) är APPROVED. Händelsen
   «The Future Chapter 2» (`6849570968`) är PUBLISHED, 22 dec–21 jan. Holiday Rush 2026 är också PUBLISHED (till 10 jan).
 - **PPO «Showen först» (SE) körs:** `asc-ppo.mjs starta` svarade 409 «Can't start experiment, it's already running»,
   50 %, test 1399b17c. Ett godkänt test börjar av sig självt när versionen släpps.
@@ -26,7 +26,7 @@ Före och efter: https://kingensdator.taildec823.ts.net/rapport/mobilfabriken-as
   «Reklamfilmen först» (2f9f2855) får fortsätta, men siffrorna före och efter att 1.3 gått ut går inte att jämföra rakt av.
   **Efter godkännandet:** byt Game Center-bilderna i ett eget inskick (`app/tools/gc-bilder.mjs`, `asc-gamecenter.mjs prestationsbilder`).
 - **Spelversion (OTA) ute:** Smartphone Empire 0.24.0, Console Empire 0.25.0 (Pages version.json = 0.25.0). En app åt gången: `node app/paket.mjs --app telefon|konsol`.
-- **Hos Apple:** Smartphone Empire 1.6. Console Empire 1.3: se raden ovan.
+- **Hos Apple:** Smartphone Empire: bara Game Center-bilderna. Console Empire 1.3: se raden ovan.
 - **Inget körs:** ingen vakt, loop eller bakgrundsskal, inget i byggkön och inget på grafikkortet.
 
 ## Väntar på datum
@@ -38,7 +38,7 @@ Före och efter: https://kingensdator.taildec823.ts.net/rapport/mobilfabriken-as
    «Showen först» (SE) och «Reklamfilmen först» (CE). Skriv fynden i BESLUT.md, sedan
    `framsteg.mjs --rapport mobilfabriken-konsol --inte-vantar p102` och `--klar p102`.
 2. **Ett PPO-test visar en klar vinnare:** gör varianten till originalbilder (rekommenderat val) och skriv en rad i BESLUT.md.
-3. **Nytt uppdrag med kodändringar:** självuppdatering (OTA) går ut som vanligt. Behövs native-ändringar: bygg 1.6 hemma
+3. **Nytt uppdrag med kodändringar:** självuppdatering (OTA) går ut som vanligt. Behövs native-ändringar: bygg 1.7 hemma
    (`ios-linux/bygg.sh`) och skicka in med AFTER_APPROVAL.
 
 ## Öppna frågor till Carl

@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Smartphone Empires köp i App Store Connect via App Store Connect API (nyckeln Codemagic, App Manager) – kopierad
 // från snabbfilen/app/tools/asc-iap.mjs (Pixelcity). Spelets sida av köpen: js/core/kop.js + js/scener/butik.js.
 // Nyckelfilen läses bara här för att signera anropen – den skrivs aldrig ut.
