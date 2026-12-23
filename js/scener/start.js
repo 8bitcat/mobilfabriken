@@ -97,7 +97,7 @@ export function start(A, o = {}) {
       if (visas === 'konsol') visaKonsol({ x: 258, y: 44, w: 126, h: 112 }, KONSOL_3D, { vy: 'auto', spin, pitch: 0.32, ctx });
       else Vy3d.visa({ x: 262, y: 20, w: 120, h: 180 }, HJALTE, { vy: 'auto', spin, pitch: 0.12, ctx });
       // bildtext under prylen (konsolen står högre upp än telefonen)
-      if (lage === 'val' || lage === 'nytt') text(visas === 'konsol' ? $t('DIN FÖRSTA KONSOL · 1982') : $t('DIN FÖRSTA TELEFON · 2007'), 322, visas === 'konsol' ? 154 : 196, F.dim2, { just: 'c' });
+      if (lage === 'val') text(visas === 'konsol' ? $t('DIN FÖRSTA KONSOL · 1982') : $t('DIN FÖRSTA TELEFON · 2007'), 322, visas === 'konsol' ? 154 : 196, F.dim2, { just: 'c' });
       const L = lista();
       if (lage === 'meny') {
         let y = 86;

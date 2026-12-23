@@ -14,7 +14,7 @@ Retro tycoon med spelkonsoler
 
 **Promotional Text** (högst 170)
 ```
-Börja i ett garage 1982, designa spelkonsoler i riktig 3D, värva de stora spelstudiorna och bygg ett konsolimperium genom alla generationer fram till 2026.
+Börja i ett garage 1982, designa spelkonsoler i riktig 3D, värva de stora spelstudiorna och bygg ett konsolimperium genom alla generationer fram till 2060.
 ```
 
 **Description** (högst 4 000)
@@ -33,7 +33,7 @@ Ju bättre konsol och ju fler hem den finns i, desto större spelstudios vill g�
 GÖR EGNA SPEL
 Forska fram 78 spelidéer i tolv genrer – arkad, pussel och fest, plattform, racing, sport, äventyr, simulering, rollspel, strategi, rytm och musik, rörelse samt bygg och skapa – och anställ spelutvecklare som gör dem till egna titlar. Vissa spel kräver rätt konsol: vissa delar, en fickkonsol, en hybrid eller VR, pekskärm, troféer eller rörelsekamera. Låna utvecklare av studiorna för att bygga snabbare.
 
-FORSKA 1982–2026
+FORSKA 1982–2060
 Ett teknikträd år för år: 16 bitar, cd, 3D-grafik, analoga spakar, dvd, nätbutiker, HD, rörelsekontroller, fickkonsoler, hybrider, VR och strålspårning. Dessutom studioverktyg: spelmotorer, testlabb, forskarlabb och fabriker. Nytt är varumärket (maskot, fanklubb, streamare) som säljer fler konsoler, evenemang (spelmässa, demoskiva, livesändning) som ger mer hype vid lanseringen och tjänster (spelklubb, spelpass, molnspel) som ger intäkter varje månad. Varje forskare samlar egna poäng, och vägen till toppen är lång och svår.
 
 VÄX MED BOLAGET
@@ -42,7 +42,7 @@ Anställ forskare och buggfixare, håll moralen uppe och möblera kontoret. Flyt
 RIVALER, MÄSSOR OCH ARKADER
 Lansera samma vecka som en rival så möter deras vd dig i en duell. Varje juni kan du visa nästa konsol eller ett av dina spel på spelmässan. Från 1982 till 1995 drar dina egna spel in mynt i arkadhallen, och från 2016 kan du släppa en gammal konsol igen som MINI med de bästa spelen inbyggda. Klättra på topplistorna i Game Center: bästa betyg, sålda och snabbast till huvudkontoret.
 
-Pixelgrafik, guiden Mio som visar vägen, 28 mål, gåvor varje dag och ett museum med alla dina konsoler. Inga konton och ingen reklam. Spelet sparas på din enhet och fungerar utan internet. Frivilliga köp i butiken: investerare, forskningspaket, Startpaketet, Studiokontakt, Guldpaketet och Supporter.
+Pixelgrafik, guiden Mio som visar vägen, 38 mål, gåvor varje dag och ett museum med alla dina konsoler. Inga konton och ingen reklam. Spelet sparas på din enhet och fungerar utan internet. Frivilliga köp i butiken: investerare, forskningspaket, Startpaketet, Studiokontakt, Guldpaketet och Supporter.
 
 Spela på 15 språk: svenska, engelska, spanska, tyska, franska, polska, italienska, portugisiska, nederländska, norska, danska, indonesiska, turkiska, vietnamesiska och arabiska.
 ```
@@ -54,7 +54,15 @@ spelkonsol,tv-spel,80-tal,spelstudio,simulering,pixel,strategi,företag,arkad,sp
 
 **What's New** (högst 500)
 ```
-Konsolkriget: lansera samma vecka som en rival och möt deras vd i en duell. Spelmässan varje juni: visa nästa konsol eller ett av dina spel. Arkadhallen 1982–1995: ställ ut egna spel som arkadmaskiner. Retroutgåvan: släpp en 15 år gammal konsol som MINI med de tio bästa spelen inbyggda. Topplistor i Game Center, ljud i kontoret, större knappar och en tydligare guide.
+ALLT ÄR OMRITAT
+• Ny grafik överallt: kontoren, personalen, konsolerna och alla spel på tv:n
+• Ny appikon och nytt ljus på konsolerna i 3D
+KAPITEL 2: NÄSTA NIVÅ
+• Spelet fortsätter till 2060 med tio nya mål
+• Bygg ett holobord och sex andra nya former
+• Tre nya rivaler, nya spel och nya banor till dina egna spel
+• Gör drömspelet och öppna Hederssalen
+Gåvobonusen finns kvar även om du missar en dag
 ```
 
 **Support URL**

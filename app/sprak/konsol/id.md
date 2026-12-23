@@ -14,12 +14,12 @@ Tycoon Bisnis Konsol Game
 
 **Promotional Text** (max 170)
 ```
-Mulai dari garasi tahun 1982, rancang konsol game dalam 3D sungguhan, gaet studio-studio besar, dan bangun kerajaan konsol melewati setiap generasi sampai 2026.
+Mulai dari garasi tahun 1982, rancang konsol game dalam 3D sungguhan, gaet studio-studio besar, dan bangun kerajaan konsol melewati setiap generasi sampai 2060.
 ```
 
 **Description** (max 4,000)
 ```
-Dirikan perusahaan konsol game di sebuah garasi pada 1 Januari 1982 – dan besarkan jadi kerajaan bisnis melewati setiap generasi konsol sampai 2026.
+Dirikan perusahaan konsol game di sebuah garasi pada 1 Januari 1982 – dan besarkan jadi kerajaan bisnis melewati setiap generasi konsol sampai 2060.
 
 RANCANG KONSOLMU
 Enam belas langkah: prosesor, grafis, suara, memori, kaset atau cakram, kontroler, online, penyimpanan, dan casing. Tiga puluh bentuk konsol dari era 80-an sampai sekarang, semuanya dalam 3D sungguhan yang bisa kamu putar dengan jari. Masukkan game buatanmu sendiri ke dalam kotak – PANG! yang pertama.
@@ -33,7 +33,7 @@ Makin bagus konsolmu dan makin banyak rumah yang memilikinya, makin besar studio
 BUAT GAME SENDIRI
 Riset 78 ide game dalam dua belas genre – arcade, puzzle dan party, platform, balap, olahraga, petualangan, simulasi, RPG, strategi, ritme dan musik, gerak, serta bangun dan kreasi – lalu rekrut pengembang game yang menjadikannya judul milikmu sendiri. Beberapa game butuh konsol yang tepat: komponen tertentu, konsol genggam, hibrida atau VR, layar sentuh, trofi, atau kamera gerak. Pinjam pengembang dari studio supaya lebih cepat.
 
-RISET 1982–2026
+RISET 1982–2060
 Pohon teknologi tahun demi tahun: 16-bit, CD, grafis 3D, stik analog, DVD, toko online, HD, kontrol gerak, konsol genggam, hibrida, VR, dan ray tracing. Ditambah perlengkapan studio: mesin game, lab pengujian, lab riset, dan pabrik. Baru: merek (maskot, klub penggemar, streamer) yang menjual lebih banyak konsol, acara (pameran game, cakram demo, siaran langsung) untuk hype saat peluncuran, dan layanan (klub game, pass game, cloud gaming) yang memberi pemasukan tiap bulan. Setiap peneliti mengumpulkan poinnya sendiri, dan jalan ke puncak itu panjang dan berat.
 
 BESARKAN PERUSAHAAN
@@ -42,7 +42,7 @@ Rekrut peneliti dan pemburu bug, jaga semangat tim, dan isi kantormu dengan pera
 RIVAL, PAMERAN, DAN BALAI ARKADE
 Rilis di minggu yang sama dengan rival, dan CEO mereka akan menantangmu duel. Setiap Juni, Pameran Game memberimu kesempatan memamerkan konsol berikutnya atau salah satu game-mu. Dari 1982 sampai 1995, game buatanmu menghasilkan koin di balai arkademu, dan sejak 2016 kamu bisa menghidupkan lagi konsol lama sebagai MINI dengan game terbaiknya terpasang. Naiki peringkat Game Center: Nilai terbaik, Unit terjual, dan Tercepat ke kantor pusat.
 
-Pixel art, pemandu bernama Mio yang menunjukkan caranya, 28 target, hadiah harian, dan museum berisi semua konsol buatanmu. Tanpa akun dan tanpa iklan. Game tersimpan di perangkatmu dan bisa dimainkan offline. Pembelian opsional di toko: investor, paket riset, Paket Pemula, Kontak Studio, Paket Emas, dan Supporter.
+Pixel art, pemandu bernama Mio yang menunjukkan caranya, 38 target, hadiah harian, dan museum berisi semua konsol buatanmu. Tanpa akun dan tanpa iklan. Game tersimpan di perangkatmu dan bisa dimainkan offline. Pembelian opsional di toko: investor, paket riset, Paket Pemula, Kontak Studio, Paket Emas, dan Supporter.
 
 Mainkan dalam 15 bahasa: Indonesia, Inggris, Swedia, Spanyol, Jerman, Prancis, Polandia, Italia, Portugis, Belanda, Norwegia, Denmark, Turki, Vietnam, dan Arab.
 ```
@@ -54,5 +54,13 @@ simulasi,retro,pixel,strategi,perusahaan,usaha,pengusaha,manajemen,studio,8-bit,
 
 **What's New** (max 500)
 ```
-Perang Konsol: rilis di minggu yang sama dengan rival dan hadapi CEO mereka dalam duel. Pameran Game setiap Juni: pamerkan konsol berikutnya atau salah satu game-mu. Balai Arkade 1982–1995: pasang game buatanmu di mesin arkade. Edisi Retro: hidupkan lagi konsol berusia 15 tahun sebagai MINI dengan sepuluh game terbaiknya terpasang. Peringkat Game Center, suara kantor, tombol lebih besar, dan panduan yang lebih jelas.
+SEMUA DIGAMBAR ULANG
+• Grafis baru di mana-mana: kantor, tim, konsol, dan setiap game di TV
+• Ikon aplikasi baru dan cahaya baru pada konsol 3D
+BAB 2: LEVEL BERIKUTNYA
+• Permainan berlanjut hingga 2060 dengan sepuluh target baru
+• Buat meja holo dan enam bentuk baru lainnya
+• Tiga pesaing baru, game baru, dan level baru untuk game-mu
+• Buat game impian dan buka Aula Kehormatan
+Bonus hadiahmu tetap ada meski kamu absen sehari
 ```

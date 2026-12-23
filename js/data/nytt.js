@@ -6,6 +6,13 @@ import { $t } from '../core/i18n.js';
 import { APPLAGE } from '../core/applage.js';
 
 export const NYTT = [
+  // 0.25.0 (OMRITNING.md, Console Empire 23 dec): spelglimtarna, konsolerna, STUDIOS och de stora korten omritade
+  ...(APPLAGE === 'konsol' ? [{ v: '0.25.0', rubrik: $t('ALLA SPEL ÄR OMRITADE'), rader: [
+    $t('SPELEN PÅ TV:N HAR HELT NY GRAFIK'),
+    $t('KONSOLERNA HAR NYTT LJUS I DESIGNSTUDION'),
+    $t('STUDIORNA HAR FÅTT EGNA MÄRKEN'),
+    $t('ARKADHALLEN, MÄSSAN OCH GALAN ÄR OMRITADE'),
+  ] }] : []),
   // 0.24.0 (Carl 23 dec: ja till ett nytt kapitel för konsolerna efter 2026): bara konsolspelet
   ...(APPLAGE === 'konsol' ? [{ v: '0.24.0', rubrik: $t('KAPITEL 2: NÄSTA NIVÅ'), rader: [
     $t('SPELET FORTSÄTTER TILL 2060 MED TIO NYA MÅL'),

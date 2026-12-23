@@ -83,15 +83,15 @@ const SCENER_TELEFON = [
 // Console Empire (--app konsol): bara konsolspelet, ?applage=konsol (ingen telefonavdelning)
 const SCENER_KONSOL = [
   ['start', BILD + " A.go('start'); await bild(); const m = window.__U.mark['start-nytt']; const UI = await import('/js/core/ui.js'); UI.pekareNer(m.x + 2, m.y + 2); UI.pekareUpp(m.x + 2, m.y + 2);"],
-  ['design', K + " A.go('design', { steg: " + opt('ksteg', 6) + " });"],
-  ['design-1996', K + ERA(1996, 'konsol') + KONSOLFORM('tretand', 'hem') + " A.go('design', { steg: 1 });"],
+  ['design', K + " A.go('design', { steg: " + opt('ksteg', 6) + ", vinkel: 0.55 });"],
+  ['design-1996', K + ERA(1996, 'konsol') + KONSOLFORM('tretand', 'hem') + " A.go('design', { steg: 1, vinkel: 0.55 });"],
   ['show', K + ' forstaKonsolen();' + TILL_KLAR + " A.G.bolag.kassa += 2e7; const r = proj.lansera(A.G, A.G.projekt[0].id, 'tv'); A.G.ko = []; A.go('show', { produkt: r.produkt.id, t: 30 });"],
   ['kontor', K + ERA(2005, 'konsol') + KONTORET('studio', 14) + " forstaKonsolen(); dagar(4); A.G.ko = []; A.go('kontor');"],
   ['studios', KLANS + " for (let i = 0; i < 120 && !A.G.k.forfragningar.length; i++) dagar(1); A.G.ko = []; A.go('studios');"],
-  ['design-2017', K + ERA(2017, 'konsol') + KONSOLFORM('hybridform', 'hybrid') + " A.go('design', { steg: 12 });"],
-  ['reklam', KLANS + " A.G.ko = []; A.go('reklam', { konsol: A.G.produkter[0].id, t: 5 });"],
+  ['design-2017', K + ERA(2017, 'konsol') + KONSOLFORM('hybridform', 'hybrid') + " A.go('design', { steg: 12, vinkel: 0.45 });"],
+  ['reklam', K + ERA(1991, 'konsol') + " A.G.ko = []; A.go('reklam', { titel: 'BLIXTIGELKOTTEN', glimt: 'sonny', stj: 5, t: 1.4 });"],
   ['forskning', K + ERA(1994, 'konsol') + " A.go('forskning', { nod: 'kspel-blixtbollen' });"],
-  ['konsoler', KLANS + " dagar(60); A.G.ko = []; A.go('telefoner');"],
+  ['konsoler', KLANS + " dagar(60); A.G.ko = []; A.go('telefoner', { vinkel: 0.55 });"],
 ];
 // Bilder som bara behövs i PPO-testet (--ppo, asc-ppo.mjs --app konsol), inte i butiksordningen: duellkortet mot
 // rivalens vd när din konsol vinner (konsol.js konsolDuell), ovanpå kontoret.

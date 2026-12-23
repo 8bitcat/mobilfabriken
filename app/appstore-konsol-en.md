@@ -16,12 +16,12 @@ Retro Game Console Tycoon
 
 **Promotional Text** (max 170)
 ```
-Start in a garage in 1982, design game consoles in real 3D, sign the big studios and build a console empire through every generation to 2026.
+Start in a garage in 1982, design game consoles in real 3D, sign the big studios and build a console empire through every generation to 2060.
 ```
 
 **Description** (max 4,000)
 ```
-Start a game console company in a garage on January 1, 1982 – and build it into an empire through every console generation until 2026.
+Start a game console company in a garage on January 1, 1982 – and build it into an empire through every console generation until 2060.
 
 DESIGN YOUR CONSOLES
 Sixteen steps: processor, graphics, sound, memory, cartridge or disc, controller, online, saving and case. Thirty console shapes from the eighties to today, all in real 3D that you can spin around with your finger. Put your own game in the box – PANG! comes first.
@@ -35,7 +35,7 @@ The better your console and the more homes it is in, the bigger the studios that
 MAKE YOUR OWN GAMES
 Research 78 game ideas in twelve genres – arcade, puzzle and party, platform, racing, sports, adventure, simulation, RPG, strategy, rhythm and music, motion, and build and create – then hire game developers to make them and release your own titles. Some games need the right console: certain parts, a handheld, a hybrid or VR, a touch screen, trophies or a motion camera. Borrow developers from the studios to build faster.
 
-RESEARCH 1982–2026
+RESEARCH 1982–2060
 A technology tree year by year: 16-bit, CD, 3D graphics, analog sticks, DVD, online stores, HD, motion controls, handhelds, hybrids, VR and ray tracing. Plus studio tools: game engines, test labs, research labs and factories. New: your brand (mascot, fan club, streamers) sells more consoles, events (game expo, demo disc, livestream) build hype for launch, and services (game club, game pass, cloud gaming) bring in money every month. Every researcher earns their own points, and the climb to the top is long and hard.
 
 GROW THE COMPANY
@@ -44,7 +44,7 @@ Hire researchers and bug fixers, keep morale up and furnish the office. Move fro
 RIVALS, FAIRS AND ARCADES
 Launch the same week as a rival and their CEO meets you in a duel. Every June the Game Expo lets you show your next console or one of your games. From 1982 to 1995 your own games earn coins in your arcade hall, and from 2016 you can bring an old console back as a MINI with its best games built in. Climb the Game Center leaderboards for best review score, units sold and fastest to headquarters.
 
-Pixel art, a guide named Mio who shows you the ropes, 28 goals, daily gifts and a museum of every console you have made. No accounts and no ads. The game saves on your device and works offline. Optional purchases in the shop: investors, research packs, the Starter Pack, Studio Contact, the Gold Pack and Supporter.
+Pixel art, a guide named Mio who shows you the ropes, 38 goals, daily gifts and a museum of every console you have made. No accounts and no ads. The game saves on your device and works offline. Optional purchases in the shop: investors, research packs, the Starter Pack, Studio Contact, the Gold Pack and Supporter.
 
 Play in 15 languages: English, Swedish, Spanish, German, French, Polish, Italian, Portuguese, Dutch, Norwegian, Danish, Indonesian, Turkish, Vietnamese and Arabic.
 ```
@@ -56,7 +56,15 @@ dev,developer,arcade,studio,simulator,business,pixel,8-bit,idle,manager,maker,hi
 
 **What's New** (max 500)
 ```
-Console Wars: launch the same week as a rival and face their CEO in a duel. The Game Expo every June: show your next console or one of your games. Arcade Hall 1982–1995: put your own games in arcade cabinets. Retro Edition: bring a 15-year-old console back as a MINI with its ten best games built in. Game Center leaderboards, office sounds, bigger buttons and a clearer guide.
+EVERYTHING REDRAWN
+• New graphics everywhere: offices, staff, consoles and every game on TV
+• New app icon and new light on the 3D consoles
+CHAPTER 2: NEXT LEVEL
+• The game continues to 2060 with ten new goals
+• Build a holo table and six other new shapes
+• Three new rivals, new games and new levels for your own games
+• Make the dream game and open the Hall of Fame
+Your gift bonus stays even if you miss a day
 ```
 
 **Support URL**
@@ -71,6 +79,8 @@ https://8bitcat.github.io/mobilfabriken/
 
 **Notes** (App Review, English)
 ```
+New in 1.3: all in-game graphics, the app icon and the screenshots are redrawn, and the game continues after 2026 with Chapter 2 (2027–2060): ten new goals, invented future console shapes, three new invented rival companies and a Hall of Fame. No new purchases or permissions.
+
 Version 1.2 adds Game Center leaderboards (best review score, units sold, fastest to headquarters), office ambience sounds and new gameplay (rival duels, a yearly game fair, an arcade hall and retro editions). New optional consumable purchase: Studio Contact (io.eightbitcat.consoleempire.studiokontakt) – the next big studio picks your console and your current own game finishes faster. It appears in the shop and under STUDIOS after the guide.
 
 About the rejection of 1.0 (Guideline 2.3.10, submission e50551c1-f96e-4b74-b677-a33c84c80ee9): thank you for the clear feedback. We agree that the consoles looked too much like real machines, and we have redesigned every one of them. All 30 console models, both the real-time 3D models and the pixel-art versions, are now our own original designs with new shapes, colors, controllers and names. None of them is meant to resemble any real console, handheld or other non-Apple device. We also replaced an on-screen phrase borrowed from another game. This is a new binary (version 1.1), and all screenshots have been retaken with the new designs.

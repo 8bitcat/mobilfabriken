@@ -381,7 +381,7 @@ function miljoKonsol(renderer) {
   lampa(9, 5, 0xfff2dc, 3.2, [-4, 6, 4]); lampa(6, 5, 0xfff8f0, 1.3, [5, 3, 5]);
   lampa(2.5, 7, 0x9adcf0, 1.4, [-7, 1.5, -3]); lampa(2.5, 7, 0xf0a8d0, 1.4, [7, 1.5, -3]);
   lampa(10, 10, 0x4a4488, 0.7, [0, -4, 0.01]);
-  const pm = new T.PMREMGenerator(renderer); const t = pm.fromScene(sc, 0.06).texture; pm.dispose(); return t;
+  const pm = new T.PMREMGenerator(renderer); const t = pm.fromScene(sc, 0.04).texture; pm.dispose(); return t;
 }
 
 // skiva/ror: visa den blå podiumskivan respektive neonrören som synliga föremål. Carl (2026-10-08): bort med dem,
