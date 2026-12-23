@@ -5,6 +5,8 @@ Före och efter: https://kingensdator.taildec823.ts.net/rapport/mobilfabriken-as
 `node tools/omritning.mjs efter [filter]` (59 scener, `SPRAK=en`, `APPLAGE=konsol`).
 
 ## App 1.6 (Smartphone Empire): nya bilder, ikon och startbild
+- **Inskickad 23 dec 12:20:** 1.6 bygge 7, inskick `67a1c310-0fe0-4b87-aebe-c8fb774fe754`, WAITING_FOR_REVIEW, AFTER_APPROVAL.
+  Bygge 7 är IN_BETA_TESTING. **Ingen självuppdatering för Smartphone Empire medan 1.6 granskas**; nya ändringar byggs till TestFlight som 1.6 (8).
 - **Butiksbilderna byts med 1.6 (23 dec 2026).** PPO-testet «Showen först» (1399b17c) får fortsätta: en ny version avbryter
   det inte (kollat hos Apple 23 dec, OMRITNING.md). Siffrorna före och efter att 1.6 gått ut går inte att jämföra rakt av.
 - **Efter godkännandet:** byt Game Center-bilderna i ett eget inskick (`app/tools/gc-bilder.mjs`, `asc-gamecenter.mjs prestationsbilder`).
@@ -23,9 +25,8 @@ Före och efter: https://kingensdator.taildec823.ts.net/rapport/mobilfabriken-as
 - **Console Empire 1.3:** ny ikon, startbild och butiksbilder på alla språk. **Butiksbilderna byts med 1.3 (inskickad 23 dec 2026).** PPO-testet
   «Reklamfilmen först» (2f9f2855) får fortsätta, men siffrorna före och efter att 1.3 gått ut går inte att jämföra rakt av.
   **Efter godkännandet:** byt Game Center-bilderna i ett eget inskick (`app/tools/gc-bilder.mjs`, `asc-gamecenter.mjs prestationsbilder`).
-- **Spelversion (OTA) ute:** 0.22.0 «Omritat» (Pages version.json = 0.22.0).
-  OTA-spärren som gällde medan 1.5 granskades är borta.
-- **Inget väntar på Apple** för någon av apparna, och det finns ingen ny version att skicka in.
+- **Spelversion (OTA) ute:** Smartphone Empire 0.24.0, Console Empire 0.25.0 (Pages version.json = 0.25.0). En app åt gången: `node app/paket.mjs --app telefon|konsol`.
+- **Hos Apple:** Smartphone Empire 1.6. Console Empire 1.3: se raden ovan.
 - **Inget körs:** ingen vakt, loop eller bakgrundsskal, inget i byggkön och inget på grafikkortet.
 
 ## Väntar på datum

@@ -399,6 +399,11 @@ async function inskick() {
   }
 }
 
-const K = { inskick, push, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Kvar för Carl i ASC: App Privacy → "No, we do not collect data" → Publish. Sedan: node app/tools/asc-app.mjs skicka'); } };
+// timkvoten delas av alla sessioner: skriver bara antalet anrop som är kvar (0 vid 429)
+async function kvot() {
+  const r = await fetch(API + '/v1/apps?limit=1', { headers: { Authorization: `Bearer ${jwt()}` } });
+  console.log(r.status === 429 ? 0 : +(/user-hour-rem:(\d+)/.exec(r.headers.get('x-rate-limit') || '')?.[1] ?? -1));
+}
+const K = { kvot, inskick, push, koll, info, version, bilder, granskning, pris, bygge, skicka, slapp, autoslapp, nyversion, bytversion, allt: async () => { await info(); await version(); await bilder(); await granskning(); await pris(); await bygge(); console.log('Kvar för Carl i ASC: App Privacy → "No, we do not collect data" → Publish. Sedan: node app/tools/asc-app.mjs skicka'); } };
 if (!K[cmd]) { console.log('okänt kommando', cmd); process.exit(1); }
 await K[cmd]();

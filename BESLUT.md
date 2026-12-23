@@ -131,6 +131,7 @@
   - **Butiksbilderna:** samma fyra par och rubriker som förut, så att bara grafiken skiljer. Telefonen visas alltid framifrån.
   - **Fel som hittades på vägen:** namnfältet i Granska låg bakom knapparna. Rättat i 0.23.1 (självuppdatering, bara Smartphone Empire som 0.23.0).
   - **Game Center-bilderna** byts efter godkännandet, i ett eget inskick.
+  - **Inskickad 12:20:** 1.6 bygge 7, inskick 67a1c310. 136 nya bilder på 17 språk. Provsviten 71 av 71, starttestet och likhetskollen gröna. Apples timkvot tog slut två gånger på vägen, `asc-app.mjs kvot` visar nu vad som är kvar.
 - 2026-12-23 · **Console Empire kapitel 2 «Nästa nivå» (0.24.0), Carls ja via balansrundan.** Planen: docs/KONSOLKAPITEL2.md. Rekommenderade val: 2027–2060, tio mål, 37 tekniker, tre påhittade bolag, slutspelet DRÖMSPELET och HEDERSSALEN. Gamla sparningar får kapitlet förskjutet (`G.k.kap2`), så att inget sänks. Inga nya köp eller Game Center-prestationer.
   - **Under bygget:** NYA BANOR tillagt, eftersom forskningspoängen annars blev över efter 2030. Mål 35 är 60 miljoner sålda (20 klarades samma dag som mål 34). Huvudkontoret kräver 3 miljoner i nya bolag i stället för 6. Mätt: allt upplåst dag 20 i tre frön (0.22.0: dag 12), nytt 14 av 14 dagar, samma dötid som i dag.
   - **Smartphone Empire** får samma kod men ser inget av kapitlet: roboten ger exakt 0.23.0:s siffror. Inget nytt App Store-bygge krävs.
