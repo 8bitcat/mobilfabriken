@@ -57,7 +57,7 @@ export function tvMedGlimt(typ, x, y, w, h, id, titel, studio, t, o = {}) {
 // Returnerar bildens ruta.
 export function glimtRuta(ctx, id, titel, studio, t, x, y, w, h) {
   const g = id && GLIMT[id];
-  if (!g) { titelkort(titel, studio, t, x, y, w, h); return { x, y, w, h }; }   // färgerna följer titeln: samma kort överallt
+  if (!g || w < 30) { titelkort(titel, studio, t, x, y, w, h); return { x, y, w, h }; }   // färgerna följer titeln: samma kort överallt
   rect(x, y, w, h, 0x050608);
   const s = Math.min(w / g.w, h / g.h), k = s >= 1 ? Math.floor(s) : s;
   const dw = Math.round(g.w * k), dh = Math.round(g.h * k), dx = x + Math.floor((w - dw) / 2), dy = y + Math.floor((h - dh) / 2);
@@ -78,6 +78,11 @@ export function titelkort(titel, studio, t, x, y, w, h, fro = titel) {
   if (w < 4 || h < 4) return;
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
   landskap(ctx, n, x, y, w, h, t);
+  if (w < 30) {   // arkadmaskinens lilla skärm: en hoppande figur i stället för en avhuggen titel
+    const hopp = Math.round(Math.abs(Math.sin(t * 3 + n)) * h * 0.25), fx = x + Math.floor(w / 2) - 2, fy = y + h - 6 - hopp;
+    rect(fx - 1, fy - 1, 6, 6, morka(c1, 0.6)); rect(fx, fy, 4, 4, tc); rect(fx, fy + 3, 4, 1, ljusa(c2, 0.4)); rect(fx + 1, fy + 1, 1, 1, 0x1a1428); rect(fx + 3, fy + 1, 1, 1, 0x1a1428);
+    ctx.restore(); return;
+  }
   // titeln: så stort som ryms (BIG ×3, ×2, ×1, sedan SMALL)
   const max = w - 6, plats = h >= 40 ? h * 0.55 : h - 4;
   let Fn = SMALL, k = 1, rader = null;
@@ -85,7 +90,7 @@ export function titelkort(titel, studio, t, x, y, w, h, fro = titel) {
     const r = radbryt(titel || '?', max, f, kk), lh = (f.h + 3) * kk;
     if (r.length <= 3 && r.every((l) => tw(l, f, kk) <= max) && r.length * lh <= plats) { Fn = f; k = kk; rader = r; break; }
   }
-  if (!rader) { const r = radbryt(titel || '?', max); rader = r.slice(0, Math.max(1, Math.floor(plats / 7))); rader[rader.length - 1] = kapa(rader.slice(rader.length - 1).concat(r.slice(rader.length)).join(' '), max); }
+  if (!rader) { const r = radbryt(titel || '?', max); rader = r.slice(0, Math.max(1, Math.floor(plats / 7))); rader[rader.length - 1] = kapa(rader.slice(rader.length - 1).concat(r.slice(rader.length)).join(' '), max); rader = rader.map((l) => kapa(l, w - 2)); }
   const lh = (Fn.h + 3) * k, th = rader.length * lh - 3 * k;
   let ty = h >= 40 ? y + Math.round(h * 0.38 - th / 2) : y + Math.round((h - th) / 2);
   for (const r of rader) { text(r, x + w / 2, ty, tc, { F: Fn, k, just: 'c', skugga: morka(c1, 0.5) }); ty += lh; }

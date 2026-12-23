@@ -21,6 +21,8 @@ import { visaKonsol, ritaKonsol2D } from '../konsol/konsol-vy.js';
 import { hederssal } from '../sim/konsolkap2.js';
 import { utmaningText, utmaningFramsteg } from '../sim/utmaning.js';
 import { drawPerson, makeLook } from './people.js';
+import { handslag as ritaHandslag, pokal, monterBas, monterBord, retroScen, salen, podie } from '../art/kort-art.js';
+import { besokare, maskin } from '../art/studio-art.js';
 
 // 0.13.0 (apprapporten 17 dec: u3, u4, a1, m5, m11, m12, m14, m15, m17): lapparna ligger aldrig över det man ska trycka
 // på. Varje lapp väljer den plats av några få där den skymmer minst knappar (och aldrig Mios ruta eller knappen hon pekar på),
@@ -559,60 +561,22 @@ function avtalKort(A, s, dt) {
   stjarnor(ix, y + 32, sp?.stj || 0); text(kapa(studio, iw - 40), ix + 40, y + 33, F.lila2);
   text($t('NU TILL'), ix, y + 43, F.dim); text(kapa(konsolNamn(G, s.konsol), iw - 32), ix + 32, y + 43, F.text);
   stycke(s.text || '', ix, y + 53, iw - 44, F.gron2);
-  handslag(x + w - 43, y + 60, s.t, s.studio);
+  handslag(x + w - 45, y + 58, s.t, s.studio);
   knapp(x + w / 2 - 45, y + h - 20, 90, 16, $t('KUL!'), { stil: 'gron', klick: () => stang(A), namn: 'stor-ok' });
 }
 // 🤝 a101: ett riktigt handslag – två händer på 16 bildpunkter med fingrar, i bolagets (blå) och studions färg. De
 // glider in, skakar tre gånger, släpper och en gnista slår upp där de möttes.
-const HAND = [   // bolagets hand från vänster (fingrarna sluter sig om studions hand): c manschett, s hud, S ljus, d skugga
-  '........sss.....',
-  'cccc...sSSsd....',
-  'cCCcsSSSSSSSsss.',
-  'cCCcssssssssSSSs',
-  'cCCcsssssssdsdsd',
-  'cCCcssssssssssss',
-  'cCCcsssssssdsdsd',
-  'cCCcdsssssssssss',
-  'cccc.ddddddddddd',
-];
-const HAND2 = [  // studions hand från höger (handflatan under), speglas när den ritas
-  '................',
-  'cccc............',
-  'cCCcsSSSSSSs....',
-  'cCCcssssssssSs..',
-  'cCCcsssssssssss.',
-  'cCCcssssssssssd.',
-  'cCCcsssssssssd..',
-  'cCCcddssssssd...',
-  'cccc..dddddd....',
-];
 const STUDIOFARG = [F.lila, F.rod, F.gron, F.orange, 0x2ac8c8, 0xd04898];
-function ritaHand(rader, x0, y0, man, spegel) {
-  const hud = { s: 0xe8b48a, S: 0xf6d0ad, d: 0xb9805a, c: man, C: ljusa(man, 0.3) };
-  rader.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = hud[r[i]]; if (c != null) rect(spegel ? x0 + 15 - i : x0 + i, y0 + j, 1, 1, c); } });
-}
 function handslag(x, y, t, studioId) {
   const sf = STUDIOFARG[[...String(studioId || '')].reduce((a, c) => a + c.charCodeAt(0), 0) % STUDIOFARG.length];
-  const in_ = Math.max(0, 1 - t / 0.3), skak = t >= 0.3 && t < 1.5, slapp = Math.min(1, Math.max(0, (t - 1.5) / 0.25));
-  const dy = skak ? Math.round(Math.sin((t - 0.3) / 1.2 * Math.PI * 6) * 2) : 0;   // tre gånger upp och ner
-  const isar = Math.round(in_ * 10 + slapp * 3);
-  ritaHand(HAND2, x + 10 + isar, y + dy, sf, true);   // studions hand under
-  ritaHand(HAND, x - isar, y + dy, F.bla, false);      // bolagets hand ovanpå, fingrarna runt
-  if (t >= 1.5 && t < 2.3) {   // gnistan där händerna möttes
-    const g = (t - 1.5) / 0.8, cx = x + 13, cy = y + 4 - Math.round(g * 3), r = 1 + Math.round(g * 4), c = g < 0.5 ? F.guld : F.guld2;
-    rect(cx, cy - r, 1, r * 2 + 1, c); rect(cx - r, cy, r * 2 + 1, 1, c);
-    if (r > 2) { rect(cx - r + 1, cy - r + 1, 1, 1, c); rect(cx + r - 1, cy - r + 1, 1, 1, c); rect(cx - r + 1, cy + r - 1, 1, 1, c); rect(cx + r - 1, cy + r - 1, 1, 1, c); }
-    rect(cx, cy, 1, 1, 0xfff8ec);
-  }
+  ritaHandslag(U.ctx, x, y, t, F.bla, sf);
 }
 // 📼 RETROUTGÅVAN (Carls val 17 dec, rapporten s6): konsolen i 3D som en liten mini, MINI-skylten och klassikerna
 function retroKort(A, s) {
   const G = A.G, p = G.produkter.find((x) => x.id === s.prod), w = 272, h = 110, x = (W - w) / 2, y = Math.round((H - h) / 2);
   panel(x, y, w, h, { fyll: F.panel, kant: F.guld2 }); rect(x, y, w, 2, F.guld);
   // rutan med konsolen: rutigt 80-talsgolv och en neonlinje
-  rect(x + 6, y + 6, 84, h - 12, 0x1a1030);
-  for (let j = 0; j < 4; j++) for (let i = 0; i < 14; i++) rect(x + 6 + i * 6, y + h - 30 + j * 6, 6, 6, (i + j) % 2 ? 0x2a1c3a : 0x221630);
-  rect(x + 6, y + 12, 84, 1, Math.floor(U.t * 3) % 2 ? 0xff5aa8 : 0xe04890);
+  retroScen(U.ctx, x + 6, y + 6, 84, h - 12, U.t);
   egen3d = !!p;
   // a106: minin vrider sig sakta fram och tillbaka (som på en skyltdocka), och klassikerna tänds en i taget
   if (s.t0 == null) s.t0 = U.t;
@@ -643,11 +607,7 @@ function galaKort(A, s) {
   for (let k = 0; k < 2; k++) { const sx = x + 40 + Math.round((Math.sin(t * 1.3 + k * 2.2) * 0.5 + 0.5) * (w - 80)); for (let j = 0; j < 30; j++) rect(sx - j / 3, y + 4 + j, 1 + Math.floor(j / 1.5), 1, mixa(0xfff2b0, 0x120e24, 0.82 + j * 0.005)); }
   textB($t`ÅRETS GALA ${s.ar}`, W / 2, y + 7, F.guld, { just: 'c' });
   // pokalen
-  const px = x + 18, py = y + 24, g = F.guld, g2 = F.guld2, m = 0xb8861a;
-  rect(px + 4, py, 16, 2, g); rect(px + 3, py + 2, 18, 10, g2); rect(px + 4, py + 2, 4, 10, g); rect(px + 19, py + 3, 1, 8, m);
-  rect(px, py + 3, 3, 1, g2); rect(px, py + 3, 1, 5, g2); rect(px, py + 8, 4, 1, g2); rect(px + 21, py + 3, 3, 1, g2); rect(px + 23, py + 3, 1, 5, g2); rect(px + 20, py + 8, 4, 1, g2);
-  rect(px + 6, py + 12, 12, 2, m); rect(px + 10, py + 14, 4, 6, g2); rect(px + 6, py + 20, 12, 3, g2); rect(px + 4, py + 23, 16, 3, 0x5a3a1a);
-  if (Math.floor(t * 3) % 3 === 0) { rect(px + 6, py + 4, 1, 1, 0xfff8ec); rect(px + 5, py + 5, 3, 1, 0xfff8ec); }
+  pokal(U.ctx, x + 11, y + 26, t);
   const rad = (yy, rubrik, pris, du) => {
     text(rubrik, x + 52, yy, F.dim);
     if (!pris) { text($t('INGEN I ÅR'), x + 52, yy + 9, F.dim2); return; }
@@ -666,24 +626,18 @@ function galaKort(A, s) {
 function hederssalKort(A, s) {
   if (s.t0 == null) { s.t0 = U.t; s.sal = hederssal(A.G); }
   const S = s.sal, K = S.konsoler, t = U.t - s.t0, w = 372, h = 178, x = Math.round((W - w) / 2), y = Math.round((H - h) / 2);
-  const vagg = 0x2a1c38, vagg2 = 0x342446, golv = 0x4a3048, golv2 = 0x5c3c54;
+  const vagg = 0x2a1c38;
   panel(x, y, w, h, { fyll: vagg, kant: F.guld });
   const gy = y + 122;
-  // väggen: pelare med guldkapitäl, och golvet med ljusa plattor
-  for (let i = 0; i < 6; i++) { const px = x + 6 + i * 71; rect(px, y + 30, 6, gy - y - 30, vagg2); rect(px, y + 30, 1, gy - y - 30, 0x46325c); rect(px - 1, y + 28, 8, 2, F.guld2); rect(px - 1, gy - 2, 8, 2, 0x8a6420); }
-  rect(x + 2, gy, w - 4, 26, golv); rect(x + 2, gy, w - 4, 1, 0x7a5468);
-  for (let i = 0; i < 12; i++) rect(x + 8 + i * 30 + (i % 2) * 6, gy + 6 + (i % 3) * 6, 14, 1, golv2);
+  salen(U.ctx, x + 1, y + 1, w - 2, 147, gy - y - 1);
   textB($t('HEDERSSALEN'), W / 2, y + 8, F.guld, { just: 'c' });
   text(kapa($t`${A.G.bolag.namn} · ${S.antal} KONSOLER · ${S.spel} SPEL · ${tal(S.salda)} SÅLDA`, w - 16), W / 2, y + 19, F.text, { just: 'c' });
   const steg = 71, x0 = Math.round(W / 2 - (K.length * steg) / 2);
   K.forEach((k, i) => {
     const mx = x0 + i * steg + Math.floor(steg / 2), framme = t - 0.4 - i * 0.45;
     // strålkastaren: ett ljusare fält som smalnar uppåt, i hela bildpunkter
-    if (framme > 0) for (let j = 0; j < 76; j += 2) { const b = 6 + Math.floor(j / 4); rect(mx - b, y + 32 + j, b * 2, 2, mixa(0xfff2b0, vagg, 0.9 - j * 0.0012)); }
-    // podiet: tre steg, mittkonsolerna står inte högre – ingen är etta
-    rect(mx - 27, gy - 4, 54, 14, 0x8a5a3a); rect(mx - 27, gy - 4, 54, 2, 0xc08a58); rect(mx - 27, gy + 9, 54, 1, 0x4a2c20);
-    rect(mx - 23, gy - 10, 46, 6, 0xa86e48); rect(mx - 23, gy - 10, 46, 1, 0xdaa670); rect(mx - 23, gy - 5, 46, 1, 0x6a4028);
-    rect(mx - 12, gy, 24, 8, F.guld2); rect(mx - 12, gy, 24, 1, F.guld); text(String(k.ar), mx, gy + 2, 0x3a2410, { just: 'c' });
+    if (framme > 0) { U.ctx.fillStyle = 'rgba(255,236,176,0.13)'; for (let j = 0; j < 80; j += 2) { const b = 6 + Math.floor(j / 4); U.ctx.fillRect(mx - b, y + 32 + j, b * 2, 2); U.ctx.fillRect(mx - Math.floor(b * 0.6), y + 32 + j, Math.floor(b * 0.6) * 2, 2); } }
+    podie(U.ctx, mx, gy); text(String(k.ar), mx, gy + 1, 0x5a3410, { just: 'c' });
     if (framme > 0) {
       const ned = Math.round(Math.max(0, 1 - framme / 0.35) * 14);   // sänks ner på podiet
       ritaKonsol2D(U.ctx, mx - 20, gy - 37 - ned, konsolTel(k.design).enhet, 1);
@@ -739,27 +693,21 @@ function massaKort(A, s) {
 function monter(A, s, x, y, w, h) {
   const G = A.G; if (s.t0 == null) s.t0 = U.t;
   const t = U.t - s.t0, golv = y + h - 22;
-  rect(x, y, w, golv - y, 0x14183a); rect(x, golv, w, h - (golv - y), 0x2a2440);
-  for (let i = 0; i < w; i += 8) rect(x + i, golv + 6, 4, 1, 0x3a3456);
-  // väggen med skylten
-  const sx = x + 10, sw = w - 20;
-  rect(sx, y + 4, sw, 12, F.bla); rect(sx, y + 4, sw, 1, ljusa(F.bla, 0.35)); rect(sx, y + 15, sw, 1, mixa(F.bla, 0x000000, 0.4));
-  text(kapa(G.bolag.namn, sw - 6), x + w / 2, y + 7, F.text, { just: 'c' });
-  rect(sx + 2, y + 16, 2, golv - y - 16, 0x3a3456); rect(sx + sw - 4, y + 16, 2, golv - y - 16, 0x3a3456);
+  monterBas(U.ctx, x, y, w, h, golv - y, F.bla);
+  text(kapa(G.bolag.namn, w - 24), x + w / 2, y + 8, F.text, { just: 'c' });
   // bordet med det som visas
   const bx = x + w / 2 - 24, by = golv - 14;
   const val = s.ok ? s.val : null, pr = val === 'konsol' ? massaBygge(G) || G.projekt.find((p) => p.design?.linje === 'konsol') : null;
+  if (val !== 'spel') monterBord(U.ctx, bx - 1, by);
   if (val === 'konsol' && pr) ritaKonsol2D(U.ctx, bx + 4, by - 26, konsolTel(pr.design).enhet);
-  else if (val === 'spel') { rect(bx + 16, by - 20, 16, 20, F.lila); rect(bx + 17, by - 19, 14, 9, ljusa(F.lila, 0.35)); rect(bx + 16, by - 1, 16, 1, mixa(F.lila, 0x000000, 0.4)); text('★', bx + 24, by - 8, F.guld, { just: 'c' }); }
-  else if (!s.resultat) textB('?', bx + 24, by - 16, Math.floor(U.t * 2) % 2 ? F.guld : F.dim, { just: 'c' });
-  rect(bx, by, 48, 3, 0x8a5a2a); rect(bx, by, 48, 1, 0xb8864a); rect(bx + 2, by + 3, 44, 11, 0x5a3a1a); rect(bx + 2, by + 3, 44, 1, F.guld2);
+  else if (val === 'spel') { maskin(U.ctx, 3, bx + 12, by - 23, U.t); rect(bx + 15, by - 13, 19, 15, 0x1a1a3c); text('★', bx + 25, by - 8, F.guld, { just: 'c' }); }
+  else if (!s.resultat) textB('?', bx + 24, by - 14, Math.floor(U.t * 2) % 2 ? F.lila : 0x9a7ac0, { just: 'c' });
   // publiken: fyra besökare som går fram till montern (fler stannar när något visas)
   const n = val && val !== 'titta' ? 6 : 4;
   for (let i = 0; i < n; i++) {
     const fran = i % 2 ? x + w - 6 : x + 1, mal = x + 6 + i * ((w - 18) / (n - 1)), f = Math.min(1, Math.max(0, (t - i * 0.25) / 1.2));
     const px = Math.round(fran + (mal - fran) * (1 - Math.pow(1 - f, 2))), py = golv + 2 + (i % 3) * 2 - (f < 1 ? Math.floor(U.t * 6 + i) % 2 : 0);
-    const har = [0x3a2414, 0x1a1a1a, 0xd8a050, 0x6a3a1a][i % 4], kl = [0x3a7ae0, 0xe04890, 0x2a9a4a, 0xd08a1a, 0x8a3ac0, 0xc0302a][i % 6];
-    rect(px, py, 5, 4, 0xe0a878); rect(px, py, 5, 2, har); rect(px, py + 4, 5, 6, kl); rect(px + 1, py + 10, 1, 3, 0x22223a); rect(px + 3, py + 10, 1, 3, 0x22223a);
+    besokare(U.ctx, i * 3 + 1, f < 1, px + 3, py + 14, f < 1 ? 0 : 1 + Math.floor(U.t * 2 + i) % 2);
   }
   // kamerablixtar när montern är vald
   if (val && val !== 'titta') {

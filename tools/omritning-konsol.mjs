@@ -27,6 +27,11 @@ const SCENER = {
   ...Object.fromEntries([0, 2, 5, 8].map((s) => ['design-' + s, [S(2025, `A.go('design', { ny: true, steg: ${s}, linje: 'konsol' });`), 900]])),
   show: [S(2025, `A.go('show', { produkt: A.G.produkter.filter((p) => p.linje === 'konsol' || p.design?.linje === 'konsol').at(-1).id, t: 7 });`), 2600],
   hederssal: [S(2056, `A.go('kontor'); A.G.ko = [{ typ: 'hederssal', paus: true, konfetti: true }];`), 3600],
+  'kort-avtal': [S(2025, `KORT({ typ: 'avtal', spel: 'astrobotten', studio: 'lekteamet', konsol: A.G.produkter.at(-1).id, text: 'SPELET KOMMER OM 7 MÅNADER.' });`), 1100],
+  'kort-gala': [S(2025, `KORT({ typ: 'gala', ar: 2024, konsol: { namn: 'BOX 25', betyg: 8.4, du: true, bolag: 'ROBOTBOLAGET' }, spel: { titel: 'SPINDELKUNGEN', stj: 5, du: false, av: 'NIGHT OWL' } });`), 1500],
+  'kort-massa': [S(2025, `KORT({ typ: 'massa', ar: 2025 });`), 2600],
+  'kort-massa-visar': [S(2025, `KORT({ typ: 'massa', ar: 2025, ok: true, val: 'spel', valt: 0, resultat: 'MONTERN VAR FULL HELA DAGEN.' });`), 2600],
+  'kort-retro': [S(2025, `KORT({ typ: 'retro', prod: A.G.produkter[0].id, namn: A.G.produkter[0].namn, spel: ['PANG!', 'GLUFS', 'PIPO'], kopare: 48000 });`), 2600],
   ...Object.fromEntries([['pac', 1982], ['marco', 1985], ['sonny', 1991], ['gruvkraft', 2011], ['gta6', 2026]].map(([id, ar]) => ['film-' + id, [`await SPAR(2034); A.G.dag = B.dagForAr(${ar}) + 100; A.go('reklam', { titel: '${id.toUpperCase()}', glimt: '${id}', studio: 'svamp', stj: 4, t: 1.4 });`, 600]])),
 };
 const HJ = `window.__fro(); const A = window.__A;
@@ -40,6 +45,7 @@ const HJ = `window.__fro(); const A = window.__A;
     G.kontor.golv.forEach((x, i) => { G.kontor.golv[i] = ['krukvaxt', 'arkad', 'soffa', 'palm', 'kaffe', 'bokhylla'][i % 6]; }); return G; };
   const KNACKA = () => { const G = A.G, k = G.produkter.filter((p) => p.linje === 'konsol' && p.aktiv).at(-1) || G.produkter.at(-1); [['spindel', 'insomniak', true], ['astrobotten', 'lekteamet', false]].forEach(([spel, studio, l], i) => { const s = K.spelAv(spel); G.k.forfragningar.push({ id: 'fx' + i, spel, studio: s?.studio || studio, konsol: k.id, dag: G.dag, slutDag: G.dag + 40 - i * 34, devkit: 12e6, licens: 0.15, lanseringsspel: l }); }); };
   const ARKAD = () => { const G = A.G; G.ko = []; const L = [['PANG!', 'pang', 3], ['GRODHOPPET', null, 5], ['MASKEN', null, 4], ['TURBOBANAN', null, 2], ['ROBOTARENAN', null, 5]]; L.forEach(([titel, glimt, stj], i) => G.k.spel.push({ id: 'ark' + i, titel, glimt, stj, egen: true, status: 'ute', konsol: null, salda: 1000, intakt: 1000, startDag: G.dag - 90, slappDag: G.dag - 40 })); G.k.arkad = { maskiner: [0, 1, 2, 3].map((i) => ({ spel: 'ark' + i, dag: G.dag - 30 * i, intakt: 5e4 })), intakt: 214000 }; };
+  const KORT = (k) => { A.go('kontor'); A.G.ko = [{ paus: true, ...k }]; };
   const duk = (w, h) => { const c = document.createElement('canvas'); c.id = 'ark'; c.width = w; c.height = h; document.body.appendChild(c); const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.fillStyle = '#2a2436'; x.fillRect(0, 0, w, h); return x; };
   const GLIMTARK = async (i) => { const M = await import('/js/konsol/glimtar.js'), L = M.GLIMTAR.slice(i * 15, i * 15 + 15), x = duk(5 * 400, 3 * 250);
     L.forEach((g, n) => { const X = (n % 5) * 400, Y = Math.floor(n / 5) * 250, k = Math.max(1, Math.floor(Math.min(392 / g.w, 226 / g.h))); x.drawImage(M.glimtBild(g.id, 1.7), X + 4, Y + 4, g.w * k, g.h * k); x.fillStyle = '#fff'; x.font = '13px sans-serif'; x.fillText(g.id + ' ' + g.ar + ' ' + g.w + 'x' + g.h, X + 6, Y + 246); }); };
@@ -65,8 +71,8 @@ async function flik() {
   await ctx.addInitScript(() => { let s = 1234567; window.__fro = () => { s = 1234567; }; Math.random = () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; });
   await ctx.route('**/three.min.js', (r) => r.fulfill({ path: path.join(root, 'app', 'vendor', 'three.min.js'), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }));
   const page = await ctx.newPage(); let nu = ''; page.on('pageerror', (e) => fel.push(nu + ': ' + e.message));
-  await page.goto(`http://127.0.0.1:${srv.address().port}/index.html?test&butiktest&applage=konsol&lang=${process.env.SPRAK || 'sv'}`);
-  await page.waitForFunction(() => window.__A && window.__A.scen, null, { timeout: 40000 });
+  await page.goto(`http://127.0.0.1:${srv.address().port}/index.html?test&butiktest&applage=konsol&lang=${process.env.SPRAK || 'sv'}`, { timeout: 90000 });
+  await page.waitForFunction(() => window.__A && window.__A.scen, null, { timeout: 90000 });
   for (;;) {
     const s = ko.shift(); if (!s) break; nu = s[0]; const [kod, ms] = Array.isArray(s[1]) ? s[1] : [s[1], 400];
     try {

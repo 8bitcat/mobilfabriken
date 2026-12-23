@@ -97,7 +97,7 @@ export function landskap(ctx, n, x, y, w, h, t) {
 // ---------- arkadhallen ----------
 export function arkadhall(ctx, x, y, w, h, golv, t) {
   ritaSprite(ctx, sprite(`hall${w}x${h}`, w + 2, h + 2, 1, 1, (P) => {
-    for (let j = 0; j < golv; j++) P.hl(1, 1 + j, w, mix(0x35205a, 0x1c1238, Math.floor((j / golv) * 6) / 6)); for (let i = 0; i < w; i += 22) { P.vl(1 + i, 13, golv - 14, 0x2a1a4a); P.vl(2 + i, 13, golv - 14, 0x46306e); }
+    for (let j = 0; j < golv; j++) P.hl(1, 1 + j, w, mix(0x35205a, 0x1c1238, Math.floor((j / golv) * 6) / 6)); for (let i = 0; i < w; i += 29) { P.vl(1 + i, 13, golv - 14, 0x2a1a4a); P.vl(2 + i, 13, golv - 14, 0x46306e); }
     P.rect(1, golv - 3, w, 3, 0x6a3a5a); P.hl(1, golv - 3, w, 0xb0688a);
     // heltäckningsmatta med rymdmönster
     for (let j = golv; j < h; j++) P.hl(1, 1 + j, w, mix(0x2a2058, 0x3c2e78, (j - golv) / (h - golv))); for (let i = 0; i < 46; i++) { const a = Math.floor(hash(i, 1) * (w - 5)), b = golv + 2 + Math.floor(hash(i, 2) * (h - golv - 5)), c = [0xe85a9a, 0x4ac0d8, 0xf0b83c][i % 3]; if (i % 3 === 0) { P.rect(1 + a, 1 + b, 3, 1, c); P.px(2 + a, b, c); P.px(2 + a, 2 + b, c); } else if (i % 3 === 1) { P.px(1 + a, 1 + b, c); P.px(2 + a, b, c); P.px(3 + a, 1 + b, c); } else P.rect(1 + a, 1 + b, 2, 1, c); }
