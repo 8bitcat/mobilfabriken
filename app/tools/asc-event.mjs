@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Händelser i App Store (In-App Events) för Smartphone Empire och Console Empire (E.app) via API (2026-12-07, steg 2: fler nedladdningar). Händelsen
 // syns på produktsidan och i sökresultaten och kan lyftas av Apple på fliken Spel – på alla språk som har en text här.
 // Samma upplägg som Pixelcity (snabbfilen/app/tools/asc-event.mjs). Länken kräver appen 1.2 (js/core/djuplank.js,

@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // 📈 p2: Product Page Optimization (PPO) för Smartphone Empire via App Store Connect API. Testet: samma fyra bilder
 // (app/store/ramar, ramar.mjs) men showen med betyget först i stället för 3D-designern. Hälften av besökarna i
 // en-US och sv ser varianten; övriga språk och iPad visar originalet. Apple granskar varianten innan testet kan starta.

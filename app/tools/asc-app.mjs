@@ -1,3 +1,4 @@
+try { await import('file:///C:/GamesProjects/_lock/asc-vakt.mjs'); } catch { /* gemensam spärr för Apples timkvot, se APPSTORE-AUTOMATION.md */ }
 // Mobilfabriken i App Store Connect via App Store Connect API (nyckeln "Codemagic", App Manager – samma som
 // snabbfilen/app/tools/asc-iap.mjs). Själva appen måste Carl skapa i App Store Connect (New App) – det finns inget
 // API för det. Allt därefter fylls i här. Texterna läses ur app/appstore.md (kodblocken), så den filen är källan.
@@ -201,7 +202,7 @@ async function laddaUppBild(setId, fil) {
   }
   await call('PATCH', `/v1/appScreenshots/${r.data.id}`, { data: { type: 'appScreenshots', id: r.data.id, attributes: { uploaded: true, sourceFileChecksum: crypto.createHash('md5').update(buf).digest('hex') } } });
   for (let i = 0; i < 30; i++) {
-    await new Promise((res) => setTimeout(res, 3000));
+    await new Promise((res) => setTimeout(res, i ? 10000 : 6000));
     const st = (await call('GET', `/v1/appScreenshots/${r.data.id}`)).data.attributes.assetDeliveryState;
     if (st?.state === 'COMPLETE') return 'COMPLETE';
     if (st?.state === 'FAILED') return `FAILED ${JSON.stringify(st.errors)}`;
