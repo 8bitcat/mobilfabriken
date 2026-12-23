@@ -1,4 +1,4 @@
-# HANDOVER – Smartphone Empire / Console Empire (mobilfabriken), 22 dec kväll
+# HANDOVER – Smartphone Empire / Console Empire (mobilfabriken), 23 dec 15:55
 
 Worktree `C:\GamesProjects\mobilfabriken-aso`. **Omritningen är klar och ute som självuppdatering 0.22.0 «Omritat».**
 Före och efter: https://kingensdator.taildec823.ts.net/rapport/mobilfabriken-aso-omritning/ · Bilderna tas om med
@@ -26,7 +26,7 @@ Före och efter: https://kingensdator.taildec823.ts.net/rapport/mobilfabriken-as
   «Reklamfilmen först» (2f9f2855) får fortsätta, men siffrorna före och efter att 1.3 gått ut går inte att jämföra rakt av.
   **Efter godkännandet:** byt Game Center-bilderna i ett eget inskick (`app/tools/gc-bilder.mjs`, `asc-gamecenter.mjs prestationsbilder`).
 - **Spelversion (OTA) ute:** Smartphone Empire 0.24.0, Console Empire 0.25.0 (Pages version.json = 0.25.0). En app åt gången: `node app/paket.mjs --app telefon|konsol`.
-- **Hos Apple:** Smartphone Empire 1.6. Console Empire 1.3: se raden ovan.
+- **Hos Apple:** Smartphone Empire 1.6 (67a1c310) och Console Empire 1.3 (93b11458) väntar på granskning. Byggjobbet job-000514 är klart och använt, inget mer att göra med det.
 - **Inget körs:** ingen vakt, loop eller bakgrundsskal, inget i byggkön och inget på grafikkortet.
 
 ## Väntar på datum
@@ -38,7 +38,7 @@ Före och efter: https://kingensdator.taildec823.ts.net/rapport/mobilfabriken-as
    «Showen först» (SE) och «Reklamfilmen först» (CE). Skriv fynden i BESLUT.md, sedan
    `framsteg.mjs --rapport mobilfabriken-konsol --inte-vantar p102` och `--klar p102`.
 2. **Ett PPO-test visar en klar vinnare:** gör varianten till originalbilder (rekommenderat val) och skriv en rad i BESLUT.md.
-3. **Nytt uppdrag med kodändringar:** självuppdatering (OTA) går ut som vanligt. Behövs native-ändringar: bygg 1.6 hemma
+3. **Nytt uppdrag med kodändringar:** medan SE 1.6 och CE 1.3 granskas går ingen självuppdatering (OTA) ut, bygg i stället till TestFlight (SE 1.6 (8), CE 1.3 (9)). Efter godkännandet går OTA ut som vanligt. Behövs native-ändringar: bygg nästa version hemma
    (`ios-linux/bygg.sh`) och skicka in med AFTER_APPROVAL.
 
 ## Öppna frågor till Carl
