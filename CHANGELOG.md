@@ -1,5 +1,10 @@
 # Nyheter i Mobilfabriken
 
+## 0.23.1 – Namnet syns (2026-12-23)
+
+- **Granska-steget i designstudion:** namnfältet låg bakom TILLBAKA och SPARA och syntes inte. Raderna som redan står i panelen till vänster och i toppraden (tillverkning, kassa) är borttagna, och fältet får plats på alla språk.
+- **Appikonen och startbilden** är omritade i samma stil som spelet (app 1.6).
+
 ## 0.23.0 – Längre resa (2026-12-23)
 
 Balansrundan. Gäller båda apparna. Sparade bolag spelas som förut; punkterna om nya bolag gäller bolag som startas efter uppdateringen (G.trappa = 2).

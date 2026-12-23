@@ -51,12 +51,11 @@ Simulator,Simulation,Wirtschaft,Unternehmen,Firma,Telefon,Pixel,Retro,Strategie,
 
 **What's New** (max 500)
 ```
-DIE ZUKUNFT – KAPITEL 2
-• Zehn neue Zukunftsziele nach dem Hauptsitz, 2027–2035
-• Drei neue Rivalen: NOVA AI, ORBITA und ZENIT
-• Sechs Zukunfts-Looks zum Sammeln – und ein geheimer
-• Bürotiere: Katze, Hund, Aquarium, Roboterhund und Holokatze
-• Neue Weltereignisse, Werkzeuge und Funktionen in der Forschung
-• Erfolge in Game Center
-• Neuer Kauf: Zukunftspaket
+ALLES NEU GEZEICHNET
+• Neue Grafik überall: Büros, Möbel, Team und Bürotiere
+• Neue Bühne für den Launch, neuer Startbildschirm und neue Werbespots
+• Neues App-Symbol
+• In neuen Firmen reicht die Zukunft länger
+• Der Geschenkbonus bleibt, auch wenn du einen Tag verpasst
+• Dein Handy lässt sich im Designstudio leichter benennen
 ```

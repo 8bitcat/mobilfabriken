@@ -51,12 +51,11 @@ simulador,negocios,administración,emprendedor,millonario,fábrica,diseño,estra
 
 **What's New** (max 500)
 ```
-EL FUTURO – CAPÍTULO 2
-• Diez nuevos objetivos de futuro tras la sede central, 2027–2035
-• Tres nuevos rivales: NOVA AI, ORBITA y ZENITH
-• Seis acabados del futuro para coleccionar – y uno secreto
-• Mascotas en la oficina: gato, perro, acuario, perro robot y gato holográfico
-• Nuevos eventos mundiales, herramientas y funciones en la investigación
-• Logros en Game Center
-• Nueva compra: Pack del futuro
+TODO REDIBUJADO
+• Gráficos nuevos en todas partes: oficinas, muebles, equipo y mascotas
+• Nuevo escenario de lanzamiento, nueva pantalla de inicio y nuevos comerciales
+• Nuevo ícono
+• En las empresas nuevas, el futuro dura más
+• El bono de regalos se mantiene aunque pierdas un día
+• Es más fácil ponerle nombre a tu celular en el estudio de diseño
 ```

@@ -55,14 +55,13 @@ mobile,cell,startup,company,ceo,entrepreneur,inventor,tech,pixel,retro,strategy,
 
 **What's New** (max 500)
 ```
-THE FUTURE – CHAPTER 2
-• Ten new future goals after headquarters, 2027–2035
-• Three new rivals: NOVA AI, ORBITA and ZENITH
-• Six future finishes to collect – and a secret one
-• Office pets: cat, dog, aquarium, robot dog and holo cat
-• New world events, tools and features in research
-• Achievements in Game Center
-• New purchase: Future Pack
+EVERYTHING REDRAWN
+• New graphics everywhere: offices, furniture, staff and pets
+• A new launch stage, a new start screen and new commercials
+• New app icon
+• The future lasts longer in new companies
+• Your gift bonus stays even if you miss a day
+• Easier to name your phone in the design studio
 ```
 
 **Support URL**
@@ -87,9 +86,11 @@ Earlier versions: MORE GAMES (start screen) opens our other apps' App Store page
 
 Notifications are optional: after the first launch the game asks in its own dialog, and only a YES shows the iOS prompt. Local reminders are scheduled on the device; push is used only when a friend launches a product or a game update arrives, never for ads. Friends: COMPANY → FRIENDS shows a six-character code; INVITE A FRIEND shares https://empire.8bitcat.io/k/CODE; smartphoneempire://kompis opens the screen.
 
-New in 1.4: Game Center leaderboards (best review score, phones sold, fastest to headquarters). The game asks to sign in to Game Center only after the first product launch; MENU → LEADERBOARDS then opens Game Center. Scores are sent with GameKit only; nothing else is shared. A new consumable, Starter Pack, is shown once as an offer card after the first launch show (tap TO THE OFFICE after the show) and for 48 hours as the top row in MENU → SHOP; the contents (cash, research points, the gold finish) are shown before purchase. Also new: a daily challenge (button above the office panel), own stores (COMPANY → STORES), a supplier choice on launch day, rival CEO duels and research up to 2035. The app does not use Game Center for multiplayer or chat.
+New in 1.4: Game Center leaderboards (best review score, phones sold, fastest to headquarters). The game asks to sign in to Game Center only after the first product launch; MENU → LEADERBOARDS then opens Game Center. Scores are sent with GameKit only; nothing else is shared. A new consumable, Starter Pack, is shown once as an offer card after the first launch show (tap TO THE OFFICE after the show) and for 48 hours as the top row in MENU → SHOP; the contents (cash, research points, the gold finish) are shown before purchase. Also: a daily challenge, own stores (COMPANY → STORES) and rival CEO duels. The app does not use Game Center for multiplayer or chat.
 
-New in 1.5 (The Future – Chapter 2): after the headquarters the game continues 2027–2035 with ten future goals, three new rivals, new world events, office pets and six cosmetic future finishes. Nine Game Center achievements are reported with GameKit (GKAchievement) when the player reaches them; nothing else is shared. A new non-consumable, Future Pack, unlocks the six future finishes in every company: open GIFTS (gift button in the top bar) and tap the row FUTURE FINISHES 0 OF 6 – the shop opens with FUTURE PACK as the top row. The contents are shown before purchase. RESTORE restores it. Nothing is random. Deep link for the in-app event The Future: Chapter 2: smartphoneempire://kontor opens the newest company's office.
+New in 1.6: all in-game graphics, the app icon and the screenshots are redrawn, new companies have a longer late game, and the name field in the last design step is fully visible. No new purchases or permissions.
+
+New in 1.5 (The Future – Chapter 2): after the headquarters the game continues 2027–2035 with ten future goals, three new rivals, new world events, office pets and six cosmetic future finishes. Nine Game Center achievements are reported with GameKit (GKAchievement) when the player reaches them; nothing else is shared. A new non-consumable, Future Pack, unlocks the six future finishes in every company: open GIFTS (gift button in the top bar) and tap the row FUTURE FINISHES 0 OF 6 – the shop opens with FUTURE PACK as the top row. The contents are shown before purchase. RESTORE restores it. Nothing is random.
 
 The app has no accounts of its own (Game Center is optional) and no ads. It sends anonymous usage statistics (a random app-generated ID, days used, game version and named game steps such as tutorial finished) to our own server stats.8bitcat.io (declared as Product Interaction and Device ID for Analytics, not linked to the user, no tracking). The game saves to local storage on the device and runs offline (three.js is bundled). Network use: StoreKit, an optional check for new game content on GitHub Pages, and our small server empire.8bitcat.io (Cloudflare) for the optional friends feature and push tokens. It stores only the in-game company name, a random code and in-game numbers; no names, e-mail, accounts or locations (declared as Gameplay Content, not linked to the user). All rival companies and products are invented names; no real logos or artwork are used.
 

@@ -51,12 +51,11 @@ Chơi bằng 15 ngôn ngữ: tiếng Việt, tiếng Anh, tiếng Thụy Điển
 
 **What's New** (max 500)
 ```
-TƯƠNG LAI – CHƯƠNG 2
-• Mười mục tiêu tương lai mới sau trụ sở chính, 2027–2035
-• Ba đối thủ mới: NOVA AI, ORBITA và ZENITH
-• Sáu bề mặt tương lai để sưu tầm – và một bề mặt bí mật
-• Thú cưng văn phòng: mèo, chó, bể cá, chó robot và mèo hologram
-• Sự kiện thế giới, công cụ và tính năng mới trong nghiên cứu
-• Thành tích trong Game Center
-• Mua mới: Gói tương lai
+VẼ LẠI TOÀN BỘ
+• Đồ họa mới khắp nơi: văn phòng, nội thất, nhân viên và thú cưng
+• Sân khấu ra mắt mới, màn hình bắt đầu mới và quảng cáo mới
+• Biểu tượng ứng dụng mới
+• Ở công ty mới, tương lai kéo dài hơn
+• Thưởng quà vẫn giữ nguyên dù bạn lỡ một ngày
+• Đặt tên điện thoại trong xưởng thiết kế dễ hơn
 ```

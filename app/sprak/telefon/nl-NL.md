@@ -51,12 +51,11 @@ simulatie,telefoon,mobiel,bedrijf,ondernemer,business,pixel,retro,strategie,uitv
 
 **What's New** (max 500)
 ```
-DE TOEKOMST – HOOFDSTUK 2
-• Tien nieuwe toekomstdoelen na het hoofdkantoor, 2027–2035
-• Drie nieuwe rivalen: NOVA AI, ORBITA en ZENITH
-• Zes toekomstlakken om te verzamelen – en een geheime
-• Kantoordieren: kat, hond, aquarium, robothond en holokat
-• Nieuwe wereldgebeurtenissen, tools en functies in onderzoek
-• Prestaties in Game Center
-• Nieuwe aankoop: Toekomstpakket
+ALLES OPNIEUW GETEKEND
+• Overal nieuwe graphics: kantoren, meubels, team en huisdieren
+• Een nieuw podium voor je lancering, een nieuw startscherm en nieuwe reclames
+• Nieuw app-icoon
+• In nieuwe bedrijven duurt de toekomst langer
+• Je cadeaubonus blijft staan, ook als je een dag mist
+• Je telefoon een naam geven gaat makkelijker in de designstudio
 ```

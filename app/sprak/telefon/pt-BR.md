@@ -52,12 +52,11 @@ telefone,negócios,gestão,magnata,empreendedor,pixel,retro,estratégia,inventor
 
 **What's New** (max 500)
 ```
-O FUTURO – CAPÍTULO 2
-• Dez novas metas do futuro depois da sede, 2027–2035
-• Três novos rivais: NOVA AI, ORBITA e ZENITH
-• Seis acabamentos do futuro para colecionar – e um secreto
-• Pets no escritório: gato, cachorro, aquário, cachorro-robô e gato holográfico
-• Novos eventos mundiais, ferramentas e recursos na pesquisa
-• Conquistas no Game Center
-• Nova compra: Pacote do futuro
+TUDO REDESENHADO
+• Gráficos novos em todo lugar: escritórios, móveis, equipe e pets
+• Novo palco de lançamento, nova tela inicial e novos comerciais
+• Novo ícone
+• Nas empresas novas, o futuro dura mais
+• O bônus dos presentes continua mesmo se você perder um dia
+• Ficou mais fácil dar nome ao celular no estúdio de design
 ```

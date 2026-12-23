@@ -95,14 +95,13 @@ mobiltelefon,smartphone,telefon,företag,ekonomi,startup,strategi,pixel,retro,up
 
 **What's New** (högst 500 tecken)
 ```
-FRAMTIDEN – KAPITEL 2
-• Tio nya framtidsmål efter huvudkontoret, 2027–2035
-• Tre nya rivaler: NOVA AI, ORBITA och ZENIT
-• Sex framtidsytor att samla – och en hemlig
-• Husdjur i kontoret: katt, hund, akvarium, robothund och holokatt
-• Nya världshändelser, verktyg och funktioner i forskningen
-• Prestationer i Game Center
-• Nytt köp: Framtidspaketet
+ALLT ÄR OMRITAT
+• Ny grafik överallt: kontoren, möblerna, medarbetarna och husdjuren
+• Ny scen när du lanserar, ny startskärm och nya reklamfilmer
+• Ny appikon
+• I nya bolag räcker framtiden längre
+• Gåvobonusen står kvar även om du missar en dag
+• Lättare att döpa telefonen i designstudion
 ```
 
 **Support URL**

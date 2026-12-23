@@ -51,12 +51,11 @@ simulator,hp,handphone,pengusaha,startup,pixel,retro,strategi,penemu,teknologi,p
 
 **What's New** (max 500)
 ```
-MASA DEPAN – BAB 2
-• Sepuluh target masa depan baru setelah kantor pusat, 2027–2035
-• Tiga saingan baru: NOVA AI, ORBITA, dan ZENITH
-• Enam finish masa depan untuk dikoleksi – dan satu rahasia
-• Hewan kantor: kucing, anjing, akuarium, anjing robot, dan kucing hologram
-• Event dunia, alat, dan fitur baru di riset
-• Pencapaian di Game Center
-• Pembelian baru: Paket Masa Depan
+SEMUA DIGAMBAR ULANG
+• Grafis baru di mana-mana: kantor, perabot, staf, dan hewan peliharaan
+• Panggung peluncuran baru, layar awal baru, dan iklan baru
+• Ikon aplikasi baru
+• Di perusahaan baru, masa depan berlangsung lebih lama
+• Bonus hadiah tetap ada meski kamu melewatkan satu hari
+• Lebih mudah memberi nama ponsel di studio desain
 ```

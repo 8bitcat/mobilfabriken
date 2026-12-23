@@ -4,6 +4,7 @@
 // App Store-bygge behövs. Körs EFTER att commit och tagg v<version> är pushade (och version.json i roten
 // har samma version som js/version.js – skriptet stoppar annars):
 //   node app/paket.mjs              bygg, packa, ladda upp
+//   node app/paket.mjs --app telefon   bara Smartphone Empires paket (Console Empire stannar då på sin version)
 //   node app/paket.mjs --bara-zip   bara bygga och packa (provkörning, inget laddas upp)
 import fs from 'fs';
 import path from 'path';
@@ -51,7 +52,8 @@ const WWW = path.join(APP, 'www');
 const OUT = path.join(APP, 'out');
 fs.mkdirSync(OUT, { recursive: true });
 const gh = (args) => execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
-for (const [applage, namn] of [['telefon', `mobilfabriken-${V}.zip`], ['konsol', `mobilfabriken-${V}-konsol.zip`]]) {
+const BARA = process.argv.includes('--app') ? process.argv[process.argv.indexOf('--app') + 1] : null;
+for (const [applage, namn] of [['telefon', `mobilfabriken-${V}.zip`], ['konsol', `mobilfabriken-${V}-konsol.zip`]].filter(([a]) => !BARA || a === BARA)) {
   // --ota: utan miljöslingorna med Sonniss-licens (de får inte spridas som lösa filer, bara bäddas in i App Store-bygget)
   execFileSync(process.execPath, [path.join(APP, 'build.mjs'), '--applage', applage, '--ota'], { stdio: 'inherit' });
   const alla = [];

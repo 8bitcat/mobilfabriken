@@ -24,13 +24,13 @@ const kortNamn = (c, maxW) => { const alt = K_KORTNAMN[c.id] || [c.namn]; return
 export function lansering(A, o = {}) {
   const G = A.G;
   const pr = G.projekt.find((p) => p.id === o.projekt) || G.projekt.find((p) => p.status === 'klar');
-  let kamp = 'ingen', spin = 0.4, fel = '', influencer = false, lev = 'bra';
+  let kamp = 'ingen', spin = o.vinkel ?? 0.4, fel = '', influencer = false, lev = 'bra';
   if (!pr) return { tid: false, enter() { A.go('kontor'); }, rita() {} };
   const konsol = pr.design.linje === 'konsol';
   return {
     tid: false,
     rita(ctx, dt) {
-      spin += dt * 0.7;
+      if (o.vinkel == null) spin += dt * 0.7;
       G.flaggor.influencer = influencer;
       const k = lanseringsKalkyl(G, pr.id, kamp, lev), K = kampanjer(G, pr.design);
       rect(0, 14, W, H_ - 14, 0x0b0e1c);
