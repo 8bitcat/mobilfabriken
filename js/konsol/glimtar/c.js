@@ -1,16 +1,20 @@
-// Spelglimtar, grupp C. Samma format som BAS i ../glimtar.js. Verktygen finns i ../pix.js.
-import { SMALL, BIG, R, P, T, TW, TK, spr, tri, mod, disc, hash, toning, fast } from '../pix.js';
+// Spelglimtar, grupp C (omritade i 0.24.0). Samma format som BAS i ../glimtar.js. Verktygen finns i ../pix.js,
+// och ritverktygen här nedanför används också av d.js.
+import { BIG, R, P, T, TW, TK, mod, hash, toning, fast, ramp, klot, cyl, figur, speglad } from '../pix.js';
 import { $t } from '../../core/i18n.js';
 
 // ---------- egna ritverktyg ----------
-const klamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const mjuk = (v) => { v = klamp(v); return v * v * (3 - 2 * v); };
+export const PI2 = Math.PI * 2;
+export const klamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+export const mjuk = (v) => { v = klamp(v); return v * v * (3 - 2 * v); };
+// svängning som går jämnt upp i slingan: n hela varv på P sekunder
+export const vag = (fas, P0, n = 1, o = 0) => Math.sin((fas / P0) * n * PI2 + o);
 // fylld polygon med skarpa kanter (udda-jämn-regeln i pixelns mitt)
-function poly(x, pts, f) {
+export function poly(x, pts, f) {
   let y0 = Infinity, y1 = -Infinity;
   for (const p of pts) { y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
-  x.fillStyle = f;
-  for (let y = Math.floor(y0); y <= Math.ceil(y1); y++) {
+  y0 = Math.max(-2, Math.floor(y0)); y1 = Math.min(140, Math.ceil(y1)); x.fillStyle = f;
+  for (let y = y0; y <= y1; y++) {
     const yc = y + 0.5, xs = [];
     for (let i = 0; i < pts.length; i++) {
       const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % pts.length];
@@ -20,620 +24,471 @@ function poly(x, pts, f) {
     for (let i = 0; i + 1 < xs.length; i += 2) { const a = Math.round(xs[i]), b = Math.round(xs[i + 1]); if (b > a) x.fillRect(a, y, b - a, 1); }
   }
 }
-// fylld ellips
-function ellips(x, cx, cy, rx, ry, f) {
-  for (let j = -ry; j <= ry; j++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j * j) / (ry * ry + 0.4)))); R(x, cx - w, cy + j, w * 2 + 1, 1, f); }
+// platt ellips (skuggor, fläckar)
+export function ellips(x, cx, cy, rx, ry, f) {
+  for (let j = -Math.ceil(ry); j <= Math.ceil(ry); j++) { const q = 1 - (j * j) / (ry * ry + 0.4); if (q <= 0) continue; const w = Math.round(rx * Math.sqrt(q)); R(x, cx - w, cy + j, w * 2 + 1, 1, f); }
 }
 // streck med tjocklek b
-function streck(x, x0, y0, x1, y1, f, b = 1) {
-  const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+export function streck(x, x0, y0, x1, y1, f, b = 1) {
+  const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
   for (let i = 0; i <= n; i++) R(x, x0 + ((x1 - x0) * i) / n - (b - 1) / 2, y0 + ((y1 - y0) * i) / n - (b - 1) / 2, b, b, f);
 }
-// ring (hjul, radar): pixlar med avstånd r0..r1 från mitten
-function ring(x, cx, cy, r0, r1, f) {
-  const n = Math.ceil(r1);
-  for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { const d = Math.hypot(i, j); if (d >= r0 && d <= r1) P(x, cx + i, cy + j, f); }
+// mjukt moln: skuggad undersida, vit kropp och ljus topp, platt botten
+export function moln(x, cx, cy, s, [hi, bas, lo]) {
+  const B = [[-9, 0, 4], [-3, -3, 6], [5, -2, 5], [11, 1, 3]];
+  const bot = Math.round(cy + 3 * s);
+  const lager = (dx, dy, k, f) => { for (const [a, b, r] of B) for (let j = -r * s; j <= r * s; j++) { const yy = Math.round(cy + (b + dy) * s + j); if (yy > bot) continue; const q = (r * s * k) ** 2 - j * j; if (q > 0) { const w = Math.sqrt(q); R(x, cx + (a + dx) * s - w, yy, w * 2, 1, f); } } };
+  lager(0, 0, 1, lo); lager(-0.5, -1, 0.92, bas); lager(-1, -2, 0.66, hi);
 }
-// dollartecknet finns inte i typsnittet
-const DOLLAR = ['..#..', '.####', '#.#..', '.###.', '..#.#', '####.', '..#..'];
-const dollar = (x, X, Y, f, k = 1) => DOLLAR.forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] === '#') R(x, X + i * k, Y + j * k, k, k, f); });
-const dollarK = (x, X, Y, f, kant, k = 1) => { for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [-1, 1], [1, -1], [-1, -1]]) dollar(x, X + dx, Y + dy, kant, k); dollar(x, X, Y, f, k); };
-const HJARTA = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
-const hjarta = (x, X, Y, f, glans = null) => { HJARTA.forEach((r, j) => { for (let i = 0; i < 7; i++) if (r[i] === '#') P(x, X + i, Y + j, f); }); if (glans) P(x, X + 1, Y + 1, glans); };
+// kulle- eller terrängkant: fn(i) ger överkanten, band = [[djup, färg], …] uppifrån
+export function mark(x, W, H, fn, band) {
+  for (let i = 0; i < W; i++) { const t = Math.round(fn(i)); for (let k = 0; k < band.length; k++) { const a = t + band[k][0], b = k + 1 < band.length ? t + band[k + 1][0] : H; R(x, i, a, 1, Math.min(b, H) - a, band[k][1]); } }
+}
+// lager som rullar sömlöst
+export function rulla(x, c, fart, W, Y = 0) { for (let X = -mod(Math.round(fart), c.width); X < W; X += c.width) x.drawImage(c, X, Y); }
+// lövkrona av flera klot
+export function krona(x, cx, cy, r, f) {
+  const R5 = ramp(f);
+  klot(x, cx + r * 0.55, cy + r * 0.3, r * 0.72, r * 0.62, R5.lo, false); klot(x, cx - r * 0.6, cy + r * 0.25, r * 0.7, r * 0.62, f, false);
+  klot(x, cx, cy - r * 0.2, r * 0.85, r * 0.8, f, false);
+  for (const [a, b] of [[-0.5, -0.5], [-0.1, -0.75], [0.25, -0.3], [-0.75, 0.05], [0.0, 0.1]]) { R(x, cx + a * r, cy + b * r, Math.max(1, r * 0.3), 1, R5.hi); }
+  for (const [a, b] of [[0.3, 0.45], [-0.45, 0.5], [0.7, 0.1]]) R(x, cx + a * r, cy + b * r, Math.max(1, r * 0.3), 1, R5.dk);
+}
+// ljus yta (ansikten, ögon) med bara en smal varm skugga nere till höger
+export function platt(x, cx, cy, rx, ry, f, sk) { for (let j = Math.floor(cy - ry); j <= cy + ry; j++) for (let i = Math.floor(cx - rx); i <= cx + rx; i++) { const u = (i + 0.5 - cx) / rx, v = (j + 0.5 - cy) / ry; if (u * u + v * v < 1) P(x, i, j, (u + 0.16) ** 2 + (v + 0.2) ** 2 > 1 ? sk : f); } }
+// text med kontur, sparad per sträng (konturen är dyr att rita om varje bildruta)
+export const skylt = (x, s, X, Y, f, k, F = BIG, K = 1) => x.drawImage(fast(['c-skylt', s, f, k, F === BIG, K].join('|'), TW(s, F, K) + 4, 12 * K + 4, (y) => TK(y, s, 2, 2, f, k, F, K)), Math.round(X) - 2, Math.round(Y) - 2);
+export const stjarna = (x, X, Y, f, r = 1) => { R(x, X - r, Y, r * 2 + 1, 1, f); R(x, X, Y - r, 1, r * 2 + 1, f); };
 
 // ---------- 1999 TURBOTAXI ----------
-// Jaktkamera bakom taxin på en brant backe vid havet: gatan med viktorianska hus rusar mot krönet,
-// bortom krönet ligger bukten och den röda bron. Kunden vinkar under sitt gröna $.
-const GT = { W: 160, H: 120, VPY: 52, KRON: 60, F: 64, KAM: 1.6, VAG: 4, FASAD: 6.6, L: 48 };
-const GT_FARG = [['#f4a8bc', '#c8809a'], ['#a8e2c8', '#7cbc9e'], ['#f8e29a', '#d0b670'], ['#a8c8f2', '#7c9ccc'], ['#f2f0e6', '#c8c4b4'], ['#f8c08e', '#d09464'], ['#c8b2ea', '#9c86c4']];
-const GT_HUS = [0, 1].map((s) => {
-  const ut = []; let z = 0, i = 0;
-  while (z < GT.L - 0.01) { let l = 3.6 + hash(i, s + 5) * 2.4; if (z + l > GT.L - 3) l = GT.L - z; ut.push({ z, l, h: 6.4 + Math.floor(hash(i, s + 9) * 4) * 0.9, f: GT_FARG[Math.floor(hash(i, s + 13) * GT_FARG.length)] }); z += l; i++; }
-  return ut;
+// Kustvägen till fiskeläget: den mintgröna turbotaxin svänger mellan havet och trähusen, och flamingon vinkar in den.
+const TT = { W: 160, H: 120, VPY: 48, F: 66, KAM: 1.75, L: 48, P: 8 };
+const TT_HUS = [[2, 5, '#c8483c'], [10, 5, '#f0c050'], [17, 4.6, '#f2ece0'], [26, 5.4, '#5a9ac8'], [34, 4.6, '#c8483c'], [41, 4.8, '#e88a5a']];
+function ttBak(y) {
+  const W = 200;
+  toning(y, 0, 0, W, 50, ['#3a86dc', '#5aa8ec', '#8accf4', '#c4e8f4', '#fcecc8']);
+  moln(y, 34, 16, 1, ['#ffffff', '#f4f8fc', '#c4dcf0']); moln(y, 128, 9, 0.8, ['#ffffff', '#f4f8fc', '#c4dcf0']); moln(y, 172, 24, 0.7, ['#ffffff', '#f8f4ec', '#d8dce8']);
+  // fjällen: blå rygg med snö på den sida som ligger mot ljuset
+  const topp = (cx, h, b, f, m) => { for (let j = 0; j < h; j++) { const w = (j / h) * b, k = Math.sin(j * 1.7) * 1.2; R(y, cx - w, 46 - h + j, w + k, 1, j < h * 0.38 + Math.sin(j * 2.2) ? '#ffffff' : f); R(y, cx + k, 46 - h + j, w - k, 1, j < h * 0.3 ? '#c0d4ec' : m); } };
+  topp(176, 24, 26, '#8aa8d0', '#6c8abc'); topp(146, 30, 30, '#7c9cc8', '#6080b4'); topp(118, 19, 22, '#8aa8d0', '#6c8abc');
+  mark(y, W, 50, (i) => (i < 92 ? 60 : 43 - Math.min(1, (i - 92) / 20) * (3 + Math.sin(i / 7) * 1.5 + Math.sin(i / 3)) + 3), [[0, '#6aa87c'], [1, '#4c8c6c']]);
+  // havet, en ö med fyr
+  R(y, 0, 45, 108, 5, '#3c8ccc'); R(y, 0, 45, 104, 1, '#a4dcf0');
+  mark(y, 34, 48, (i) => 47 - Math.sin((i / 34) * Math.PI) * 5, [[0, '#7ab87c'], [1, '#5a7c74']]);
+  R(y, 15, 24, 6, 18, '#f4f0e4'); R(y, 15, 24, 2, 18, '#ffffff'); R(y, 19, 24, 2, 18, '#c8c0c8'); for (const j of [27, 34]) { R(y, 15, j, 6, 3, '#d84a40'); R(y, 19, j, 2, 3, '#a02c3c'); }
+  R(y, 14, 23, 8, 1, '#4a3a58'); R(y, 16, 19, 4, 4, '#ffe890'); R(y, 15, 17, 6, 2, '#d84a40'); R(y, 17, 16, 2, 1, '#a02c3c'); R(y, 23, 39, 7, 4, '#c8483c'); R(y, 22, 37, 9, 2, '#5a3a4c'); P(y, 25, 41, '#ffe890');
+}
+const TAXI = '#30b8a0';
+function ttTaxi(lut) {
+  return figur('tt-taxi' + lut, 56, 50, (y) => {
+    const r = ramp(TAXI), c = 27, k = lut * 2, tak = ramp('#fcecc8');
+    // hjul
+    for (const s of [-1, 1]) { R(y, c + s * 17 - 4, 37, 9, 11, '#2c2438'); R(y, c + s * 17 - 4, 38, 2, 8, '#4a4058'); for (let j = 39; j < 47; j += 2) R(y, c + s * 17 - 1, j, 4, 1, '#1e1828'); }
+    // kupén: rundat gräddvitt tak och stor bakruta
+    poly(y, [[c - 13 + k, 14], [c + 14 + k, 14], [c + 19, 27], [c - 18, 27]], r.base);
+    R(y, c - 12 + k, 10, 25, 1, tak.ljus); R(y, c - 14 + k, 11, 29, 2, tak.hi); R(y, c - 15 + k, 13, 31, 2, tak.base); R(y, c - 15 + k, 15, 31, 1, tak.lo);
+    poly(y, [[c - 11 + k, 16], [c + 12 + k, 16], [c + 15, 26], [c - 14, 26]], '#2c4870');
+    poly(y, [[c - 11 + k, 16], [c - 2 + k, 16], [c - 8, 26], [c - 14, 26]], '#4a7ca4'); poly(y, [[c + 3 + k, 16], [c + 6 + k, 16], [c + 1, 26], [c - 2, 26]], '#4a7ca4');
+    // passageraren (en björn med mössa) och föraren
+    klot(y, c + 8, 23, 4, 4.4, '#8a5a3c'); R(y, c + 5, 18, 7, 2, '#e8503c'); R(y, c + 8, 16, 2, 2, '#fcecc8');
+    klot(y, c - 6, 23.5, 3.4, 4, '#3c2c48'); R(y, c - 10, 20, 8, 1, '#f0c050');
+    // karossen: rund baklucka
+    for (let j = 0; j < 15; j++) { const w = j < 2 ? 19 + j : j > 12 ? 21 : 22; R(y, c - w, 26 + j, w * 2 + 1, 1, j === 0 ? r.ljus : j < 3 ? r.hi : j < 9 ? r.base : j < 12 ? r.lo : r.dk); R(y, c + w - 3, 27 + j, 4, 1, j < 8 ? r.lo : r.dk); R(y, c - w, 27 + j, 2, 1, r.hi); }
+    R(y, c - 22, 33, 45, 2, tak.base); R(y, c - 22, 34, 45, 1, tak.lo); R(y, c + 18, 33, 4, 2, tak.lo);
+    for (const s of [-1, 1]) { klot(y, c + 0.5 + s * 17, 31.5, 3.6, 3.6, '#f04838'); P(y, c + s * 17 - 1, 30, '#fff0d8'); }
+    R(y, c - 6, 35, 13, 5, '#fff8ec'); for (let i = 0; i < 4; i++) R(y, c - 4 + i * 3, 36, 2, 3, '#4a4a78');
+    R(y, c - 23, 40, 47, 3, '#c4c8d8'); R(y, c - 23, 40, 47, 1, '#fff8ec'); R(y, c - 23, 42, 47, 1, '#807c98');
+    for (const s of [-1, 1]) { R(y, c + s * 9 - 2, 43, 5, 4, '#807c98'); R(y, c + s * 9 - 1, 44, 3, 2, '#2c2438'); }
+    // skylten
+    const s = $t('TAXI'), w = Math.min(34, TW(s) + 5); R(y, c - (w >> 1) + k, 1, w, 9, '#f08a30'); R(y, c - (w >> 1) + 1 + k, 2, w - 2, 7, '#fff0a0'); T(y, s, c - (TW(s) >> 1) + k, 3, '#4a2c48');
+  });
+}
+// flamingon med hatt och väska, u = punkter per meter
+const ttFlamingo = (u, vink) => figur('tt-flam' + u + '-' + vink, Math.ceil(u * 1.5) + 8, Math.ceil(u * 2.4) + 6, (y) => {
+  const m = Math.round(u * 0.75) + 3, b = Math.ceil(u * 2.4) + 4, S = (v) => v * u, tj = Math.max(1, Math.round(u * 0.09)), F = '#f47ca4';
+  streck(y, m, b - S(0.9), m, b - 1, '#d85a80', tj); streck(y, m + S(0.2), b - S(0.9), m + S(0.2), b - 1, '#b84470', tj);
+  klot(y, m + 0.5, b - S(1.1), Math.max(1.5, S(0.42)), Math.max(1.3, S(0.32)), F);
+  streck(y, m - S(0.3), b - S(1.2), m - S(0.42), b - S(1.65), F, tj + 1); streck(y, m - S(0.42), b - S(1.65), m - S(0.22), b - S(1.95), F, tj + 1);
+  klot(y, m - S(0.18) + 0.5, b - S(1.98), Math.max(1.2, S(0.17)), Math.max(1.2, S(0.16)), F); R(y, m - S(0.5), b - S(1.95), Math.max(1, S(0.24)), Math.max(1, S(0.1)), '#3a2c48');
+  R(y, m - S(0.45), b - S(2.14), Math.max(2, S(0.55)), Math.max(1, S(0.07)), '#fcecc8'); R(y, m - S(0.32), b - S(2.3), Math.max(1, S(0.3)), Math.max(1, S(0.16)), '#fcecc8');
+  streck(y, m + S(0.2), b - S(1.2), m + S(0.62), b - S(vink ? 1.75 : 1.35), '#d85a80', tj + 1);
+  R(y, m + S(0.4), b - S(0.4), Math.max(2, S(0.5)), Math.max(1, S(0.4)), '#a8643c');
 });
-function gtBak(y) {
-  const { W } = GT;
-  toning(y, 0, 0, W, 48, ['#2a78e6', '#4690f0', '#6eaef8', '#9ccdfe', '#c8e6ff']);
-  for (const [cx, cy, w] of [[14, 12, 26], [74, 7, 20], [128, 15, 24]]) { R(y, cx, cy, w, 4, '#ffffff'); R(y, cx + 4, cy - 3, w - 10, 3, '#ffffff'); R(y, cx + 2, cy + 4, w - 4, 1, '#d8ecfc'); }
-  // Marin-kullarna på andra sidan bukten
-  for (let i = 0; i < W; i++) {
-    const h = Math.round(4 + Math.sin(i / 13) * 2 + Math.sin(i / 6 + 1) + Math.max(0, Math.sin((i - 96) / 30)) * 3);
-    R(y, i, 47 - h, 1, h + 1, i % 4 ? '#7c9a5e' : '#70905a'); P(y, i, 47 - h, '#98b474');
+const ttTrad = (r) => figur('tt-trad' + r, r * 2 + 6, r * 3 + 6, (y) => { cyl(y, r + 3 - Math.max(1, r / 7), r * 2, Math.max(2, Math.round(r / 3.4)), r + 5, '#8a5a40'); krona(y, r + 3, r + 2, r, '#4ca45c'); });
+function turbotaxi(x, t) {
+  const { W, H, VPY, F, KAM, L } = TT, fas = mod(t, TT.P), kam = fas * 6, cur = vag(fas, 8, 1), turbo = fas > 3.2 && fas < 6.4;
+  x.drawImage(fast('tt-bak', 200, 50, ttBak), Math.round(-20 - vag(fas, 8, 1, -1.57) * 14), 0);
+  const mitt = (z) => 80 + cur * z * 0.85, px = (X, z) => mitt(z) + (X * F) / z, py = (Y, z) => VPY + ((KAM - Y) * F) / z;
+  // vatten, kaj, väg och gräs rad för rad
+  for (let y = VPY; y < H; y++) {
+    const z = (KAM * F) / (y + 0.6 - VPY), zw = z + kam, s = F / z, m = mitt(z), d = klamp((y - VPY) / 60);
+    const a = Math.round(m - 6.6 * s), b = Math.round(m - 4.4 * s), c = Math.round(m + 4.4 * s);
+    R(x, 0, y, a, 1, d < 0.12 ? '#5cb4dc' : d < 0.4 ? '#3c94cc' : '#2c78b8');
+    R(x, a, y, b - a, 1, mod(zw, 2) < 0.14 ? '#b09c98' : '#dccab4'); R(x, a, y, Math.max(1, 0.3 * s), 1, '#f8ecd4');
+    R(x, c, y, W - c, 1, mod(zw, 8) < 4 ? '#70b85c' : '#64ac58');
+    R(x, c, y, Math.max(1, 1.1 * s), 1, '#e4cc98');
+    R(x, b, y, c - b, 1, mod(zw, 6) < 3 ? '#6c6880' : '#646078');
+    R(x, b + 0.25 * s, y, Math.max(1, 0.16 * s), 1, '#fcecc8'); R(x, c - 0.4 * s, y, Math.max(1, 0.16 * s), 1, '#fcecc8');
+    if (mod(zw, 4) < 2) R(x, m - 0.08 * s, y, Math.max(1, 0.17 * s), 1, '#fcecc8');
   }
-  toning(y, 0, 47, W, 16, ['#4a8ae0', '#3474d0', '#2a66c2']);
-  // Alcatraz
-  R(y, 120, 52, 14, 2, '#8a8a70'); R(y, 123, 50, 8, 2, '#ece8dc'); R(y, 128, 47, 1, 3, '#ece8dc');
-  // bron: två röda torn, bärkablar med hängare och däcket
-  const BRO = '#d0462a', MORK = '#962e1a';
-  for (let i = 0; i < W; i++) {
-    const ky = i < 61 ? 25 + 24 * Math.pow((61 - i) / 61, 1.15) : i > 103 ? 25 + 24 * Math.pow((i - 103) / 57, 1.15) : 45 - 20 * Math.pow((i - 82) / 21, 2);
-    if (i % 2 === 0) R(y, i, ky, 1, 49 - ky, 'rgba(208,70,42,0.45)');
-    P(y, i, ky, BRO);
-  }
-  R(y, 0, 49, W, 2, BRO); R(y, 0, 51, W, 1, MORK);
-  for (const tx of [58, 100]) {
-    R(y, tx, 23, 2, 30, BRO); R(y, tx + 4, 23, 2, 30, BRO); R(y, tx + 5, 23, 1, 30, MORK); R(y, tx + 1, 23, 1, 30, MORK);
-    for (const ky of [23, 29, 36, 43]) R(y, tx, ky, 6, 2, BRO);
-    R(y, tx - 1, 52, 8, 2, '#8a8a8a');
-  }
-}
-function gtTaxi(x, cx, by, d, t) {
-  ellips(x, cx - Math.round(d * 7), by, 27 + Math.round(d * 7), 3, 'rgba(10,10,20,0.35)');
-  // sladd: nosen pekar åt vänster, så vänstra sidan syns och framhjulet sticker ut snett framåt
-  if (d > 0.05) {
-    const lx = cx - 22, L = 30 * d, upp = 8 * d, fh = 11 * (1 - 0.3 * d), at = (u, dy) => [lx - L * u, by - 7 - upp * u - dy * (1 - 0.3 * d * u)];
-    const [hx, hy] = at(0.74, 0);
-    R(x, hx - 3, hy - 4, 7, 8, '#18181c'); R(x, hx - 2, hy - 3, 5, 1, '#3a3a42');
-    poly(x, [at(0, 11), at(1, 11), at(1, 0), at(0, 0)], '#e0b012');
-    poly(x, [at(0, 11), at(1, 11), at(1, 10), at(0, 10)], '#fff27a');
-    poly(x, [at(0, 6), at(1, 6), at(1, 4), at(0, 4)], '#181818');
-    for (let i = 0; i < 12; i++) { const [X, Y] = at((i + 0.5) / 12, 5 + (i % 2 ? 0.6 : -0.6)); P(x, X, Y, '#f8f8f8'); }
-    poly(x, [at(0, 2), at(1, 2), at(1, 0), at(0, 0)], '#b88a0c');
-    const [d1x, d1y] = at(0.42, 11), [d2x, d2y] = at(0.42, 1); streck(x, d1x, d1y + 1, d2x, d2y, '#a8800a');
-    // kupésidan: ratten och vindrutans kant syns över dörren
-    const [vx, vy] = at(0.55, 11); streck(x, vx, vy, vx + 2, vy - 8, '#c8d0d8'); R(x, vx + 3, vy - 4, 4, 2, '#2a2a2e');
-    const [ax, ay] = at(1, 9); R(x, ax, ay, 2, 2, '#fff4c0');
-  }
-  // bakhjulen
-  for (const hx of [cx - 22, cx + 16]) { R(x, hx, by - 7, 7, 7, '#18181c'); R(x, hx + 1, by - 6, 5, 1, '#3a3a42'); R(x, hx, by - 2, 7, 1, '#0a0a0c'); }
-  // kupén: sätena, föraren och kunden, vindrutans krom, taxiskylten
-  R(x, cx - 18, by - 31, 36, 1, '#e8eef4'); R(x, cx - 18, by - 31, 1, 11, '#c8d0d8'); R(x, cx + 17, by - 31, 1, 11, '#c8d0d8');
-  R(x, cx - 17, by - 30, 34, 9, 'rgba(190,225,255,0.35)');
-  disc(x, cx - 9, by - 25, 4, '#2a1a12'); R(x, cx - 13, by - 26, 9, 2, '#e8302a');      // föraren med pannband
-  disc(x, cx + 9, by - 24, 4, '#f0c050'); P(x, cx + 7, by - 26, '#fff0a0');               // kunden i passagerarsätet
-  R(x, cx - 16, by - 22, 13, 5, '#8a2a20'); R(x, cx + 3, by - 22, 13, 5, '#8a2a20'); R(x, cx - 16, by - 22, 13, 1, '#b04a3a'); R(x, cx + 3, by - 22, 13, 1, '#b04a3a');
-  R(x, cx - 10, by - 41, 21, 9, '#141414'); R(x, cx - 9, by - 40, 19, 7, '#f8e040'); T(x, $t('TAXI'), cx - 7, by - 39, '#141414');
-  R(x, cx - 1, by - 32, 3, 1, '#141414');
-  // bakpartiet: gult med rutband, baklyktor, kromad stötfångare
-  R(x, cx - 22, by - 18, 44, 11, '#f8c818'); R(x, cx - 21, by - 18, 42, 1, '#fff27a'); R(x, cx - 22, by - 17, 44, 1, '#ffe048');
-  for (let i = 0; i < 22; i++) { R(x, cx - 22 + i * 2, by - 13, 2, 1, i % 2 ? '#181818' : '#f8f8f8'); R(x, cx - 22 + i * 2, by - 12, 2, 1, i % 2 ? '#f8f8f8' : '#181818'); }
-  R(x, cx - 22, by - 9, 44, 2, '#c89a10');
-  for (const lx of [cx - 21, cx + 17]) { R(x, lx, by - 16, 4, 3, '#e02a2a'); P(x, lx + 1, by - 16, '#ff9a8a'); }
-  R(x, cx - 5, by - 16, 10, 3, '#f4f4ee'); for (let i = 0; i < 4; i++) P(x, cx - 3 + i * 2, by - 15, '#3a3a6a');
-  R(x, cx - 24, by - 7, 48, 3, '#c4c8d0'); R(x, cx - 24, by - 7, 48, 1, '#f4f6fa'); R(x, cx - 24, by - 5, 48, 1, '#8a8e98');
-  // däckrök när den sladdar
-  if (d > 0.25) for (let k = 0; k < 7; k++) {
-    const a = mod(t * 2.4 + k / 7, 1), r = Math.round(2 + a * 6), fx = cx + (k % 2 ? 18 : -20) + (k % 2 ? 1 : -1) * a * 10 + a * 8, fy = by - 3 - a * 10;
-    disc(x, Math.round(fx), Math.round(fy), r, `rgba(236,236,242,${(0.75 * (1 - a) * d).toFixed(2)})`);
-  }
-}
-function galenTaxi(x, t) {
-  const { W, H, VPY, KRON, F, KAM, VAG, FASAD, L } = GT;
-  const fas = mod(t, 8), kam = mod(t * 6, L), zK = (KAM * F) / (KRON - VPY);
-  const d = mjuk(Math.sin(klamp((fas - 1.2) / 3.8) * Math.PI) * 1.6);   // hur mycket taxin sladdar (0..1)
-  const vpx = 86 - d * 6;
-  x.drawImage(fast('c-galentaxi', W, H, gtBak), 0, 0);
-  // glitter på bukten och en mås
-  for (let i = 0; i < 14; i++) { const gx = mod(i * 23 + Math.floor(fas * 3) * 7, W), gy = 53 + (i * 5) % 7; if ((i + Math.floor(fas * 4)) % 3 === 0) R(x, gx, gy, 2, 1, '#cfe6ff'); }
-  const mx = mod(fas * 25, 200) - 20, my = 30 + Math.sin(fas * 2) * 2, vinge = Math.floor(fas * 6) % 2;
-  P(x, mx, my, '#ffffff'); P(x, mx - 1, my - vinge, '#ffffff'); P(x, mx + 1, my - vinge, '#ffffff'); P(x, mx - 2, my - 1 + vinge, '#ffffff'); P(x, mx + 2, my - 1 + vinge, '#ffffff');
-  // gatan i perspektiv: trottoar, kantsten, asfalt, kabelbanans spår och dubbla gula linjer (taxin kör i högra filen)
-  const kx = 1.9, sx = (X, s) => vpx + (X - kx) * s;
-  for (let y = KRON; y < H; y++) {
-    const z = (KAM * F) / (y + 0.5 - VPY), zw = z + kam, s = F / z;
-    R(x, sx(-FASAD, s), y, FASAD * 2 * s, 1, mod(zw, 1.8) < 0.16 ? '#a8a49a' : '#c6c2b8');
-    R(x, sx(-VAG - 0.35, s), y, (VAG + 0.35) * 2 * s, 1, mod(zw, 6) < 1.4 ? '#e05040' : '#e4e0d6');
-    R(x, sx(-VAG, s), y, VAG * 2 * s, 1, Math.floor(zw / 3) % 2 ? '#56565f' : '#5e5e68');
-    const b = Math.max(1, 0.1 * s);
-    for (const rx of [-2.1, -1.35, 1.35, 2.1]) R(x, sx(rx, s) - b / 2, y, b, 1, '#3c3c44');
-    for (const cx of [-0.26, 0.14]) R(x, sx(cx, s), y, b, 1, '#f2ca22');
-  }
-  R(x, sx(-VAG, F / zK), KRON, (2 * VAG * F) / zK, 1, '#7c7c86');
-  // husfasaderna längs båda trottoarerna, kolumn för kolumn
-  for (const s of [-1, 1]) {
-    const hus = GT_HUS[s < 0 ? 0 : 1], avst = FASAD - s * kx;
-    for (let xi = 0; xi < W; xi++) {
-      const dx = (xi + 0.5 - vpx) * s; if (dx <= 0) continue;
-      const z = (avst * F) / dx; if (z > zK || z < 0.8) continue;
-      const lok = mod(z + kam + (s > 0 ? 17 : 0), L), h = hus.find((q) => lok >= q.z && lok < q.z + q.l) || hus[hus.length - 1], i = lok - h.z;
-      const sk = F / z, bot = VPY + KAM * sk, top = VPY - (h.h - KAM) * sk, [ljus, mork] = h.f;
-      if (i < 0.14 || z > zK - 0.12) { R(x, xi, top, 1, bot - top, mork); continue; }   // hörnet mellan två hus
-      R(x, xi, top, 1, bot - top, ljus);
-      R(x, xi, top, 1, Math.max(1, 0.5 * sk), '#fbf8ee'); R(x, xi, top + 0.5 * sk, 1, Math.max(1, 0.14 * sk), mork);   // takgesimsen
-      R(x, xi, VPY - (2.7 - KAM) * sk, 1, Math.max(1, 0.12 * sk), '#fbf8ee');                                           // list över bottenvåningen
-      // bottenvåningen: garageport och entrédörr
-      if (i > 0.5 && i < 2.4) { const a = VPY - (2.2 - KAM) * sk; R(x, xi, a, 1, bot - a, mod(i, 0.4) < 0.06 ? '#6a5c4c' : '#8a7a68'); }
-      else if (i > h.l - 1.3 && i < h.l - 0.5) { const a = VPY - (2.3 - KAM) * sk; R(x, xi, a, 1, bot - a, '#5a3424'); }
-      // fönstren på våningarna ovanför
-      const fon = mod(i - 0.55, 1.45);
-      if (i > 0.5 && i < h.l - 0.45 && fon < 0.85) for (const [y1, y2] of [[3.1, 4.7], [5.3, 6.8]]) {
-        if (y2 > h.h - 0.7) continue;
-        const a = VPY - (y2 - KAM) * sk, b = VPY - (y1 - KAM) * sk;
-        R(x, xi, a, 1, b - a, fon < 0.14 || fon > 0.72 ? '#fbf8ee' : '#34507e');
-        if (fon > 0.2 && fon < 0.4) R(x, xi, a + 1, 1, Math.max(1, (b - a) * 0.35), '#86b0e4');
-        P(x, xi, a, '#fbf8ee');
-      }
-    }
-  }
-  // gatlyktor, träd och kunden – längst bort först
-  const ting = [];
-  for (const s of [-1, 1]) for (let k = 0; k < 6; k++) { const z = mod(k * 8 + (s > 0 ? 4 : 0) + 2 - kam, L); if (z > 1.3 && z < zK - 0.2) ting.push({ s, z, typ: k % 2 ? 'trad' : 'lykta' }); }
-  const kz = mod(40 - kam, L); if (kz > 2.6 && kz < zK - 0.3) ting.push({ s: 1, z: kz, typ: 'kund' });
+  for (let i = 0; i < 16; i++) { const z = mod(i * 7.3 - kam, 24) + 3, X = px(-8 - mod(i * 3.7, 14), z), l = Math.min(12, 30 / z); if (X > -l) R(x, X, py(0, z), l, 1, i % 3 ? '#78c4e4' : '#c8f0f4'); }
+  // sakerna längs vägen, längst bort först
+  const ting = [], lagg = (z0, o) => { for (let z = mod(z0 - kam, L) - (o.l || 0); z < 62; z += L) if (z > (o.l ? 1 - o.l : 1.4)) ting.push({ ...o, z }); };
+  TT_HUS.forEach(([z, l, f]) => lagg(z + l, { typ: 0, l, f })); for (let i = 0; i < 6; i++) { lagg(i * 8 + 1, { typ: 1, i }); lagg(i * 8 + 5, { typ: 2 }); } lagg(8, { typ: 3 }); lagg(20, { typ: 4 }); lagg(44, { typ: 4 });
   ting.sort((a, b) => b.z - a.z);
   for (const o of ting) {
-    const sk = F / o.z, gy = VPY + KAM * sk;
-    if (o.typ === 'lykta') {
-      const gx = sx(o.s * 5.6, sk), top = VPY - (4.4 - KAM) * sk, b = Math.max(1, 0.14 * sk);
-      R(x, gx - b / 2, top, b, gy - top, '#2c3a34'); R(x, gx - 0.4 * sk, top, 0.8 * sk + 1, Math.max(1, 0.2 * sk), '#2c3a34'); R(x, gx - 0.2 * sk, top + 0.2 * sk, 0.4 * sk + 1, Math.max(1, 0.25 * sk), '#f8f0c0');
-    } else if (o.typ === 'trad' && o.z > 3) {
-      const gx = sx(o.s * 5.4, sk), b = Math.max(1, 0.18 * sk);
-      R(x, gx - b / 2, VPY - (2.4 - KAM) * sk, b, gy - VPY + (2.4 - KAM) * sk, '#6a4a2a');
-      const r = Math.max(2, Math.round(1.1 * sk)), ty = Math.round(VPY - (3.3 - KAM) * sk);
-      disc(x, Math.round(gx), ty, r, '#3a7e36'); disc(x, Math.round(gx - r * 0.3), ty - Math.round(r * 0.3), Math.max(1, Math.round(r * 0.6)), '#58a04a');
-    } else if (o.typ === 'kund') {
-      // kunden vinkar på trottoaren med sitt gröna $ ovanför huvudet
-      const u = sk, gx = sx(4.9, u), vink = Math.sin(t * 9);
-      ellips(x, Math.round(gx), Math.round(gy), Math.max(2, Math.round(0.4 * u)), 1, 'rgba(0,0,0,0.3)');
-      R(x, gx - 0.22 * u, gy - 0.85 * u, Math.max(1, 0.18 * u), 0.85 * u, '#2a3a6a'); R(x, gx + 0.04 * u, gy - 0.85 * u, Math.max(1, 0.18 * u), 0.85 * u, '#2a3a6a');
-      R(x, gx - 0.27 * u, gy - 1.45 * u, Math.max(2, 0.54 * u), 0.62 * u, '#f07a2a');
-      const hr = Math.max(1, Math.round(0.14 * u)), hy = Math.round(gy - 1.6 * u);
-      disc(x, Math.round(gx), hy, hr, '#f0c090'); R(x, gx - hr, hy - hr, hr * 2 + 1, Math.max(1, hr * 0.6), '#4a2a18');
-      streck(x, gx - 0.25 * u, gy - 1.4 * u, gx - 0.45 * u, gy - 1.95 * u, '#f0c090', Math.max(1, 0.12 * u));
-      streck(x, gx + 0.25 * u, gy - 1.4 * u, gx + 0.35 * u + vink * 0.2 * u, gy - 1.98 * u, '#f0c090', Math.max(1, 0.12 * u));
-      const k = o.z < 6 ? 2 : 1, studs = Math.round(Math.sin(t * 5) * 1.5);
-      dollarK(x, Math.round(gx - 2.5 * k), Math.round(hy - hr - 4 - 7 * k + studs), '#3cf03c', '#0a5a0a', k);
-    }
+    const z = Math.max(o.z, 1.05), s = F / z;
+    if (o.typ === 0) {
+      const r = ramp(o.f), z2 = o.z + o.l, A = 7, B = 11.6, h = 3, n = 5, q = (X, Y, zz) => [px(X, zz), py(Y, zz)], T5 = '#6a4860', M = (A + B) / 2;
+      poly(x, [q(A, 0, z), q(A, h, z), q(A, h, z2), q(A, 0, z2)], r.hi);
+      poly(x, [q(A, 0, z), q(A, h, z), q(M, n, z), q(B, h, z), q(B, 0, z)], r.base); 
+      if (o.z < 36) for (let k = 0; k < 2; k++) { const za = o.z + o.l * (0.16 + k * 0.42), zb = za + o.l * 0.26; if (za < 1.05) continue; poly(x, [q(A, 2.4, za), q(A, 2.4, zb), q(A, 1, zb), q(A, 1, za)], '#fff8ec'); poly(x, [q(A, 2.2, za + 0.2), q(A, 2.2, zb - 0.2), q(A, 1.2, zb - 0.2), q(A, 1.2, za + 0.2)], '#4a6c98'); }
+      if (o.z > 1.05 && o.z < 36) { for (const X of [8.1, 9.9]) { const [a, b] = q(X, 2.4, z); R(x, a - 0.12 * s, b - 0.12 * s, 0.94 * s, 1.24 * s, '#fff8ec'); R(x, a, b, 0.7 * s, s, '#4a6c98'); R(x, a, b, 0.7 * s, 0.3 * s, '#8cc0dc'); } R(x, ...q(A, h, z), 0.2 * s, h * s, '#fff8ec'); R(x, px(A, z), py(0.35, z), 4.6 * s, 0.35 * s, r.dk); }
+      poly(x, [q(A - 0.4, h - 0.2, z), q(M, n + 0.2, z), q(M, n + 0.2, z2), q(A - 0.4, h - 0.2, z2)], T5);
+      if (o.z > 36) continue;
+      poly(x, [q(A - 0.4, h - 0.2, z), q(A - 0.1, h + 0.12, z), q(A - 0.1, h + 0.12, z2), q(A - 0.4, h - 0.2, z2)], '#fff8ec');
+      poly(x, [q(M, n + 0.25, z), q(B + 0.4, h - 0.2, z), q(B + 0.4, h - 0.55, z), q(M, n - 0.15, z)], '#fff8ec'); poly(x, [q(M, n + 0.25, z), q(A - 0.4, h - 0.2, z), q(A - 0.4, h - 0.55, z), q(M, n - 0.15, z)], '#fff8ec');
+    } else if (o.typ === 1) { if (z > 2.6) { const r = Math.min(26, Math.max(2, Math.round(1.15 * s))), c = ttTrad(r); x.drawImage(c, Math.round(px(o.i % 2 ? 13 : 6.2, z) - c.width / 2), Math.round(py(0, z) - c.height + 1)); } }
+    else if (o.typ === 2) { const X = px(-6, z), g = py(0, z), b = Math.max(1, Math.round(0.13 * s)), top = py(3.4, z); R(x, X, top, b, g - top, '#4a4468'); if (b > 1) R(x, X, top, 1, g - top, '#7c78a0'); R(x, X - 0.25 * s, top - 0.45 * s, Math.max(2, 0.6 * s), Math.max(2, 0.5 * s), '#fff0a0'); R(x, X - 0.35 * s, top - 0.6 * s, Math.max(2, 0.8 * s), Math.max(1, 0.18 * s), '#4a4468'); }
+    else if (o.typ === 3) { if (z > 2.2) { const c = ttFlamingo(Math.min(30, Math.max(3, Math.round(s))), Math.floor(t * 5) % 2), X = Math.round(px(5.3, z) - c.width / 2), Y = Math.round(py(0, z) - c.height + 2); x.drawImage(c, X, Y); const g = Y - 5 + Math.round(vag(fas, 8, 10)); poly(x, [[X + c.width / 2 - 4, g - 5], [X + c.width / 2 + 4, g - 5], [X + c.width / 2, g + 1]], '#ffd83c'); } }
+    else { // en segelbåt som guppar
+      const X = px(-13, z), g = py(0, z) + vag(fas, 8, 4, o.z > 20 ? 1 : 0) * 0.08 * s; poly(x, [[X - 1.6 * s, g - 0.7 * s], [X + 1.6 * s, g - 0.7 * s], [X + 1.1 * s, g], [X - 1.2 * s, g]], '#c8483c'); R(x, X - 1.6 * s, g - 0.7 * s, 3.2 * s, Math.max(1, 0.18 * s), '#fff8ec');
+      R(x, X, g - 4.4 * s, Math.max(1, 0.12 * s), 3.7 * s, '#7a5040'); poly(x, [[X + 0.2 * s, g - 4.2 * s], [X + 1.7 * s, g - s], [X + 0.2 * s, g - s]], '#fff8ec'); poly(x, [[X - 0.15 * s, g - 3.8 * s], [X - 1.3 * s, g - s], [X - 0.15 * s, g - s]], '#f0b850'); }
   }
-  // sladdspåren och taxin
-  const cx = Math.round(80 + d * 4), by = 106;
-  if (d > 0.2) for (const hx of [cx - 19, cx + 19]) for (let y = by; y < H; y++) P(x, hx + Math.round((y - by) * d * 0.6), y, 'rgba(20,20,24,0.55)');
-  gtTaxi(x, cx, by, d, t);
-  // HUD: den gröna pilen, tiden, pengarna och kombotexten
-  const a = -0.25 - d * 0.5 + Math.sin(t * 1.6) * 0.12;
-  const PIL = [[0, 12], [9, 2], [4, 2], [4, -9], [-4, -9], [-4, 2], [-9, 2]];
-  const pr = (dy) => PIL.map(([px, py]) => [82 + (px * Math.cos(a) - py * Math.sin(a)) * 1.5, 20 + dy - (px * Math.sin(a) + py * Math.cos(a)) * 0.72]);
-  for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 4]]) poly(x, pr(oy).map(([px, py]) => [px + ox, py]), '#0a2a0a');
-  for (let k = 3; k > 0; k--) poly(x, pr(k), '#1a8a1a');
-  poly(x, pr(0), '#34e034'); poly(x, pr(0).slice(0, 3).concat([[82, 20]]), '#7af87a');
-  const tid = String(45 - Math.floor(fas));
-  TK(x, tid, 5, 5, '#ffe838', '#7a2400', BIG, 2);
-  dollarK(x, W - 52, 5, '#5cff5c', '#0a4a0a'); TK(x, '1286.40', W - 44, 5, '#5cff5c', '#0a4a0a', BIG);
-  if (d > 0.55) {
-    const s = $t('GALEN DRIFT!'), w = TW(s, BIG); TK(x, s, 74 - w / 2, 54, '#ffe030', '#b81808', BIG);
-    TK(x, '×' + (1 + (Math.floor(fas * 1.5) % 4)), 74 + w / 2 + 4, 54, '#ffffff', '#b81808', BIG);
-  }
+  // taxin: lutar i kurvan, studsar lite, turbolågorna slår ut ur rören
+  const cx = Math.round(80 - cur * 9), lut = Math.round(cur * 1.4), by = 110 - (Math.floor(t * 9) % 2);
+  ellips(x, cx, 109, 27, 3, 'rgba(38,24,60,0.4)');
+  if (turbo) for (const s of [-1, 1]) { const n = 6 + (Math.floor(t * 16) % 3) * 2, X = cx + s * 9; for (let j = 0; j < n; j++) { const w = 3 - (j / n) * 3; R(x, X - w + 1, by - 3 + j, w * 2, 1, j < 2 ? '#ffffff' : j < n * 0.6 ? '#8cf0ff' : '#4a90f8'); } }
+  x.drawImage(ttTaxi(lut), cx - 27, by - 48);
+  for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { const a = mod(t * 2 + k / 4 + (s > 0 ? 0.13 : 0), 1), r = 1.5 + a * 4; if (Math.abs(cur) > 0.45 || turbo) klot(x, cx + s * (23 + a * 17), 107 - a * 3, r * (1.1 - a * 0.7), r * (0.9 - a * 0.6), '#e0d4d4', false); }
+  // överst: tiden och dricksen
+  skylt(x, String(45 - Math.floor(fas)), 5, 5, '#fff0a0', '#4a2c58', BIG, 2);
+  const kr = '1286', kw = TW(kr, BIG); skylt(x, kr, W - 5 - kw, 5, '#fff8ec', '#4a2c58', BIG); klot(x, W - 11 - kw, 8.5, 4, 4, '#f8c03c'); R(x, W - 12 - kw, 7, 1, 3, '#a86420');
+  if (turbo) skylt(x, '×' + (1 + Math.floor((fas - 3.2) / 0.8)), W - 20, 16, '#8cf0ff', '#2c3878', BIG);
 }
 
 // ---------- 2001 GLORIA ----------
-// Lugn mellanscen: den gröna rustningen med guldvisir står vid sin jeep och ser ut över ringvärlden,
-// ringen reser sig ur horisonten och böjer av upp i himlen. Sköldmätare och rörelsedetektor syns.
-const HA_GUBBE = [
-  '....BBBBBBB....',
-  '...BLHHLGGGB...',
-  '..BLHLGGGGGDB..',
-  '..BGOVVVVWWDB..',
-  '..BGOVVVVVWDB..',
-  '..BDGOOVVVGDB..',
-  '...BDGGGGGDB...',
-  '.BBBBKkkkKBBBB.',
-  'BLHLGBGLGBGLGDB',
-  'BLLGGBHLLBGGDDB',
-  'BGGGDBGLGBDGGDB',
-  '.BDDBKGGGKBDDB.',
-  '.BGGBKDGDKBGDB.',
-  '.BGDBKKDKKBGDB.',
-  '.BkKBGGGGGBKkB.',
-  '.BKKBDBBBDBKKB.',
-  '..BB.BGB.BGB.B.',
-  '.....BGB.BGB...',
-  '....BLGB.BGDB..',
-  '....BHGB.BGDB..',
-  '....BGDB.BGDB..',
-  '....BKKB.BKKB..',
-  '....BKkB.BkKB..',
-  '...BDGGB.BGGDB.',
-  '...BGGDB.BDGGB.',
-  '...BBBBB.BBBBB.',
-];
-const HA_PAL = { B: '#141a0c', D: '#38461e', G: '#55692b', L: '#738842', H: '#97ad5c', K: '#26282a', k: '#4a4c50', V: '#eca42a', W: '#fff2aa', O: '#a8600e' };
-const HA_BANSHEE = ['.....MMM.....', '.PPPLLLLLPPP.', 'PPLLLLLLLLLPP', '.PP..DDD..PP.', '......D......'];
-const HA_BPAL = { P: '#7a3aa6', L: '#b06ad8', D: '#3a1a5a', M: '#e8b8ff' };
-function haBak(y) {
-  const W = 160, H = 90;
-  toning(y, 0, 0, W, 66, ['#2856ba', '#386aca', '#5486da', '#7ca4e6', '#a6c2f0', '#cedff6']);
-  // ringen: ett band som reser sig ur horisonten till höger och böjer av upp ur bilden
-  const CX = -36, CY = 134, RX = 182, RY = 164;
-  for (let a = -0.06; a > -1.3; a -= 0.0012) {
-    const px = CX + RX * Math.cos(a), py = CY + RY * Math.sin(a);
-    if (py < -6) break;
-    const nx = Math.cos(a) / RX, ny = Math.sin(a) / RY, nl = Math.hypot(nx, ny), ux = nx / nl, uy = ny / nl;
-    const th = 4 + 10 * klamp(py / 64);
-    for (let k = 0; k <= th; k += 0.5) {
-      // kanterna är ringens metallväggar, mellan dem syns land, hav och moln på insidan
-      const f = k < 1.2 ? '#56648e' : k > th - 1.2 ? '#7a88b4' : ['#bcd0ec', '#8eaedc', '#9cc0a4', '#dce6f4', '#7ea2d0', '#b4cc9c'][Math.floor(hash(Math.floor(a * 60), Math.floor((k / th) * 4)) * 6)];
-      P(y, px + ux * k, py + uy * k, f);
-    }
+// En rymdutforskare i vit och orange dräkt skuttar fram i låg tyngdkraft över en lila måne. En liten svävande robot
+// lyser upp kristallerna, och landaren står parkerad under den stora randiga planeten.
+const GL = { W: 160, H: 90, L: 320, P: 8 };
+const glMark = (i) => 71 + Math.sin((i / 320) * PI2 * 2) * 2.5 + Math.sin((i / 320) * PI2 * 5 + 1) * 1.2;
+function glHimmel(y) {
+  toning(y, 0, 0, 160, 74, ['#171238', '#241a54', '#40286e', '#743a80', '#bc5c86', '#f09a80']);
+  for (let i = 0; i < 46; i++) { const a = Math.floor(hash(i, 1) * 160), b = Math.floor(hash(i, 2) * 38); P(y, a, b, i % 5 ? '#a89cd0' : '#fff8ec'); if (i % 11 === 0) stjarna(y, a, b, '#c8d8ff'); }
+  // planeten: ränder som böjer sig, ljus uppifrån vänster
+  const band = ['#f0b478', '#e08c64', '#f4cc94', '#c86c60', '#eca870', '#d87c60', '#f0c088'], cx = 118, cy = 27, r = 25;
+  for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
+    if (i * i + j * j > r * r) continue;
+    const v = j / r, u = i / r, k = ramp(band[Math.floor(mod((v + 1) * 5.5 + u * u * 1.1 + Math.sin(u * 5 + j / 3) * 0.12, 7))]), d = -(u * 0.62 + v * 0.62) + Math.sqrt(1 - Math.min(1, u * u + v * v)) * 0.45;
+    P(y, cx + i, cy + j, d > 0.8 ? k.hi : d > 0.12 ? k.base : d > -0.22 ? k.lo : d > -0.5 ? k.dk : '#4c2a60');
   }
-  // lila berg långt bort
-  for (let i = 0; i < W; i++) {
-    const h = Math.round(53 + Math.sin(i / 19) * 5 + Math.sin(i / 7 + 1.3) * 2.5 + Math.sin(i / 3.1) * 0.8);
-    R(y, i, h, 1, 72 - h, '#7262a6'); P(y, i, h, '#a094cc'); if (hash(i, 7) > 0.6) R(y, i, h + 1, 1, 2 + Math.floor(hash(i, 8) * 4), '#8676b8');
-  }
-  // Forerunner-bygget på berget: grå kil med blå ljuslinjer
-  poly(y, [[22, 52], [30, 38], [33, 38], [41, 52]], '#a0a6b6'); poly(y, [[31, 38], [33, 38], [41, 52], [35, 52]], '#7c8294');
-  R(y, 31, 30, 1, 9, '#a0a6b6'); R(y, 27, 46, 10, 1, '#60d8ff'); R(y, 29, 42, 6, 1, '#60d8ff'); P(y, 31, 30, '#90f0ff');
-  // klippan till höger (vattenfallet rinner där) och kullen till vänster
-  for (let i = 116; i < W; i++) {
-    const top = Math.round(48 + Math.sin(i / 9) * 2 + Math.max(0, 126 - i) * 2.2);
-    for (let j = top; j < 72; j++) P(y, i, j, (j - top + Math.floor(i / 5)) % 6 === 0 ? '#5a5c64' : hash(i, j) < 0.3 ? '#787a82' : '#8a8c92');
-    R(y, i, top, 1, 2 + (i % 3 ? 1 : 0), '#4c8a34'); P(y, i, top, '#6aa848');
-  }
-  for (let i = 0; i < 64; i++) { const top = Math.round(60 + Math.pow((i - 26) / 26, 2) * 6); R(y, i, top, 1, 72 - top, '#4a8030'); P(y, i, top, '#66a242'); }
-  // gräsmarken och grusvägen
-  for (let j = 66; j < H; j++) for (let i = 0; i < W; i++) { const v = hash(i, j); P(y, i, j, v < 0.14 ? '#3e7a26' : v > 0.86 ? '#64aa3e' : '#4c8e30'); }
-  for (let j = 76; j < 86; j++) for (let i = 14; i < 116; i++) { if (Math.abs(j - 80 - (i - 62) * 0.06) > 4 + Math.sin(i / 6)) continue; P(y, i, j, hash(i, j) < 0.3 ? '#8a7a50' : '#a08e60'); }
-  for (const [bx, by, r] of [[128, 82, 4], [150, 77, 3], [118, 88, 2]]) { disc(y, bx, by, r, '#7a7c82'); disc(y, bx - 1, by - 1, Math.max(1, r - 2), '#9a9ca2'); }
-  // jeepen (Warthog) från sidan, nosen åt höger – utan kanon
-  y.save(); y.translate(16, 0);
-  ellips(y, 38, 81, 31, 2, 'rgba(0,0,0,0.3)');
-  for (const hx of [20, 55]) { disc(y, hx, 73, 8, '#18181a'); for (let k = 0; k < 12; k++) { const v = (k / 12) * Math.PI * 2; P(y, hx + Math.cos(v) * 8, 73 + Math.sin(v) * 8, '#2e2e30'); } disc(y, hx, 73, 4, '#5a5c52'); disc(y, hx, 73, 2, '#8a8c80'); P(y, hx, 73, '#3a3a34'); }
-  poly(y, [[7, 67], [7, 57], [29, 57], [32, 61], [43, 61], [46, 56], [58, 57], [67, 61], [69, 66], [66, 68], [7, 68]], '#6a7838');
-  poly(y, [[46, 56], [58, 57], [67, 61], [66, 62], [57, 59], [46, 58]], '#8a9a54');
-  for (const hx of [20, 55]) for (let k = 0; k <= 16; k++) { const v = Math.PI + (k / 16) * Math.PI; P(y, hx + Math.cos(v) * 10, 73 + Math.sin(v) * 10, '#3e4a22'); }
-  R(y, 9, 66, 56, 2, '#3e4824'); R(y, 7, 57, 22, 1, '#8a9a54'); R(y, 66, 62, 4, 5, '#2e3220'); for (let k = 0; k < 3; k++) R(y, 66 + k * 1.5, 62, 1, 5, '#4a5034');
-  R(y, 66, 60, 2, 2, '#fff4c0'); P(y, 68, 63, '#fff4c0');
-  for (const [sx, sy] of [[12, 60], [22, 63], [50, 60], [36, 65]]) R(y, sx, sy, 4, 2, '#55622c');
-  R(y, 33, 53, 4, 8, '#34342a'); R(y, 38, 54, 4, 7, '#34342a');
-  streck(y, 29, 57, 30, 47, '#3a3c36', 2); streck(y, 30, 47, 41, 47, '#3a3c36', 2); streck(y, 41, 47, 43, 57, '#3a3c36', 2); streck(y, 46, 56, 48, 50, '#6a6c64');
-  R(y, 10, 55, 16, 2, '#566228'); R(y, 15, 52, 3, 4, '#3a3c36');
-  y.restore();
+  ellips(y, 110, 33, 5, 2, '#f8dcac'); ellips(y, 110, 33, 3, 1, '#c86c60');
+  klot(y, 62, 15, 6, 6, '#7cb0c8'); R(y, 59, 13, 2, 1, '#4c7ca0'); R(y, 63, 17, 3, 2, '#4c7ca0'); klot(y, 82.5, 9.5, 3.6, 3.6, '#e0a8b8');
 }
-function haloo(x, t) {
-  const W = 160, H = 90, fas = mod(t, 7);
-  x.drawImage(fast('c-haloo', W, H, haBak), 0, 0);
-  // moln som glider och en Banshee som flyger förbi högt upp
-  for (const [cx0, cy, w] of [[30, 14, 30], [110, 24, 22], [70, 6, 18]]) { const cx = mod(cx0 + fas * 6, W + 60) - 30; R(x, cx, cy, w, 2, 'rgba(255,255,255,0.75)'); R(x, cx + 5, cy - 1, w - 12, 1, 'rgba(255,255,255,0.6)'); }
-  const bx = Math.round(W + 20 - mod(fas * 30, 210)), bY = 20 + Math.round(Math.sin(fas * 2) * 2);
-  spr(x, HA_BANSHEE, bx, bY, HA_BPAL); P(x, bx + 13, bY + 2, Math.floor(t * 10) % 2 ? '#ff9aff' : '#c060ff');
-  // vattenfallet från klippan
-  for (let j = 50; j < 72; j++) for (let i = 141; i < 146; i++) P(x, i, j, ['#eaf6ff', '#b8dcf4', '#d0e8fc', '#9cc8ec'][mod(j - Math.floor(t * 24) + i, 4)]);
-  for (let k = 0; k < 6; k++) P(x, 139 + ((k * 3 + Math.floor(t * 8)) % 9), 71 + (k % 2), '#ffffff');
-  // gräset gungar
-  for (let i = 0; i < 22; i++) { const gx = 4 + ((i * 37) % 152), gy = 70 + ((i * 13) % 18), v = Math.round(Math.sin(t * 2 + i) * 1); if (gx > 20 && gx < 118 && gy > 72 && gy < 86) continue; P(x, gx + v, gy - 2, '#76bc48'); P(x, gx, gy - 1, '#5ea43a'); P(x, gx + 2 + v, gy - 2, '#76bc48'); P(x, gx + 2, gy - 1, '#5ea43a'); }
-  // antennen på jeepen
-  streck(x, 25, 55, 24 + Math.sin(t * 3) * 1.5, 43, '#2a2c26');
-  // rustningen: står lugnt vid jeepen och andas
-  const gx = 98, gy = 84, andas = Math.floor(t * 1.2) % 2;
-  ellips(x, gx + 7, gy, 9, 1, 'rgba(0,0,0,0.35)');
-  spr(x, HA_GUBBE.slice(0, 16), gx, gy - 26 + andas, HA_PAL); spr(x, HA_GUBBE.slice(16), gx, gy - 10, HA_PAL);
-  // visirets glans vandrar när huvudet vrids
-  const glans = Math.floor(mod(t * 0.7, 3)); P(x, gx + 8 + glans, gy - 23 + andas, '#ffffff');
-  // HUD: sköldmätaren laddas upp, livsrutor, rörelsedetektorn och kontrollpunkten
-  const sk = 0.3 + 0.7 * klamp((fas - 0.8) / 3.2), full = sk >= 1 && Math.floor(t * 8) % 2;
-  R(x, 102, 4, 54, 7, 'rgba(10,30,70,0.45)'); R(x, 102, 4, 54, 1, '#7ad4ff'); R(x, 102, 10, 54, 1, '#7ad4ff'); R(x, 102, 4, 1, 7, '#7ad4ff'); R(x, 155, 4, 1, 7, '#7ad4ff');
-  for (let i = 0; i < 25; i++) if (i / 25 < sk) R(x, 104 + i * 2, 6, 1, 3, full ? '#d8f6ff' : '#48c0f8');
-  for (let i = 0; i < 8; i++) R(x, 120 + i * 4.5, 13, 3, 2, '#5ad8ff');
-  const MX = 15, MY = 75;
-  disc(x, MX, MY, 12, 'rgba(14,34,80,0.55)'); ring(x, MX, MY, 11.5, 12.5, '#5ab8f0'); R(x, MX - 11, MY, 23, 1, 'rgba(90,184,240,0.5)'); R(x, MX, MY - 11, 1, 23, 'rgba(90,184,240,0.5)');
-  const pr = mod(t, 1.6) / 1.6 * 12; ring(x, MX, MY, pr - 0.6, pr + 0.4, `rgba(140,220,255,${(0.8 * (1 - pr / 12)).toFixed(2)})`);
-  R(x, MX - 1, MY - 1, 3, 3, '#ffe040'); R(x, MX + 5, MY - 4, 2, 2, '#ffe040');
-  if (fas > 4 && fas < 6.6) { const s = $t('KONTROLLPUNKT... KLAR'), w = TW(s); R(x, 4, 40, w + 6, 9, 'rgba(8,20,48,0.6)'); T(x, s, 7, 42, '#9ae2ff'); }
+function glFjarran(y) {
+  // klippnålar och valv i diset
+  const W = 160, f = (i) => 58 + Math.sin((i / W) * PI2 * 3) * 3 + Math.sin((i / W) * PI2 * 7) * 1.5;
+  for (const [a, b, h] of [[16, 7, 26], [28, 5, 16], [68, 9, 22], [112, 6, 30], [122, 5, 19], [146, 8, 14]]) for (let j = 0; j < h + 8; j++) { const w = Math.min(b, 1.5 + (j / h) * b * 0.8 + Math.sin(j / 2.6 + a) * 0.8), Y = 62 - h + j; R(y, a - w, Y, w * 2, 1, '#6a3c80'); R(y, a - w, Y, Math.max(1, w * 0.5), 1, '#a05c90'); R(y, a + w * 0.5, Y, Math.max(1, w * 0.5), 1, '#54306e'); }
+  for (let k = 0; k <= 30; k++) { const v = Math.PI + (k / 30) * Math.PI; R(y, 90 + Math.cos(v) * 11, 60 + Math.sin(v) * 13, 4, 3, k < 14 ? '#a05c90' : '#6a3c80'); }
+  mark(y, W, 90, f, [[0, '#a8648e'], [1, '#6a3c80'], [6, '#54306e']]);
+}
+function glMitt(y) {
+  // svampträd med lysande hattar
+  const W = 240; mark(y, W, 90, (i) => 65 + Math.sin((i / W) * PI2 * 2 + 1) * 3 + Math.sin((i / W) * PI2 * 6) * 1, [[0, '#7c4c98'], [1, '#4a2c70'], [5, '#3a2260']]);
+  for (const [a, h, r, f] of [[24, 30, 11, '#38a8a8'], [44, 17, 7, '#4cc0a8'], [104, 24, 9, '#c85c9c'], [150, 34, 12, '#38a8a8'], [168, 20, 8, '#4cc0a8'], [214, 15, 7, '#c85c9c']]) {
+    const top = 66 - h, r5 = ramp(f); for (let j = 0; j < h + 2; j++) { const s = Math.round(Math.sin(j / 9 + a) * 1.4); R(y, a - 1 + s, top + j, 3, 1, '#6c5490'); P(y, a - 1 + s, top + j, '#a48cb8'); }
+    for (let j = 0; j < r * 0.7; j++) { const w = r * Math.sqrt(1 - (1 - j / (r * 0.7)) ** 2); R(y, a - w, top - r * 0.5 + j, w * 2 + 1, 1, r5.base); R(y, a - w, top - r * 0.5 + j, w * 0.8, 1, r5.hi); R(y, a + w * 0.5, top - r * 0.5 + j, w * 0.5 + 1, 1, r5.lo); }
+    R(y, a - r + 1, top + r * 0.2, r * 2 - 1, 1, r5.ljus); for (const k of [-0.5, 0, 0.45]) R(y, a + k * r, top - r * 0.22, 2, 1, r5.ljus); for (const k of [-0.6, 0.1, 0.6]) R(y, a + k * r, top + r * 0.2 + 1, 1, 3, r5.lo);
+  }
+}
+const kristall = (y, X, Y, h, b, f, lut = 0) => { const r = ramp(f); poly(y, [[X - b, Y], [X - b + lut, Y - h * 0.75], [X + lut, Y - h], [X, Y]], r.hi); poly(y, [[X, Y], [X + lut, Y - h], [X + b + lut, Y - h * 0.7], [X + b, Y]], r.lo); streck(y, X - b * 0.4 + lut * 0.6, Y - h * 0.6, X - b * 0.4, Y - 2, r.ljus); };
+function glNara(y) {
+  const W = 320;
+  y.drawImage(figur('gl-landare', 66, 58, (z) => {
+    // landaren: rund kapsel på tre ben med stege och gyllene folie
+    const vit = ramp('#e8e0e4'); streck(z, 16, 40, 6, 54, '#a89cb4', 2); streck(z, 50, 40, 60, 54, '#6c5c84', 2); streck(z, 33, 42, 33, 54, '#8a7c9c', 2); for (const a of [2, 29, 56]) R(z, a, 54, 9, 2, '#c4b8c8');
+    for (let j = 0; j < 27; j++) { const w = j < 8 ? 9 + Math.sqrt(1 - (1 - j / 8) ** 2) * 9 : 18 + (j - 8) * 0.2; R(z, 33 - w, 8 + j, w * 2, 1, vit.base); R(z, 33 - w * 0.8, 8 + j, w * 0.6, 1, vit.ljus); R(z, 33 + w * 0.35, 8 + j, w * 0.65, 1, vit.lo); R(z, 33 + w * 0.8, 8 + j, w * 0.2, 1, vit.dk); }
+    R(z, 13, 20, 40, 3, '#f08440'); R(z, 13, 20, 14, 3, '#fcac60'); R(z, 42, 20, 11, 3, '#b8503c');
+    R(z, 12, 35, 42, 7, '#e0a43c'); for (let i = 0; i < 42; i += 6) { R(z, 12 + i, 35, 3, 7, i < 20 ? '#fcd878' : '#c08030'); } R(z, 12, 41, 42, 1, '#805038');
+    klot(z, 24.5, 15, 4.5, 4.5, '#48c8d8'); klot(z, 41, 15, 3.5, 3.5, '#48c8d8'); R(z, 28, 25, 10, 11, '#6c5c84'); R(z, 29, 26, 8, 10, '#ffe098'); R(z, 34, 26, 3, 10, '#f4b868'); for (let j = 38; j < 55; j += 3) R(z, 29, j, 8, 1, '#fff8ec');
+    streck(z, 44, 9, 49, 2, '#a89cb4'); klot(z, 50, 2.5, 2, 2, '#f05848');
+  }), 226, 17);
+  mark(y, W, 90, glMark, [[0, '#d890a8'], [1, '#a86098'], [3, '#824884'], [8, '#643870'], [14, '#4c2a60']]);
+  for (const [a, b, w] of [[20, 80, 7], [92, 83, 10], [150, 79, 5], [204, 84, 9], [262, 81, 8], [306, 85, 5]]) { ellips(y, a, b, w, 2, '#4c2a60'); R(y, a - w + 1, b + 2, w * 2 - 1, 1, '#a86098'); }
+  for (const [a, k] of [[52, '#50d8e0'], [128, '#f078b8'], [190, '#50d8e0'], [300, '#f078b8']]) { const g = Math.round(glMark(a)) + 3; y.drawImage(figur('gl-kr' + a, 26, 24, (z) => { kristall(z, 7, 22, 11, 3, k, -2); kristall(z, 18, 22, 13, 3, k, 2); kristall(z, 12, 22, 20, 4, k, 0); }), a - 12, g - 23); }
+  for (const [a, r] of [[84, 4], [160, 3], [216, 3], [312, 4]]) { const g = glMark(a) + 1; klot(y, a, g, r + 1, r, '#8c5494'); }
+}
+// utforskaren: 0 hukar, 1 skjuter ifrån, 2 svävar, 3 landar
+const glFigur = (n) => figur('gl-fig' + n, 28, 36, (y) => {
+  const V = ramp('#ece4e0'), O = '#f08440', d = n === 0 ? 2 : n === 3 ? 1 : 0, ben = [[[13, 25, 10, 28, 8, 33], [15, 25, 19, 28, 17, 33]], [[12, 25, 9, 28, 5, 32], [15, 25, 18, 28, 16, 33]], [[12, 25, 8, 27, 5, 25], [15, 25, 20, 25, 21, 30]], [[12, 25, 10, 29, 8, 33], [15, 25, 20, 27, 21, 33]]][n];
+  const lem = ([a, b, c, e, f, g], F, sko) => { streck(y, a, b + d, c, e + d * 0.5, F, 4); streck(y, c, e + d * 0.5, f, g, F, 4); R(y, f - 2, g - 1, 6, 3, sko); };
+  lem(ben[0], V.lo, '#b8503c');
+  R(y, 4, 13 + d, 7, 12, '#3c8c9c'); R(y, 4, 13 + d, 3, 11, '#64bcc0'); R(y, 4, 23 + d, 7, 2, '#285c78'); R(y, 5, 11 + d, 4, 2, '#f8c860');
+  streck(y, 17, 17 + d, n === 2 ? 23 : 21, (n === 2 ? 13 : 20) + d, V.lo, 3);
+  klot(y, 13.5, 20 + d, 6, 7, '#ece4e0'); R(y, 9, 20 + d, 10, 2, O); R(y, 9, 20 + d, 3, 2, '#fcb468'); R(y, 14, 16 + d, 3, 3, '#48c8d8');
+  lem(ben[1], V.base, O);
+  streck(y, 12, 17 + d, n === 2 ? 6 : 12, (n === 2 ? 12 : 23) + d, V.hi, 3); R(y, (n === 2 ? 5 : 11), (n === 2 ? 10 : 23) + d, 3, 3, O);
+  // glashjälmen med ansiktet innanför
+  klot(y, 14.5, 9 + d, 8, 8, '#ece4e0'); klot(y, 16, 9.5 + d, 6, 5.8, '#4c6ca4', false); klot(y, 16.5, 10.5 + d, 4, 4, '#c88860', false); R(y, 12, 6 + d, 8, 2, '#3c2440'); R(y, 12, 8 + d, 2, 4, '#3c2440'); R(y, 16, 10 + d, 1, 2, '#2c1c38'); R(y, 19, 10 + d, 1, 2, '#2c1c38'); R(y, 17, 13 + d, 2, 1, '#8c4838'); R(y, 11, 5 + d, 1, 4, '#c8f0fc'); R(y, 12, 4 + d, 3, 1, '#ffffff');
+});
+const glBot = () => figur('gl-bot', 18, 16, (y) => { klot(y, 9, 8, 7, 5.6, '#f0b04c'); R(y, 7, 6, 8, 4, '#2c2450'); R(y, 9, 7, 2, 2, '#8cf8f0'); R(y, 13, 7, 1, 2, '#8cf8f0'); R(y, 3, 12, 3, 2, '#805038'); R(y, 11, 12, 3, 2, '#805038'); R(y, 8, 1, 1, 2, '#c4b8c8'); });
+function gloria(x, t) {
+  const { W, H, L } = GL, fas = mod(t, 8), cam = fas * 40;
+  x.drawImage(fast('gl-himmel', W, 74, glHimmel), 0, 0);
+  for (let i = 0; i < 5; i++) { const a = vag(fas, 8, 3 + i % 3, i * 2); if (a > 0.5) stjarna(x, [12, 38, 74, 92, 150][i], [22, 6, 28, 36, 5][i], '#fff8ec'); }
+  if (fas > 5 && fas < 5.8) { const a = (fas - 5) / 0.8; streck(x, 10 + a * 60, 4 + a * 22, 10 + a * 60 - 10, 4 + a * 22 - 4, '#ffe8d0'); }
+  rulla(x, fast('gl-fjarran', 160, H, glFjarran), fas * 20, W);
+  rulla(x, fast('gl-mitt', 240, H, glMitt), fas * 30, W);
+  rulla(x, fast('gl-nara', L, H, glNara), cam, W);
+  // robotens ljuskägla sveper framför utforskaren
+  const bx = 98 + Math.round(vag(fas, 8, 2) * 5), by = 34 + Math.round(vag(fas, 8, 4) * 2), g = Math.round(glMark(mod(cam + bx, L)));
+  for (let j = by + 14; j < g + 2; j++) { const w = 2 + (j - by - 14) * 0.42; R(x, bx - w, j, w * 2, 1, 'rgba(160,255,240,0.2)'); if (w > 4) R(x, bx - w * 0.5, j, w, 1, 'rgba(200,255,244,0.18)'); }
+  x.drawImage(glBot(), bx - 9, by); R(x, bx - 5, by + 14, 2, 1 + (Math.floor(t * 12) % 2), '#8cf8f0'); R(x, bx + 3, by + 14, 2, 2 - (Math.floor(t * 12) % 2), '#8cf8f0');
+  for (const a of [52, 128, 190, 300]) { const X = mod(a - cam + 20, L) - 20; if (X > W) continue; const n = Math.abs(X - bx) < 14, gy = glMark(a) - 12; for (let k = 0; k < (n ? 5 : 2); k++) { const u = mod(t * 1.5 + k / 5, 1); stjarna(x, Math.round(X - 9 + k * 4.5), Math.round(gy - u * 14), n ? '#ffffff' : '#c8a8e8', u < 0.5 && n ? 1 : 0); } }
+  // skuttet: ett per sekund, 40 punkter långt
+  const h = mod(fas, 1), luft = h > 0.18 && h < 0.86, a = klamp((h - 0.18) / 0.68), hojd = luft ? Math.sin(a * Math.PI) * 15 : 0, gx = 52, gy = Math.round(glMark(mod(cam + gx, L)));
+  ellips(x, gx, gy + 1, 8 - hojd * 0.25, 1, 'rgba(38,20,60,0.5)');
+  x.drawImage(glFigur(!luft ? 0 : a < 0.25 ? 1 : a < 0.8 ? 2 : 3), gx - 14, gy - 34 - Math.round(hojd));
+  if (h > 0.86 || h < 0.25) { const u = mod(h - 0.86, 1) / 0.39; for (let k = -2; k <= 2; k++) if (k) klot(x, gx + k * (4 + u * 4) - u * 8, gy - u * 4, 2.4 - u * 1.6, 2 - u * 1.4, '#d890a8', false); }
+  // syremätaren och kontrollpunkten
+  klot(x, 8, 7.5, 3.6, 3.6, '#48c8d8'); R(x, 14, 5, 42, 5, '#1c1440'); for (let i = 0; i < 10; i++) R(x, 15 + i * 4, 6, 3, 3, i < 8 ? '#64dce0' : '#3c3068'); for (let i = 0; i < 8; i++) P(x, 15 + i * 4, 6, '#d8fcf8');
+  if (fas > 5.4 && fas < 7.6) { const s = $t('KONTROLLPUNKT... KLAR'), w = TW(s); R(x, 3, 13, w + 6, 9, 'rgba(28,20,64,0.75)'); R(x, 3, 13, 1, 9, '#64dce0'); T(x, s, 7, 15, '#c8f8f4'); }
 }
 
 // ---------- 2002 PIPO SOLSKEN ----------
-// Torget i hamnstaden: Pipo med vattenryggsäcken sprutar bort brun kladd så att ett mynt dyker upp.
-const MS_PIPO = [
-  '.....RRRRR......',
-  '....RRRRRRRR....',
-  '...RRRWWWRRRR...',
-  '...RRWRRWRRRRRR.',
-  '...rrrrrrrrrrrrr',
-  '...HHSSSESS.....',
-  '..HSHSSSSESSS...',
-  '..HSHHSSSSHSSS..',
-  '..HHSSSSHHHHH...',
-  '....SSSSSSSS....',
-  '....RRBRRRR.....',
-  '...RRRBRRBRRR...',
-  '..RRRRBBBBRRSS..',
-  '..SSRBYBBYBWWW..',
-  '..SSBBBBBBBWWW..',
-  '...BBBBBBBBBB...',
-  '...BBBB..BBBB...',
-  '...bbb....bbb...',
-  '..KKKK....KKKK..',
-  '.KKKKK....KKKKK.',
-];
-const MS_PAL = { R: '#e0281c', r: '#a8180e', W: '#ffffff', B: '#2c52d8', b: '#1a3290', S: '#fcc490', H: '#5a2c0c', K: '#7a3c14', Y: '#f8d838', E: '#1a1a50' };
-const MS_RYGGSACK = ['....NNN.', '...NNNNN', '..fNNNf.', '.FFFFFFf', 'FFwFFFFf', 'FwwFFFFf', 'FwwFFFFf', 'FFFFFFFf', 'FFfffFFf', 'ffffffff', '.ffffff.', '..f..f..'];
-const MS_FPAL = { N: '#2a4a7a', F: '#e4f2fc', f: '#3a78c8', w: '#9ac8f0' };
-const MS_TORGBO = ['..g.g.g..', '.ggggggg.', 'g.gg.gg.g', '..ppppp..', '.ppPpPpp.', 'ppppNpppp', 'pppppppp.', '.pPPPPPp.', '.ppppppp.', '..pp.pp..', '..dd.dd..'];
-const MS_PPAL = { g: '#3aa840', p: '#4a8ae8', P: '#9ac4ff', N: '#2a5ab0', d: '#2a4a90' };
-function msBak(y) {
-  const W = 160, H = 90;
-  toning(y, 0, 0, W, 44, ['#1a8cf0', '#34a2f6', '#5abaf8', '#8ad2fc', '#bce8fe']);
-  // solen med strålar
-  for (let k = 0; k < 12; k++) { const v = (k / 12) * Math.PI * 2; streck(y, 104 + Math.cos(v) * 8, 11 + Math.sin(v) * 8, 104 + Math.cos(v) * 11, 11 + Math.sin(v) * 11, '#fff2a0', 2); }
-  disc(y, 104, 11, 6, '#fff6c0'); disc(y, 104, 11, 5, '#ffe868');
-  for (const [cx, cy, w] of [[10, 18, 24], [60, 9, 28]]) { R(y, cx, cy, w, 4, '#ffffff'); R(y, cx + 4, cy - 3, w - 10, 3, '#ffffff'); }
-  // havet och en ö långt bort
-  toning(y, 0, 40, W, 16, ['#1a8ad8', '#22a0e4', '#3cb6ee']);
-  for (let i = 92; i < 128; i++) { const h = Math.round(Math.sin(((i - 92) / 36) * Math.PI) * 6); R(y, i, 41 - h, 1, h + 1, '#5aa84a'); }
-  // husen: vita väggar och terrakottatak
-  const hus = (X, Y, w, vagg, tak) => {
-    R(y, X, Y, w, 57 - Y, vagg); R(y, X - 1, Y - 3, w + 2, 3, tak); R(y, X - 1, Y - 1, w + 2, 1, '#a84a20');
-    for (let fy = Y + 4; fy < 50; fy += 9) for (let fx = X + 3; fx < X + w - 4; fx += 7) { R(y, fx, fy + 1, 4, 5, '#2a4a8a'); R(y, fx + 1, fy, 2, 1, '#2a4a8a'); R(y, fx, fy + 6, 4, 1, '#d8c8a8'); }
-  };
-  hus(0, 22, 26, '#f6f0e2', '#e86a30'); hus(26, 30, 22, '#f8e6b0', '#d85a28'); hus(122, 26, 20, '#f2e8d8', '#e86a30'); hus(142, 32, 20, '#f8d8c0', '#d85a28');
-  // klocktornet med solen i toppen
-  R(y, 66, 12, 12, 45, '#f8f4ec'); R(y, 76, 12, 2, 45, '#d8d0c0'); R(y, 64, 10, 16, 3, '#e86a30'); R(y, 69, 18, 6, 8, '#2a4a8a'); R(y, 70, 17, 4, 1, '#2a4a8a');
-  for (let k = 0; k < 8; k++) { const v = (k / 8) * Math.PI * 2; streck(y, 72 + Math.cos(v) * 4, 4 + Math.sin(v) * 4, 72 + Math.cos(v) * 6, 4 + Math.sin(v) * 6, '#f8a820'); }
-  disc(y, 72, 4, 4, '#ffd838'); P(y, 71, 3, '#1a1a1a'); P(y, 73, 3, '#1a1a1a');
-  // torgets kakel i perspektiv
-  for (let j = 57; j < H; j++) for (let i = 0; i < W; i++) {
-    const z = 300 / (j - 44), X = ((i - 80) * z) / 40, ruta = (Math.floor(X / 2.2) + Math.floor(z / 1.6)) & 1, fog = mod(X, 2.2) < 0.18 || mod(z, 1.6) < 0.12;
-    P(y, i, j, fog ? '#dcbc90' : ruta ? '#f8e6c4' : '#f0c490');
-  }
-  R(y, 0, 56, W, 1, '#c89a68');
+// Pingvinen Pipo surfar på långa solvarma vågor förbi en palmö, hoppar från krönen och samlar små solar.
+const PS = { W: 160, H: 90, L: 320, P: 8 };
+const psYta = (w, fas) => 63 + Math.sin((w / 160) * PI2) * 8 + Math.sin((w / 320) * PI2 * 5 + 0.6) * 1.5 + vag(fas, 8, 4) * 0.8;
+function psHimmel(y) {
+  toning(y, 0, 0, 160, 56, ['#2c90e4', '#4cacf0', '#7ccaf6', '#b4e4f4', '#fcf0d0']);
+  for (let k = 0; k < 14; k++) { const v = (k / 14) * PI2, a = [Math.cos(v), Math.sin(v)]; poly(y, [[122 + a[0] * 15 - a[1] * 2, 19 + a[1] * 15 + a[0] * 2], [122 + a[0] * (k % 2 ? 20 : 24), 19 + a[1] * (k % 2 ? 20 : 24)], [122 + a[0] * 15 + a[1] * 2, 19 + a[1] * 15 - a[0] * 2]], '#ffe488'); }
+  klot(y, 122.5, 19.5, 12, 12, '#ffcc3c'); R(y, 117, 17, 2, 3, '#a85c28'); R(y, 125, 17, 2, 3, '#a85c28'); R(y, 119, 23, 6, 1, '#a85c28'); P(y, 118, 22, '#a85c28'); P(y, 125, 22, '#a85c28'); R(y, 114, 21, 3, 1, '#f89c48'); R(y, 127, 21, 3, 1, '#f89c48');
+  moln(y, 26, 23, 1.1, ['#ffffff', '#f8fafc', '#c0dcf0']); moln(y, 76, 11, 0.7, ['#ffffff', '#f8fafc', '#c0dcf0']);
+  R(y, 0, 49, 160, 8, '#38a4d8'); R(y, 0, 49, 160, 1, '#b8ecf4');
 }
-function msPalm(x, px, py, h, t, k) {
-  for (let j = 0; j < h; j++) R(x, px + Math.round(Math.sin(j / 9) * 3), py - j, 3, 1, j % 3 ? '#a8783c' : '#7a5228');
-  const tx = px + Math.round(Math.sin(h / 9) * 3) + 1, ty = py - h, sw = Math.sin(t * 1.5 + k) * 1.5;
-  for (const [dx, dy] of [[-14, 6], [-10, 1], [-4, -3], [5, -3], [11, 1], [15, 6], [-7, 8], [8, 8]]) for (let i = 0; i <= 12; i++) { const f = i / 12; R(x, tx + (dx + sw) * f, ty + dy * f - Math.sin(f * Math.PI) * 3, 2, 2, i > 8 ? '#2e9a30' : '#3cb83c'); }
-  disc(x, tx, ty + 1, 2, '#7a5228');
+const palm = (h, f = '#48a850', vind = 0) => figur('c-palm' + h + '-' + vind, 46, h + 20, (y) => {
+  const T5 = ramp('#b07c50'); let X = 22; for (let j = 0; j < h; j++) { X = 23 + Math.sin((j / h) * 1.8) * 5 - 5; R(y, X, 18 + j, 4, 1, j % 4 === 3 ? T5.dk : T5.base); P(y, X, 18 + j, j % 4 === 3 ? T5.lo : T5.hi); P(y, X + 3, 18 + j, T5.lo); }
+  const r = ramp(f), cx = 20, cy = 17; for (const [dx, dy, c] of [[-14, 10, r.lo], [14, 11, r.dk], [-17, 1, r.base], [17, 2, r.lo], [-9, -8, r.hi], [9, -8, r.base], [-5, 12, r.dk], [7, 13, r.dk]]) for (let i = 0; i <= 18; i++) { const u = i / 18, w = Math.sin(Math.min(1, u * 1.15 + 0.12) * Math.PI) * 3 + 1, ax = cx + (dx + vind) * u, ay = cy + dy * u - Math.sin(u * Math.PI) * 6; R(y, ax, ay, 1.5, w, c); P(y, ax, ay, i % 3 ? c : r.ljus); if (i % 3 === 2) y.clearRect(Math.round(ax), Math.round(ay + w - 1), 1, 1); }
+  klot(y, cx - 1, cy + 2, 2, 2, '#8c5438'); klot(y, cx + 3, cy + 3, 2, 2, '#8c5438');
+});
+function psOar(y) {
+  // ön med sandstrand, färgglada badhytter och ett berg
+  mark(y, 110, 52, (i) => 53 - Math.max(0, Math.sin((i / 110) * Math.PI)) ** 0.6 * 8, [[0, '#fce8b4'], [2, '#e8c888']]);
+  for (let j = 0; j < 27; j++) { const w = 5 + j * 0.95 + Math.sin(j) * 0.8; R(y, 56 - w, 19 + j, w, 1, '#6cc074'); R(y, 56, 19 + j, w, 1, '#489c6c'); if (j % 5 === 1) R(y, 56 - w * 0.6, 19 + j, w * 0.4, 1, '#94d880'); }
+  R(y, 51, 18, 10, 2, '#a87c6c'); klot(y, 38, 41, 8, 5, '#58b064'); klot(y, 72, 42, 10, 5, '#489c5c');
+  [['#f06c5c', 30], ['#fccc50', 39], ['#48b4c4', 66]].forEach(([f, a]) => { const r = ramp(f); R(y, a, 40, 7, 7, '#fff8ec'); for (let i = 0; i < 7; i += 2) R(y, a + i, 40, 1, 7, r.base); poly(y, [[a - 1, 40], [a + 3.5, 36], [a + 8, 40]], r.lo); R(y, a + 3, 43, 2, 4, '#6c4860'); });
+  y.drawImage(palm(22), -2, 9); y.drawImage(palm(17), 72, 13); y.drawImage(palm(14), 6, 17);
+  R(y, 132, 45, 20, 3, '#d8605c'); R(y, 134, 47, 16, 2, '#a03c54'); R(y, 141, 28, 1, 17, '#8a5a40'); poly(y, [[142, 29], [152, 43], [142, 43]], '#fff8ec'); poly(y, [[140, 31], [132, 43], [140, 43]], '#fcd060');
 }
+export const pipoFig = (n) => figur('c-pipo' + n, 30, 32, (y) => {
+  // 0 står och balanserar, 1 hukar, 2 i luften med vingarna ut
+  const d = n === 1 ? 2 : 0, B = '#3c80e0', r = ramp(B);
+  streck(y, 6, 22 + d, 3, 25 + d, r.lo, 3);
+  R(y, 9, 28, 6, 2, '#f09030'); R(y, 16, 28, 7, 2, '#f8a83c');
+  if (n === 2) streck(y, 21, 17, 27, 11, r.lo, 4); else streck(y, 21, 18 + d, 26, 21 + d, r.lo, 3);
+  klot(y, 14.5, 20 + d * 0.7, 9, 9.4 - d * 0.6, B); klot(y, 17.5, 22 + d * 0.6, 6, 6.6 - d * 0.6, '#fff4e4', false);
+  if (n === 2) { streck(y, 8, 17, 2, 10, r.base, 4); streck(y, 7, 16, 2, 10, r.hi, 2); } else { streck(y, 8, 18 + d, 3, 20 + d, r.base, 4); R(y, 3, 18 + d, 4, 1, r.hi); }
+  klot(y, 15, 9 + d, 8, 7.6, B); klot(y, 18.5, 10.5 + d, 5, 4.6, '#fff4e4', false); streck(y, 12, 2 + d, 10, 0 + d, r.base, 2); streck(y, 14, 2 + d, 14, 0 + d, r.hi, 2);
+  R(y, 16, 7 + d, 2, 4, '#281c40'); P(y, 16, 7 + d, '#ffffff'); R(y, 21, 7 + d, 2, 4, '#281c40'); P(y, 21, 7 + d, '#ffffff'); R(y, 14, 11 + d, 2, 1, '#f8a0a0');
+  R(y, 19, 11 + d, 8, 2, '#f8a83c'); R(y, 20, 13 + d, 5, 1, '#d06c28'); R(y, 20, 11 + d, 4, 1, '#ffd880');
+  R(y, 8, 15 + d, 14, 3, '#e03c3c'); R(y, 8, 15 + d, 6, 1, '#fc8068'); R(y, 9, 17 + d, 13, 1, '#a42444');
+});
+const solMynt = (n) => figur('ps-sol' + n, 13, 13, (y) => { for (let k = 0; k < 8; k++) { const v = (k / 8) * PI2 + n * 0.39; R(y, 6 + Math.cos(v) * 4.6, 6 + Math.sin(v) * 4.6, 1.5, 1.5, '#f8a030'); } klot(y, 6.5, 6.5, 3.6, 3.6, '#ffd040'); });
+const PS_HOPP = [[96, 156, 17], [256, 316, 17]];
 function pipoSolsken(x, t) {
-  const W = 160, H = 90, fas = mod(t, 6);
-  x.drawImage(fast('c-marcosolsken', W, H, msBak), 0, 0);
-  for (let i = 0; i < 12; i++) { const gx = mod(i * 29 + Math.floor(fas * 2) * 11, W), gy = 44 + (i * 3) % 10; if ((i + Math.floor(fas * 5)) % 3 === 0) R(x, gx, gy, 2, 1, '#e0f6ff'); }
-  // en torgbo promenerar över torget
-  const pfx = Math.round(84 + tri(fas / 3) * 30), pfy = 48 + (Math.floor(t * 6) % 2);
-  spr(x, MS_TORGBO, pfx, pfy, MS_PPAL, tri(fas / 3 + 0.5) > 0.5);
-  // kladden: brun gegga med glans som krymper medan den sprutas bort, myntet dyker upp, kladden kommer tillbaka
-  const kvar = fas < 5 ? 1 - klamp((fas - 0.8) / 3) : klamp((fas - 5.1) / 0.8), KX = 116, KY = 76;
-  if (kvar > 0.02) {
-    const rx = Math.round(18 * kvar), ry = Math.max(1, Math.round(5 * kvar));
-    ellips(x, KX, KY, rx, ry, '#4a2c14'); ellips(x, KX - 2, KY - 1, Math.round(rx * 0.7), Math.max(1, ry - 1), '#6a3e1c');
-    for (let k = 0; k < 5; k++) { const bx = KX - rx + Math.round(hash(k, 4) * rx * 2), byy = KY - ry + Math.round(hash(k, 5) * ry * 2); if (Math.abs(bx - KX) / Math.max(1, rx) + Math.abs(byy - KY) / Math.max(1, ry) < 0.9) R(x, bx, byy, 2, 1, '#2a1808'); }
-    R(x, KX - Math.round(rx * 0.4), KY - ry + 1, Math.max(1, Math.round(rx * 0.4)), 1, '#c8864a');
-    const bubbla = Math.floor(t * 3) % 3; if (rx > 6) disc(x, KX + 4 - bubbla * 3, KY - 1, 1, '#8a5a30');
+  const { W, H, L } = PS, fas = mod(t, 8), cam = fas * 40, PX = 58, w0 = mod(cam + PX, L);
+  x.drawImage(fast('ps-himmel', W, 57, psHimmel), 0, 0);
+  rulla(x, fast('ps-oar', 160, 54, psOar), fas * 20, W);
+  // två vågrader bakom
+  for (const [k, n, Y, A, f, l] of [[30, 3, 55, 1.6, '#30a0d4', '#8cdcec'], [20, 4, 59, 2.4, '#2490cc', '#70d0e8']]) for (let i = 0; i < W; i++) { const h = Math.round(Y + Math.sin(((i + fas * k) / (k * 8)) * PI2 * n) * A); R(x, i, h, 1, 80 - h, f); P(x, i, h, l); }
+  // fiskar som hoppar
+  for (const [a, o] of [[2.2, 118], [6.2, 134]]) { const u = (fas - a) / 1; if (u > 0 && u < 1) { const X = o - u * 26, Y = 60 - Math.sin(u * Math.PI) * 20, up = Math.round(Math.cos(u * Math.PI) * 3); x.drawImage(figur('ps-fisk' + (u < 0.35 ? 0 : u < 0.65 ? 1 : 2), 16, 14, (y) => { const s = u < 0.35 ? -1 : u < 0.65 ? 0 : 1; for (let i = 0; i < 11; i++) { const w = Math.sin(Math.min(1, (i + 1.5) / 11) * Math.PI) * 2.6 + 0.6; R(y, 2 + i, 6 - (i - 5) * s * 0.6 - w, 1, w * 2, i % 4 === 2 ? '#fff4e4' : '#f88844'); } poly(y, [[12, 6 - 4 * s], [15, 3 - 4 * s], [15, 10 - 4 * s]], '#d85c3c'); P(y, 3, 5 + 2 * s, '#281c40'); }), Math.round(X), Math.round(Y - up * 0)); } }
+  // Pipos våg: genomskinlig kant av skum och fem toner ner i djupet
+  for (let i = 0; i < W; i++) {
+    const w = i + cam, h = Math.round(psYta(w, fas)), lut = Math.cos((w / 160) * PI2), z = Math.round(3 + Math.max(0, -lut) * 4);
+    R(x, i, h, 1, 2, '#f4fcf8'); R(x, i, h + 2, 1, z, '#84e4e0'); R(x, i, h + 2 + z, 1, 6, '#3cc0d4'); R(x, i, h + 8 + z, 1, 8, '#2498c8'); R(x, i, h + 16 + z, 1, H, '#1c74b0');
+    if (mod(Math.floor(w) + h, 23) < 9) P(x, i, h + 6 + z, '#a8f0e8'); if (mod(Math.floor(w) + 11, 40) < 13) P(x, i, h + 12 + z, '#5cd0dc'); if (mod(Math.floor(w * 1) + 27, 32) < 11) P(x, i, h + 20 + z, '#2c94c8');
   }
-  // myntet när kladden är borta
-  if (fas > 3.9 && fas < 4.9) { const p = (fas - 3.9) / 1, my = KY - 6 - Math.sin(p * Math.PI) * 14, bw = Math.max(1, Math.round(Math.abs(Math.cos(t * 10)) * 5)); R(x, KX - bw / 2, my - 4, bw, 8, '#f8c818'); R(x, KX - bw / 2, my - 4, 1, 8, '#fff090'); for (let k = 0; k < 4; k++) P(x, KX + Math.cos(k * 1.6 + t * 6) * 9, my + Math.sin(k * 1.6 + t * 6) * 6, '#ffffff'); }
-  // Pipo med vattenryggsäcken
-  const MX = 46, MY = 80, spruta = fas > 0.5 && fas < 4.1;
-  ellips(x, MX + 8, MY, 9, 1, 'rgba(60,30,0,0.3)');
-  spr(x, MS_PIPO, MX, MY - 20, MS_PAL);
-  spr(x, MS_RYGGSACK, MX - 3, MY - 19, MS_FPAL); R(x, MX + 4, MY - 10, 4, 1, '#3a78c8');   // vattenryggsäcken med axelremmen
-  R(x, MX + 12, MY - 9, 4, 2, '#2a4a7a');   // munstycket under armen
-  // vattenstrålen i en båge mot kladden, med stänk
-  if (spruta) {
-    const x0 = MX + 16, y0 = MY - 9, x1 = KX - 4, y1 = KY - 1;
-    for (let k = 0; k <= 40; k++) { const u = k / 40, px = x0 + (x1 - x0) * u, py = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * 10; R(x, px, py, 2, 1, '#9ad8ff'); }
-    for (let k = 0; k < 14; k++) { const u = mod(k / 14 + t * 2.2, 1), px = x0 + (x1 - x0) * u, py = y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * 10; R(x, px, py - 1, 2, 2, '#ffffff'); }
-    for (let k = 0; k < 8; k++) { const a = mod(t * 3 + k / 8, 1), v = -Math.PI / 2 + (k - 3.5) * 0.35; P(x, x1 + Math.cos(v) * a * 10, y1 + Math.sin(v) * a * 10 + a * a * 6, a < 0.5 ? '#ffffff' : '#9ad8ff'); }
-  }
-  // palmerna i förgrunden
-  msPalm(x, 4, 88, 50, t, 0); msPalm(x, 150, 88, 46, t, 2);
-  // HUD: solsymbolen, mynten, livsmätaren och vattentanken
-  const sol = (X, Y) => { for (let k = 0; k < 8; k++) { const v = (k / 8) * Math.PI * 2; streck(x, X + Math.cos(v) * 4, Y + Math.sin(v) * 4, X + Math.cos(v) * 6, Y + Math.sin(v) * 6, '#f89820'); } disc(x, X, Y, 4, '#ffd828'); P(x, X - 1, Y - 1, '#1a1a1a'); P(x, X + 1, Y - 1, '#1a1a1a'); };
-  sol(9, 9); T(x, '×', 17, 7, '#ffffff'); TK(x, '12', 23, 7, '#ffffff', '#1a3a8a', SMALL);
-  R(x, 7, 18, 4, 6, '#f8c818'); R(x, 7, 18, 1, 6, '#fff090'); R(x, 10, 19, 1, 4, '#c89010'); T(x, '×', 17, 19, '#ffffff'); TK(x, String(fas > 4.6 ? 35 : 34), 23, 19, '#ffffff', '#1a3a8a', SMALL);
-  for (let j = -9; j <= 9; j++) for (let i = -9; i <= 9; i++) { const dd = Math.hypot(i, j); if (dd > 9.4) continue; const seg = Math.floor(((Math.atan2(j, i) + Math.PI) / (Math.PI * 2)) * 8); P(x, 146 + i, 13 + j, dd > 8.4 ? '#ffffff' : dd < 4.5 ? '#ffd828' : seg % 2 ? '#3a72f0' : '#5a92ff'); }
-  P(x, 145, 12, '#1a1a1a'); P(x, 147, 12, '#1a1a1a');
-  const vatten = fas < 4.1 ? 1 - 0.65 * klamp((fas - 0.5) / 3.6) : 0.35 + 0.65 * klamp((fas - 4.3) / 1.4);
-  R(x, 147, 62, 9, 22, '#ffffff'); R(x, 148, 63, 7, 20, '#1a3a6a'); R(x, 148, 63 + Math.round(20 * (1 - vatten)), 7, Math.round(20 * vatten), '#4aa8f8'); R(x, 149, 60, 5, 2, '#ffffff');
+  // solarna i bågar över hoppen
+  let hopp = 0, u = 0; for (const [a, b, h] of PS_HOPP) if (w0 > a && w0 < b) { u = (w0 - a) / (b - a); hopp = Math.sin(u * Math.PI) * h; }
+  let tagna = 0; for (const [a, b, h] of PS_HOPP) for (let k = 0; k < 4; k++) { const wx = a + ((b - a) * (k + 0.5)) / 4, X = Math.round(mod(wx - cam + 30, L) - 30), Y = Math.round(psYta(wx, 0) - 18 - Math.sin(((k + 0.5) / 4) * Math.PI) * h); if (w0 > wx && w0 < L) { tagna++; if (w0 - wx < 14) stjarna(x, X + (w0 - wx) * 0.4, Y - (w0 - wx) * 0.5, '#fff8d0', 2); continue; } if (X < W + 8) x.drawImage(solMynt(Math.floor(t * 6 + k) % 2), X - 6, Y - 6); }
+  // en boj att hoppa över
+  for (const wb of [126, 286]) { const X = Math.round(mod(wb - cam + 30, L) - 30), Y = Math.round(psYta(wb, fas)); if (X < W + 10) x.drawImage(figur('ps-boj', 16, 18, (y) => { klot(y, 8, 11, 6, 5.5, '#f05848'); R(y, 2, 11, 12, 2, '#fff4e4'); R(y, 7, 2, 2, 5, '#6c5878'); klot(y, 8, 2.5, 1.8, 1.8, '#ffd040'); }), X - 8, Y - 11); }
+  // Pipo på brädan
+  const yta = psYta(w0, fas), lut = hopp ? (u < 0.5 ? -2 : 2) : Math.round((psYta(w0 + 9, fas) - psYta(w0 - 9, fas)) / 4), by = Math.round(yta - hopp), n = hopp > 2 ? 2 : (w0 > 82 && w0 < 97) || (w0 > 242 && w0 < 257) ? 1 : 0;
+  if (hopp) ellips(x, PX, Math.round(yta) + 3, 10 - hopp * 0.3, 1, 'rgba(20,80,140,0.4)');
+  x.drawImage(figur('ps-brada' + lut, 40, 16, (y) => { for (let i = 0; i < 34; i++) { const q = i / 33, w = q > 0.86 ? (1 - q) * 14 + 1 : q < 0.08 ? 2 : 3, Y = 7 + (q - 0.5) * lut * 2 - (q > 0.8 ? (q - 0.8) * 10 : 0); R(y, 3 + i, Y, 1, w, '#fcd048'); P(y, 3 + i, Y, '#fff4c0'); R(y, 3 + i, Y + w - 1, 1, 1, '#d88434'); if ((i > 6 && i < 10) || (i > 22 && i < 26)) R(y, 3 + i, Y, 1, w, '#f06c5c'); } }), PX - 20, by - 9);
+  const fl = [0, 1, 2, 3, 4, 5].map((k) => Math.sin(k * 0.9 - (fas / 8) * PI2 * 14) * (0.4 + k * 0.35)); fl.forEach((v, k) => { R(x, PX - 9 - k * 2, by - 18 + v + (n === 1 ? 2 : 0), 2, 3, k % 2 ? '#e03c3c' : '#f05c50'); R(x, PX - 9 - k * 2, by - 15 + v + (n === 1 ? 2 : 0), 2, 1, '#a42444'); });
+  x.drawImage(pipoFig(n), PX - 15, by - 33);
+  // skum bakom brädan
+  if (!hopp) for (let k = 0; k < 9; k++) { const a = mod(t * 2 + k / 9, 1), X = PX - 15 - a * 22, r = 2.6 * (1 - a) + 0.6; klot(x, X, psYta(cam + X, fas) - Math.sin(a * Math.PI) * (4 + (k % 3) * 3), r, r, k % 2 ? '#ffffff' : '#bcf0ec', false); }
+  else if (u > 0.85 || u < 0.15) for (let k = 0; k < 8; k++) klot(x, PX - 14 + k * 4, yta - 2 - hash(k, 4) * 8, 1.6, 1.6, '#ffffff', false);
+  // solräknaren
+  x.drawImage(solMynt(0), 3, 3); skylt(x, '×' + (12 + tagna), 18, 6, '#ffffff', '#24508c', BIG);
 }
 
 // ---------- 2004 BILTJUVEN: SOLKUSTEN ----------
-// Solnedgång i solkuststaden: huvudpersonen cyklar BMX längs en gata med palmer och låga hus,
-// skylten på berget, radarn nere till vänster och klockan och pengarna uppe till höger.
-function saBak(y) {
-  const W = 160;
-  toning(y, 0, 0, W, 56, ['#5a64a0', '#8a6c94', '#c0787a', '#e8945c', '#f4b056', '#f8cc6c', '#fadc90']);
-  disc(y, 34, 48, 10, '#fff2b8'); disc(y, 34, 48, 8, '#fffae0');
-  // centrum i diset
-  let bx = 0;
-  for (let k = 0; bx < 74; k++) { const bw = 6 + Math.floor(hash(k, 31) * 8), bh = 10 + Math.floor(hash(k, 32) * 22); R(y, bx, 56 - bh, bw, bh, k % 2 ? '#b8826c' : '#c8907a'); for (let wy = 58 - bh; wy < 54; wy += 3) for (let wx = bx + 1; wx < bx + bw - 1; wx += 2) if (hash(wx, wy) > 0.7) P(y, wx, wy, '#e8b090'); bx += bw + 1; }
-  // bergen med skylten
-  for (let i = 70; i < W; i++) { const h = Math.round(16 + Math.sin((i - 70) / 22) * 8 + Math.sin(i / 7) * 1.5); R(y, i, 56 - h, 1, h, '#8c7048'); P(y, i, 56 - h, '#a88a5c'); if (hash(i, 3) > 0.7) R(y, i, 57 - h, 1, 3, '#7a6040'); }
-  T(y, $t('VINEWOOD'), 104, 37, '#5a4630'); T(y, $t('VINEWOOD'), 103, 36, '#f8f0e0');
-  R(y, 0, 55, W, 2, '#c8a07c');
+// Tvättbjörnen bakom ratten i en hallonröd cabriolet på kustvägen i solnedgången, med en gås på moped efter sig.
+const BT = { W: 160, H: 90, P: 8 };
+function btHimmel(y) {
+  toning(y, 0, 0, 160, 48, ['#4a4c94', '#7c5ca0', '#c8708c', '#f49470', '#fcc070', '#fde4a0']);
+  klot(y, 46, 36, 11, 11, '#ffe49c'); for (const j of [34, 39, 43]) R(y, 34, j, 24, 1, '#fcc070');
+  for (const [a, b, w] of [[86, 12, 40], [100, 15, 44], [6, 18, 30], [66, 25, 26], [128, 27, 30]]) { R(y, a, b, w, 1, '#f8a888'); R(y, a + 4, b + 1, w - 10, 1, '#d87c88'); }
+  toning(y, 0, 46, 160, 20, ['#f0a878', '#b07c94', '#6c6ca0', '#4c6098']);
+  for (let j = 0; j < 14; j++) { const w = 12 - j * 0.4 + Math.sin(j * 2.4) * 4; R(y, 46 - w / 2, 47 + j, w, 1, j % 2 ? '#fcd08c' : '#ffeebc'); }
 }
-// knäet: hittar leden mellan höft och fot (benlängder a och b), knäet framåt
-function kna(hx, hy, fx, fy, a, b) {
-  let dx = fx - hx, dy = fy - hy, d = Math.hypot(dx, dy); const m = Math.min(d, a + b - 0.01); if (d > m) { fx = hx + (dx / d) * m; fy = hy + (dy / d) * m; dx = fx - hx; dy = fy - hy; d = m; }
-  const p = (a * a - b * b + d * d) / (2 * d), h = Math.sqrt(Math.max(0, a * a - p * p)), px = hx + (dx / d) * p, py = hy + (dy / d) * p;
-  return [px + (dy / d) * h, py - (dx / d) * h, fx, fy];
+function btFjarran(y) {
+  // uddar med vita kubhus som klättrar uppför berget
+  for (const [cx, b, h] of [[112, 40, 27], [18, 22, 11]]) for (let j = 0; j < h; j++) { const w = b * Math.sqrt(j / h) + Math.sin(j * 1.3 + cx) * 1.2, Y = 49 - h + j; R(y, cx - w, Y, w * 2, 1, '#8c6490'); R(y, cx - w, Y, w * 0.6, 1, '#b8809c'); R(y, cx + w * 0.55, Y, w * 0.45, 1, '#745484'); }
+  for (let i = 0; i < 26; i++) { const r = Math.floor(i / 7), a = 84 + (i % 7) * 7 + r * 3, b = 43 - r * 5 - (i % 3); if (r > 3) continue; const f = ['#fcecd8', '#fcd4b0', '#f4b89c', '#fce4c0'][i % 4]; R(y, a, b, 6, 6, f); R(y, a + 4, b, 2, 6, '#c88c9c'); R(y, a + 1, b + 2, 1, 2, '#74587c'); if (i % 4 === 1) R(y, a - 1, b - 1, 8, 1, '#d8685c'); if (i % 9 === 4) { klot(y, a + 3, b, 3, 3, '#5c90b8'); R(y, a - 1, b + 1, 8, 5, f); } }
+  poly(y, [[60, 38], [66, 47], [60, 47]], '#fff4e0'); poly(y, [[59, 40], [54, 47], [59, 47]], '#f8c898'); R(y, 53, 48, 14, 2, '#8c5474');
 }
-function sanAndreas(x, t) {
-  const W = 160, H = 90, fas = mod(t, 8), s = fas * 40;   // 320 bildpunkter per varv
-  x.drawImage(fast('c-gtasa', W, H, saBak), 0, 0);
-  // palmerna längs gatan (halva farten)
-  for (let k = -1; k < 6; k++) {
-    const px = Math.round(k * 40 - mod(s * 0.5, 40)), idx = mod(k + Math.floor((s * 0.5) / 40), 4), topp = 10 + idx * 4, sw = Math.sin(t * 1.4 + idx) * 1;
-    for (let j = 0; j < 62 - topp; j++) R(x, px + Math.round(Math.sin(j / 16 + idx) * 2), 62 - j, j < 12 ? 2 : 1, 1, '#4a3424');
-    const tx = px + Math.round(Math.sin((62 - topp) / 16 + idx) * 2), ty = topp;
-    for (const [dx, dy] of [[-10, 6], [-8, 2], [-3, -2], [3, -2], [8, 2], [10, 6], [-5, 7], [6, 7]]) for (let i = 0; i <= 8; i++) R(x, tx + ((dx + sw) * i) / 8, ty + (dy * i) / 8 - Math.sin((i / 8) * Math.PI) * 1.5, 2, 1, '#2c4224');
-  }
-  // husen i Ganton: låga, platta tak, galler för fönstren, staket och gräsmatta
-  const HUS = [['#c8b48c', '#a8946c'], ['#a8c49c', '#88a47c'], ['#d4a284', '#b48264'], ['#b4b0c4', '#9490a4']];
-  for (let k = -1; k < 3; k++) {
-    const hx = Math.round(k * 80 - mod(s, 80)), idx = mod(k + Math.floor(s / 80), 4), [v, m] = HUS[idx];
-    R(x, hx + 4, 46, 58, 20, v); R(x, hx + 2, 44, 62, 3, '#6a5a4a'); R(x, hx + 2, 47, 62, 1, m);
-    for (const fx of [hx + 10, hx + 42]) { R(x, fx, 51, 10, 7, '#3a3440'); for (let i = 0; i < 10; i += 2) R(x, fx + i, 51, 1, 7, '#8a8a8a'); R(x, fx, 51, 10, 1, '#8a8a8a'); }
-    R(x, hx + 28, 50, 8, 16, '#5a3a2a'); R(x, hx + 26, 49, 12, 1, m); R(x, hx + 26, 64, 12, 2, '#9a9088');
-    R(x, hx, 62, 80, 4, '#8a9a48'); for (let i = 0; i < 80; i += 3) if (i < 24 || i > 40) P(x, hx + i, 61, '#8a8a8a');
-    for (let i = 0; i < 80; i += 2) if (i < 24 || i > 40) { P(x, hx + i, 63, '#9a9a9a'); P(x, hx + i + 1, 64, '#9a9a9a'); }
-  }
-  // trottoar, kantsten och gatan
-  R(x, 0, 66, W, 5, '#b4ac9c'); for (let i = -mod(s, 12); i < W; i += 12) R(x, i, 66, 1, 5, '#968e80');
-  R(x, 0, 71, W, 1, '#dcd4c4'); R(x, 0, 72, W, 18, '#57534e');
-  for (let i = 0; i < 40; i++) P(x, mod(i * 41 - s, W), 74 + (i * 7) % 15, '#4a4642');
-  for (let i = -mod(s, 24); i < W; i += 24) R(x, i, 88, 10, 1, '#d8d0b8');
-  // en grön lowrider parkerad vid kanten (en gång per varv)
-  const bilx = Math.round(260 - mod(s, 320));
-  if (bilx > -40 && bilx < W) {
-    R(x, bilx + 2, 75, 36, 5, '#2a7a30'); R(x, bilx, 77, 40, 4, '#2a7a30'); R(x, bilx + 9, 71, 18, 4, '#226a28'); R(x, bilx + 11, 72, 14, 2, '#8ab8c8');
-    R(x, bilx, 77, 40, 1, '#5ab060'); R(x, bilx + 2, 75, 36, 1, '#5ab060'); R(x, bilx, 80, 40, 1, '#1a4a1c');
-    for (const hx of [bilx + 8, bilx + 31]) { disc(x, hx, 81, 3, '#141414'); disc(x, hx, 81, 2, '#d8d8e0'); P(x, hx, 81, '#8a8a90'); }
-  }
-  // BMX:en och huvudpersonen som trampar
-  const BX = 64, BY = 84, rr = 5, v = t * 14, vev = t * 7;
-  const hjul = (cx) => { ring(x, cx, BY - rr, rr - 1.2, rr + 0.3, '#141414'); for (let k = 0; k < 4; k++) { const a = v + (k * Math.PI) / 4; streck(x, cx - Math.cos(a) * (rr - 1), BY - rr - Math.sin(a) * (rr - 1), cx + Math.cos(a) * (rr - 1), BY - rr + Math.sin(a) * (rr - 1), '#a8a8b0'); } P(x, cx, BY - rr, '#e8e8f0'); };
-  const VX = BX + 9, VY = BY - 5, HX = BX + 7, HY = BY - 13, SX = BX + 13, SY = BY - 21;
-  const ped = (fasv) => [VX + Math.cos(vev + fasv) * 3, VY + Math.sin(vev + fasv) * 3];
-  const ben = (fasv, byx, sko) => { const [fx, fy] = ped(fasv), [kx, ky] = kna(HX, HY, fx, fy - 1, 6.5, 6.5); streck(x, HX, HY, kx, ky, byx, 3); streck(x, kx, ky, fx, fy - 1, byx, 2); R(x, fx - 1, fy - 1, 4, 2, sko); };
-  ellips(x, BX + 9, BY, 14, 1, 'rgba(0,0,0,0.35)');
-  ben(Math.PI, '#2a4478', '#c8c8c8');
-  hjul(BX); hjul(BX + 19);
-  streck(x, BX, BY - rr, VX, VY, '#c82424'); streck(x, VX, VY, HX + 1, HY + 2, '#c82424', 2); streck(x, HX + 1, HY + 2, BX, BY - rr, '#c82424');
-  streck(x, HX, HY + 1, BX + 16, BY - 12, '#c82424', 2); streck(x, VX, VY, BX + 16, BY - 12, '#c82424', 2); streck(x, BX + 16, BY - 13, BX + 19, BY - rr, '#b0b0b8');
-  streck(x, BX + 16, BY - 13, BX + 16, BY - 17, '#3a3a3a'); R(x, BX + 14, BY - 18, 5, 1, '#3a3a3a');
-  R(x, HX - 2, HY, 5, 1, '#1a1a1a');
-  // överkroppen lutar fram: vitt linne, mörk hy, rakat huvud
-  const HUD = '#5a3a24', HUD2 = '#46301e';
-  streck(x, SX, SY + 1, BX + 16, BY - 17, HUD2, 2);                       // bortre armen
-  poly(x, [[HX - 2, HY + 1], [HX + 3, HY + 1], [SX + 2, SY + 2], [SX - 1, SY - 1]], '#f2f2ee');
-  poly(x, [[HX - 2, HY + 1], [HX - 1, HY + 1], [SX - 1, SY], [SX - 1, SY - 1]], '#c8c8c4');
-  R(x, SX, SY - 3, 2, 3, HUD);
-  disc(x, SX + 2, SY - 5, 3, HUD); P(x, SX + 1, SY - 7, '#7a5236'); P(x, SX + 2, SY - 7, '#7a5236'); P(x, SX + 4, SY - 5, '#1a1010'); P(x, SX + 5, SY - 4, HUD); P(x, SX, SY - 5, HUD2);
-  streck(x, SX + 1, SY, SX + 3, SY + 3, HUD, 2); streck(x, SX + 3, SY + 3, BX + 16, BY - 17, HUD, 2);   // närmre armen till styret
-  ben(0, '#3a5a98', '#f0f0f0');
-  // HUD: radarn nere till vänster
-  const RX = 18, RY = 72, Rr = 14;
-  for (let j = -Rr; j <= Rr; j++) for (let i = -Rr; i <= Rr; i++) {
-    if (i * i + j * j > Rr * Rr) continue;
-    const wx = i + mod(s * 0.15, 20), vag = Math.abs(j) < 2 || mod(wx, 20) < 2.5 || (j < -6 && Math.abs(j + 9) < 1.5);
-    P(x, RX + i, RY + j, vag ? '#a8a49a' : hash(Math.floor(wx / 4), Math.floor(j / 4)) > 0.8 ? '#5a7a4a' : '#6e7860');
-  }
-  ring(x, RX, RY, Rr - 0.2, Rr + 1.4, '#101010');
-  disc(x, RX, RY - Rr - 1, 3, '#101010'); T(x, 'N', RX - 1, RY - Rr - 3, '#ffffff');
-  poly(x, [[RX + 4, RY], [RX - 3, RY - 3], [RX - 1, RY], [RX - 3, RY + 3]], '#ffffff');
-  R(x, RX + 6, RY + 6, 3, 3, '#20c040'); P(x, RX + 7, RY + 5, '#20c040');
-  // klockan, hälsan och pengarna uppe till höger
-  const tim = 19, min = 20 + Math.floor(fas * 2);
-  const kl = `${tim}:${String(min).padStart(2, '0')}`, kw = TW(kl, BIG);
-  TK(x, kl, W - 5 - kw, 4, '#e8e8e8', '#101010', BIG);
-  R(x, W - 46, 14, 42, 5, '#101010'); R(x, W - 45, 15, 34, 3, '#b42828'); R(x, W - 11, 15, 6, 3, '#4a1414');
-  const pengar = '00001250', pw = TW(pengar, BIG);
-  TK(x, pengar, W - 5 - pw, 22, '#4a9a3a', '#101010', BIG); dollarK(x, W - 12 - pw, 22, '#4a9a3a', '#101010');
-  // stadsdelens namn
-  if (fas > 1 && fas < 4.6) { const z = $t('GANTON'), zw = TW(z, BIG); TK(x, z, W - 6 - zw, H - 13, '#f4f0e8', '#101010', BIG); }
+const cypress = (h) => figur('bt-cyp' + h, 14, h + 6, (y) => { R(y, 6, h, 2, 5, '#7c503c'); for (let j = 0; j < h; j++) { const w = Math.sin(Math.min(1, (j + 2) / h) * 2.5) * 5 * (j < 4 ? j / 5 + 0.2 : 1); R(y, 7 - w, 2 + j, w * 2, 1, '#3c7058'); R(y, 7 - w, 2 + j, w * 0.7, 1, j % 5 === 2 ? '#94b468' : '#649864'); R(y, 7 + w * 0.4, 2 + j, w * 0.6, 1, '#2c4c50'); } });
+function btMitt(y) {
+  const W = 320;
+  // villor i pastell med valv, blommor över muren och citronträd
+  const villa = (X, w, h, f, tak) => { const r = ramp(f), Y = 64 - h; R(y, X, Y, w, h, r.base); R(y, X, Y, 4, h, r.hi); R(y, X + w - 5, Y, 5, h, r.lo); for (let i = 0; i < w + 4; i++) { R(y, X - 2 + i, Y - 4, 1, 4, i % 3 === 0 ? ramp(tak).hi : tak); } R(y, X - 2, Y, w + 4, 1, ramp(tak).dk); R(y, X, Y + 1, w, 1, r.lo);
+    for (let a = X + 6; a < X + w - 9; a += 12) { R(y, a, Y + 6, 6, 8, '#5c4870'); R(y, a + 1, Y + 5, 4, 1, '#5c4870'); R(y, a + 1, Y + 7, 2, 6, '#ffd890'); R(y, a - 2, Y + 6, 2, 8, '#5c98a0'); R(y, a + 6, Y + 6, 2, 8, '#3c7488'); R(y, a - 1, Y + 14, 8, 1, r.ljus); }
+    if (h > 26) for (let a = X + 5; a < X + w - 8; a += 11) { R(y, a, Y + 21, 7, 20, '#74506c'); R(y, a + 1, Y + 19, 5, 2, '#74506c'); R(y, a + 1, Y + 22, 2, 18, '#94648c'); } };
+  villa(18, 44, 34, '#f8d8a4', '#d86850'); villa(150, 34, 24, '#f4b0a0', '#c85c50'); villa(184, 26, 38, '#fcecd4', '#d86850'); villa(268, 30, 28, '#b8d0c8', '#c85c50');
+  for (const [a, h] of [[4, 34], [70, 40], [80, 30], [140, 36], [220, 42], [258, 33], [306, 38]]) y.drawImage(cypress(h), a - 7, 62 - h);
+  for (const a of [108, 240]) y.drawImage(figur('bt-citron', 30, 34, (z) => { cyl(z, 13, 20, 3, 13, '#8c5c44'); krona(z, 15, 12, 11, '#5c9850'); for (const [i, j] of [[9, 9], [16, 6], [20, 13], [12, 17], [6, 14], [17, 18]]) { klot(z, i, j, 1.7, 1.7, '#ffd848'); } }), a - 15, 32);
+  // stenmuren
+  R(y, 0, 62, W, 8, '#d8ae94'); R(y, 0, 62, W, 2, '#fce0bc'); R(y, 0, 69, W, 1, '#8c607c'); for (let j = 0; j < 2; j++) for (let i = 0; i < W; i += 10) R(y, i + j * 5, 64 + j * 3, 1, 3, '#b0848c'); R(y, 0, 66, W, 1, '#b0848c');
+  for (const [a, f] of [[30, '#e0508c'], [120, '#f08848'], [196, '#e0508c'], [284, '#c858b0']]) for (let k = 0; k < 14; k++) { const X = a + (hash(k, a) - 0.5) * 26, Y = 61 + hash(k, a + 1) * 6; klot(y, X, Y, 2.4, 2, k % 3 ? f : '#5c9850', k % 2 === 0); }
+}
+const HALLON = '#e04470';
+const btBil = (n) => figur('bt-bil' + n, 74, 46, (y) => {
+  const r = ramp(HALLON), S = (v) => (n ? v : v);
+  // tvättbjörnen: svans över bagageluckan, randig tröja, solglasögon är hans egen mask
+  for (let k = 0; k < 6; k++) klot(y, 15 - k * 2.2, 23 - k * 1.6 + (n ? k * 0.7 : 0), 3.4 - Math.abs(k - 2) * 0.3, 3.4, k % 2 ? '#4c4460' : '#a8a0b0', false);
+  klot(y, 34, 24, 6, 7, '#f8f0e0'); for (let j = 19; j < 27; j += 3) R(y, 29, j, 11, 1, '#3c70a8');
+  klot(y, 29, 6.5, 3, 3.4, '#807890'); klot(y, 40, 6.5, 3, 3.4, '#807890'); P(y, 29, 6, '#f0b0b0'); P(y, 40, 6, '#f0b0b0');
+  klot(y, 35, 12.5, 8.4, 7, '#a8a0b0'); platt(y, 39, 15, 5, 3.4, '#fcf0e0', '#d8bcb8'); R(y, 30, 10, 14, 4, '#4c4460'); R(y, 28, 11, 3, 4, '#4c4460'); R(y, 34, 11, 2, 2, '#fffbe8'); R(y, 40, 11, 2, 2, '#fffbe8'); P(y, 35, 12, '#281c40'); P(y, 41, 12, '#281c40'); R(y, 31, 9, 12, 1, '#fcf0e0'); R(y, 42, 14, 3, 2, '#281c40'); R(y, 38, 17, 4, 1, '#8c5468');
+  streck(y, 36, 22, 45, 22, '#807890', 3); streck(y, 44, 19, 47, 25, '#3c3050', 2);
+  // resväskan på bagageluckan
+  R(y, 17, 19, 11, 7, '#b07848'); R(y, 17, 19, 11, 1, '#e0b080'); R(y, 20, 19, 1, 7, '#74483c'); R(y, 25, 19, 1, 7, '#74483c');
+  // rutan
+  streck(y, 50, 25, 45, 15, '#e8e4f0', 2); streck(y, 51, 25, 47, 17, '#90c8d8', 1);
+  // karossen med runda skärmar
+  const topp = (i) => (i < 6 ? 28 - i * 0.5 : i < 14 ? 25 : i < 45 ? 26 : i < 62 ? 25 + (i - 45) * 0.08 : 26.5 + (i - 62) * 0.7);
+  for (let i = 0; i < 67; i++) { const a = Math.round(topp(i)), b = i < 2 || i > 64 ? 36 : 38; R(y, 3 + i, a, 1, b - a, r.base); R(y, 3 + i, a, 1, 1, r.ljus); R(y, 3 + i, a + 1, 1, 2, r.hi); R(y, 3 + i, 34, 1, b - 34, r.lo); R(y, 3 + i, b - 1, 1, 1, r.dk); }
+  R(y, 5, 31, 62, 1, '#fcecd4'); R(y, 30, 28, 1, 8, r.lo); R(y, 47, 28, 1, 8, r.lo); R(y, 32, 29, 4, 1, '#fff8ec');
+  klot(y, 66, 30, 3, 3, '#fff0a8'); R(y, 3, 29, 2, 3, '#ffb060'); R(y, 0, 35, 5, 2, '#d8d4e4'); R(y, 67, 35, 5, 2, '#d8d4e4'); R(y, 28, 25, 21, 1, '#7c3058');
+  for (const a of [16, 56]) { ellips(y, a, 36, 8, 6, r.dk); R(y, a - 9, 38, 19, 6, 'rgba(0,0,0,0)'); klot(y, a + 0.5, 38, 6.6, 6.6, '#3c3050', false); klot(y, a + 0.5, 38, 3.8, 3.8, '#fcecd4', false); if (n) { R(y, a, 35, 1, 7, '#a87c8c'); } else R(y, a - 3, 38, 7, 1, '#a87c8c'); P(y, a, 38, '#5c4870'); }
+});
+const btGas = (n) => figur('bt-gas' + n, 40, 40, (y) => {
+  // gåsen med blå mössa på en vit moped med blinkljus
+  const V = '#fcf4ec'; streck(y, 13, 28, 7, 27, '#d8c8d0', 3); klot(y, 16, 24, 8, 6.4, V); klot(y, 13, 25, 5, 3.6, '#e0d4dc', false); streck(y, 21, 21, 23, 10, V, 4); streck(y, 24, 21, 25, 11, '#d8c8d0', 1); klot(y, 24.5, 9, 4, 3.6, V); R(y, 27, 9, 6, 2, '#f8a038'); R(y, 27, 11, 5, n ? 2 : 1, '#d06c30'); R(y, 25, 8, 1, 2, '#281c40'); R(y, 20, 5, 8, 2, '#2c4480'); R(y, 21, 2, 7, 3, '#4870b8'); P(y, 25, 3, '#ffd848');
+  streck(y, 20, 24, 28, 22, '#e0d4dc', 3); streck(y, 29, 20, 33, 33, '#c0bccc', 2); R(y, 26, 20, 5, 2, '#3c3050');
+  poly(y, [[4, 30], [20, 28], [24, 34], [31, 34], [31, 36], [6, 36]], '#5c98d0'); R(y, 5, 29, 14, 2, '#5c3c50'); R(y, 6, 32, 12, 1, '#fcf4ec'); R(y, 17, 29, 3, 6, '#f8a038');
+  for (const a of [9, 33]) { klot(y, a + 0.5, 35, 4.4, 4.4, '#3c3050', false); klot(y, a + 0.5, 35, 2, 2, '#e8e0ec', false); }
+  R(y, 1, 21, 1, 9, '#807890'); R(y, 0, 18, 4, 3, n ? '#80d8ff' : '#f86c6c');
+});
+function biltjuven(x, t) {
+  const { W, H } = BT, fas = mod(t, 8);
+  x.drawImage(fast('bt-himmel', W, 66, btHimmel), 0, 0);
+  for (let i = 0; i < 12; i++) if (vag(fas, 8, 4 + (i % 3), i * 1.7) > 0.1) R(x, mod(i * 37, W), 49 + (i * 5) % 13, 4 - (i % 2), 1, i % 2 ? '#fcd08c' : '#9c94b8');
+  for (let i = 0; i < 3; i++) { const X = Math.round(100 - fas * 6 + i * 11), Y = 18 + i * 3 - (i === 1 ? 5 : 0), v = Math.floor(t * 4 + i) % 2; R(x, X - 2, Y - v, 2, 1, '#5c4470'); P(x, X, Y, '#5c4470'); R(x, X + 1, Y - v, 2, 1, '#5c4470'); }
+  rulla(x, fast('bt-fjarran', 160, 56, btFjarran), fas * 20, W);
+  rulla(x, fast('bt-mitt', 320, H, btMitt), fas * 40, W);
+  // vägen: trottoar, asfalt med långa skuggor och streck
+  rulla(x, fast('bt-vag', 80, 20, (y) => { R(y, 0, 0, 80, 3, '#fcd8b0'); R(y, 0, 3, 80, 1, '#b07c88'); for (let i = 0; i < 80; i += 16) R(y, i, 0, 1, 3, '#d8a898'); R(y, 0, 4, 80, 16, '#74648c'); R(y, 0, 4, 80, 1, '#54446c'); R(y, 0, 12, 80, 8, '#6a5a84'); for (const i of [4, 44]) { R(y, i, 11, 18, 1, '#fcecc8'); } R(y, 0, 18, 80, 1, '#fcecc8'); for (const [a, b] of [[30, 7], [66, 15], [12, 15]]) R(y, a, b, 6, 1, '#84749c'); }), fas * 80, W, 70);
+  // gåsen kommer ikapp och tappar igen
+  const gu = klamp((fas - 1.6) / 4.6), gx = Math.round(-44 + Math.sin(gu * Math.PI) * 46), n8 = Math.floor(t * 8) % 2;
+  if (gx > -42) { ellips(x, gx + 20, 82, 16, 2, 'rgba(44,24,68,0.45)'); x.drawImage(btGas(n8), gx, 43 + (Math.floor(t * 11) % 2)); }
+  // bilen
+  const bx = 58 + Math.round(vag(fas, 8, 1) * 5), sk = Math.floor(t * 6) % 3 === 0 ? 1 : 0;
+  ellips(x, bx + 37, 87, 36, 2, 'rgba(44,24,68,0.5)');
+  for (let k = 0; k < 4; k++) { const a = mod(t * 2 + k / 4, 1); klot(x, bx - 2 - a * 16, 81 - a * 5, 1 + a * 2, 1 + a * 2, '#d8b4b8', false); }
+  x.drawImage(btBil(Math.floor(t * 10) % 2), bx, 43 + sk);
+  // blommor i förgrunden sveper förbi
+  rulla(x, fast('bt-fram', 320, 18, (y) => { for (const a of [40, 210]) y.drawImage(figur('bt-agave', 34, 18, (z) => { for (const [dx, dy, f] of [[-15, 9, '#3c6c70'], [15, 9, '#2c4c60'], [-11, 14, '#5c9480'], [11, 14, '#3c6c70'], [-5, 16, '#84b88c'], [5, 16, '#5c9480'], [0, 17, '#84b88c']]) poly(z, [[14, 19], [17 + dx, 18 - dy], [20, 19]], f); }), a, 1); }), fas * 120, W, 73);
+  // klockan
+  const kl = '19:' + String(20 + Math.floor(fas * 2)); skylt(x, kl, W - 5 - TW(kl, BIG), 5, '#fff4d8', '#4c3064', BIG);
+  // nyckelknippan: antalet lånade bilar
+  klot(x, 8, 8.5, 3.6, 3.6, '#ffc848'); R(x, 7, 7, 2, 2, '#7c5ca0'); R(x, 11, 8, 8, 2, '#ffc848'); R(x, 15, 10, 1, 2, '#d88c38'); R(x, 18, 10, 1, 2, '#d88c38'); skylt(x, '7', 23, 5, '#fff4d8', '#4c3064', BIG);
 }
 
 // ---------- 2005 VALPARNA ----------
-// Trädgård från sidan: en vit valp med bruna fläckar springer efter en frisbee, hoppar och fångar den
-// och travar tillbaka till sin hundkoja. Benräknaren uppe till höger ökar för varje fångst.
-const VP_MARK = 78;                                                              // gräsets överkant där valpen springer
+// Trädgården en sommardag: valpen Buster jagar en röd boll, plockar upp den och bär hem den till den lilla ljusa valpen
+// som viftar på picknickfilten.
 function vpBak(y) {
   const W = 128, H = 96;
-  toning(y, 0, 0, W, 52, ['#6cbcf0', '#94d2f6', '#c4e8fc']);
-  // moln
-  for (const [cx, cy] of [[22, 14], [92, 9]]) { ellips(y, cx, cy, 10, 3, '#ffffff'); ellips(y, cx - 5, cy - 2, 5, 3, '#ffffff'); ellips(y, cx + 4, cy - 3, 6, 3, '#ffffff'); }
-  // böljande kullar långt bort
-  for (let i = 0; i < W; i++) { const h = 44 + Math.round(Math.sin(i / 14) * 3 + Math.sin(i / 5.3) * 1); R(y, i, h, 1, 60 - h, '#8ccf7a'); }
-  // staket av vita brädor
-  for (let i = 2; i < W; i += 7) { R(y, i, 50, 5, 14, '#fbf6ea'); P(y, i, 50, '#8ccf7a'); P(y, i + 4, 50, '#8ccf7a'); R(y, i + 4, 51, 1, 13, '#d8ccb4'); }
-  R(y, 0, 54, W, 2, '#efe6d2'); R(y, 0, 60, W, 2, '#efe6d2');
-  // gräsmatta i ränder
-  for (let j = 62; j < H; j++) for (let i = 0; i < W; i++) P(y, i, j, Math.floor((i + (j - 62) * 0.6) / 16) % 2 ? '#62b84e' : '#58ac46');
-  for (let k = 0; k < 60; k++) { const gx = Math.floor(hash(k, 3) * W), gy = 63 + Math.floor(hash(k, 7) * 32); P(y, gx, gy, '#3e8a34'); P(y, gx, gy - 1, '#74c85e'); }
-  // träd till höger
-  R(y, 108, 34, 5, 30, '#8a5a32'); R(y, 108, 34, 1, 30, '#a87448');
-  disc(y, 110, 28, 13, '#3e9a44'); disc(y, 101, 33, 8, '#3e9a44'); disc(y, 119, 33, 8, '#3e9a44'); disc(y, 107, 24, 7, '#58b45a'); disc(y, 115, 27, 4, '#58b45a');
-  for (const [ax, ay] of [[103, 30], [116, 22], [110, 36]]) { disc(y, ax, ay, 1, '#f05040'); P(y, ax, ay - 1, '#ff9a8a'); }
-  // hundkojan: teal väggar, orange tak, rund öppning
-  poly(y, [[4, 58], [32, 58], [32, 78], [4, 78]], '#2a9a9a'); R(y, 30, 58, 2, 20, '#1c7474');
-  for (let j = 62; j < 78; j += 4) R(y, 4, j, 26, 1, '#228484');
-  poly(y, [[1, 59], [18, 44], [35, 59], [31, 59], [18, 48], [5, 59]], '#f08a28'); poly(y, [[5, 59], [18, 48], [31, 59]], '#f8a848');
-  R(y, 1, 59, 34, 1, '#b8601c');
-  ellips(y, 18, 72, 6, 7, '#163c3c'); R(y, 12, 73, 13, 5, '#163c3c');
-  R(y, 13, 62, 10, 4, '#fbf6ea'); R(y, 14, 63, 8, 2, '#f08a28');
-  // matskål
-  ellips(y, 42, 79, 5, 2, '#e03850'); ellips(y, 42, 78, 4, 1, '#a8602c'); R(y, 37, 79, 11, 1, '#b02838');
-  // blommor
-  for (const [fx, fy, f] of [[52, 70, '#ffd84a'], [60, 74, '#ff8ab0'], [88, 69, '#ffffff'], [96, 75, '#ffd84a'], [122, 72, '#ff8ab0']]) { R(y, fx, fy, 1, 3, '#3e8a34'); P(y, fx - 1, fy, f); P(y, fx + 1, fy, f); P(y, fx, fy - 1, f); P(y, fx, fy + 1, f); P(y, fx, fy, '#f8a020'); }
+  toning(y, 0, 0, W, 46, ['#4ca4e8', '#7cc4f2', '#b4e2f4', '#fcf4dc']);
+  moln(y, 70, 25, 0.8, ['#ffffff', '#f8fafc', '#c4dcf0']); moln(y, 118, 30, 0.6, ['#ffffff', '#f8fafc', '#c4dcf0']);
+  mark(y, W, 60, (i) => 41 + Math.sin(i / 17) * 4 + Math.sin(i / 7) * 1, [[0, '#a4d88c'], [2, '#84c47c']]); mark(y, W, 60, (i) => 47 + Math.sin(i / 11 + 2) * 2.5, [[0, '#84c470'], [1, '#64ac68']]);
+  for (const [a, r] of [[60, 5], [68, 4], [92, 6], [54, 4]]) krona(y, a, 45, r, '#58a464');
+  // staketet
+  for (let i = 0; i < W; i += 8) { R(y, i, 47, 6, 15, '#fff4e0'); R(y, i + 1, 46, 4, 1, '#fff4e0'); R(y, i + 2, 45, 2, 1, '#fff4e0'); R(y, i, 47, 1, 15, '#ffffff'); R(y, i + 5, 47, 1, 15, '#d8bca8'); } for (const j of [50, 57]) { R(y, 0, j, W, 2, '#f4e0c8'); R(y, 0, j + 2, W, 1, '#c8a498'); }
+  // gräset i mjuka fält
+  R(y, 0, 61, W, 35, '#68b454'); for (let j = 0; j < 35; j++) for (let i = 0; i < W; i++) if (mod(i - j * 0.8, 32) < 16) P(y, i, 61 + j, '#74c05c'); R(y, 0, 61, W, 1, '#4c9850'); R(y, 0, 62, W, 1, '#5aa650');
+  for (let k = 0; k < 26; k++) { const a = Math.floor(hash(k, 3) * W), b = 64 + Math.floor(hash(k, 7) * 30); P(y, a, b, '#4c9850'); P(y, a - 1, b - 1, '#a0dc74'); P(y, a + 1, b - 1, '#4c9850'); }
+  // blommor vid staketet
+  for (let k = 0; k < 11; k++) { const a = 44 + k * 8 + (k % 2) * 2, h = 6 + (k * 5) % 5, f = ['#f8688c', '#ffd048', '#b480e0', '#ffffff'][k % 4]; R(y, a, 64 - h, 1, h, '#3c8848'); P(y, a + 1, 63 - (h >> 1), '#64ac50'); klot(y, a + 0.5, 63 - h, 2, 2, f); P(y, a, 63 - h, '#f8a030'); }
+  // äppelträdet till vänster och hundkojan under det
+  cyl(y, 9, 22, 7, 44, '#9c6848'); R(y, 7, 63, 11, 3, '#74483c'); y.drawImage(figur('vp-krona', 54, 40, (z) => { krona(z, 16, 22, 13, '#4c9c54'); krona(z, 37, 23, 12, '#4c9c54'); krona(z, 27, 14, 13, '#58ac58'); for (const [a, b] of [[12, 20], [24, 11], [38, 20], [31, 24], [18, 29], [43, 27]]) klot(z, a, b, 2, 2, '#e84c44'); }), -14, 0);
+  y.drawImage(figur('vp-koja', 40, 36, (z) => { const r = ramp('#4c94b8'); R(z, 6, 15, 28, 19, r.base); R(z, 6, 15, 2, 19, r.hi); R(z, 30, 15, 4, 19, r.lo); for (let j = 19; j < 34; j += 4) R(z, 6, j, 28, 1, r.lo); poly(z, [[1, 17], [20, 2], [39, 17], [34, 17], [20, 7], [6, 17]], '#f0805c'); poly(z, [[7, 16], [20, 7], [33, 16]], r.hi); poly(z, [[1, 17], [20, 2], [21, 5], [5, 17]], '#fcac80'); ellips(z, 20, 25, 7, 6, '#fff4e0'); R(z, 13, 25, 15, 9, '#fff4e0'); ellips(z, 20, 26, 5, 5, '#3c2c50'); R(z, 15, 26, 11, 8, '#3c2c50'); R(z, 17, 11, 7, 3, '#fff4e0'); }), 12, 33);
+  // picknickfilten
+  for (let j = 0; j < 15; j++) for (let i = 0; i < 50; i++) { const X = 74 + i - j * 0.6 + 6, a = Math.floor(i / 5) % 2, b = Math.floor(j / 3) % 2; P(y, X, 73 + j, a && b ? '#e0504c' : a || b ? '#f48c80' : '#fff4e4'); } for (let i = 0; i < 50; i++) P(y, 71 + i, 88, '#4c9850');
+  y.drawImage(figur('vp-korg', 22, 20, (z) => { for (let k = 0; k <= 20; k++) { const v = Math.PI + (k / 20) * Math.PI; R(z, 11 + Math.cos(v) * 8, 11 + Math.sin(v) * 9, 1, 1, '#a86c3c'); } for (let j = 0; j < 8; j++) for (let i = 0; i < 18 - (j > 5 ? 2 : 0); i++) P(z, 2 + i + (j > 5 ? 1 : 0), 11 + j, (Math.floor(i / 2) + j) % 2 ? '#d49c5c' : i > 12 ? '#945c38' : '#b87c48'); R(z, 1, 10, 20, 2, '#e8bc7c'); klot(z, 7, 9, 2.6, 2.6, '#e84c44'); klot(z, 13, 9, 3, 2.4, '#fce0a0'); }), 104, 64);
 }
-// valpen från sidan; s = 1 tittar åt höger. fy = tassarnas y, steg = löpfas, hopp = sträckta ben, fris = frisbee i munnen
-function vpValp(x, cx, fy, s, steg, hopp, fris, t) {
-  const vit = '#fbf6ea', skugga = '#e0d4bc', flack = '#a8643a', mork = '#5a3420', nos = '#2a1a14';
-  // svansen viftar
-  const vift = Math.round(Math.sin(t * 18) * 2);
-  streck(x, cx - s * 8, fy - 10, cx - s * 12, fy - 15 + vift, skugga, 2); P(x, cx - s * 12, fy - 16 + vift, vit);
-  // benen: två par som går i otakt
-  const ben = [[-6, 0], [-3, 0.5], [4, 0.5], [7, 0]];
-  for (const [dx, f] of ben) {
-    const lyft = hopp ? 0 : Math.max(0, Math.round(Math.sin((steg + f) * Math.PI * 2) * 2)), lx = cx + s * dx + (hopp ? s * (dx > 0 ? 2 : -2) : 0);
-    R(x, lx, fy - 6, 2, 6 - lyft, dx === -3 || dx === 4 ? skugga : vit); R(x, lx, fy - lyft - 1, 2, 1, skugga);
-  }
-  // kroppen med fläck
-  ellips(x, cx, fy - 9, 9, 4, vit); R(x, cx - 7, fy - 6, 15, 1, skugga);
-  ellips(x, cx - s * 3, fy - 11, 3, 2, flack); P(x, cx - s * 1, fy - 12, flack);
-  // halsband
-  R(x, cx + s * 6 - 1, fy - 14, 3, 5, '#2a6ae0'); P(x, cx + s * 7, fy - 9, '#ffd040');
-  // huvudet: runt med ett hängande brunt öra och en fläck runt ögat
-  const HX = cx + s * 10, HY = fy - 17;
-  disc(x, HX, HY, 5, vit); ellips(x, HX + s * 5, HY + 2, 3, 2, vit); R(x, HX - 4, HY + 4, 9, 1, skugga);
-  ellips(x, HX + s * 1, HY - 1, 2, 2, flack);
-  P(x, HX + s * 2, HY - 1, nos); P(x, HX + s * 2, HY - 2, '#ffffff');
-  P(x, HX + s * 8, HY + 1, nos); P(x, HX + s * 7, HY + 1, nos);
-  const ora = hopp ? -2 : Math.round(Math.sin(steg * Math.PI * 2));
-  poly(x, [[HX - s * 2, HY - 5], [HX - s * 5, HY - 3], [HX - s * 6, HY + 3 + ora], [HX - s * 3, HY + 2]], flack); P(x, HX - s * 5, HY + 2 + ora, mork);
-  if (fris) { ellips(x, HX + s * 9, HY + 3, 4, 1, '#ff5a3a'); P(x, HX + s * 8, HY + 2, '#ffb08a'); }
-  else if (!hopp) R(x, HX + s * 6, HY + 4, 2, 2, '#f07888');                      // tungan ute när den springer
-}
-const BEN = ['.#....#.', '########', '.######.', '########', '.#....#.'];
+// Buster från sidan (springer åt höger): n = löpbild 0–5, 6 = sitter
+const VPV = '#fff4e4', VPB = '#b8703c';
+const vpBuster = (n, boll) => figur('vp-bu' + n + (boll ? 'b' : ''), 44, 34, (y) => {
+  const v = ramp(VPV), b = ramp(VPB), f = (n / 6) * PI2, st = Math.sin(f), up = n === 6 ? 0 : Math.round(Math.cos(f * 1) * 1.4), oy = 1 - up;
+  const tass = (a, fa, c) => { const s = Math.sin(fa), l = Math.max(0, Math.cos(fa)) * 3; streck(y, a, 22 + oy, a + s * 4, 30 - l, c, 3); R(y, a + s * 4 - 1, 30 - l, 4, 2, c); };
+  // svansen med vit tipp
+  streck(y, 9, 17 + oy, 4, 11 + oy + st * 2, b.base, 3); streck(y, 4, 11 + oy + st * 2, 3, 8 + oy + st * 2, v.hi, 3);
+  tass(9, f + 2.2, '#c09c98'); tass(22, f + 1, '#c09c98');
+  klot(y, 17, 19 + oy, 11, 6.4, VPV); klot(y, 14, 16.6 + oy, 7, 4, VPB, false); R(y, 10, 14 + oy, 6, 1, b.hi);
+  tass(13, f + 3.4, v.base); tass(26, f, v.base);
+  klot(y, 26, 17 + oy, 5, 6, VPV); R(y, 24, 17 + oy, 7, 2, '#3c78d0'); klot(y, 29, 20 + oy, 1.8, 1.8, '#ffcc40');
+  // huvudet med långa mjuka öron
+  klot(y, 30, 10 + oy, 8, 7.4, VPB); klot(y, 34.5, 13 + oy, 5.4, 4, VPV, false); R(y, 33, 4 + oy, 2, 7, v.base); 
+  R(y, 32, 8 + oy, 2, 4, '#281c38'); P(y, 32, 8 + oy, '#ffffff'); R(y, 37, 8 + oy, 2, 3, '#281c38'); P(y, 37, 8 + oy, '#ffffff'); R(y, 38, 11 + oy, 3, 2, '#3c2438');
+  streck(y, 25, 7 + oy, 22 - st, 15 + oy + st * 2, b.lo, 5); streck(y, 24, 7 + oy, 22 - st, 13 + oy + st * 2, b.base, 3);
+  if (boll) { klot(y, 39, 16.5 + oy, 3.6, 3.6, '#e84440'); } else { R(y, 34, 16 + oy, 4, 1, '#8c4840'); R(y, 35, 17 + oy, 3, 2 + (n % 3 === 0), '#f88088'); }
+});
+const vpLjus = (n) => figur('vp-lj' + n, 30, 32, (y) => {
+  // lilla ljusa valpen sitter vänd mot betraktaren, svansen viftar
+  const F = '#f4c888', r = ramp(F); streck(y, 23, 25, 27, 21 + n * 3, r.base, 3); klot(y, 14, 23, 8.4, 8, F); klot(y, 14, 24, 4.6, 6, '#fff4e4', false); klot(y, 8, 29, 3.6, 2, r.hi); klot(y, 20, 29, 3.6, 2, F); R(y, 10, 25, 3, 5, '#fff4e4'); R(y, 15, 25, 3, 5, '#fff4e4');
+  klot(y, 14, 11, 9, 8, F); klot(y, 14, 14.5, 4.6, 3.4, '#fff4e4', false); for (const s of [-1, 1]) { klot(y, 14 + s * 9, 11 - n, 3, 5.4, s < 0 ? '#d89858' : '#c07c4c', false); }
+  for (const a of [9, 17]) { R(y, a, 9, 3, 4, '#281c38'); P(y, a, 9, '#ffffff'); } R(y, 13, 13, 3, 2, '#3c2438'); R(y, 12, 16, 2, 1, '#8c4840'); R(y, 15, 16, 2, 1, '#8c4840'); if (n) R(y, 13, 17, 2, 2, '#f88088'); R(y, 8, 19, 12, 2, '#e86c9c');
+});
+const vpBoll = (x, X, Y) => x.drawImage(figur('vp-boll', 13, 13, (y) => { klot(y, 6.5, 6.5, 5, 5, '#e84440'); R(y, 2, 6, 9, 2, '#fff4e4'); R(y, 8, 6, 3, 2, '#d8bca8'); }), Math.round(X - 6), Math.round(Y - 6));
+const HJ = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
+const hjarta = (x, X, Y, f, g) => { HJ.forEach((r, j) => { for (let i = 0; i < 7; i++) if (r[i] === '#') P(x, X + i, Y + j, f); }); P(x, X + 1, Y + 1, g); };
+const BENET = ['.##...##.', '#########', '#########', '.##...##.'];
 function valparna(x, t) {
-  const W = 128, fas = mod(t, 6), fangst = Math.floor(t / 6);
-  x.drawImage(fast('c-valparna', W, 96, vpBak), 0, 0);
-  // frisbeen kastas in från höger och flyger i en båge; valpen springer, hoppar och fångar vid fas 2.4
-  const FANG = 2.4, KX = 74;
-  let px, s = 1, steg = t * 3, hopp = false, lyft = 0, fris = false;
-  if (fas < 1.6) px = 34 + (fas / 1.6) * 30;
-  else if (fas < FANG + 0.5) { const a = (fas - 1.6) / (FANG + 0.5 - 1.6); px = 64 + a * 14; hopp = true; lyft = Math.round(Math.sin(a * Math.PI) * 20); fris = fas >= FANG; }
-  else if (fas < 5) { const a = (fas - FANG - 0.5) / (5 - FANG - 0.5); px = 78 - a * 40; s = -1; fris = true; steg = t * 2.4; }
-  else { px = 38; s = -1; fris = true; steg = 0; }
-  if (!fris) {
-    // frisbeen i luften
-    const a = Math.min(1, fas / FANG), fx = 136 - a * (136 - KX - 20), fy = 40 - Math.sin(a * Math.PI * 0.9) * 14 + a * 10;
-    ellips(x, Math.round(fx), VP_MARK + 1, 3, 1, 'rgba(30,70,20,0.25)');
-    ellips(x, Math.round(fx), Math.round(fy), 5, 1, '#ff5a3a'); R(x, Math.round(fx) - 3, Math.round(fy) - 1, 6, 1, '#ffb08a'); R(x, Math.round(fx) - 4, Math.round(fy) + 1, 9, 1, '#c83a20');
-    if (Math.floor(t * 12) % 2) for (let k = 1; k <= 3; k++) P(x, Math.round(fx) + 6 + k * 3, Math.round(fy) - k + 1, 'rgba(255,255,255,0.7)');
-  }
-  ellips(x, Math.round(px), VP_MARK + 1, Math.max(4, 9 - (lyft >> 2)), 1, 'rgba(30,70,20,0.3)');
-  vpValp(x, Math.round(px), VP_MARK - lyft, s, steg, hopp, fris, t);
-  // fångsten: stjärnor och ett +1 som stiger
-  if (fas >= FANG && fas < FANG + 1) {
-    const a = fas - FANG;
-    for (let k = 0; k < 5; k++) { const v = (k / 5) * Math.PI * 2 + a * 2, r = 6 + a * 12, sx = Math.round(KX + 10 + Math.cos(v) * r), sy = Math.round(VP_MARK - 36 + Math.sin(v) * r * 0.7); R(x, sx - 1, sy, 3, 1, '#fff6a0'); R(x, sx, sy - 1, 1, 3, '#fff6a0'); }
-    TK(x, '+1', KX + 14, Math.round(VP_MARK - 50 - a * 10), '#ffffff', '#c84018', BIG);
-  }
-  // när valpen är hemma sitter den och viftar, ett hjärta stiger
-  if (fas >= 5) { const a = fas - 5; hjarta(x, 44, Math.round(VP_MARK - 30 - a * 12), '#ff4070', '#ffc0d0'); }
-  // överst: valpens namn och benräknaren i vita bubblor
-  R(x, 3, 3, 46, 11, '#ffffff'); R(x, 4, 2, 44, 13, '#ffffff'); R(x, 3, 13, 46, 1, '#c8d8e0');
-  hjarta(x, 6, 5, '#ff4070', '#ffc0d0'); T(x, $t('BUSTER'), 15, 6, '#5a3a2a');
-  const antal = String(12 + fangst + (fas >= FANG ? 1 : 0)).padStart(2, '0');
-  R(x, W - 30, 3, 27, 11, '#ffffff'); R(x, W - 31, 4, 29, 9, '#ffffff'); R(x, W - 30, 13, 27, 1, '#c8d8e0');
-  BEN.forEach((r, j) => { for (let i = 0; i < 8; i++) if (r[i] === '#') P(x, W - 28 + i, 6 + j, j === 2 ? '#f4ead2' : '#e8d8b4'); });
-  T(x, antal, W - 16, 6, '#5a3a2a');
+  const W = 128, fas = mod(t, 8), G = 91;
+  x.drawImage(fast('vp-bak', W, 96, vpBak), 0, 0);
+  // fjärilen
+  { const X = 60 + vag(fas, 8, 1) * 26, Y = 52 + vag(fas, 8, 3) * 6, v = Math.floor(t * 8) % 2; R(x, X - 2 + v, Y - 1, 2 - v, 3, '#ffd048'); R(x, X + 1, Y - 1, 2 - v, 3, '#f8a030'); R(x, X, Y - 1, 1, 3, '#4c3050'); }
+  x.drawImage(vpLjus(Math.floor(t * 6) % 2), 80, 51 - (fas > 5.6 && fas < 7 ? Math.round(Math.abs(Math.sin((fas - 5.6) * 6.7)) * 4) : 0));
+  // bollen studsar in från vänster till höger; Buster fångar den vid 2,8 s, bär hem den och skickar iväg den igen
+  let px, bild, spegel = false, boll = false, bx = null, by = 0, hopp = 0;
+  if (fas < 2.8) { const u = fas / 2.8; px = -60 + u * 104; bild = Math.floor(t * 12) % 6; bx = -6 + u * 90; by = G - 6 - Math.abs(Math.cos(u * Math.PI * 2.5)) * 26 * (1 - u * 0.75); if (fas > 2.4) hopp = Math.sin(((fas - 2.4) / 0.4) * Math.PI) * 5; }
+  else if (fas < 5.6) { const u = (fas - 2.8) / 2.8; px = 44 - mjuk(u < 0.5 ? u * 2 : 2 - u * 2) * 34; spegel = u < 0.5; bild = Math.floor(t * 10) % 6; boll = true; }
+  else if (fas < 6.6) { px = 44; bild = 6; boll = fas < 6; if (!boll) { const u = (fas - 6) / 0.6; bx = 84 + u * 56; by = G - 8 - Math.sin(u * Math.PI) * 14; } }
+  else { const u = (fas - 6.6) / 1.4; px = 44 + u * 92; bild = Math.floor(t * 12) % 6; }
+  const X = Math.round(px), Y = G - 32 - Math.round(hopp);
+  ellips(x, X + 20, G + 1, 14 - hopp, 1, 'rgba(36,72,56,0.45)');
+  if (bx !== null) { ellips(x, Math.round(bx), G + 1, 4, 1, 'rgba(36,72,56,0.4)'); }
+  if (spegel) speglad(x, vpBuster(bild, boll), X, Y); else x.drawImage(vpBuster(bild, boll), X, Y);
+  if (bx !== null) vpBoll(x, bx, by);
+  if (fas > 2.8 && fas < 3.5) { const a = (fas - 2.8) / 0.7; for (let k = 0; k < 6; k++) stjarna(x, Math.round(84 + Math.cos(k * 1.05) * (5 + a * 10)), Math.round(G - 16 + Math.sin(k * 1.05) * (5 + a * 9)), '#fff4b0', a < 0.6 ? 1 : 0); }
+  if (fas > 5.6 && fas < 7) { const a = (fas - 5.6) / 1.4; hjarta(x, Math.round(91 + Math.sin(a * 6) * 2), Math.round(46 - a * 14), '#f04c78', '#ffd0dc'); }
+  // namnskylten och benräknaren
+  const namn = $t('BUSTER'), w = TW(namn) + 16, ruta = (a, b) => { R(x, a + 1, 3, b - 2, 12, '#74485c'); R(x, a, 4, b, 10, '#74485c'); R(x, a + 1, 4, b - 2, 10, '#fff8ec'); R(x, a + 1, 13, b - 2, 1, '#e8ccb8'); };
+  ruta(3, w); hjarta(x, 6, 6, '#f04c78', '#ffd0dc'); T(x, namn, 15, 6, '#74485c');
+  ruta(W - 33, 30); BENET.forEach((r, j) => { for (let i = 0; i < 9; i++) if (r[i] === '#') P(x, W - 30 + i, 7 + j, j < 2 ? '#e8bc7c' : '#c08c58'); }); T(x, String(fas > 2.8 ? 13 : 12), W - 17, 6, '#74485c');
 }
 
 export const GLIMTAR = [
-  { id: 'galentaxi', titel: $t('TURBOTAXI'), ar: 1999, studio: $t('TORA'), w: 160, h: 120, rita: galenTaxi },
-  { id: 'haloo', titel: $t('GLORIA'), ar: 2001, studio: $t('ORBITAL'), w: 160, h: 90, rita: haloo },
+  { id: 'galentaxi', titel: $t('TURBOTAXI'), ar: 1999, studio: $t('TORA'), w: 160, h: 120, rita: turbotaxi },
+  { id: 'haloo', titel: $t('GLORIA'), ar: 2001, studio: $t('ORBITAL'), w: 160, h: 90, rita: gloria },
   { id: 'marcosolsken', titel: $t('PIPO SOLSKEN'), ar: 2002, studio: $t('SVAMPSTUDION'), w: 160, h: 90, rita: pipoSolsken },
-  { id: 'gtasa', titel: $t('BILTJUVEN: SOLKUSTEN'), ar: 2004, studio: $t('ASFALT'), w: 160, h: 90, rita: sanAndreas },
+  { id: 'gtasa', titel: $t('BILTJUVEN: SOLKUSTEN'), ar: 2004, studio: $t('ASFALT'), w: 160, h: 90, rita: biltjuven },
   { id: 'valparna', titel: $t('VALPARNA'), ar: 2005, studio: $t('SVAMPSTUDION'), w: 128, h: 96, rita: valparna },
 ];
