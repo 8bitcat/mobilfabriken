@@ -10,7 +10,7 @@ dötid högst 62 % till slutet och 60 % de första 14 dagarna (0.23.0).
 
 ## Målen 29–38
 29 en framtidsteknik · 30 lansera ett holobord · 31 slå NIMBA · 32 tre egna framtidsspel · 33 Årets konsol tre gånger ·
-34 kvantprocessorn · 35 sålda konsoler · 36 en konsol med holografik · 37 slå TRILLIA · 38 släpp DRÖMSPELET (avslutet).
+34 kvantprocessorn · 35 sälj 60 miljoner konsoler · 36 en konsol med holografik · 37 slå TRILLIA · 38 släpp DRÖMSPELET (avslutet).
 Sex av målen ger en KONSOLYTA (samma plats som de legendariska). Alla sex ger den hemliga ytan STJÄRNDAMM och samlarpriset.
 
 ## 37 tekniker
@@ -38,3 +38,23 @@ bolagets bästa konsoler på podier med år, sålda och betyg. Spelet fortsätte
 
 ## Bara konsolspelet
 Smartphone Empire läser inget av det här. Inga nya köp, inga ändrade priser, inga nya Game Center-prestationer (de kräver ett nytt bygge).
+
+## Nya banor (tillagt under bygget)
+Från 2027 går det att göra nya banor till ett eget spel med minst tre stjärnor: 600 FP, vila 120 dagar, högst fem gånger per spel,
+10 % fler köpare per gång. Det ger forskningspoängen något att göra när det mesta är forskat (js/sim/konsol.js BANOR_*).
+Huvudkontorets krav för nya konsolbolag sänktes samtidigt till 3 miljoner sålda (6 i 0.23.0).
+
+## Mätningen (balansagenten, vanlig spelare, tre frön, samma robot för alla versioner)
+| | 0.22.0 (ute i dag) | 0.24.0 |
+|---|---|---|
+| Allt upplåst | dag 12, 11, 12 | dag 20, 20, 20 |
+| Något nytt, av 14 dagar | 13 | 14 |
+| Tomma dagar före slutet | – | 0 |
+| Dötid de första 14 dagarna | 54, 53, 53 % | 54, 53, 54 % |
+| Med Supporter (16×) | – | dag 11 (1,8 gånger fortare) |
+| Med det stora investerarpaketet | – | dag 20 |
+
+Smartphone Empire: exakt samma siffror som 0.23.0 (dag 20, 19, 20).
+
+## Prov
+`tools/konsolkap2-test.mjs` (gamla sparningar, mål, avslut, orört telefonspel) och `tools/konsolkap2-snap.mjs` (skärmbilder av varje ny skärm).

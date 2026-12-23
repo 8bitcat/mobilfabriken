@@ -126,3 +126,6 @@
   - **Console Empire inte i balans:** huvudkontoret kräver 6 miljoner sålda och tekniken från 2012 tar längre tid. Något nytt varje dag i 14 dagar (förut 12), allt upplåst dag 14 (förut 11). Dag 19 kräver nytt innehåll.
   - Erbjudanden, gåvobonus och balans8: se CHANGELOG.md.
 - 2026-12-23 · **Console Empire kapitel 2 «Nästa nivå» (0.24.0), Carls ja via balansrundan.** Planen: docs/KONSOLKAPITEL2.md. Rekommenderade val: 2027–2060, tio mål, 37 tekniker, tre påhittade bolag, slutspelet DRÖMSPELET och HEDERSSALEN. Gamla sparningar får kapitlet förskjutet (`G.k.kap2`), så att inget sänks. Inga nya köp eller Game Center-prestationer.
+  - **Under bygget:** NYA BANOR tillagt, eftersom forskningspoängen annars blev över efter 2030. Mål 35 är 60 miljoner sålda (20 klarades samma dag som mål 34). Huvudkontoret kräver 3 miljoner i nya bolag i stället för 6. Mätt: allt upplåst dag 20 i tre frön (0.22.0: dag 12), nytt 14 av 14 dagar, samma dötid som i dag.
+  - **Smartphone Empire** får samma kod men ser inget av kapitlet: roboten ger exakt 0.23.0:s siffror. Inget nytt App Store-bygge krävs.
+  - **App Store-texten** för Console Empire får nämna kapitel 2 först i nästa vanliga version, så att PPO-testet inte bryts.

@@ -20,6 +20,7 @@ Före och efter: https://kingensdator.taildec823.ts.net/rapport/mobilfabriken-as
   50 %, test 1399b17c. Ett godkänt test börjar av sig självt när versionen släpps.
 - **Console Empire 1.2 (bygge 7) är READY_FOR_SALE.** PPO «Reklamfilmen först» körs (2f9f2855). Händelsen Console Wars 1982 är PUBLISHED.
 - **0.23.0 «Längre resa» släppt 23 dec, bara för Smartphone Empire.** Releasen v0.23.0 har med flit inget `-konsol.zip`: Console Empire är inte i balans (allt upplåst dag 14, målet är dag 21) och stannar på 0.22.0 (appuppdatering.js gör ingenting när paketet saknas). Kör inte `node app/paket.mjs` för v0.23.0, det laddar upp båda. Paketen byggs i en LF-utcheckning: `C:\GamesProjects\_balans\mobilfabriken-slapp`.
+- **0.24.0 «Nästa nivå» förberedd 23 dec på branchen `balans-konsol2`, inte släppt.** Console Empires kapitel 2 (2027–2060), se docs/KONSOLKAPITEL2.md. Till v0.24.0 laddas BÅDA paketen upp: Console Empire går 0.22.0 → 0.24.0, Smartphone Empire 0.23.0 → 0.24.0 utan synlig skillnad.
 - **Spelversion (OTA) ute:** 0.22.0 «Omritat» (Pages version.json = 0.22.0).
   OTA-spärren som gällde medan 1.5 granskades är borta.
 - **Inget väntar på Apple** för någon av apparna, och det finns ingen ny version att skicka in.
