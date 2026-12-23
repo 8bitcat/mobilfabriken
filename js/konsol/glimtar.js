@@ -11,6 +11,7 @@ import { GLIMTAR as G_C } from './glimtar/c.js';
 import { GLIMTAR as G_D } from './glimtar/d.js';
 import { GLIMTAR as G_E } from './glimtar/e.js';
 import { GLIMTAR as G_F } from './glimtar/f.js';
+import { GLIMTAR as G_G } from './glimtar/g.js';
 import { GLIMTAR as G_MOBIL } from './glimtar/mobil.js';
 
 // ---------- 1982 PANG! – ert eget första spel ----------
@@ -473,7 +474,7 @@ const BAS = [
   { id: 'fortnajt', titel: $t('BATTLE ISLAND'), ar: 2017, studio: $t('TITAN'), w: 160, h: 90, rita: fortnajt },
   { id: 'gta6', titel: $t('BILTJUVEN VI'), ar: 2026, studio: $t('ASFALT'), w: 192, h: 108, rita: gta6 },
 ];
-export const GLIMTAR = [...BAS, ...G_A, ...G_B, ...G_C, ...G_D, ...G_E, ...G_F, ...G_MOBIL];
+export const GLIMTAR = [...BAS, ...G_A, ...G_B, ...G_C, ...G_D, ...G_E, ...G_F, ...G_G, ...G_MOBIL];
 export const GLIMT = Object.fromEntries(GLIMTAR.map((g) => [g.id, g]));
 
 const duk = new Map();
