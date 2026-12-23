@@ -125,3 +125,4 @@
   - **Smartphone Empire i balans:** tekniken från 2027 tar fem gånger så lång tid och framtidsmål 7 är 130 miljoner sålda. Allt upplåst dag 20 (förut 16), utan mer dötid.
   - **Console Empire inte i balans:** huvudkontoret kräver 6 miljoner sålda och tekniken från 2012 tar längre tid. Något nytt varje dag i 14 dagar (förut 12), allt upplåst dag 14 (förut 11). Dag 19 kräver nytt innehåll.
   - Erbjudanden, gåvobonus och balans8: se CHANGELOG.md.
+- 2026-12-23 · **Console Empire kapitel 2 «Nästa nivå» (0.24.0), Carls ja via balansrundan.** Planen: docs/KONSOLKAPITEL2.md. Rekommenderade val: 2027–2060, tio mål, 37 tekniker, tre påhittade bolag, slutspelet DRÖMSPELET och HEDERSSALEN. Gamla sparningar får kapitlet förskjutet (`G.k.kap2`), så att inget sänks. Inga nya köp eller Game Center-prestationer.
