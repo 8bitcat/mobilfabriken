@@ -77,7 +77,7 @@ export function design(A, o = {}) {
   // ett gammalt utkast utan listan får inga tillägg (vi vet inte vad barnet själv stängt av).
   nyaFunktioner(G, d, Array.isArray(d.kandaFunk) ? d.kandaFunk : nytt ? [] : forskadeFunk(G, linje));
   const STEGL = konsol ? K_STEG : STEG, SISTA = STEGL.length - 1;   // telefonen 13 steg, konsolen 16
-  let steg = Math.min(SISTA, o.steg ?? (G.designSteg || 0)), vy = 'auto', yaw = 0.6, pitch = 0.2, spin = 0.6, drag = null, fel = '', skroll = { v: 0 }, skroll2 = { v: 0 }, lage = 'design';
+  let steg = Math.min(SISTA, o.steg ?? (G.designSteg || 0)), vy = 'auto', yaw = 0.6, pitch = 0.2, spin = o.vinkel ?? 0.6, drag = null, fel = '', skroll = { v: 0 }, skroll2 = { v: 0 }, lage = 'design';
   const hyllSkroll = { v: 0 };
   const ar = arAv(G.dag), eff = aktivaEffekter(G);
   const sattSteg = (s) => { steg = Math.max(0, Math.min(SISTA, s)); G.designSteg = steg; skroll = { v: 0 }; skroll2 = { v: 0 }; fel = ''; };
@@ -242,7 +242,8 @@ export function design(A, o = {}) {
       const marg = Math.round((1 - styck / d.pris) * 100);
       // etiketten får plats bredvid värdet: första alternativet som ryms, annars kapas det sista
       const rad = (e, v, c = F.text) => { const plats = RW - hoger(v, RX + RW, y, c) - 4, alt = [].concat(e); text(alt.find((s) => tw(s) <= plats) ?? kapa(alt[alt.length - 1], plats), RX, y, F.dim); y += 8; };
-      rad($t('ATT TILLVERKA'), kr(styck)); rad([$t('FABRIK (ENGÅNG)'), $t('FABRIK')], kr(fabriksPris(G, d))); rad($t('KASSA'), kr(G.bolag.kassa), F.gron2);
+      // tillverkningen står i panelen till vänster och kassan i toppraden: utan de raderna får namnfältet plats ovanför knapparna
+      rad([$t('FABRIK (ENGÅNG)'), $t('FABRIK')], kr(fabriksPris(G, d)));
       text($t('PRIS'), RX, y + 1, F.dim); textB(kr(d.pris), RX + RW, y, F.text, { just: 'h' }); y += 9;
       reglage(RX, y + 1, RW, d.pris, pmin, pmax, (v) => { d.pris = Math.round(v / 10) * 10; d.prisSatt = true; }, { namn: 'design-pris' }); y += 10;
       rad($t('MARGINAL'), proc(marg / 100), marg < 30 ? F.rod2 : marg < 55 ? F.guld : F.gron2);
@@ -260,7 +261,6 @@ export function design(A, o = {}) {
       } else rad($t('KRAV'), $t`${inom} AV 13 DELAR I NIVÅ`, kravF);
       rad($t('KÖPARE/VECKA'), '~' + Math.round(prognos(G, d, est, d.pris)), F.text);
       const dagar = byggdagar(G, d); rad($t('BYGGTID'), isFinite(dagar) ? $t`${dagar} DAGAR` : '-', F.text);
-      text($t('NAMN'), RX, y + 1, F.dim); y += 8;
       const falt = { x: RX, y, w: RW, h: 12 };
       rect(falt.x, falt.y, falt.w, falt.h, F.lo); ram(falt.x, falt.y, falt.w, falt.h, F.hi);
       if (!A._falt) text(kapa(d.namn || $t('TRYCK OCH SKRIV ETT NAMN'), RW - 6), RX + 3, y + 4, d.namn ? F.text : F.dim2);
@@ -312,7 +312,7 @@ export function design(A, o = {}) {
     upp() { drag = null; },
     tangent(e) { if (e.key === 'ArrowRight') { sattSteg(steg + 1); return true; } if (e.key === 'ArrowLeft') { sattSteg(steg - 1); return true; } return false; },
     rita(ctx, dt) {
-      if (vy === 'auto') spin += dt * 0.9;
+      if (vy === 'auto' && o.vinkel == null) spin += dt * 0.9;   // o.vinkel: stilla till butiksbilderna
       const styck = styckkostnad(G, d, eff), st = STEGL[steg];
       rect(0, 14, W, 11, 0x0a0d1a);
       // konsolspelet med telefonavdelning: växeln KONSOL / TELEFON efter DESIGNSTUDIO (bolagsnamnet får då vika)

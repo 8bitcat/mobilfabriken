@@ -1,5 +1,5 @@
 // Appikonen och startbilden till Xcode-projektet, ur spelets egen ikon (icons/ikon-512.png = pixeltelefonen
-// 32×32 förstorad ×16, ritad av tools/ikon.mjs):
+// 64×64 förstorad ×8, ritad av tools/ikon.mjs):
 //   - AppIcon-512@2x.png  1024×1024, RGB utan alfakanal (Apple nekar ikoner med alfa), ×2 utan utjämning
 //   - splash-2732x2732*.png  spelets mörka botten och ikonen (512 px) mitt i – utan namn (två språk, två namn).
 //     Telefonen visar mittbandet av den kvadratiska bilden i liggande läge, så allt ligger nära mitten.
@@ -25,7 +25,10 @@ botten.convert('RGB').save(xc + '/AppIcon.appiconset/AppIcon-512@2x.png', optimi
 S = 2732; k = 8
 bild = Image.new('RGBA', (S, S), '#070912')
 w = 512; x = (S - w) // 2; y = (S - w) // 2 - 110
-bild.alpha_composite(ikon.resize((w, w), Image.NEAREST), (x, y))
+ik = ikon.copy(); f = ik.width // 64   # rundade hörn i hela pixelkorn, så att ikonen ligger som en bricka på den mörka botten
+for a, n in enumerate([7, 5, 4, 3, 2, 1, 1]):
+    for X, Y in [(0, a), (64 - n, a), (0, 63 - a), (64 - n, 63 - a)]: ik.paste((0, 0, 0, 0), (X * f, Y * f, (X + n) * f, (Y + 1) * f))
+bild.alpha_composite(ik.resize((w, w), Image.NEAREST), (x, y))
 font = ImageFont.truetype(root + '/fonts/pixelstad.otf', 12 * k)
 text = 'MOBILFABRIKEN'
 mask = Image.new('L', (S, 20 * k), 0)

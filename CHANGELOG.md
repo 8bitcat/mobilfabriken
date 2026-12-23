@@ -2,7 +2,7 @@
 
 ## 0.24.0 – Nästa nivå (2026-12-23)
 
-Carl: ja till ett nytt kapitel för konsolerna efter 2026. **Bara Console Empire (konsolspelet).** Smartphone Empire spelar exakt som 0.23.0 och får ingen nyhetsruta. Console Empire hoppar från 0.22.0 till 0.24.0 och får därmed även 0.23.0:s gåvobonus och erbjudanderegel. Plan och siffror: docs/KONSOLKAPITEL2.md.
+Carl: ja till ett nytt kapitel för konsolerna efter 2026. **Bara Console Empire (konsolspelet).** Smartphone Empire spelar exakt som 0.23.1 och får ingen nyhetsruta. Console Empire hoppar från 0.22.0 till 0.24.0 och får därmed även 0.23.0:s gåvobonus och erbjudanderegel. Plan och siffror: docs/KONSOLKAPITEL2.md.
 
 - **Kapitel 2, 2027–2060:** tio framtidsmål (29–38), 37 tekniker, 13 egna spelidéer och tio studiospel. Avslutet är DRÖMSPELET, som öppnar HEDERSSALEN med bolagets bästa konsoler. Spelet fortsätter sedan som vanligt.
 - **Holobordet** är en ny sorts konsol. Sju nya former i 3D och som pixelbild: lyktan, boken, holobordet, kupolen, pannringen, kristallen och snäckan.
@@ -11,6 +11,11 @@ Carl: ja till ett nytt kapitel för konsolerna efter 2026. **Bara Console Empire
 - **Sex konsolytor** från målen. Alla sex ger den hemliga ytan STJÄRNDAMM och samlarpriset. Tre nya utmärkelser.
 - **Gamla sparningar** förlorar inget. Bolag som redan är förbi 2026 får rivalerna, händelserna och kritikernas krav lika många år senare (`G.k.kap2`).
 - **Nya konsolbolag:** huvudkontoret kräver 3 miljoner sålda (6 i 0.23.0, som aldrig gick ut i Console Empire; 2 i 0.22.0).
+
+## 0.23.1 – Namnet syns (2026-12-23)
+
+- **Granska-steget i designstudion:** namnfältet låg bakom TILLBAKA och SPARA och syntes inte. Raderna som redan står i panelen till vänster och i toppraden (tillverkning, kassa) är borttagna, och fältet får plats på alla språk.
+- **Appikonen och startbilden** är omritade i samma stil som spelet (app 1.6).
 
 ## 0.23.0 – Längre resa (2026-12-23)
 

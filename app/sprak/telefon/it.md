@@ -51,12 +51,11 @@ simulatore,azienda,telefono,business,magnate,pixel,retro,strategia,inventore,sta
 
 **What's New** (max 500)
 ```
-IL FUTURO – CAPITOLO 2
-• Dieci nuovi traguardi del futuro dopo la sede centrale, 2027–2035
-• Tre nuovi rivali: NOVA AI, ORBITA e ZENITH
-• Sei finiture del futuro da collezionare – e una segreta
-• Animali in ufficio: gatto, cane, acquario, cane robot e gatto olografico
-• Nuovi eventi mondiali, strumenti e funzioni nella ricerca
-• Obiettivi in Game Center
-• Nuovo acquisto: Pacchetto del futuro
+TUTTO RIDISEGNATO
+• Nuova grafica ovunque: uffici, mobili, squadra e animali
+• Nuovo palco di lancio, nuova schermata iniziale e nuovi spot
+• Nuova icona
+• Nelle nuove aziende il futuro dura di più
+• Il bonus dei regali resta anche se salti un giorno
+• È più facile dare un nome al telefono nello studio di design
 ```

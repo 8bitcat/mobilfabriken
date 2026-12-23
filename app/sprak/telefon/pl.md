@@ -51,12 +51,11 @@ telefon,smartfon,biznes,przedsiębiorca,pixel,retro,strategia,wynalazca,magnat,s
 
 **What's New** (max 500)
 ```
-PRZYSZŁOŚĆ – ROZDZIAŁ 2
-• Dziesięć nowych celów przyszłości po siedzibie, 2027–2035
-• Trzech nowych rywali: NOVA AI, ORBITA i ZENIT
-• Sześć powłok przyszłości do zebrania – i jedna tajna
-• Zwierzaki w biurze: kot, pies, akwarium, pies-robot i holograficzny kot
-• Nowe wydarzenia na świecie, narzędzia i funkcje w badaniach
-• Osiągnięcia w Game Center
-• Nowy zakup: Pakiet przyszłości
+WSZYSTKO NARYSOWANE OD NOWA
+• Nowa grafika wszędzie: biura, meble, zespół i zwierzaki
+• Nowa scena premiery, nowy ekran startowy i nowe reklamy
+• Nowa ikona aplikacji
+• W nowych firmach przyszłość trwa dłużej
+• Bonus za prezenty zostaje, nawet gdy opuścisz dzień
+• Łatwiej nazwać telefon w studiu projektowym
 ```

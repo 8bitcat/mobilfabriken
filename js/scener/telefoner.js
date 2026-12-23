@@ -54,7 +54,7 @@ export function telefoner(A, o = {}) {
   const mina = () => (konsolSpel ? G.produkter.filter((p) => linjeAv(p) === linje) : G.produkter);
   const senaste = () => { const e = mina(); return [...e].reverse().find((p) => p.aktiv)?.id || e[e.length - 1]?.id; };
   let valdId = o.produkt || senaste();
-  let nyttPris = null, spin = 0.3, lage = o.lage || 'salu', bekr = false, fel = '', valdRetro = null;
+  let nyttPris = null, spin = o.vinkel ?? 0.3, lage = o.lage || 'salu', bekr = false, fel = '', valdRetro = null;
   const skP = { v: 0 }, skR = { v: 0 }, skM = { v: 0 };
   const gjort = (r) => { if (!r.ok) { fel = r.fel || $t('GICK INTE'); A.ljud('fel'); } else { fel = ''; A.ljud('mynt'); } };
   // växeln syns när telefonavdelningen är öppen (eller en telefon redan finns)
@@ -63,7 +63,7 @@ export function telefoner(A, o = {}) {
   return {
     tid: true,
     rita(ctx, dt) {
-      spin += dt * 0.6;
+      if (o.vinkel == null) spin += dt * 0.6;
       rect(0, 14, W, 11, 0x0a0d1a);
       if (!konsolSpel) { textB($t('TELEFONER'), 4, 16, F.guld); text($t('DINA ENHETER TILL SALU OCH HUR DE STÅR SIG'), 66, 18, F.dim); }
       else {

@@ -1,62 +1,69 @@
-// Ritar appikonen (32×32 pixlar, spelets pixeltelefon) och sparar den i icons/: node tools/ikon.mjs
-// 512 och 192 är hela förstoringar (×16, ×6). 180 (iPhone) är ×5 med kant runt om.
+// Ritar Smartphone Empires appikon (omritad 2026-12-23 i spelets nya stil: ramper, varm kontur, inget svart) och sparar
+// den i icons/: node tools/ikon.mjs. 64×64 bildpunkter med spelets egna verktyg (js/art/kit.js), bara hela förstoringar:
+// 1024 = ×16 (App Store, app/variant/telefon), 512 = ×8, 192 = ×3. 180 = ×2 och 32 = halva, på samma botten.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { starta } from './webblasare.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { chromium } = createRequire('D:/Qisy/QISYFrontend/QISYFrontend-1/package.json')('playwright');
-const b = await chromium.launch();
+const srv = http.createServer((q, r) => {
+  const f = path.join(root, decodeURIComponent(q.url.split('?')[0]));
+  if (q.url === '/__tom') { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<!doctype html><meta charset="utf-8">'); }
+  if (!f.startsWith(root) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': 'text/javascript' }); fs.createReadStream(f).pipe(r);
+});
+await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+const b = await starta(chromium);
 const p = await b.newPage();
-const ut = await p.evaluate(() => {
-  const N = 32, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d');
-  const px = (X, Y, f) => { x.fillStyle = f; x.fillRect(X, Y, 1, 1); };
-  const rekt = (X, Y, W, H, f) => { x.fillStyle = f; x.fillRect(X, Y, W, H); };
-  // bakgrund: mörk studio med en ljusare kärna i tre band (som spelets 3D-scen)
-  rekt(0, 0, N, N, '#070912');
-  for (let y = 0; y < N; y++) for (let X = 0; X < N; X++) {
-    const d = Math.hypot((X - 15.5) / 1.1, y - 14);
-    if (d < 9) px(X, y, '#1c2350'); else if (d < 13) px(X, y, '#141a3c'); else if (d < 17) px(X, y, '#0d1128');
-    else if (d < 19 && (X + y) % 2) px(X, y, '#0d1128');
-  }
-  // blått golvsken under telefonen
-  rekt(8, 28, 16, 1, '#2a4bd0'); rekt(11, 29, 10, 1, '#1a2d8a'); rekt(7, 28, 2, 1, '#1a2d8a'); rekt(23, 28, 2, 1, '#1a2d8a');
-  rekt(12, 28, 8, 1, '#3a5bff');
-  // telefonens kropp med kontur, ljus vänsterkant och skuggad högerkant
-  const X0 = 8, Y0 = 4, W = 16, H = 24;
-  rekt(X0, Y0, W, H, '#05060f');
-  rekt(X0 + 1, Y0 + 1, W - 2, H - 2, '#ebebee');
-  rekt(X0 + 1, Y0 + 2, 1, H - 4, '#ffffff');
-  rekt(X0 + W - 2, Y0 + 2, 1, H - 4, '#b8bcc8');
-  rekt(X0 + 2, Y0 + H - 2, W - 4, 1, '#c9ccd6');
-  px(X0, Y0, '#070912'); px(X0 + W - 1, Y0, '#070912'); px(X0, Y0 + H - 1, '#070912'); px(X0 + W - 1, Y0 + H - 1, '#070912');
-  px(X0 + 1, Y0 + 1, '#05060f'); px(X0 + W - 2, Y0 + 1, '#05060f'); px(X0 + 1, Y0 + H - 2, '#05060f'); px(X0 + W - 2, Y0 + H - 2, '#05060f');
-  // hörlur och kamera
-  rekt(14, 5, 4, 1, '#3a3c48'); px(19, 5, '#1d2a44');
-  // skärmen: blått → lila → rosa i band med ditherade övergångar
-  const SX = 12, SY = 7, SW = 8, SH = 16;
-  rekt(SX - 1, SY - 1, SW + 2, SH + 2, '#05070f');
-  const band = ['#2d7cf0', '#3f6ce8', '#5a56dc', '#6a4bd8', '#8c4ec8', '#b453b6', '#e05aa8'];
-  for (let y = 0; y < SH; y++) {
-    const t = y / (SH - 1) * (band.length - 1), i = Math.floor(t), f = t - i;
-    for (let X = 0; X < SW; X++) px(SX + X, SY + y, f > 0.5 && (X + y) % 2 ? band[Math.min(band.length - 1, i + 1)] : band[i]);
-  }
-  rekt(SX, SY, 2, 1, '#9cc4ff'); px(SX, SY + 1, '#9cc4ff');   // glans uppe till vänster
-  // appikoner 2×2 i tre rader och dockan längst ner
-  const ik = [['#38c45e', '#4f8cff', '#ffcf3f'], ['#ff6a3d', '#ffffff', '#4ff0ff'], ['#ff4060', '#45b964', '#8e5bd1']];
-  ik.forEach((rad, r) => rad.forEach((f, k) => rekt(SX + k * 3, SY + 3 + r * 3, 2, 2, f)));
-  rekt(SX + 1, SY + SH - 3, SW - 2, 2, 'rgba(255,255,255,0.35)');
-  rekt(SX + 2, SY + SH - 3, 1, 1, '#19b38a'); rekt(SX + 4, SY + SH - 3, 1, 1, '#38c45e'); rekt(SX + 6, SY + SH - 3, 1, 1, '#ff4060');
-  // hemknapp
-  rekt(15, 25, 2, 1, '#9aa0b0');
-  // gnistor: guld uppe till höger, cyan nere till vänster
-  rekt(25, 5, 1, 3, '#ffd23f'); rekt(24, 6, 3, 1, '#ffd23f'); px(25, 6, '#fff4c0');
-  px(6, 17, '#4ff0ff'); px(5, 18, '#2ac8c8'); px(7, 18, '#2ac8c8'); px(6, 19, '#4ff0ff'); px(6, 18, '#d8ffff');
-  px(27, 20, '#ff40c8');
-  const skala = (k, total) => { const d = document.createElement('canvas'); d.width = d.height = total; const y = d.getContext('2d'); y.imageSmoothingEnabled = false; y.fillStyle = '#070912'; y.fillRect(0, 0, total, total); const o = Math.round((total - N * k) / 2); y.drawImage(c, o, o, N * k, N * k); return d.toDataURL('image/png'); };
-  return { 512: skala(16, 512), 192: skala(6, 192), 180: skala(5, 180), 32: skala(1, 32) };
+await p.goto(`http://127.0.0.1:${srv.address().port}/__tom`);
+const ut = await p.evaluate(async () => {
+  const { Pix, ramp, mix, disc, klot, glod, kontur, reflex } = await import('/js/art/kit.js');
+  const N = 64, B = new Pix(N, N);
+  // scenen: lila vägg i platta band med ett varmt strålkastarljus bakom telefonen
+  B.rect(0, 0, N, N, 0x2a1f5c);
+  disc(B, 32, 28, 46, 44, (x, y) => B.px(x, y, 0x3a2a7a)); disc(B, 32, 28, 36, 35, (x, y) => B.px(x, y, 0x503a9c)); disc(B, 32, 28, 27, 28, (x, y) => B.px(x, y, 0x7050c0));
+  // två ljuskäglor uppifrån
+  for (const s of [-1, 1]) for (let y = 0; y < 50; y++) { const m = 32 + s * (30 - y * 0.42), w = 2 + y * 0.16; for (let x = Math.round(m - w); x < Math.round(m + w); x++) B.px(x, y, 0xffe8b0, 0.16); }
+  // golvet och podiet i två steg med guldlist
+  B.rect(0, 53, N, 11, 0x241a48); B.hl(0, 53, N, 0x5a4494);
+  const steg = (y, r, h, c) => {   // sidan är ovansidans ellips flyttad nedåt, sedan ovansidan med ljus kant
+    const R = ramp(c), ell = (cy, f) => { for (let d = -3; d <= 3; d++) { const w = Math.round(r * Math.sqrt(1 - (d / 3.6) * (d / 3.6))); f(w, cy + d); } };
+    for (let k = h; k >= 0; k--) ell(y + k, (w, yy) => { const c1 = k === h ? 0xf0b838 : R.base; B.hl(32 - w, yy, w * 2, c1); if (k < h) { B.hl(32 - w, yy, Math.round(w * 0.5), R.hi); B.hl(32 + Math.round(w * 0.5), yy, w - Math.round(w * 0.5), R.lo); } });
+    ell(y, (w, yy) => { B.hl(32 - w, yy, w * 2, R.ljus); }); for (let d = -2; d <= 2; d++) { const w = Math.round((r - 2) * Math.sqrt(1 - (d / 2.9) * (d / 2.9))); B.hl(32 - w, y + d, w * 2, R.hi); }
+  };
+  steg(56, 27, 5, 0x6a48b8); steg(52, 21, 3, 0x8460d4);
+  glod(B, 32, 52, 17, 3, 0xffe8b0, 0.5, 3);
+  // telefonen: egen yta så att konturen följer kroppen
+  const P = new Pix(N, N), X = 18, Y = 6, W = 28, H = 46, K = ramp(0xe4dcec);
+  const rund = (x, y, w, h, r, c) => { for (let j = 0; j < h; j++) { const k = j < r ? r - j : j >= h - r ? r - (h - 1 - j) : 0, i = k > 0 ? Math.round(r - Math.sqrt(Math.max(0, r * r - (k - 0.5) * (k - 0.5)))) : 0; P.hl(x + i, y + j, w - i * 2, c); } };
+  rund(X, Y, W, H, 4, K.lo); rund(X, Y, W - 2, H - 1, 4, K.base); rund(X, Y, W - 3, H - 2, 4, 0xfff8ec); rund(X + 2, Y + 2, W - 5, H - 4, 3, 0xf0e8f0);
+  P.vl(X + W - 1, Y + 9, 6, K.dk);
+  // skärmen: solnedgång i platta band
+  const sx = X + 3, sy = Y + 6, sw = W - 7, sh = H - 14;
+  P.rect(sx - 1, sy - 1, sw + 2, sh + 2, 0x33285a);
+  const band = [0x3c90f4, 0x4c7cf0, 0x6468ea, 0x8058e0, 0xa450d0, 0xcc54b8, 0xf0649c, 0xff8c84];
+  for (let y = 0; y < sh; y++) P.hl(sx, sy + y, sw, band[Math.floor(y * band.length / sh)]);
+  // apparna 3×3 med ljus kant uppe och skugga nere, och dockan
+  const app = [0x4cd070, 0xffc83c, 0xff7050, 0xfff8ec, 0x40d8e8, 0xb478f4, 0xff5c7c, 0x58b0ff, 0xffa040];
+  app.forEach((c, i) => { const R = ramp(c), a = sx + 2 + (i % 3) * 6, d = sy + 3 + Math.floor(i / 3) * 7; P.rect(a, d, 5, 5, R.base); P.hl(a, d, 5, R.ljus); P.vl(a, d + 1, 3, R.hi); P.hl(a, d + 4, 5, R.lo); });
+  P.rect(sx + 2, sy + sh - 7, sw - 4, 5, 0xffe4ec, 0.55); [0x4cd070, 0xfff8ec, 0xff5c7c].forEach((c, i) => P.rect(sx + 4 + i * 5, sy + sh - 6, 3, 3, c));
+  // hörlur, kamera och hemknapp
+  P.rect(X + 10, Y + 3, 7, 1, 0x8c80a8); P.px(X + 19, Y + 3, 0x4c7cf0);
+  P.rect(X + 11, Y + H - 6, 4, 4, 0xb4a8c4); P.rect(X + 12, Y + H - 5, 2, 2, 0xfff8ec); for (const [a, d] of [[0, 0], [3, 0], [0, 3], [3, 3]]) P.px(X + 11 + a, Y + H - 6 + d, 0xf0e8f0);
+  kontur(P);
+  // gnistor i guld och rosa
+  const gn = (x, y, r, c, l) => { for (let k = -r; k <= r; k++) { P.px(x + k, y, Math.abs(k) < r ? l : c); P.px(x, y + k, Math.abs(k) < r ? l : c); } if (r > 2) for (const [a, d] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) P.px(x + a, y + d, c); };
+  const cv = B.flush(), t = document.createElement('canvas'); t.width = t.height = N; const tx = t.getContext('2d'); tx.drawImage(cv, 0, 0); tx.drawImage(P.flush(), 0, 0);
+  const G = new Pix(N, N); { const px = P.px; P.px = G.px.bind(G); gn(53, 13, 4, 0xf0b838, 0xffe898); gn(10, 26, 3, 0xff7cc0, 0xffd0e8); gn(54, 34, 2, 0x58d8f0, 0xd0f8ff); P.px = px; }
+  tx.drawImage(G.flush(), 0, 0);
+  const skala = (total, k) => { const d = document.createElement('canvas'); d.width = d.height = total; const y = d.getContext('2d'); y.imageSmoothingEnabled = k < 1; y.imageSmoothingQuality = 'high'; y.fillStyle = '#2a1f5c'; y.fillRect(0, 0, total, total); const s = Math.round(N * k), o = Math.floor((total - s) / 2); y.drawImage(t, o, o, s, s); return d.toDataURL('image/png'); };
+  // 180: ×3 = 192 beskuren 6 punkter runt om (inga tomma kanter)
+  return { 1024: skala(1024, 16), 512: skala(512, 8), 192: skala(192, 3), 180: skala(180, 3), 32: skala(32, 0.5) };
 });
 fs.mkdirSync(path.join(root, 'icons'), { recursive: true });
-for (const [s, d] of Object.entries(ut)) fs.writeFileSync(path.join(root, 'icons', `ikon-${s}.png`), Buffer.from(d.split(',')[1], 'base64'));
-console.log('icons/ikon-{32,180,192,512}.png');
-await b.close();
+for (const [s, d] of Object.entries(ut)) fs.writeFileSync(+s === 1024 ? path.join(root, 'tools', 'out', 'ikon-1024.png') : path.join(root, 'icons', `ikon-${s}.png`), Buffer.from(d.split(',')[1], 'base64'));
+console.log('icons/ikon-{32,180,192,512}.png + tools/out/ikon-1024.png');
+await b.close(); srv.close(); process.exit(0);

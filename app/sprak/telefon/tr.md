@@ -51,12 +51,11 @@ simülasyon,simülatör,işletme,iş,akıllı,cep,patron,piksel,retro,strateji,m
 
 **What's New** (max 500)
 ```
-GELECEK – BÖLÜM 2
-• Genel merkezden sonra on yeni gelecek hedefi, 2027–2035
-• Üç yeni rakip: NOVA AI, ORBITA ve ZENITH
-• Toplanacak altı gelecek yüzeyi – ve bir gizli yüzey
-• Ofis hayvanları: kedi, köpek, akvaryum, robot köpek ve holo kedi
-• Araştırmada yeni dünya olayları, araçlar ve özellikler
-• Game Center'da başarılar
-• Yeni satın alım: Gelecek Paketi
+HER ŞEY YENİDEN ÇİZİLDİ
+• Her yerde yeni grafikler: ofisler, mobilyalar, ekip ve evcil hayvanlar
+• Yeni lansman sahnesi, yeni başlangıç ekranı ve yeni reklam filmleri
+• Yeni uygulama simgesi
+• Yeni şirketlerde gelecek daha uzun sürüyor
+• Bir günü kaçırsan bile hediye bonusun kalıyor
+• Tasarım stüdyosunda telefonuna ad vermek daha kolay
 ```

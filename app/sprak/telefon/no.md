@@ -51,12 +51,11 @@ mobiltelefon,telefon,selskap,bedrift,business,pixel,retro,strategi,oppfinner,sta
 
 **What's New** (max 500)
 ```
-FREMTIDEN – KAPITTEL 2
-• Ti nye fremtidsmål etter hovedkontoret, 2027–2035
-• Tre nye rivaler: NOVA AI, ORBITA og ZENIT
-• Seks fremtidslakker å samle – og en hemmelig
-• Kontordyr: katt, hund, akvarium, robothund og holokatt
-• Nye verdenshendelser, verktøy og funksjoner i forskningen
-• Prestasjoner i Game Center
-• Nytt kjøp: Fremtidspakken
+ALT ER TEGNET PÅ NYTT
+• Ny grafikk overalt: kontorene, møblene, de ansatte og kjæledyrene
+• Ny scene når du lanserer, ny startskjerm og nye reklamefilmer
+• Nytt appikon
+• I nye selskaper varer fremtiden lenger
+• Gavebonusen beholdes selv om du går glipp av en dag
+• Lettere å gi telefonen navn i designstudioet
 ```

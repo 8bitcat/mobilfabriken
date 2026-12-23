@@ -51,12 +51,11 @@ simulation,téléphone,portable,magnat,pixel,rétro,stratégie,inventeur,startup
 
 **What's New** (max 500)
 ```
-LE FUTUR – CHAPITRE 2
-• Dix nouveaux objectifs du futur après le siège, 2027–2035
-• Trois nouveaux rivaux : NOVA AI, ORBITA et ZENITH
-• Six finitions du futur à collectionner – et une secrète
-• Animaux de bureau : chat, chien, aquarium, chien robot et chat holographique
-• Nouveaux événements mondiaux, outils et fonctions dans la recherche
-• Succès dans Game Center
-• Nouvel achat : Pack du futur
+TOUT EST REDESSINÉ
+• Nouveaux graphismes partout : bureaux, meubles, équipe et animaux
+• Nouvelle scène de lancement, nouvel écran d'accueil et nouvelles pubs
+• Nouvelle icône
+• Dans les nouvelles entreprises, le futur dure plus longtemps
+• Le bonus de cadeau reste même si tu manques un jour
+• Plus facile de nommer ton mobile dans le studio de design
 ```

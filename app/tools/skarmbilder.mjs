@@ -6,7 +6,7 @@
 //   node app/tools/skarmbilder.mjs [iphone|ipad|alla] [--bara id,id] [--vanta ms] [--lang en] [--app konsol --ppo]
 //     → app/store/skarmbilder/<enhet>-<nr>-<id>.png
 // Scenerna sätts upp med samma hjälpare som tools/snap.mjs (nyttTestspel, forstaKonsolen, lanseraKonsolen …).
-// three.js renderas med SwiftShader (ingen GPU i Playwright) – därför väntetiden innan bilden tas.
+// three.js renderas med grafikkortet (tools/webblasare.mjs).
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -70,14 +70,14 @@ const TB2 = TB;
 const T = `nyttTestspel({ namn: '${TB2}' });`, TKLAR = " let n = 0; while (A.G.projekt[0].status !== 'klar' && n++ < 300) dagar(1);";
 const SCENER_TELEFON = [
   ['start', BILD + " A.go('start'); await bild(); const m = window.__U.mark['start-nytt']; const UI = await import('/js/core/ui.js'); UI.pekareNer(m.x + 2, m.y + 2); UI.pekareUpp(m.x + 2, m.y + 2);"],
-  ['design', T + ` A.go('design', { steg: ${opt('tsteg', 12)} });`],
+  ['design', T + ` A.go('design', { steg: ${opt('tsteg', 12)}, vinkel: 0.55 });`],
   ['show', T + ' forstaTelefonen();' + TKLAR + " const r = proj.lansera(A.G, A.G.projekt[0].id, 'natet'); A.G.ko = []; A.go('show', { produkt: r.produkt.id, t: 30 });"],
   ['kontor', T + ERA(2016, 'telefon') + KONTORET('studio', 14) + " forstaTelefonen(); dagar(4); A.G.ko = []; A.go('kontor');"],
-  ['telefoner', T + ' forstaTelefonen();' + TKLAR + " proj.lansera(A.G, A.G.projekt[0].id, 'natet'); dagar(70); A.G.ko = []; A.go('telefoner');"],
+  ['telefoner', T + ' forstaTelefonen();' + TKLAR + " proj.lansera(A.G, A.G.projekt[0].id, 'natet'); dagar(70); A.G.ko = []; A.go('telefoner', { vinkel: 0.55 });"],
   // en modern telefon 2020: hela framsidan skärm, tre linser, mörkblå
-  ['design-2020', T + ERA(2020, 'telefon') + " const u = des.nyDesign(A.G); u.hemknapp = false; u.linser = 3; u.form = { ...u.form, hojd: 1.2, ram: 0.02, haka: 0.02, radie: 0.12 }; u.farg = '#2b3a55'; A.G.utkast = u; A.go('design', { steg: 10 });"],
+  ['design-2020', T + ERA(2020, 'telefon') + " const u = des.nyDesign(A.G); u.hemknapp = false; u.linser = 3; u.form = { ...u.form, hojd: 1.2, ram: 0.02, haka: 0.02, radie: 0.12 }; u.farg = '#2b3a55'; A.G.utkast = u; A.go('design', { steg: 10, vinkel: 0.55 });"],
   ['forskning', T + " dagar(40); A.G.ko = []; A.go('forskning', { nod: 'funk-gps' });"],
-  ['lansering', T + ' forstaTelefonen();' + TKLAR + " A.G.ko = []; A.go('lansering', { projekt: A.G.projekt[0].id });"],
+  ['lansering', T + ' forstaTelefonen();' + TKLAR + " A.G.ko = []; A.go('lansering', { projekt: A.G.projekt[0].id, vinkel: 0.55 });"],
   ['bolaget', T + ' forstaTelefonen();' + TKLAR + " proj.lansera(A.G, A.G.projekt[0].id, 'natet'); dagar(120); A.G.ko = []; A.go('bolaget');"],
 ];
 // Console Empire (--app konsol): bara konsolspelet, ?applage=konsol (ingen telefonavdelning)
@@ -112,23 +112,28 @@ const srv = http.createServer((req, res) => {
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));
 const bas = `http://127.0.0.1:${srv.address().port}`;
 const { chromium } = createRequire('D:/Qisy/QISYFrontend/QISYFrontend-1/package.json')('playwright');
-const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const { starta } = await import('../../tools/webblasare.mjs');
+const browser = await starta(chromium);   // grafikkortet, snabb stängning (2026-12-23)
 
 let fel = 0;
 for (const [enhet, E] of Object.entries(ENHETER)) {
   if (enhetVal !== 'alla' && enhetVal !== enhet) continue;
-  let nr = 0;
+  let nr = 0, ctx = null, page = null;
+  const pagefel = [];
   for (const [id, kod] of SCENER) {
     nr++;
     if (bara && !bara.includes(id)) continue;
-    const ctx = await browser.newContext({ viewport: { width: E.vp[0], height: E.vp[1] }, deviceScaleFactor: E.dsf, hasTouch: true, isMobile: true });
-    const page = await ctx.newPage();
-    const pagefel = [];
-    page.on('pageerror', (e) => pagefel.push(String(e.message || e)));
-    page.on('console', (m) => { if (m.type() === 'error' && !/deprecated with r150/.test(m.text())) pagefel.push(m.text()); });
-    await page.goto(`${bas}/index.html?test${LANG === 'sv' ? '' : '&lang=' + LANG}${APPV === 'telefon' || APPV === 'konsol' ? '&applage=' + APPV : ''}`);
-    await page.waitForFunction(() => window.__A && window.__A.scen, null, { timeout: 15000 });
-    await page.waitForTimeout(400);
+    // en sidladdning per enhet: varje scen börjar med ett nytt testspel (2026-12-23, en omladdning per bild tog minuter)
+    if (!page) {
+      ctx = await browser.newContext({ viewport: { width: E.vp[0], height: E.vp[1] }, deviceScaleFactor: E.dsf, hasTouch: true, isMobile: true });
+      page = await ctx.newPage();
+      page.on('pageerror', (e) => pagefel.push(String(e.message || e)));
+      page.on('console', (m) => { if (m.type() === 'error' && !/deprecated with r150/.test(m.text())) pagefel.push(m.text()); });
+      await page.goto(`${bas}/index.html?test${LANG === 'sv' ? '' : '&lang=' + LANG}${APPV === 'telefon' || APPV === 'konsol' ? '&applage=' + APPV : ''}`, { waitUntil: 'commit', timeout: 120000 });
+      await page.waitForFunction(() => window.__A && window.__A.scen, null, { timeout: 120000 });
+      await page.waitForTimeout(400);
+    }
+    pagefel.length = 0;
     const r = await page.evaluate(async (kod) => {
       const A = window.__A;
       const sim = await import('/js/sim/spel.js'), pers = await import('/js/sim/personal.js'), kont = await import('/js/sim/kontor.js'), tick = await import('/js/sim/tick.js'), des = await import('/js/sim/design.js'), proj = await import('/js/sim/projekt.js');
@@ -148,8 +153,8 @@ for (const [enhet, E] of Object.entries(ENHETER)) {
     const alla = [...(r.fel ? [r.fel] : []), ...pagefel];
     if (alla.length) fel++;
     console.log(`${alla.length ? '✗' : '✓'} ${enhet} ${nr} ${id}  canvas ${r.canvas ? r.canvas.join('×') : '?'}${alla.length ? '\n   ' + alla.join('\n   ') : ''}`);
-    await ctx.close();
   }
+  if (ctx) await ctx.close();
 }
 await browser.close(); srv.close();
 console.log(`${fel ? '✗' : '✓'} skärmbilder i ${path.relative(ROOT, OUT)}${fel ? ` – ${fel} med fel` : ''}`);

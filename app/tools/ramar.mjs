@@ -44,8 +44,8 @@ const RUBRIKER = {
 };
 const BILDMAPP = { sv: '', br: 'pt', mx: 'es' };   // annars samma namn som spelspråket
 const ENHETER = {
-  iphone: { W: 1206, H: 2622, bild: [2622, 1206], spel: [239, 0, 2144, 1206], sida: 48, glapp: 56, botten: 120, maxK: 16, ikon: 240 },
-  ipad: { W: 2064, H: 2752, bild: [2752, 2064], spel: [0, 258, 2752, 1548], sida: 200, glapp: 60, botten: 90, maxK: 15, ikon: 170 },
+  iphone: { W: 1206, H: 2622, bild: [2622, 1206], spel: [296, 0, 2030, 1206], sida: 48, glapp: 56, botten: 120, maxK: 16, ikon: 240 },
+  ipad: { W: 2064, H: 2752, bild: [2752, 2064], spel: [0, 215, 2752, 1634], sida: 290, glapp: 60, botten: 90, maxK: 15, ikon: 170 },
 };
 const valda = opt('sprak', '') ? opt('sprak', '').split(',') : Object.keys(RUBRIKER);
 
@@ -61,7 +61,7 @@ const srv = http.createServer((req, res) => {
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));
 const bas = `http://127.0.0.1:${srv.address().port}`;
 const { chromium } = createRequire('D:/Qisy/QISYFrontend/QISYFrontend-1/package.json')('playwright');
-const browser = await chromium.launch();
+const browser = await (await import("../../tools/webblasare.mjs")).starta(chromium);
 const page = await browser.newPage();
 page.on('pageerror', (e) => console.log('sidfel:', e.message));
 await page.goto(`${bas}/__ram.html`);
