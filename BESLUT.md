@@ -120,3 +120,8 @@
   - **BYGG:** korten är 14 bildpunkter högre, så att höga möbler syns. Rummet ovanför visar lika mycket mindre.
   - **Släpp:** SE 1.5 och CE 1.2 är READY_FOR_SALE och inget granskas, så det går som självuppdatering. **Ingen ny appversion nu**: PPO-testen «Showen först» (SE) och «Reklamfilmen först» (CE) körs och skulle avbrytas. Se HANDOVER.md.
   - **Proven** ritar 3D med grafikkortet och stänger den egna webbläsaren direkt (`tools/webblasare.mjs`). Förut föll steg på tidsgränsen när datorn var belastad.
+- 2026-12-23 · **Balansrundan → 0.23.0 «Längre resa» (förberedd, inte släppt).** Mätt med balansagenten, tre frön per variant.
+  - **Bara nya bolag** (`G.trappa = 2`, sim/spel.js). Sparade bolag spelas som förut: roboten ger exakt samma siffror utan fältet. Den som sålt ett bolag får den gamla, snabbare trappan i nästa.
+  - **Smartphone Empire i balans:** tekniken från 2027 tar fem gånger så lång tid och framtidsmål 7 är 130 miljoner sålda. Allt upplåst dag 20 (förut 16), utan mer dötid.
+  - **Console Empire inte i balans:** huvudkontoret kräver 6 miljoner sålda och tekniken från 2012 tar längre tid. Något nytt varje dag i 14 dagar (förut 12), allt upplåst dag 14 (förut 11). Dag 19 kräver nytt innehåll.
+  - Erbjudanden, gåvobonus och balans8: se CHANGELOG.md.
