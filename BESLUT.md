@@ -131,3 +131,4 @@
   - **Butiksbilderna:** samma fyra par och rubriker som förut, så att bara grafiken skiljer. Telefonen visas alltid framifrån.
   - **Fel som hittades på vägen:** namnfältet i Granska låg bakom knapparna. Rättat i 0.23.1 (självuppdatering, bara Smartphone Empire som 0.23.0).
   - **Game Center-bilderna** byts efter godkännandet, i ett eget inskick.
+  - **Inskickad 12:20:** 1.6 bygge 7, inskick 67a1c310. 136 nya bilder på 17 språk. Provsviten 71 av 71, starttestet och likhetskollen gröna. Apples timkvot tog slut två gånger på vägen, `asc-app.mjs kvot` visar nu vad som är kvar.
