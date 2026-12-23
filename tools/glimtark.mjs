@@ -11,7 +11,8 @@ const srv = http.createServer((q, r) => { const p = path.join(root, decodeURICom
   if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': p.endsWith('.js') ? 'text/javascript' : 'application/octet-stream', 'cache-control': 'no-store' }); r.end(fs.readFileSync(p)); });
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));
 const { chromium } = createRequire('D:/GamesProjects/sifferkriget/tools/_npm/')('playwright');
-const b = await chromium.launch({ args: ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'] }), page = await b.newPage(), fel = [];
+// egen webbläsarprocess som avslutas direkt: att stänga den snällt tog 45 s
+const bs = await chromium.launchServer({ args: ['--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'] }), b = await chromium.connect(bs.wsEndpoint()), page = await b.newPage(), fel = [];
 page.on('pageerror', (e) => fel.push(e.message));
 await page.goto(`http://127.0.0.1:${srv.address().port}/tom.html?test&applage=konsol&lang=${process.env.SPRAK || 'sv'}`);
 const svar = await page.evaluate(async ([ids, tider, s]) => {
@@ -23,4 +24,5 @@ const svar = await page.evaluate(async ([ids, tider, s]) => {
 }, [ids.split(',').filter(Boolean), tider.split(',').map(Number), +skala]);
 fs.mkdirSync(path.dirname(path.resolve(ut)), { recursive: true }); fs.writeFileSync(ut, Buffer.from(svar.url.split(',')[1], 'base64'));
 console.log(`${ut} · långsammaste bildrutan ${svar.ms.toFixed(1)} ms · ` + ([...fel, ...svar.fel].join(' | ') || 'inga fel'));
-srv.close(); await b.close(); process.exit(fel.length + svar.fel.length ? 1 : 0);
+(await import('node:child_process')).spawn('taskkill', ['/PID', String(bs.process().pid), '/T', '/F'], { detached: true, stdio: 'ignore' }).unref(); await new Promise((r) => setTimeout(r, 200));
+process.exit(fel.length + svar.fel.length ? 1 : 0);
