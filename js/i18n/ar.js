@@ -2142,6 +2142,7 @@ export default {
   "SÄLJ 100 KONSOLER": "بع 100 كونسول",
   "SÄLJ 100 TELEFONER": "بع 100 هاتف",
   "SÄLJ 130 MILJONER ENHETER": "بع 130 مليون وحدة",
+  "SÄLJ 210 MILJONER ENHETER": "بع 210 مليون وحدة",
   "SÄLJ 20 MILJONER ENHETER": "بع 20 مليون وحدة",
   "SÄLJ 60 MILJONER KONSOLER": "بع 60 مليون كونسول",
   "SÄLJ BOLAGET": "بيع الشركة",

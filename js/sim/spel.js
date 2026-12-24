@@ -58,7 +58,8 @@ export function nyttSpel({ namn = $t('MIKROVÅG MOBIL'), initial = null, seed = 
   // TRAPPA 2 (0.23.0, balansrundan 23 dec 2026): i NYA bolag räcker de senare årens teknik och milstolpar längre
   // (forskning.js trappTid, mal.js MAL2, kontor.js kontorKrav). Äldre sparningar saknar fältet och spelas som förut,
   // och den som har sålt ett bolag får den gamla, snabbare trappan i nästa.
-  if (!G.arv?.saldaBolag) G.trappa = 2;
+  // TRAPPA 3 (24 dec 2026): samma tider som 2, men försäljningsmålet i kapitel 2 är större (mal.js MAL3). Bolag med trappa 2 behåller sina mål.
+  if (!G.arv?.saldaBolag) G.trappa = 3;
   // rivalerna börjar med fjolårets modell (generation 1, lanserad 2006). I konsolspelet kommer telefonrivalerna
   // först när telefonavdelningen öppnar (telefonRivaler nedan, anropas från sim/konsol.js).
   if (!konsol) telefonRivaler(G, arv);
