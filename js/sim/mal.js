@@ -126,7 +126,12 @@ export const K_MAL = [
   { nr: 37, framtid: true, text: $t('FÅ HÖGRE BETYG ÄN TRILLIA OMEGA'), belopp: 1_500_000_000, yta: 'skymning', klart: (G) => kSlagit(G, 'omega') },
   { nr: 38, framtid: true, text: $t('SLÄPP DRÖMSPELET'), belopp: 3_000_000_000, klart: dromspelUte },
 ];
-export const malLista = (G) => (arKonsolSpel(G) ? K_MAL : G.trappa >= 3 ? MAL3 : G.trappa >= 2 ? MAL2 : MAL);
+// trappa 3 (bolag startade från 24 dec 2026): samma tio framtidsmål, men försäljningsmålet kommer näst sist och är 150 miljoner.
+// Med 60 miljoner och DRÖMSPELET 2055 var allt klart dag 20 i mätningen. DRÖMSPELET är fortfarande avslutet.
+const kMal = (nr) => K_MAL.find((m) => m.nr === nr), somNr = (m, nr, o) => ({ ...m, nr, belopp: kMal(nr).belopp, ...o });
+const K_MAL3 = K_MAL.map((m) => (m.nr === 35 ? somNr(kMal(36), 35) : m.nr === 36 ? somNr(kMal(37), 36)
+  : m.nr === 37 ? somNr(kMal(35), 37, { text: $t('SÄLJ 150 MILJONER KONSOLER'), klart: (G) => salda(G) >= 150_000_000 }) : m));
+export const malLista = (G) => (arKonsolSpel(G) ? (G.trappa >= 3 ? K_MAL3 : K_MAL) : G.trappa >= 3 ? MAL3 : G.trappa >= 2 ? MAL2 : MAL);
 export const nastaMal = (G) => malLista(G).find((m) => !G.mal.klara.includes(m.nr)) || null;
 export const marknadsandel = (G) => (arKonsolSpel(G) ? kAndel(G) : andel(G));
 
