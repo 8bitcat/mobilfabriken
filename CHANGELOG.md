@@ -1,5 +1,9 @@
 # Nyheter i Mobilfabriken
 
+## 0.25.2 – Större framtidsmål (2026-12-24)
+
+Bara Smartphone Empire. Nya bolag säljer 210 miljoner telefoner i framtidsmål 7 (förut 130), så att allt är klart dag 21. Bolag som redan finns behåller sina mål. Console Empire får sin ändring (150 miljoner konsoler) när app 1.3 är godkänd: kör då paketet för konsol med ett nytt versionsnummer.
+
 ## 0.25.0 – Nya spelvärldar (2026-12-23)
 
 Omritningen av Console Empire enligt `D:\GamesProjects\OMRITNING.md`. Inga siffror, priser eller regler är ändrade. Smartphone Empire får inget paket (inget syns där). Före och efter: https://kingensdator.taildec823.ts.net/rapport/mobilfabriken-konsol-omritning/
